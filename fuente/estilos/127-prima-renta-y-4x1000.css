@@ -1,0 +1,10 @@
+/* Prima, renta y 4x1000 (29 de noviembre de 2026): usa las piezas de Para independientes (ind-cifra, ind-tabla). */
+#dlg-col section { display: grid; gap: 10px; }
+.col-sub { margin: 6px 0 0; font-size: 16px; }
+.col-plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.col-plan li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.col-plan b { font-variant-numeric: tabular-nums; font-size: 16px; }
+.col-plan span { font-size: 13.5px; color: var(--muted); }
+.col-topes td small { display: block; color: var(--muted); font-size: 12px; }
+.col-topes tr.pasa td:last-child { color: var(--accent); font-weight: 700; }
+:root[data-modo-oscuro] .col-plan li { background: var(--noche-vidrio), rgba(14,18,38,.62); border-color: transparent; box-shadow: var(--noche-filo); }

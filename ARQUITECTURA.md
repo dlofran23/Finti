@@ -1283,3 +1283,23 @@ ahora cuenta también las de Tus suscripciones. Prueba: `pruebas/navegador/pregu
 - La ficha lleva un filo de luz, un brillo arriba a la izquierda y el dibujo más grande y levantado (archivo 126; en
   claro y en oscuro). Ahorro ya no es una moneda (el dueño descarta las monedas): es un chanchito. Bebé es un coche de
   bebé y Domicilios, una moto con caja.
+
+## Prima, renta y 4x1000 (29 de noviembre de 2026)
+
+Ventana `#dlg-col` (`fuente/pantallas/16-tu-plata-en-colombia.html`, lógica en `fuente/logica/65-prima-renta-y-4x1000.js`,
+estilos en `127-…`), con tres pestañas. Se abre desde el menú ("Prima, renta y 4x1000"), desde Pregúntale y desde un aviso en
+Inicio. Nada de lo que se escribe ahí se guarda; los campos se llenan con lo que ya está anotado.
+
+- **Prima y cesantías**: `calcPrima(salario, ingreso)` cuenta días con meses de 30 (`dias360`). Base = salario + auxilio de
+  transporte si gana hasta 2 SMMLV. Prima del semestre en curso (junio: paga el 30 de junio; diciembre: el 20 de diciembre),
+  cesantías del año (fondo, 14 de febrero) e intereses del 12 % (31 de enero). Con 13 SMMLV o más se asume salario integral.
+  `planPrima` propone repartirla: 40 % a la deuda de mayor tasa (o al ahorro), 30 % para enero y el resto para disfrutar.
+- **¿Declaro renta?**: año gravable = el que corre desde julio; antes, el anterior. Topes de 1.400 UVT (ingresos, tarjeta,
+  compras, consignaciones) y 4.500 UVT (patrimonio) con `COL_UVT` (2026: $ 52.374, Resolución 000238 de 2025).
+- **4x1000**: 0,4 % de lo que sale; la cuenta exenta cubre 350 UVT al mes.
+- **Aviso en Inicio** (`#nudge-prima`): del 15 de noviembre al 20 de diciembre y en junio, si hay ingresos en el mes. La
+  equis lo cierra para esa temporada (`localStorage` `finti-aviso-prima`, solo el semestre, sin datos personales).
+- **Pregúntale**: intenciones `prima` (también cesantías; "mi prima" sola no cuenta), `renta` y `gmf`, con un botón
+  `[data-pr-col]` que abre la pestaña.
+- Cada año: `AUX_TRANSPORTE` y `COL_UVT` (además de `SMMLV`). Prueba: `pruebas/navegador/prima-renta.test.js`.
+

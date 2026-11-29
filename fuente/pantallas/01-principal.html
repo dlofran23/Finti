@@ -154,6 +154,7 @@
           <button id="btn-avisos-menu" class="solo-lat" type="button" role="menuitem"><svg class="ic"><use href="#i-bell"/></svg><span>Avisos y recordatorios</span></button>
           <button id="btn-invita-menu" class="solo-lat" type="button" role="menuitem" hidden><svg class="ic"><use href="#i-gift"/></svg><span>Invita y gana Premium</span></button>
           <button id="btn-negocio-menu" class="solo-lat" type="button" role="menuitem"><svg class="ic"><use href="#i-store"/></svg><span>Mi negocio</span></button>
+          <button id="btn-col-menu" class="solo-lat" type="button" role="menuitem"><svg class="ic"><use href="#i-cal"/></svg><span>Prima, renta y 4x1000</span></button>
           <button id="btn-indep-menu" class="solo-lat" type="button" role="menuitem"><svg class="ic"><use href="#i-brief"/></svg><span>Para independientes</span></button>
           <button id="btn-plantilla-menu" class="solo-lat" type="button" role="menuitem"><svg class="ic"><use href="#i-list"/></svg><span>Rehacer mi presupuesto</span></button>
           <button id="btn-preguntas-menu" class="solo-lat" type="button" role="menuitem"><svg class="ic"><use href="#i-chat"/></svg><span>Pregúntale</span></button>
@@ -213,6 +214,7 @@
         <button type="button" data-clic="btn-ysi-menu"><svg class="ic"><use href="#i-bulb"/></svg><span>¿Y si…?</span></button>
         <button type="button" data-clic="btn-retos-menu"><svg class="ic"><use href="#i-trophy"/></svg><span>Retos con amigos</span></button>
         <button type="button" data-clic="btn-negocio-menu"><svg class="ic"><use href="#i-store"/></svg><span>Mi negocio</span></button>
+        <button type="button" data-clic="btn-col-menu"><svg class="ic"><use href="#i-cal"/></svg><span>Prima, renta y 4x1000</span></button>
         <button type="button" data-clic="btn-indep-menu"><svg class="ic"><use href="#i-brief"/></svg><span>Para independientes</span></button>
         <button type="button" data-clic="btn-plantilla-menu"><svg class="ic"><use href="#i-list"/></svg><span>Rehacer mi presupuesto</span></button>
       </div>
@@ -289,6 +291,14 @@
         <p class="carta-firma">Con cariño,<br><b>Finti</b></p>
         <div class="carta-acc"><button class="btn primary" type="button" id="carta-ok">Gracias</button></div>
       </article>
+      <div class="nudge" id="nudge-prima" role="status" hidden>
+        <span class="nudge-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span>
+        <div class="nudge-t"><b id="nudge-prima-t">Se viene la prima de diciembre</b><span id="nudge-prima-s">Calcula cuánto te llega y piensa desde ya qué harás con ella.</span></div>
+        <div class="nudge-a">
+          <button class="btn primary" type="button" id="nudge-prima-si">Calcular mi prima</button>
+          <button class="icon-btn" type="button" id="nudge-prima-x" aria-label="Cerrar el aviso de la prima" title="No mostrar más">×</button>
+        </div>
+      </div>
       <div class="nudge" id="nudge" role="status" hidden>
         <span class="nudge-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
         <div class="nudge-t"><b>¿Gastaste algo hoy que no hayas anotado?</b><span>Anotarlo toma 5 segundos y mantiene viva tu racha.</span></div>

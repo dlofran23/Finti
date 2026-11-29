@@ -1,0 +1,34 @@
+<div id="dlg-col" class="dlg-backdrop" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="col-t">
+    <div class="dlg-head">
+      <h2 id="col-t">Prima, renta y 4x1000</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="seg ind-tabs" id="col-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="prima" aria-selected="true">Prima y cesantías</button>
+      <button type="button" role="tab" data-tab="renta" aria-selected="false">¿Declaro renta?</button>
+      <button type="button" role="tab" data-tab="gmf" aria-selected="false">4x1000</button>
+    </div>
+    <section data-panel="prima">
+      <p class="hint">Si tienes contrato laboral, esto es lo que te deben pagar. Con salario integral no hay prima ni cesantías.</p>
+      <label class="ind-campo">Tu salario al mes<input id="col-sal" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label class="ind-campo">¿Cuándo entraste a trabajar? (si fue este año)<input id="col-ing" class="field" type="date"></label>
+      <div id="col-prima-res" aria-live="polite"></div>
+    </section>
+    <section data-panel="renta" hidden>
+      <p class="hint" id="col-renta-hint"></p>
+      <label class="ind-campo">Lo que te entró en el año (sueldo, honorarios, arriendos, todo)<input id="col-r-ing" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label class="ind-campo">Lo que tienes a 31 de diciembre (casa, carro, ahorros, inversiones)<input id="col-r-pat" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label class="ind-campo">Compras con tarjeta de crédito en el año<input id="col-r-tc" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label class="ind-campo">Todas tus compras y consumos del año<input id="col-r-com" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label class="ind-campo">Consignaciones, depósitos e inversiones del año<input id="col-r-con" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <div id="col-renta-res" aria-live="polite"></div>
+    </section>
+    <section data-panel="gmf" hidden>
+      <p class="hint">El 4x1000 es el impuesto que cobra el banco cada vez que sacas o transfieres plata: $ 4 por cada $ 1.000.</p>
+      <label class="ind-campo">Lo que sale de tus cuentas al mes<input id="col-g-mov" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label class="ind-check"><input type="checkbox" id="col-g-ex"> Ya marqué una cuenta como exenta</label>
+      <div id="col-gmf-res" aria-live="polite"></div>
+    </section>
+  </div>
+</div>

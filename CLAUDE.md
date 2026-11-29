@@ -42,7 +42,8 @@ App de finanzas personales para Colombia (antes Fintelligente). Web (PWA) en Clo
 - En Cloudflare la CSP no lleva `'unsafe-inline'` en `script-src`: `cloudflare/construir.mjs` firma cada script en
   línea con su huella. Los estilos en línea siguen permitidos.
 - Nada de "Pregúntale" o del asesor sale del dispositivo: no hay IA externa.
-- Cada enero, actualiza `SMMLV` y `SMMLV_ANO` (Para independientes, seguridad social) con el decreto del salario mínimo.
+- Cada enero, actualiza `SMMLV` y `SMMLV_ANO` (Para independientes, seguridad social) con el decreto del salario mínimo, y en
+  `fuente/logica/65-prima-renta-y-4x1000.js` `AUX_TRANSPORTE` (decreto de enero) y `COL_UVT` (resolución de la DIAN de fin de año).
 - Los premios de "Invita y gana" se entregan en `trasAprobar` (`netlify/lib/referidos.mjs`); nunca pueden hacer fallar un pago.
 
 ## Publicar
