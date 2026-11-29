@@ -1303,3 +1303,12 @@ Inicio. Nada de lo que se escribe ahí se guarda; los campos se llenan con lo qu
   `[data-pr-col]` que abre la pestaña.
 - Cada año: `AUX_TRANSPORTE` y `COL_UVT` (además de `SMMLV`). Prueba: `pruebas/navegador/prima-renta.test.js`.
 
+
+## Pantalla de entrada con el diseño Noche (29 de noviembre de 2026)
+
+`fuente/estilos/128-pantalla-de-entrada-noche.css` y dos piezas en `09-bienvenida-b.html`: el cielo azul con aurora,
+estrellas (`.bienv-estrellas`) y el sol de Finti (`.bienv-sol`) en la esquina; "contigo" con el destello dorado
+(`.bienv-oro`); lo que trae la cuenta en una tarjeta con íconos de color en relieve; "Antes de entrar" (`#bienv-paso`)
+agrupa la fecha de cumpleaños y la aceptación, con casilla grande y redonda. El título ya no muestra el recuadro de foco
+cuando la app lo enfoca sola. El script de Google se pide con `?hl=es`, para que el botón salga en español aunque el
+navegador esté en otro idioma (las pruebas interceptan `gsi/client*`). Prueba: `pruebas/navegador/entrada-noche.test.js`.

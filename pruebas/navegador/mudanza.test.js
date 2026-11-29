@@ -16,7 +16,7 @@ const volver = async (pg) => {
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const c = await b.newContext(devices['Pixel 7']);
-  await c.route('https://accounts.google.com/gsi/client', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
+  await c.route('https://accounts.google.com/gsi/client*', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
 
   // ---------- En la dirección vieja: datos propios, cuenta y buzón ----------

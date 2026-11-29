@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const FAKE_GIS = `window.google={accounts:{id:{initialize:function(o){window.__gcb=o.callback;},renderButton:function(el){var b=document.createElement('button');b.type='button';b.textContent='Continuar con Google';el.appendChild(b);},prompt:function(){},disableAutoSelect:function(){}}}};`;
 (async()=>{ const b=await chromium.launch(); const errs=[], bloqueos=[];
  for (const [nombre, dev] of [['celular',{viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36'}],['computador',{viewport:{width:1280,height:850},acceptDownloads:true}]]) {
-  const ctx=await b.newContext(dev); await ctx.route('https://accounts.google.com/gsi/client', r=>r.fulfill({contentType:'text/javascript',body:FAKE_GIS}));
+  const ctx=await b.newContext(dev); await ctx.route('https://accounts.google.com/gsi/client*', r=>r.fulfill({contentType:'text/javascript',body:FAKE_GIS}));
   await ctx.route('https://fonts.googleapis.com/**', r=>r.fulfill({contentType:'text/css',body:''}));
   const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(nombre+': '+e.message));

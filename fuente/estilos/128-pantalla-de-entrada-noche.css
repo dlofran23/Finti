@@ -1,0 +1,68 @@
+/* Pantalla de entrada con el diseño Noche (29 de noviembre de 2026).
+   - Arriba, el cielo de Finti: azul profundo, aurora, estrellas y el sol (el punto de la F) que brilla.
+   - "contigo" con el destello dorado de las cifras.
+   - Lo que trae la cuenta en una sola tarjeta de vidrio, cada ícono con su color y relieve.
+   - "Antes de entrar": la fecha y la aceptación juntas en una tarjeta, con una casilla grande y redonda.
+   - El título no muestra el recuadro de foco cuando la app lo enfoca sola. */
+#dlg-bienvenida h1:focus, #dlg-bienvenida [tabindex="-1"]:focus { outline: none; }
+
+/* ---------- El cielo de arriba ---------- */
+#dlg-bienvenida .bienv-top {
+  background: radial-gradient(70% 60% at 85% 10%, rgba(124,92,255,.45), transparent 70%), radial-gradient(80% 70% at 10% 0%, rgba(80,130,255,.6), transparent 70%),
+    linear-gradient(175deg, #2e5bff 0%, #1c3bd0 45%, #0f1f86 100%);
+  padding-bottom: 38px; isolation: isolate; }
+#dlg-bienvenida .bienv-top::before, #dlg-bienvenida .bienv-top::after { display: none; }
+.bienv-estrellas { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(1.3px 1.3px at 30px 40px, #fff, transparent), radial-gradient(1px 1px at 150px 20px, #dfe6ff, transparent), radial-gradient(1.5px 1.5px at 260px 70px, #fff, transparent),
+    radial-gradient(1px 1px at 330px 150px, #fff, transparent), radial-gradient(1.2px 1.2px at 90px 170px, #dfe6ff, transparent), radial-gradient(1px 1px at 210px 210px, #fff, transparent);
+  background-size: 360px 240px; animation: bienvTitila 4s ease-in-out infinite alternate; }
+@keyframes bienvTitila { to { opacity: .35; } }
+/* El sol de Finti: el mismo punto dorado de la F, grande y con su brillo */
+.bienv-sol { position: absolute; z-index: -1; width: 110px; height: 110px; right: -24px; top: -30px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 36% 32%, #FFF1B8 0%, #FFD24D 30%, #FFB21F 62%, #F08A00 100%);
+  box-shadow: 0 0 0 10px rgba(255,197,61,.10), 0 0 40px 8px rgba(255,190,60,.55), 0 0 90px 20px rgba(255,150,40,.28);
+  animation: bienvSol 5s ease-in-out infinite alternate; }
+@keyframes bienvSol { to { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(255,197,61,.08), 0 0 50px 10px rgba(255,190,60,.6), 0 0 110px 26px rgba(255,150,40,.3); } }
+#dlg-bienvenida .bienv-top h1 { font-size: 36px; text-shadow: 0 2px 18px rgba(10,20,80,.35); }
+.bienv-oro { background: linear-gradient(100deg, #FFE8A8 0%, #FFC53D 45%, #FFE8A8 60%, #FFC53D 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: bienvOro 5s ease-in-out infinite; }
+@keyframes bienvOro { 0%, 60% { background-position: 100% 0; } 100% { background-position: -20% 0; } }
+
+/* ---------- Lo que trae la cuenta: una tarjeta ---------- */
+.bienv-list { margin: 18px 20px 0; padding: 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 14px 30px -22px rgba(10,20,60,.35); }
+.bienv-list .cta-ic.sm { width: 42px; height: 42px; border-radius: 13px; color: #fff; flex: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.2), 0 8px 16px -8px var(--c); background: linear-gradient(150deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000)); }
+.bienv-list li:nth-child(1) { --c: #2e5bff; } .bienv-list li:nth-child(2) { --c: #12b886; } .bienv-list li:nth-child(3) { --c: #7c5cff; }
+.bienv-list .cta-ic.sm .ic { width: 22px; height: 22px; }
+
+/* ---------- Antes de entrar ---------- */
+.bienv-paso { margin: 4px 0 -4px; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#bienv-acepto { margin: 0; padding: 14px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); gap: 10px; }
+#bienv-acepto .edad-btn { border-radius: 16px; }
+#bienv-acepto .acepto-chk { margin: 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 6%, transparent); align-items: center; }
+#bienv-acepto .acepto-chk input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink, #fff) 35%, transparent);
+  display: grid; place-items: center; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+#bienv-acepto .acepto-chk input::after { content: ""; width: 7px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg) scale(0); transition: transform .2s; }
+#bienv-acepto .acepto-chk input:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 6px 14px -6px var(--accent); }
+#bienv-acepto .acepto-chk input:checked::after { transform: translateY(-1px) rotate(45deg) scale(1); }
+#bienv-acepto .acepto-chk input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+#bienv-acepto .acepto-menor { font-size: 12.5px; }
+
+/* ---------- Botones ---------- */
+#bienv-correo { min-height: 52px; border-radius: 999px; font-weight: 700; }
+#bienv-sin { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+
+/* ---------- En la noche: vidrio ---------- */
+:root[data-modo-oscuro] .bienv { background: radial-gradient(60% 40% at 20% 30%, rgba(59,99,255,.18), transparent 70%), #05060C; }
+:root[data-modo-oscuro] .bienv-list, :root[data-modo-oscuro] #bienv-acepto { background: var(--noche-vidrio), rgba(14,18,38,.62); border-color: transparent; box-shadow: var(--noche-filo), var(--noche-sombra); }
+:root[data-modo-oscuro] #bienv-acepto .edad-btn { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.10); }
+:root[data-modo-oscuro] #bienv-acepto .acepto-chk { background: rgba(255,255,255,.04); }
+:root[data-modo-oscuro] #bienv-correo { background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.035)); border-color: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+
+@media (prefers-reduced-motion: reduce) { .bienv-estrellas, .bienv-sol, .bienv-oro { animation: none; } }
+
+/* Más compacta: los botones para entrar quedan más arriba. La edad mínima ya la dice la nota de abajo. */
+.bienv-list { gap: 10px; padding: 14px; }
+#bienv-acepto .nac-min { display: none; }
+#bienv-acepto .edad-txt b { white-space: nowrap; }
+#dlg-bienvenida .bienv-top { gap: 12px; padding-top: 22px; }

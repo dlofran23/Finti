@@ -370,7 +370,7 @@
     if (gisCargando) return gisCargando;
     gisCargando = new Promise(function (res, rej) {
       var sc = document.createElement("script");
-      sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+      sc.src = "https://accounts.google.com/gsi/client?hl=es"; sc.async = true;
       sc.onload = function () {
         try {
           var redir = googlePorRedireccion();

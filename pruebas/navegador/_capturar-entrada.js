@@ -5,7 +5,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: process.env.ESQ || 'dark' });
-  await c.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
+  await c.route('https://accounts.google.com/gsi/client*', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
   const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   let n = 0; const foto = async (nombre) => { await p.screenshot({ path: `${OUT}/${String(++n).padStart(2, '0')}-${nombre}.png` }); };
   await p.goto(BASE, { waitUntil: 'commit' }); await espera(350); await foto('arranque');

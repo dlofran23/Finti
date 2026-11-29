@@ -11,7 +11,7 @@ const volver = async (pg) => {
   await new Promise((r) => setTimeout(r, 3300));
   await pg.evaluate(() => { window.__vis = 'visible'; document.dispatchEvent(new Event('visibilitychange')); });
 };
-async function ctx(b, dev) { const c = await b.newContext(dev); await c.route('https://accounts.google.com/gsi/client', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS })); return c; }
+async function ctx(b, dev) { const c = await b.newContext(dev); await c.route('https://accounts.google.com/gsi/client*', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS })); return c; }
 async function codigoDe(p, correo) { const l = await (await p.request.get(BASE + '/__correos')).json(); const m = l.filter(x => x.to === correo).pop(); return /(\d{6})/.exec(m.subject)[1]; }
 (async () => {
   const b = await chromium.launch(); const errs = [];

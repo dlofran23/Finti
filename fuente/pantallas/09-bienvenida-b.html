@@ -2,8 +2,9 @@
 <div id="dlg-bienvenida" class="bienv" role="dialog" aria-modal="true" aria-labelledby="bienv-t" hidden>
   <div class="bienv-in">
     <div class="bienv-top">
+      <i class="bienv-sol" aria-hidden="true"></i><i class="bienv-estrellas" aria-hidden="true"></i>
       <div class="bienv-brand"><svg class="logo-vivo" viewBox="0 0 32 32" aria-hidden="true"><g class="lv-cuadro"><rect width="32" height="32" rx="9" fill="#2e5bff"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><circle class="lv-moneda" cx="23" cy="21" r="2.6" fill="#ffc53d"/></svg><span>Finti</span></div>
-      <h1 id="bienv-t">Tu plata, siempre contigo</h1>
+      <h1 id="bienv-t">Tu plata, siempre <span class="bienv-oro">contigo</span></h1>
       <p>Entra con tu cuenta y tu presupuesto queda guardado, aunque cambies de celular.</p>
     </div>
     <ul class="bienv-list">
@@ -13,6 +14,7 @@
     </ul>
     <div class="bienv-acc">
       <p class="bienv-cierre" id="bienv-cierre" role="status" hidden></p>
+      <p class="bienv-paso" id="bienv-paso">Antes de entrar</p>
       <div class="acepto" id="bienv-acepto"></div>
       <div class="g-wrap" id="bienv-google"><div class="g-btn" id="bienv-google-btn"></div><button class="g-bloqueo" type="button" aria-label="Primero confirma tu edad y acepta los términos"></button></div>
       <button class="btn full" type="button" id="bienv-correo"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Continuar con mi correo</button>

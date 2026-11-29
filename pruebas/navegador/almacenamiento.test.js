@@ -16,7 +16,7 @@ const enIdb = (p) => p.evaluate(() => new Promise((res) => {
 }));
 async function nuevo(b, dev, init) {
   const c = await b.newContext(dev);
-  await c.route('https://accounts.google.com/gsi/client', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
+  await c.route('https://accounts.google.com/gsi/client*', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
   await c.addInitScript(() => { try { sessionStorage.setItem('fintelligente-sin-cuenta', '1'); } catch (e) {} });
   if (init) await c.addInitScript(init);
   return c;
@@ -63,7 +63,7 @@ async function nuevo(b, dev, init) {
 
   // ---------- 4. iPhone en Safari: aviso de que Safari puede borrar los datos ----------
   const ios = devices['iPhone 14'];
-  c = await b.newContext(ios); await c.route('https://accounts.google.com/gsi/client', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
+  c = await b.newContext(ios); await c.route('https://accounts.google.com/gsi/client*', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS }));
   p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE, { waitUntil: 'networkidle' }); await espera(500);
   ok(await p.isVisible('#bienv-ios'), 'la pantalla de entrada explica el riesgo en iPhone');

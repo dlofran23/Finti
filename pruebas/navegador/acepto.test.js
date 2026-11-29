@@ -6,7 +6,7 @@ const BASE = process.env.BASE;
 const FAKE_GIS = `window.google={accounts:{id:{initialize:function(o){window.__gcb=o.callback;},renderButton:function(el){var b=document.createElement('button');b.type='button';b.textContent='Continuar con Google';b.className='fake-g btn full';b.onclick=function(){fetch('/__google-token?email='+encodeURIComponent(window.__gmail||'gina@correo.com')+'&nombre=Gina').then(function(r){return r.json()}).then(function(j){window.__gcb({credential:j.credential})});};el.appendChild(b);}}}};`;
 let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m); if (!c) fallas++; };
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
-async function ctx(b, dev) { const c = await b.newContext(dev); await c.route('https://accounts.google.com/gsi/client', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS })); return c; }
+async function ctx(b, dev) { const c = await b.newContext(dev); await c.route('https://accounts.google.com/gsi/client*', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_GIS })); return c; }
 // Elige la fecha de cumpleaños en las ruedas (como en Instagram): abre, escribe el año en la rueda del año y toca Listo
 const ANIO = new Date().getFullYear(), ANIOS = { '18+': ANIO - 30, '14-17': ANIO - 16, '-14': ANIO - 10 };
 async function edad(p, bloque, v) {
