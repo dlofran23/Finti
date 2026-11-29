@@ -33,7 +33,7 @@
       l.push(["Abona a " + esc(deudas[0].nombre || "tu deuda"), mil(p * 0.4), "cada peso que abonas deja de cobrarte intereses"]);
       l.push(["Aparta para enero", mil(p * 0.3), "matrículas, útiles, SOAT y predial llegan juntos"]);
     } else {
-      l.push(["Ahorra o súmalo a una meta", mil(p * 0.4), "es la plata más fácil de ahorrar: no la tenías contada"]);
+      l.push(["Ahorra o súmalo a una meta", mil(p * 0.4), "es la plata más fácil de ahorrar: No la tenías contada"]);
       l.push(["Aparta para enero", mil(p * 0.3), "matrículas, útiles, SOAT y predial llegan juntos"]);
     }
     l.push(["Disfruta diciembre", p - l[0][1] - l[1][1], "regalos, paseo o lo que quieras, sin culpa"]);
@@ -44,13 +44,13 @@
     var sal = parseMonto($("col-sal").value), ing = colFecha($("col-ing").value), el = $("col-prima-res");
     if (!sal) { el.innerHTML = '<p class="pr-nota">Escribe tu salario y te digo cuánto te llega.</p>'; return; }
     var r = calcPrima(sal, ing);
-    if (r.integral) { el.innerHTML = "<p>Con un salario de " + money(sal) + " lo normal es el salario integral: la prima y las cesantías ya vienen incluidas en tu pago de cada mes.</p>"; return; }
+    if (r.integral) { el.innerHTML = "<p>Con un salario de " + money(sal) + " lo normal es el salario integral: La prima y las cesantías ya vienen incluidas en tu pago de cada mes.</p>"; return; }
     var h = '<div class="ind-cifra col-prima"><span>Tu prima ' + r.sem.nombre + "</span><b>" + money(r.prima) + "</b><small>Te la deben pagar a más tardar el " + r.sem.paga + (r.diasSem < 180 ? " (por " + r.diasSem + " días trabajados)" : "") + ".</small></div>" +
       '<table class="ind-tabla"><tr><td>Cesantías de ' + r.ano + " (van a tu fondo antes del 14 de febrero)</td><td>" + money(r.cesantias) + "</td></tr>" +
       "<tr><td>Intereses de cesantías (a tu bolsillo antes del 31 de enero)</td><td>" + money(r.intereses) + "</td></tr></table>";
     if (r.prima > 0) {
       h += '<h3 class="col-sub">¿Qué hacer con la prima?</h3><p class="hint">Una idea para repartirla:</p><ul class="col-plan">' +
-        planPrima(r.prima).map(function (x) { return "<li><b>" + money(x[1]) + "</b><span>" + x[0] + ": " + x[2] + ".</span></li>"; }).join("") + "</ul>";
+        planPrima(r.prima).map(function (x) { return "<li><b>" + money(x[1]) + "</b><span>" + x[0] + ": " + cap(x[2]) + ".</span></li>"; }).join("") + "</ul>";
     }
     h += '<p class="pr-nota">Cálculo de referencia con el salario mínimo de ' + SMMLV_ANO + " (" + money(SMMLV) + ")" + (r.aux ? " y el auxilio de transporte (" + money(r.aux) + "), que cuenta porque ganas hasta dos salarios mínimos" : "") + ". Si tu sueldo cambia mes a mes, se usa el promedio.</p>";
     el.innerHTML = h;
@@ -84,7 +84,7 @@
       '<table class="ind-tabla col-topes">' + r.lista.map(function (x) {
         return '<tr class="' + (x[2] ? "pasa" : "") + '"><td>' + x[1] + "<small>Tope: " + money(x[3]) + "</small></td><td>" + (x[2] ? "Pasa el tope" : x[4] ? "Faltan " + money(Math.max(0, x[3] - x[4])) : "") + "</td></tr>";
       }).join("") + "</table>" +
-      '<p class="pr-nota">Topes de la DIAN para el año ' + ano + ": 1.400 y 4.500 UVT, con la UVT en " + money(r.topes.uvt) + ". Declarar no siempre significa pagar: muchas personas declaran y les sale en cero. Si tienes dudas, consulta a un contador o en dian.gov.co.</p>";
+      '<p class="pr-nota">Topes de la DIAN para el año ' + ano + ": 1.400 y 4.500 UVT, con la UVT en " + money(r.topes.uvt) + ". Declarar no siempre significa pagar: Muchas personas declaran y les sale en cero. Si tienes dudas, consulta a un contador o en dian.gov.co.</p>";
     $("col-renta-res").innerHTML = h;
   }
   function calcGmf(mov, exenta, ano) {
@@ -96,7 +96,7 @@
     if (!mov) { el.innerHTML = '<p class="pr-nota">Escribe cuánto sale de tus cuentas al mes (pagos, transferencias, retiros).</p>'; return; }
     var r = calcGmf(mov, ex, new Date().getFullYear());
     var h = '<div class="ind-cifra"><span>Pagas de 4x1000</span><b>' + money(r.pagas) + " al mes</b><small>" + money(r.pagas * 12) + " al año.</small></div>";
-    if (!ex && r.ahorroAno > 0) h += "<p>Puedes marcar <b>una</b> cuenta de ahorros como exenta: no pagas 4x1000 por lo que muevas en ella hasta " + money(r.tope) + " al mes. Te ahorrarías <b>" + money(r.ahorroAno) + "</b> al año. Se pide en tu banco o en la app del banco, y es gratis.</p>";
+    if (!ex && r.ahorroAno > 0) h += "<p>Puedes marcar <b>una</b> cuenta de ahorros como exenta: No pagas 4x1000 por lo que muevas en ella hasta " + money(r.tope) + " al mes. Te ahorrarías <b>" + money(r.ahorroAno) + "</b> al año. Se pide en tu banco o en la app del banco, y es gratis.</p>";
     else if (ex && r.conExencion > 0) h += "<p>Tu cuenta exenta te cubre hasta " + money(r.tope) + " al mes; pagas solo por lo que pasa de ahí.</p>";
     else if (ex) h += "<p>¡Bien! Con tu cuenta exenta no pagas 4x1000 por lo que mueves al mes.</p>";
     h += '<p class="pr-nota">Las billeteras como Nequi y Daviplata no cobran 4x1000 en sus depósitos de bajo monto. Una sola cuenta exenta por persona en todo el sistema.</p>';
@@ -152,15 +152,15 @@
     var p = planPrima(r.prima);
     return { html: "<p>Con un salario de " + money(sal) + ", tu prima " + r.sem.nombre + " es de unos <b>" + money(r.prima) + "</b> y te la deben pagar a más tardar el " + r.sem.paga + ".</p>" +
       "<p>Tus cesantías del año van en " + money(r.cesantias) + " (a tu fondo antes del 14 de febrero) y los intereses, " + money(r.intereses) + " (a tu bolsillo antes del 31 de enero).</p>" +
-      "<p>Una idea: " + p.map(function (x) { return x[0].toLowerCase() + " " + money(x[1]); }).join(", ").replace(/, ([^,]*)$/, " y $1") + ".</p>" + colBoton("prima", "Ver el cálculo completo"),
+      "<p>Una idea: " + cap(p.map(function (x) { return x[0].toLowerCase() + " " + money(x[1]); }).join(", ").replace(/, ([^,]*)$/, " y $1")) + ".</p>" + colBoton("prima", "Ver el cálculo completo"),
       chips: ["¿Debo declarar renta?", "¿Cuánto pago de 4x1000?"] };
   };
   PR_R.renta = function () {
     PR.ctx = null;
     var ano = colAnoRenta(), t = topesRenta(ano), ing = colIngresosAno(ano);
-    return { html: "<p>Por lo de " + ano + " te toca declarar renta si pasas <b>uno</b> de estos topes: te entraron " + money(t.ingresos) + " o más en el año, tienes más de " + money(t.patrimonio) +
+    return { html: "<p>Por lo de " + ano + " te toca declarar renta si pasas <b>uno</b> de estos topes: Te entraron " + money(t.ingresos) + " o más en el año, tienes más de " + money(t.patrimonio) +
       " en bienes, o compraste, consignaste o pagaste con tarjeta de crédito más de " + money(t.compras) + ".</p>" +
-      (ing > 0 ? "<p>En lo que tengo anotado de " + ano + " te han entrado " + money(ing) + (ing >= t.ingresos ? ": ya pasaste el tope de ingresos." : ": te faltan " + money(t.ingresos - ing) + " para el tope de ingresos.") + "</p>" : "") +
+      (ing > 0 ? "<p>En lo que tengo anotado de " + ano + " te han entrado " + money(ing) + (ing >= t.ingresos ? ": Ya pasaste el tope de ingresos." : ": Te faltan " + money(t.ingresos - ing) + " para el tope de ingresos.") + "</p>" : "") +
       colBoton("renta", "Revisar mis cifras"), chips: ["¿Cuánto me dan de prima?", "¿Cuánto pago de 4x1000?"] };
   };
   PR_R.gmf = function (q) {

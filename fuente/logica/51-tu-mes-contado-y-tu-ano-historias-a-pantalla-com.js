@@ -50,7 +50,7 @@
       (anio && R.mejor ? '<p class="hi-peq">Tu mejor mes fue ' + esc(MESES[parseKey(R.mejor.k).m - 1]) + ".</p>" : "") });
     if (R.dias) escenas.push({ c: "#19c3a0", h: '<p class="hi-k">Tu constancia</p><h2 class="hi-big">' + R.dias + '</h2><p>' + (R.dias === 1 ? "día anotaste algo" : "días anotaste algo") + (anio ? " este año." : " este mes.") + "</p>" +
       (R.racha > 1 ? '<p class="hi-peq">Tu mejor racha: ' + pl2(R.racha, "día seguido", "días seguidos") + ".</p>" : '<p class="hi-peq">Anotar un poquito cada día es el secreto.</p>') });
-    var lo = R.pAho >= 0.2 ? "Ahorraste más del 20 %." : R.estrella ? "Tuviste a raya " + (catById(R.estrella.id) || { name: "una categoría" }).name + "." : R.dias >= 10 ? "Fuiste constante: " + R.dias + " días anotando." : "Diste el primer paso: mirar tu plata de frente.";
+    var lo = R.pAho >= 0.2 ? "Ahorraste más del 20 %." : R.estrella ? "Tuviste a raya " + (catById(R.estrella.id) || { name: "una categoría" }).name + "." : R.dias >= 10 ? "Fuiste constante: " + R.dias + " días anotando." : "Diste el primer paso: Mirar tu plata de frente.";
     escenas.push({ c: "#ff5c9a", h: '<p class="hi-k">Lo mejor de ' + (anio ? "tu año" : "tu mes") + '</p><h2 class="hi-big hi-frase">' + esc(lo) + '</h2><div class="hi-acc"><button class="btn hi-btn" type="button" id="hi-compartir">Compartir sin montos</button>' +
       '<button class="link-btn hi-otra" type="button" id="hi-otra">Ver otra vez</button></div><p class="hi-peq">La imagen solo lleva porcentajes y logros, nunca tus cifras.</p>' });
     HI = { escenas: escenas, i: 0, R: R, titulo: titulo, sub: sub, anio: !!anio, t: null, foco: document.activeElement };
@@ -134,7 +134,7 @@
       try { file = new File([blob], nombre, { type: "image/png" }); } catch (e) {}
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: HI ? HI.sub : "Finti" }).catch(function () {}); return; }
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("Listo: la imagen quedó descargada, sin montos.");
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("Listo: La imagen quedó descargada, sin montos.");
     }, "image/png");
   }
   $("hist-play").addEventListener("click", function () { abrirHistoria(false); });

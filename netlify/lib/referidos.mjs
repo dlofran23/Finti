@@ -91,7 +91,7 @@ export function trasAprobar({ salud, invitaciones, regalos }) {
     try { await contarEnServidor(salud, "premium_aprobado"); } catch { /* solo métrica */ }
     if (reg && reg.invita) {
       try { if (await premiarInvitacion({ store: invitaciones, regalos, codigo: reg.invita, ref })) await contarEnServidor(salud, "referido"); }
-      catch (e) { console.error("referidos: no se pudo entregar el premio", e && e.message); }
+      catch (e) { console.error("referidos: No se pudo entregar el premio", e && e.message); }
     }
   };
 }

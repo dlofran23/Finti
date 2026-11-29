@@ -54,7 +54,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   await p.click('#td-dividir'); await esp(300);
   ok(await p.isVisible('#dlg-dividir'), 'Te deben tiene Dividir una cuenta');
   await p.fill('#dv-concepto', 'la cena'); await p.fill('#dv-total', '120.000'); await p.fill('#dv-quien', 'Ana, Luis y Carlos'); await esp(100);
-  ok(/Son 4 contándote a ti: cada uno pone \$ 30\.000/.test(await T(p, '#dv-res')), 'divide en partes iguales contándote');
+  ok(/Son 4 contándote a ti: Cada uno pone \$ 30\.000/.test(await T(p, '#dv-res')), 'divide en partes iguales contándote');
   const movsAntes = (await estado(p)).movs.length;
   await p.click('#dv-form button[type="submit"]'); await esp(500);
   st = await estado(p);

@@ -74,7 +74,7 @@
         : '<span class="lm-k">' + plural(l.length, "producto") + '</span><b class="lm-v lm-v-sin">Aún sin precios</b><span class="lm-s">Cuando anotes lo que pagas en el mercado, aprendo cuánto te cuesta cada cosa.</span>') +
         '<div class="lm-barra" role="progressbar" aria-label="En el carrito" aria-valuemin="0" aria-valuemax="' + l.length + '" aria-valuenow="' + hechos + '"><i style="--w:' + (l.length ? Math.round(hechos / l.length * 100) : 0) + '%"></i></div>' +
         '<span class="lm-s">' + (hechos ? "En el carrito: " + hechos + " de " + l.length + (carrito ? " (" + money(carrito) + ")" : "") + "." : "Ve marcando lo que echas al carrito.") + "</span>";
-      if (pr && total > 0) h += '<span class="lm-pres ' + (pr.queda >= total ? "ok" : "no") + '">' + (pr.queda >= total ? "Te alcanza: en " + esc(pr.nombre) + " te quedan " + money(pr.queda) + "." : pr.queda > 0 ? "En " + esc(pr.nombre) + " te quedan " + money(pr.queda) + ": empieza por lo que más necesitas." : "Este mes ya usaste lo de " + esc(pr.nombre) + "; esta compra va por encima.") + "</span>";
+      if (pr && total > 0) h += '<span class="lm-pres ' + (pr.queda >= total ? "ok" : "no") + '">' + (pr.queda >= total ? "Te alcanza: en " + esc(pr.nombre) + " te quedan " + money(pr.queda) + "." : pr.queda > 0 ? "En " + esc(pr.nombre) + " te quedan " + money(pr.queda) + ": Empieza por lo que más necesitas." : "Este mes ya usaste lo de " + esc(pr.nombre) + "; esta compra va por encima.") + "</span>";
       var mejor = Object.keys(lugares).sort(function (a, b) { return lugares[b] - lugares[a]; })[0];
       if (mejor && lugares[mejor] >= 2) h += '<span class="lm-s">Donde más te rinde: <b>' + esc(mejor) + "</b>.</span>";
     }
@@ -143,7 +143,7 @@
     if (!l.length) return { html: "<p>Tu lista de mercado está vacía. Dime, por ejemplo, \"agrega papa, leche y pan a la lista\".</p>", chips: [] };
     var falta = l.filter(function (x) { return !x.hecho; });
     return { html: "<p>En tu lista tienes " + plural(l.length, "producto") + (r.total ? " y te va a costar unos <b>" + money(r.total) + "</b>" : "") + ".</p>" +
-      (falta.length ? "<p>Te falta: " + falta.slice(0, 10).map(function (x) { return esc(x.n.toLowerCase()); }).join(", ") + (falta.length > 10 ? "…" : "") + ".</p>" : "<p>¡Ya tienes todo en el carrito!</p>") +
+      (falta.length ? "<p>Te falta: " + cap(falta.slice(0, 10).map(function (x) { return esc(x.n.toLowerCase()); }).join(", ")) + (falta.length > 10 ? "…" : "") + ".</p>" : "<p>¡Ya tienes todo en el carrito!</p>") +
       '<p><button type="button" class="pr-chip" data-pr-lista>Abrir la lista</button></p>', chips: [] };
   };
   PR_INT.splice(1, 0,

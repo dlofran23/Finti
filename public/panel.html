@@ -118,7 +118,7 @@
 
     <section class="card" style="margin-top:20px" aria-labelledby="h-regalos">
       <h2 id="h-regalos">Códigos de regalo de Premium</h2>
-      <p class="sub">Cada código activa Premium para siempre en quien lo canjee, y sirve una sola vez. Se muestran completos solo al crearlos: después solo ves sus últimos 4 caracteres.</p>
+      <p class="sub">Cada código activa Premium para siempre en quien lo canjee, y sirve una sola vez. Se muestran completos solo al crearlos: Después solo ves sus últimos 4 caracteres.</p>
       <form id="f-regalos" class="fila-form">
         <label for="regalo-n" class="sub" style="margin:0">Cantidad</label>
         <input id="regalo-n" type="number" min="1" max="200" value="10" required>
@@ -134,7 +134,7 @@
           <button type="button" class="sec" data-copiar="codigos">Copiar solo los códigos</button>
           <button type="button" class="sec" id="regalos-csv">Descargar la lista (Excel)</button>
         </div>
-        <p class="sub">El enlace abre la app con el código puesto: la persona solo escribe su correo.</p>
+        <p class="sub">El enlace abre la app con el código puesto: La persona solo escribe su correo.</p>
       </div>
       <p class="sub" id="regalos-resumen" style="margin-top:14px"></p>
       <div id="regalos-notas" style="overflow-x:auto"></div>
@@ -204,7 +204,7 @@
       var v = suma(M, e), previo = k ? suma(M, pasos[k - 1]) : 0;
       return '<div class="paso"><span>' + NOMBRES[e] + '</span><span class="barra" aria-hidden="true"><i style="width:' + Math.min(100, v / base * 100) + '%"></i></span><span class="num" style="text-align:right">' + nf.format(v) +
         (k && previo ? ' <small style="color:var(--muted)">(' + Math.round(v / previo * 100) + " %)</small>" : "") + "</span></div>";
-    }).join("") + '<p class="sub">Entre paréntesis: qué parte del paso anterior llegó a este.</p>';
+    }).join("") + '<p class="sub">Entre paréntesis: Qué parte del paso anterior llegó a este.</p>';
 
     // Por plataforma
     var plats = Object.keys(PLATS).filter(function (p) { return M.some(function (d) { return Object.keys(d.eventos).some(function (e) { return d.eventos[e][p]; }); }); });
@@ -298,7 +298,7 @@
     var cods = ($("regalos-nuevos").dataset.codigos || "").split("\n").filter(Boolean), antes = b.textContent;
     var t = b.dataset.copiar === "enlaces" ? cods.map(function (c) { return location.origin + "/#regalo=" + c; }).join("\n") : cods.join("\n");
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = "Copiados"; setTimeout(function () { b.textContent = antes; }, 2000); },
-      function () { $("regalos-msg").textContent = "No se pudo copiar: selecciónalos y cópialos a mano."; });
+      function () { $("regalos-msg").textContent = "No se pudo copiar: Selecciónalos y cópialos a mano."; });
   });
   $("regalos-tabla").addEventListener("click", function (e) {
     var b = e.target.closest("[data-anular]"); if (!b) return;

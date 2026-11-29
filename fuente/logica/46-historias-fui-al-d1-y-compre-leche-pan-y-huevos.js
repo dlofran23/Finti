@@ -308,7 +308,7 @@
     var partes = [];
     if (prods) partes.push(pl2(prods, "producto", "productos") + (lugares.length ? " en " + lugares.map(esc).join(" y ") : ""));
     if (apartes.length) partes.push(apartes.map(function (x) { return esc(x.c.toLowerCase()); }).join(", ").replace(/, ([^,]*)$/, " y $1"));
-    chMsg("app", "<p>Te entendí todo: " + (partes.join(", y aparte ") || "tu compra") + ".</p>");
+    chMsg("app", "<p>Te entendí todo: " + cap(partes.join(", y aparte ") || "tu compra") + ".</p>");
     chHistoriaSiguiente();
   }
   function chHistoriaSiguiente() {

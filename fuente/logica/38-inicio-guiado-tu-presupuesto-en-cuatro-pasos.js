@@ -15,7 +15,7 @@
   function abrirInicio() {
     var ua = navigator.userAgent, android = /android/i.test(ua), ios = /iphone|ipad|ipod/i.test(ua);
     $("inicio-auto-si").textContent = android ? "La app de Android anota cada pago de Nequi, Bancolombia, Daviplata, Bre-B y más, segundos después de hacerlo."
-      : ios ? "En iPhone, con un atajo que manda tus pagos con Apple Pay y los mensajes del banco." : "Desde tu celular: te mostramos un código para conectarlo.";
+      : ios ? "En iPhone, con un atajo que manda tus pagos con Apple Pay y los mensajes del banco." : "Desde tu celular: Te mostramos un código para conectarlo.";
     $("inicio-msg").textContent = "";
     $("inicio-omitir").textContent = state.ejemplo ? "Saltar" : "Cerrar";
     $("inicio-t").textContent = state.ejemplo ? "¿Cuánto te llega al mes?" : "Rehagamos tu mes. ¿Cuánto te llega?";
@@ -160,8 +160,8 @@
     $("inicio-hoy").textContent = money(0); $("inicio-hoy").dataset.v = "0";
     setTimeout(function () { animateNumber($("inicio-hoy"), Math.max(0, redondeoMil(diario)), money); }, 450);
     $("inicio-hoy-n").textContent = mesDia ? "Son " + money(mesDia) + " para el día a día este mes (mercado, transporte, salidas y lo demás), repartidos en los " + plural(quedan, "día") + " que quedan." : "Este mes, lo fijo usa casi todo lo que entra.";
-    var subAho = (r.metas.filter(function (m) { return META_NOMBRE[m]; }).length > 1 ? "Para tus metas: lo apartas apenas te pagan" : "") ||
-      { viaje: "Para tu viaje: lo apartas apenas te pagan", fondo: "Tu fondo de emergencia crece cada mes", compra: "Para esa compra, sin pedir prestado", deudas: "Y con esto abonas de más a tus deudas" }[r.meta] ||
+    var subAho = (r.metas.filter(function (m) { return META_NOMBRE[m]; }).length > 1 ? "Para tus metas: Lo apartas apenas te pagan" : "") ||
+      { viaje: "Para tu viaje: Lo apartas apenas te pagan", fondo: "Tu fondo de emergencia crece cada mes", compra: "Para esa compra, sin pedir prestado", deudas: "Y con esto abonas de más a tus deudas" }[r.meta] ||
       (r.perfil === "independiente" || r.perfil === "negocio" ? "Tu colchón para los meses flojos" : "Lo apartas apenas te pagan");
     var filas = [["Necesidades", r.nec, "Vivienda, servicios, deudas, mercado, transporte y salud", "#7c5cff"], ["Gustos", r.gus, "Salidas, compras y suscripciones", "#ff5c9a"], ["Ahorro", r.aho, subAho, "#ffc53d"]];
     $("inicio-reparto").innerHTML = filas.map(function (f) {
@@ -185,7 +185,7 @@
     setTimeout(function () { celebrar(); }, reduceMotion ? 0 : 1300);
     $("inicio-nota").textContent = r.caso === "ajustado" ? "Lo fijo pesa más de la mitad de lo que entra, así que ajustamos gustos y ahorro para que el mes cuadre. El asesor te irá mostrando cómo liberar espacio."
       : r.caso === "justo" ? "Lo fijo se lleva casi todo lo que entra. Revisa las cifras; si son así, el asesor te ayuda a encontrar espacio poco a poco."
-      : "Es la regla 50/30/20: la mitad para lo necesario, un 30 % para disfrutar y un 20 % para tu ahorro. Puedes cambiar cualquier cifra cuando quieras.";
+      : "Es la regla 50/30/20: La mitad para lo necesario, un 30 % para disfrutar y un 20 % para tu ahorro. Puedes cambiar cualquier cifra cuando quieras.";
     $("inicio-empezar").textContent = conectar ? "Conectar mi banco" : "Ver mi Finti";
     pasoInicio(5);
   });

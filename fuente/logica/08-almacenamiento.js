@@ -104,7 +104,7 @@
         status("Guardado solo en este navegador", "dirty");
         $("foot-note").textContent = "Montos en pesos colombianos (COP). Con tu nivel de acceso a esta página, tus cifras se guardan solo en este navegador. Pide a quien te la compartió acceso de edición para guardarlas en tu cuenta.";
       } else if (code === "quota_exceeded") {
-        status("Tu presupuesto llegó al tamaño máximo: elimina meses antiguos", "dirty");
+        status("Tu presupuesto llegó al tamaño máximo: Elimina meses antiguos", "dirty");
       } else {
         status("No se pudo guardar; se reintentará con tu próximo cambio", "dirty");
         if (code === "unavailable") setTimeout(flush, 1500 + Math.random() * 1500);

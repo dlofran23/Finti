@@ -93,7 +93,7 @@
     PR.ctx = { intent: "alertas" };
     var l = calcularAlertas();
     if (!state.movs.length || state.ejemplo) return { html: "<p>Para avisarte de cobros raros necesito tu historial de movimientos. Conecta tu banco o importa el extracto y empiezo a vigilar.</p>", chips: ["¿Cómo conecto mi banco?", "¿Cómo importo el extracto?"] };
-    if (!l.length) return { html: "<p>No veo nada raro: ni cobros repetidos, ni suscripciones que subieron, ni gastos fuera de lo normal. ¡Todo en orden!</p>", chips: ["¿Qué suscripciones tengo?", "¿En qué gasto más?"] };
+    if (!l.length) return { html: "<p>No veo nada raro: Ni cobros repetidos, ni suscripciones que subieron, ni gastos fuera de lo normal. ¡Todo en orden!</p>", chips: ["¿Qué suscripciones tengo?", "¿En qué gasto más?"] };
     return { html: "<p>Encontré " + plural(l.length, "cosa") + " para revisar:</p><ul class=\"pr-lista\">" + l.map(function (x) { return "<li><b>" + x.t + "</b> " + x.d + "</li>"; }).join("") + "</ul>", chips: ["¿Qué suscripciones tengo?", "¿Cuánto se me va en gastos hormiga?"] };
   };
   PR_R.suscripciones = function () {

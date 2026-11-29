@@ -18,7 +18,7 @@
     $("f-nuevo-mes").value = next;
     $("mes-free-warn").hidden = hasPremium();
     if (!hasPremium()) $("mes-free-warn").textContent = ks.length >= MESES_GRATIS ?
-      "En la versión gratis se guardan tus últimos " + MESES_GRATIS + " meses: al crear este, se borra " + monthLabel(ks[0]).toLowerCase() + ". Con Premium guardas todo tu historial." :
+      "En la versión gratis se guardan tus últimos " + MESES_GRATIS + " meses: Al crear este, se borra " + monthLabel(ks[0]).toLowerCase() + ". Con Premium guardas todo tu historial." :
       "En la versión gratis guardas hasta " + MESES_GRATIS + " meses. Te " + (MESES_GRATIS - ks.length === 1 ? "queda 1 mes libre." : "quedan " + (MESES_GRATIS - ks.length) + " meses libres.") + " Con Premium guardas todo tu historial.";
     $("mes-status").textContent = "";
     $("btn-borrar-mes").hidden = ks.length < 2;

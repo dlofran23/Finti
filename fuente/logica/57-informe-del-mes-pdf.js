@@ -18,7 +18,7 @@
       "<div><span>Salud financiera</span><b>" + p.score + " de 100</b><small>" + esc(p.label) + "</small></div></section>";
     // Lo mejor del mes (lo mismo que cuenta Tu mes contado)
     var RM = resumenPeriodo([k]), mejores = [];
-    if (RM.estrella) mejores.push("Tu categoría estrella fue <b>" + esc(cap(prCatNombre(RM.estrella.id))) + "</b>: " + (RM.estrella.real < RM.estrella.plan ? "gastaste " + prPct(1 - RM.estrella.real / RM.estrella.plan) + " menos de lo planeado." : "cerraste justo en lo planeado."));
+    if (RM.estrella) mejores.push("Tu categoría estrella fue <b>" + esc(cap(prCatNombre(RM.estrella.id))) + "</b>: " + (RM.estrella.real < RM.estrella.plan ? "Gastaste " + prPct(1 - RM.estrella.real / RM.estrella.plan) + " menos de lo planeado." : "Cerraste justo en lo planeado."));
     if (RM.dentroN && RM.conPlan) mejores.push(RM.dentroN + " de " + RM.conPlan + " categorías con plan quedaron dentro de él.");
     if (RM.dias) mejores.push("Anotaste algo " + RM.dias + (RM.dias === 1 ? " día" : " días") + (RM.racha > 1 ? ", con una racha de " + RM.racha + " días seguidos." : "."));
     if (mejores.length) h += '<section class="inf-mejor"><h2>Lo mejor del mes</h2><ul>' + mejores.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></section>";
@@ -80,7 +80,7 @@
     if (document.visibilityState === "hidden" && saveTimer && mode === "cloud") { clearTimeout(saveTimer); flush(); }
   });
 
-  var FREE_NOTE = "Versión gratis. Montos en pesos colombianos (COP). Tus cifras se guardan solo en este navegador y en este dispositivo: nadie más las ve. Con Premium se guardan en tu cuenta de Claude.";
+  var FREE_NOTE = "Versión gratis. Montos en pesos colombianos (COP). Tus cifras se guardan solo en este navegador y en este dispositivo: Nadie más las ve. Con Premium se guardan en tu cuenta de Claude.";
   function loadConfig(db) {
     db.doc("config/premium").get().then(function (snap) {
       var d = snap.exists ? snap.data() : null;

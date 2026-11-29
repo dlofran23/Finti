@@ -16,13 +16,13 @@
   }
   function pintarSueldo() {
     var r = calcSueldo(), h;
-    if (r.pocos) h = "<p>Para calcular tu sueldo fijo necesito al menos 2 meses anteriores con ingresos registrados" + (r.n ? " (tengo " + r.n + ")" : "") + ". Mientras tanto, un buen punto de partida: págate lo que te entra en un mes flojo y aparta todo lo demás.</p>";
+    if (r.pocos) h = "<p>Para calcular tu sueldo fijo necesito al menos 2 meses anteriores con ingresos registrados" + (r.n ? " (tengo " + r.n + ")" : "") + ". Mientras tanto, un buen punto de partida: Págate lo que te entra en un mes flojo y aparta todo lo demás.</p>";
     else {
       var dif = r.esteMes - r.sueldo;
       h = '<div class="ind-cifra"><span>Págate cada mes</span><b>' + money(r.sueldo) + "</b><small>Es el promedio de tus meses más flojos de los últimos " + prMeses(r.n) + ".</small></div>" +
         "<ul class=\"pr-lista\"><li>Tus ingresos van de " + money(r.min) + " a " + money(r.max) + " (promedio " + money(Math.round(r.prom / 1000) * 1000) + ").</li>" +
-        "<li>Tu colchón debería llegar a <b>" + money(r.colchon) + "</b>: tres meses de tus gastos necesarios.</li>" +
-        (r.esteMes ? "<li>Este mes te han entrado " + money(r.esteMes) + ": " + (dif >= 0 ? "págate " + money(r.sueldo) + " y <b>aparta " + money(dif) + " al colchón</b>." : "págate tu sueldo completo <b>tomando " + money(-dif) + " del colchón</b>. Para eso está.") + "</li>" : "") + "</ul>";
+        "<li>Tu colchón debería llegar a <b>" + money(r.colchon) + "</b>: Tres meses de tus gastos necesarios.</li>" +
+        (r.esteMes ? "<li>Este mes te han entrado " + money(r.esteMes) + ": " + (dif >= 0 ? "Págate " + money(r.sueldo) + " y <b>aparta " + money(dif) + " al colchón</b>." : "Págate tu sueldo completo <b>tomando " + money(-dif) + " del colchón</b>. Para eso está.") + "</li>" : "") + "</ul>";
     }
     $("ind-sueldo-res").innerHTML = h;
   }

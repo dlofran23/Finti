@@ -427,7 +427,7 @@
     if (efNeg) extra += '<p class="pr-nota">El efectivo quedó en negativo, así que seguramente falta anotar plata que te entró. Si quieres, cuadramos tu billetera.</p>';
     var deben = CH.items.filter(function (x) { return x.comp || x.t === "p" || x.t === "d"; });
     if (deben.length) extra += ' <p class="pr-nota">Lo dejé en <b>Te deben</b>, en la pestaña Cuentas. Cuando te paguen, dime por ejemplo: ' + esc((deben[0].comp ? deben[0].comp.quien : deben[0].quien) || "Juan") + " me pagó.</p>";
-    if (aprendidas.length) extra += '<p class="pr-nota">Aprendí algo: la próxima vez que me digas ' + aprendidas.map(function (x) { return "<b>" + esc(x.c.toLowerCase()) + "</b>"; }).join(" o ") +
+    if (aprendidas.length) extra += '<p class="pr-nota">Aprendí algo: La próxima vez que me digas ' + aprendidas.map(function (x) { return "<b>" + esc(x.c.toLowerCase()) + "</b>"; }).join(" o ") +
       ", lo pongo en " + esc((catById(aprendidas[0].cat) || {}).name || "") + (aprendidas.length > 1 ? " y así" : "") + ".</p>";
     var notaPrecio = canNotaGuardado(guardados); if (notaPrecio) extra += '<p class="pr-nota">' + notaPrecio + "</p>";
     if (guardados.some(function (g) { return g.item.det && g.item.det.length && g.item.cat === "alimentacion"; })) {
@@ -477,8 +477,8 @@
     var dif = acc.saldo - CH.cuadre.tengo;
     if (Math.abs(dif) < 100) { CH.cuadre = null; chMsg("app", "¡Cuadra perfecto! Tienes " + money(tengo) + ", igual que lo anotado en " + esc(acc.nombre) + "."); renderCuentas(); return chInicioChips(); }
     if (dif > 0) {
-      chMsg("app", "Según lo anotado deberías tener <b>" + money(acc.saldo) + "</b> y tienes " + money(tengo) + ": faltan <b>" + money(dif) + "</b>. ¿En qué se fueron? Cuéntamelo y lo anoto, por ejemplo: <b>taxi $ 10.000 y tinto $ 2.000</b>.");
-      return chChips([{ t: "No me acuerdo: ponlo en Otros", v: "cuadre-otros" }, { t: "Solo ajustar el saldo", v: "cuadre-ajustar" }]);
+      chMsg("app", "Según lo anotado deberías tener <b>" + money(acc.saldo) + "</b> y tienes " + money(tengo) + ": Faltan <b>" + money(dif) + "</b>. ¿En qué se fueron? Cuéntamelo y lo anoto, por ejemplo: <b>taxi $ 10.000 y tinto $ 2.000</b>.");
+      return chChips([{ t: "No me acuerdo: Ponlo en Otros", v: "cuadre-otros" }, { t: "Solo ajustar el saldo", v: "cuadre-ajustar" }]);
     }
     chMsg("app", "Tienes <b>" + money(-dif) + "</b> más de lo anotado en " + esc(acc.nombre) + ". ¿Te entró plata en efectivo?");
     chChips([{ t: "Sí, fue un ingreso", v: "cuadre-ingreso", si: true }, { t: "Solo ajustar el saldo", v: "cuadre-ajustar" }]);
@@ -487,8 +487,8 @@
     var q = CH.cuadre, acc = q && cuentaById(q.acc); if (!acc) { CH.cuadre = null; return false; }
     var dif = acc.saldo - q.tengo;
     if (Math.abs(dif) < 100) { CH.cuadre = null; chMsg("app", "¡Ahora sí cuadra tu billetera!"); chChips([{ t: "Deshacer", v: "deshacer" }, { t: "Cerrar", v: "cerrar" }]); return true; }
-    if (dif > 0) { chMsg("app", "Todavía faltan <b>" + money(dif) + "</b> por explicar. ¿Algo más?"); chChips([{ t: "No me acuerdo: ponlo en Otros", v: "cuadre-otros" }, { t: "Solo ajustar el saldo", v: "cuadre-ajustar" }, { t: "Deshacer", v: "deshacer" }]); return true; }
-    chMsg("app", "Ojo: con eso quedan " + money(-dif) + " de más. ¿Ajusto el saldo a lo que tienes?"); chChips([{ t: "Sí, ajustar", v: "cuadre-ajustar", si: true }, { t: "Deshacer", v: "deshacer" }]); return true;
+    if (dif > 0) { chMsg("app", "Todavía faltan <b>" + money(dif) + "</b> por explicar. ¿Algo más?"); chChips([{ t: "No me acuerdo: Ponlo en Otros", v: "cuadre-otros" }, { t: "Solo ajustar el saldo", v: "cuadre-ajustar" }, { t: "Deshacer", v: "deshacer" }]); return true; }
+    chMsg("app", "Ojo: Con eso quedan " + money(-dif) + " de más. ¿Ajusto el saldo a lo que tienes?"); chChips([{ t: "Sí, ajustar", v: "cuadre-ajustar", si: true }, { t: "Deshacer", v: "deshacer" }]); return true;
   }
   function chCuadreAccion(v) {
     var q = CH.cuadre, acc = q && cuentaById(q.acc); if (!acc) return;
@@ -562,7 +562,7 @@
     avDev.efectivo = true; avSave();
     if (avActivo()) {
       syncAvisos().then(function () {}, function () {});
-      chMsg("app", "Listo: cada noche, a las " + (avDev.hora - 12) + " p. m., te pregunto por los gastos en efectivo. Puedes cambiar la hora en Avisos y recordatorios.");
+      chMsg("app", "Listo: Cada noche, a las " + (avDev.hora - 12) + " p. m., te pregunto por los gastos en efectivo. Puedes cambiar la hora en Avisos y recordatorios.");
       return chChips([{ t: "Cerrar", v: "cerrar" }]);
     }
     chMsg("app", "Para preguntártelo cada noche necesito que actives las notificaciones al celular. Te llevo allá.");

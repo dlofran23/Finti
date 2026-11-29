@@ -78,7 +78,7 @@
         '<div class="acct-row"><span>Datos</span><b>' + esc(s0.ejemplo ? "Datos de ejemplo" : plural(meses, "mes") + " · " + plural(s0.metas.length, "meta") + " · " + plural(s0.cuentas.length, "cuenta")) + "</b></div>" +
         (cta && cta.usuario ? '<div class="acct-row"><span>Cuenta</span><b>' + esc(cta.usuario.correo || "") + "</b></div>" : "") +
         (ls[BUZON_KEY] ? '<div class="acct-row"><span>Conectar bancos</span><b>Sigue conectado</b></div>' : "");
-      mudanzaMsg(sinDatosPropios() ? "" : "En esta dirección ya tenías datos: quedarán guardados como copia por si los necesitas.");
+      mudanzaMsg(sinDatosPropios() ? "" : "En esta dirección ya tenías datos: Quedarán guardados como copia por si los necesitas.");
       mudanzaBotones(["si", "no"]);
       $("mudanza-si").onclick = function () { aplicarMudanza(paquete, extra); };
     }).catch(function (e) {
@@ -110,6 +110,6 @@
   }
   function avisoMudanzaHecha() {
     var ok = ""; try { ok = localStorage.getItem("fintelligente-mudanza-ok"); localStorage.removeItem("fintelligente-mudanza-ok"); } catch (e) {}
-    if (ok) setTimeout(function () { toast("Listo: tus datos ya están en la dirección nueva. Guárdala en tus favoritos."); }, 800);
+    if (ok) setTimeout(function () { toast("Listo: Tus datos ya están en la dirección nueva. Guárdala en tus favoritos."); }, 800);
   }
 

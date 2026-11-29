@@ -99,7 +99,7 @@
     });
     if (t.saldo < 0) tips.push({ cls: "bad", txt: "Este mes gastas " + money(-t.saldo) + " más de lo que te ingresa." });
     if (ing > 0 && tasa < 0.2) tips.push({ cls: "warn", txt: "Ahorra " + money(Math.ceil((0.2 * ing - t.ahorro) / 1000) * 1000) + " más para llegar al 20 %." });
-    else if (ing > 0) tips.push({ cls: "good", txt: "Tu ahorro va en " + pctf(tasa) + ": ¡por encima de la meta!" });
+    else if (ing > 0) tips.push({ cls: "good", txt: "Tu ahorro va en " + pctf(tasa) + ": ¡Por encima de la meta!" });
     if (t.ingPlan > t.ingReal && t.ingReal > 0) tips.push({ cls: "warn", txt: "Te faltan " + money(t.ingPlan - t.ingReal) + " por recibir de ingresos." });
     if (!excedidas.length && conPlan) tips.unshift({ cls: "good", txt: "Todas tus categorías están dentro del plan." });
     var label = score >= 80 ? "Excelente" : score >= 65 ? "Buena" : score >= 45 ? "Mejorable" : "En riesgo";
@@ -146,7 +146,7 @@
     $("hoy-fill").style.width = Math.min(100, uso * 100).toFixed(1) + "%";
     $("hoy-barra").setAttribute("aria-label", "Hoy llevas " + money(h.hoyGasto) + " de " + money(redondeoMil(h.base)));
     $("hoy-s").textContent = h.base <= 0 ? "Lo del día a día de este mes ya se usó. Te ayudo a mover algo de otra categoría si lo necesitas."
-      : nivel === "pasado" ? "Hoy te pasaste " + money(h.hoyGasto - h.base) + ". Tranquilidad: lo reparto en los días que quedan."
+      : nivel === "pasado" ? "Hoy te pasaste " + money(h.hoyGasto - h.base) + ". Tranquilidad: Lo reparto en los días que quedan."
       : h.hoyGasto > 0 ? "Llevas " + money(h.hoyGasto) + " hoy. En el mes te quedan " + money(Math.max(0, h.resto)) + "."
       : "En el mes te quedan " + money(Math.max(0, h.resto)) + " para el día a día.";
     return h;
@@ -161,14 +161,14 @@
     var usado = t.ingReal > 0 ? t.gasReal / t.ingReal : 0, plan = t.ingPlan > 0 ? t.gasPlan / t.ingPlan : 1, frase, sub;
     if (!(t.ingReal > 0) && !(t.ingPlan > 0)) { frase = "Cuéntame cuánto te entra este mes y te digo cómo vas."; sub = "Con eso armo tu mes en un minuto."; }
     else if (t.saldo < 0) { frase = "Este mes se fue un poco por encima."; sub = "Miremos juntos dónde ajustar; siempre hay espacio para mejorar."; }
-    else if (!actual) { frase = usado <= plan ? "Así quedó ese mes: cerraste dentro del plan." : "Así quedó ese mes."; sub = "Estás viendo " + monthLabel(state.mes).toLowerCase() + "."; }
+    else if (!actual) { frase = usado <= plan ? "Así quedó ese mes: Cerraste dentro del plan." : "Así quedó ese mes."; sub = "Estás viendo " + monthLabel(state.mes).toLowerCase() + "."; }
     else if (!(t.gasReal > 0) && !state.movs.some(function (m) { return (m.f || "").slice(0, 7) === k; })) { frase = "Tu mes ya está armado."; sub = "Cuéntame tu primer gasto y desde ahí te digo cómo vas."; }
     else if (h && h.plan && h.base <= 0) { frase = "Vamos con calma estos días."; sub = "Lo del día a día ya se usó; te ayudo a cuadrar el resto del mes."; }
     else if (h && h.plan ? h.resto >= h.plan * (1 - (hoy.getDate() - 1) / dias) * 0.95 : usado <= plan * avance + 0.05) {
       frase = "¡Vas muy bien este mes!";
       sub = h && h.plan ? "Tu día a día va al ritmo justo y vamos en el día " + hoy.getDate() + " de " + dias + "." : "Llevas el " + pctf(usado) + " de lo que entró y vamos en el día " + hoy.getDate() + " de " + dias + ".";
     }
-    else { frase = "Vas un poco rápido este mes."; sub = "Te ayudo a llegar con calma al cierre: mira cuánto puedes gastar hoy."; }
+    else { frase = "Vas un poco rápido este mes."; sub = "Te ayudo a llegar con calma al cierre: Mira cuánto puedes gastar hoy."; }
     var animo = (!(t.ingReal > 0) && !(t.ingPlan > 0)) || frase === "Tu mes ya está armado." ? "nuevo" : t.saldo < 0 ? "neg" : /muy bien|dentro del plan/.test(frase) ? "bien" : /rápido/.test(frase) ? "rapido" : "calma";
     renderMascota(t, animo);
     $("saludo-h").textContent = hola + " " + frase;
@@ -328,7 +328,7 @@
     $("ct-grid").innerHTML = mostrar.map(function (x, i) {
       var col = fondoLegible(catColor(x.c.id)), tinta = tintaPara(col), r = x.plan > 0 ? x.real / x.plan : 0;
       var linea = !(x.plan > 0) ? "Gastaste " + money(x.real) : r > 1 ? "Te pasaste " + money(x.real - x.plan) : r >= 1 ? "Ya está completo"
-        : r >= 0.85 ? "Casi al límite: quedan " + money(x.plan - x.real) : "Vas bien: quedan " + money(x.plan - x.real);
+        : r >= 0.85 ? "Casi al límite: Quedan " + money(x.plan - x.real) : "Vas bien: Quedan " + money(x.plan - x.real);
       if (CON_3D) return '<button type="button" class="ct-carta ct-fila' + (r > 1 ? " pasada" : r >= 0.85 ? " justa" : "") + '" data-cat="' + esc(x.c.id) + '" style="--c:' + catColor(x.c.id) + ";--i:" + i + '" aria-label="' + esc(x.c.name) + ": " + linea + '">' +
         catIcon(x.c.id) + '<span class="ct-txt"><span class="ct-n">' + esc(x.c.name) + '</span><span class="ct-l">' + linea + "</span>" +
         '<span class="ct-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span></span></button>';
@@ -352,7 +352,7 @@
     var sobra = P && P.d >= 3 ? redondeoMil(P.cierre) : redondeoMil(entra - Math.max(gasto, actual ? t.gasPlan : gasto)), estado, frase;
     if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
     else if (sobra >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, al final del mes te sobran unos " + money(sobra) + "." : "Cerraste el mes con unos " + money(Math.max(0, entra - gasto)) + " de sobra."; }
-    else if (sobra >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen: unos " + money(sobra) + "." : "Cerraste el mes justo."; }
+    else if (sobra >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen: Unos " + money(sobra) + "." : "Cerraste el mes justo."; }
     else { estado = "Ojo"; frase = actual ? "A este ritmo te faltarían unos " + money(-sobra) + ". Te ayudo a ajustar lo que queda." : "Ese mes gastaste " + money(-sobra) + " más de lo que entró."; }
     $("an-v").textContent = estado; $("an-frase").textContent = frase; $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : "bien";
     var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
@@ -391,8 +391,8 @@
     var r = t.plan > 0 ? t.real / t.plan : 0;
     $("cd-fill").style.width = Math.min(100, r * 100).toFixed(1) + "%";
     $("cd-fill").className = r > 1 ? "pasado" : "";
-    $("cd-estado").textContent = !(t.plan > 0) ? "Ponle un plan a esta categoría y te digo cómo vas." : r > 1 ? "Te pasaste " + money(t.real - t.plan) + ". Tranquilidad: miremos de dónde mover." :
-      r >= 0.85 ? "Vas cerca del límite: te quedan " + money(t.plan - t.real) + "." : "Vas bien: te quedan " + money(t.plan - t.real) + " (" + pctf(1 - r) + ").";
+    $("cd-estado").textContent = !(t.plan > 0) ? "Ponle un plan a esta categoría y te digo cómo vas." : r > 1 ? "Te pasaste " + money(t.real - t.plan) + ". Tranquilidad: Miremos de dónde mover." :
+      r >= 0.85 ? "Vas cerca del límite: Te quedan " + money(t.plan - t.real) + "." : "Vas bien: Te quedan " + money(t.plan - t.real) + " (" + pctf(1 - r) + ").";
     // Historia de los últimos 6 meses (los que existan)
     var ks = monthKeys().filter(function (k) { return k <= state.mes; }).slice(-6), vals = ks.map(function (k) { var x = totalsOf(state.meses[k]).byCat[id]; return x ? x.real : 0; });
     var max = Math.max.apply(null, vals.concat([t.plan || 0, 1])), W = 320, n = ks.length, bw = Math.min(36, (W - 20) / Math.max(n, 1) - 14), svg = "";
@@ -403,7 +403,7 @@
         '<text x="' + (x + bw / 2).toFixed(1) + '" y="122" text-anchor="middle">' + MESES_C[p.m - 1] + "</text>";
     });
     $("cd-hist").innerHTML = svg;
-    $("cd-hist").setAttribute("aria-label", "Gasto en " + c.name + " por mes: " + ks.map(function (k, i) { var p = parseKey(k); return MESES[p.m - 1] + " " + money(vals[i]); }).join(", "));
+    $("cd-hist").setAttribute("aria-label", "Gasto en " + c.name + " por mes: " + ks.map(function (k, i) { var p = parseKey(k); return cap(MESES[p.m - 1]) + " " + money(vals[i]); }).join(", "));
     var filas = cur().gastos.filter(function (g) { return g.cat === id; });
     $("cd-filas").innerHTML = filas.map(function (g) {
       var rr = g.plan > 0 ? g.real / g.plan : 0;
@@ -436,7 +436,7 @@
       var cls = x.r > 1 ? "bad" : x.r >= 0.9 ? "warn" : "";
       return '<div class="watch-row">' + catIcon(x.id) + '<div><div class="top"><b>' + esc(x.c.name) + '</b><span class="' + (x.r > 1 ? "neg" : "") + '">' +
         (x.r > 1 ? "Pasado por " + money(x.real - x.plan) : "Quedan " + money(x.plan - x.real)) + '</span></div><div class="bar"><div class="fill ' + cls + '" style="width:' + Math.min(x.r * 100, 100).toFixed(1) + '%"></div></div></div></div>';
-    }).join("") : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Todo bajo control: ninguna categoría pasa del 75 % de lo planeado.</div>';
+    }).join("") : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Todo bajo control: Ninguna categoría pasa del 75 % de lo planeado.</div>';
   }
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) irAConTransicion(g.dataset.goto, e.clientX || null, e.clientY || null); });
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-ir-sel]"); if (!g) return; var x = document.querySelector(g.dataset.irSel); if (x) x.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
@@ -463,7 +463,7 @@
       return '<div class="nota" data-tipo="' + x.tipo + '" data-i="' + i + '"><span class="em" aria-hidden="true">' + t.e + '</span><span class="tx"><small>' + t.n + '</small>' +
         '<textarea rows="1" maxlength="300" aria-label="' + t.n + '">' + esc(x.texto) + '</textarea></span>' +
         '<button class="icon-btn" type="button" data-borrar-nota="' + i + '" aria-label="Borrar nota" title="Borrar">×</button></div>';
-    }).join("") : '<p class="notas-vacio">Anota lo que quieras recordar de este mes: lo que lograste, lo que te preocupa o una idea para ahorrar.</p>';
+    }).join("") : '<p class="notas-vacio">Anota lo que quieras recordar de este mes: Lo que lograste, lo que te preocupa o una idea para ahorrar.</p>';
     $("notas-hint").textContent = lista.length ? "También salen en tu Excel" : "";
     renderNotasVista();
     Array.prototype.forEach.call($("nota-tipos").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.tipoNota === tipoNota)); });

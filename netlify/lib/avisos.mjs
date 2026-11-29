@@ -5,13 +5,13 @@ import crypto from "node:crypto";
 export const CONSEJOS = [
   ["Págate primero", "Apenas recibas tu ingreso, pasa tu ahorro a otra cuenta o bolsillo. Lo que no ves, no lo gastas."],
   ["La regla de las 24 horas", "Antes de una compra que no tenías planeada, espera un día. Si al otro día la sigues queriendo, cómprala sin culpa."],
-  ["Gastos hormiga", "Un tinto, un domicilio, una app: pequeños, pero juntos pesan. Revisa esta semana cuánto suman los tuyos."],
+  ["Gastos hormiga", "Un tinto, un domicilio, una app: Pequeños, pero juntos pesan. Revisa esta semana cuánto suman los tuyos."],
   ["Fondo de emergencia", "La meta es reunir de 3 a 6 meses de tus gastos básicos. Empieza con algo pequeño, pero empieza."],
-  ["Tarjeta de crédito", "Paga el total del mes y no solo el mínimo: el mínimo es la forma más cara de usar la tarjeta."],
+  ["Tarjeta de crédito", "Paga el total del mes y no solo el mínimo: El mínimo es la forma más cara de usar la tarjeta."],
   ["Suscripciones", "Revisa qué servicios pagas cada mes y cancela los que no usaste en las últimas semanas."],
   ["Regla 50/30/20", "Una guía sencilla: 50 % para necesidades, 30 % para gustos y 20 % para ahorro o deudas."],
   ["Revisión semanal", "Diez minutos el domingo para mirar tus gastos de la semana valen más que una hora a fin de mes."],
-  ["Compras en el mercado", "Haz lista antes de ir y no vayas con hambre: son dos de los trucos más simples para gastar menos."],
+  ["Compras en el mercado", "Haz lista antes de ir y no vayas con hambre: Son dos de los trucos más simples para gastar menos."],
   ["Deudas", "Si tienes varias deudas, ataca primero la de tasa más alta (avalancha) o la más pequeña (bola de nieve). Lo importante es tener un orden."],
   ["Metas con nombre", "Una meta llamada Viaje a Santa Marta motiva más que una que solo dice ahorro. Ponle nombre y fecha a cada meta."],
   ["Ingresos extra", "Cuando te llegue una prima o un ingreso extra, decide antes de recibirlo qué parte va a ahorro."]
@@ -161,7 +161,7 @@ export function planificar(perfil, now) {
     out.push({
       tipo: "efectivo", claves: ["efectivo:" + L.fecha], url: "/#accion=charla", push: true,
       titulo: "¿Gastaste algo en efectivo hoy?",
-      cuerpo: perfil.ultimo === L.fecha ? "Si pagaste algo en efectivo, dímelo o escríbelo y lo anoto en un momento." : "Toca aquí y cuéntamelo: un taxi, un tinto, lo que sea. Si no gastaste nada, también vale.",
+      cuerpo: perfil.ultimo === L.fecha ? "Si pagaste algo en efectivo, dímelo o escríbelo y lo anoto en un momento." : "Toca aquí y cuéntamelo: Un taxi, un tinto, lo que sea. Si no gastaste nada, también vale.",
     });
   }
   if (!perfil.efectivo && L.hora === perfil.hora && perfil.ultimo !== L.fecha && !env["nudge:" + L.fecha]) {
@@ -170,7 +170,7 @@ export function planificar(perfil, now) {
     if (toca) out.push({
       tipo: "registro", claves: ["nudge:" + L.fecha], url: "/#inicio", push: true,
       titulo: sin <= 1 ? "¿Gastaste algo hoy?" : "Tu plata te extraña un poquito",
-      cuerpo: sin <= 1 ? "Anótalo en 5 segundos y mantén tu racha. Si no gastaste nada, márcalo como día en cero." : "Abre Finti y anota lo de estos días. Sin culpa: un minuto basta.",
+      cuerpo: sin <= 1 ? "Anótalo en 5 segundos y mantén tu racha. Si no gastaste nada, márcalo como día en cero." : "Abre Finti y anota lo de estos días. Sin culpa: Un minuto basta.",
     });
   }
   if (perfil.consejos === "semanal" && L.dow === 0 && L.hora === HORA_CONSEJO && !env["tip:" + L.semana]) {

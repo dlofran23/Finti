@@ -21,8 +21,9 @@ ARCHIVOS = (
 )
 ARCHIVOS = [a for a in ARCHIVOS if a.exists() and "/test/" not in str(a) and "node_modules" not in str(a)]
 
-# Después de dos puntos va minúscula, salvo nombres propios, nombres de pantallas o botones de la app y
-# palabras enunciadoras (Nota:, Ejemplo:).
+# Después de dos puntos va MAYÚSCULA en toda la app: decisión del dueño (29 de noviembre de 2026), que se aparta de
+# la RAE. Se salvan las marcas que empiezan en minúscula. (PROPIOS quedó de la regla anterior.)
+SE_QUEDAN = {"iPhone", "iOS", "iPad", "macOS", "eBay"}
 PROPIOS = set("""Nequi Daviplata Davivienda Bancolombia Google Gmail Outlook Android iPhone Apple Fintelligente Premium Wompi
 Netlify Chrome Safari Excel Atajos MacroDroid Play Store Nu Lulo Falabella BBVA Banco Bogotá Occidente Colpatria Itaú Mensajes
 Configuración Ajustes Por Conectar Registrar Avisos Inicio Metas Cuentas Historial Pegar Activar Abrir Permitir Copia Tu Mis
@@ -70,7 +71,7 @@ GRAMATICA = [
 TITULO_PREGUNTA = re.compile(r"^(?:\d+\.\s*)?(?:Qué|Cómo|Cuánto|Cuánta|Cuántos|Cuántas|Cuándo|Dónde|Quién|Quiénes|Cuál|Cuáles|Por qué|Para qué|Con quién)\b[^?¿]*$")
 
 LITERALES = [re.compile(r'"((?:[^"\\\n]|\\.)*)"'), re.compile(r"'((?:[^'\\\n]|\\.)*)'"), re.compile(r">([^<>{}\n]+)<")]
-DOS_PUNTOS = re.compile(r"(?:^|[a-záéíóúñ0-9%)]):\s([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)")
+DOS_PUNTOS = re.compile(r"(?:^|[A-Za-záéíóúñÁÉÍÓÚÑ0-9%)\"”>]):\s+(?:[¿¡\"“(]\s*)?([a-záéíóúñ][\wáéíóúñ]*)")
 ES_TEXTO = re.compile(r"[a-záéíóúñ]{3,}\s+[a-záéíóúñ]{2,}", re.I)
 CODIGO = re.compile(r"function|=>|\$\{|\bvar\b|\bnew\b|^\s*[#.]?[\w-]+\s*\{|[{};]|https?:|\.(?:js|css|html|mjs)\b|\\[nrt]")
 
@@ -115,8 +116,8 @@ def revisar():
                         errores.append((rel, n, nombre, t.strip()[:90]))
                 for m in DOS_PUNTOS.finditer(t):
                     palabra = m.group(1)
-                    if palabra not in PROPIOS and not re.search(r"https?:$", t[:m.start() + 1]):
-                        errores.append((rel, n, "mayúscula después de dos puntos (va minúscula)", t.strip()[:90]))
+                    if palabra not in SE_QUEDAN and not re.search(r"https?:$|\bwww\.", t[:m.start(1)]):
+                        errores.append((rel, n, "después de dos puntos va mayúscula (decisión del dueño)", t.strip()[:90]))
             # La pregunta se abre con ¿ (en la misma línea, aunque el texto esté partido en pedazos)
             for m in re.finditer(r"[a-záéíóúñ]\?(?=[\s\"'<]|$)", linea):
                 antes = linea[:m.start()]

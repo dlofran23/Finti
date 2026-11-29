@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Finti</string>
-    <string name="lector_nombre">Finti: lectura de avisos del banco</string>
+    <string name="lector_nombre">Finti: Lectura de avisos del banco</string>
     <string name="sitio">https://finti.francisco-jzx14.workers.dev/</string>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://finti.francisco-jzx14.workers.dev\"}}]</string>
     <string name="boton_efectivo">Finti</string>

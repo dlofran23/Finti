@@ -154,7 +154,7 @@
     var cada = n > 12 ? 4 : n > 6 ? 2 : 1, et = ms.map(function (x, i) { return (i + 1) % cada ? "" : '<text x="' + X(i + 1) + '" y="' + (Hh - 8) + '" text-anchor="' + (i === n - 1 ? "end" : "middle") + '" class="ase-eje">' + x.etiqueta + "</text>"; }).join("");
     var cero = lo < 0 && hi > 0 ? '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" class="ase-cero"/>' : "";
     var fin = ms[n - 1];
-    return '<svg class="ase-graf" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="Proyección de tu patrimonio: en ' + n + " meses, lo más probable es " + money(fin.p50) + '">' +
+    return '<svg class="ase-graf" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="Proyección de tu patrimonio: En ' + n + " meses, lo más probable es " + money(fin.p50) + '">' +
       cero + '<path d="' + banda + '" class="ase-banda"/><path d="' + linea + '" class="ase-linea"/>' +
       '<circle cx="' + X(n) + '" cy="' + Y(fin.p50) + '" r="4.5" class="ase-punto"/>' + marcas + et + "</svg>";
   }
@@ -168,7 +168,7 @@
     if (!body.querySelector("#ase-res")) {
       var dmax = Math.max(500000, Math.round(state.deudas.reduce(function (a, d) { return a + d.cuota; }, 0) / 50000) * 50000);
       body.innerHTML = '<div id="ase-res"></div>' +
-        '<details class="ase-cond" id="ase-cond"><summary>Prueba tus condiciones: ¿y si…?</summary>' +
+        '<details class="ase-cond" id="ase-cond"><summary>Prueba tus condiciones: ¿Y si…?</summary>' +
         '<label class="ase-ctl"><span>Recorto mis gustos <b id="ase-v-recorte"></b></span><input type="range" min="0" max="50" step="5" id="ase-recorte"></label>' +
         '<label class="ase-ctl"><span>Abono extra a deudas cada mes <b id="ase-v-abono"></b></span><input type="range" min="0" max="' + dmax + '" step="10000" id="ase-abono"></label>' +
         '<label class="ase-ctl"><span>Ingreso extra cada mes <b id="ase-v-extra"></b></span><input type="range" min="0" max="3000000" step="50000" id="ase-extra"></label>' +
@@ -235,7 +235,7 @@
     var pred = [];
     res.deudas.forEach(function (d) { pred.push(d.cuando ? "<b>" + esc(d.nombre) + ":</b> lo más probable es que quede saldada en " + nombreMes(d.cuando) + "." : "<b>" + esc(d.nombre) + ":</b> a este ritmo toma más de " + H + " meses (" + Math.round(d.prob * 100) + " % de los escenarios la saldan antes)."); });
     if (res.deudas.length) pred.push("<b>Intereses:</b> pagarías cerca de " + m$(res.intereses) + " en " + H + " meses.");
-    res.metas.forEach(function (g) { pred.push("<b>" + esc(g.nombre) + ":</b> " + (g.fecha ? Math.round(g.prob * 100) + " % de probabilidad de lograrla para " + monthLabel(g.fecha).toLowerCase() + "." : "") + (g.probable ? " Fecha más probable: " + nombreMes(g.probable) + "." : " A este ritmo tomaría más de " + H + " meses; abajo puedes probar qué la acerca.")); });
+    res.metas.forEach(function (g) { pred.push("<b>" + esc(g.nombre) + ":</b> " + (g.fecha ? Math.round(g.prob * 100) + " % de probabilidad de lograrla para " + monthLabel(g.fecha).toLowerCase() + "." : "") + (g.probable ? " Fecha más probable: " + cap(nombreMes(g.probable)) + "." : " A este ritmo tomaría más de " + H + " meses; abajo puedes probar qué la acerca.")); });
     pred.push("<b>Colchón:</b> al final tendrías unos " + m$(res.colchon) + " disponibles" + (base.nec ? ", " + (res.colchon / base.nec).toFixed(1).replace(".", ",") + " meses de gastos necesarios." : "."));
     function fb(clave) {
       var si = state.asesor.si.indexOf(clave) > -1;
@@ -248,7 +248,7 @@
     // 2. Para disfrutar sin culpa
     if (disf) h += '<div class="ase-disf"><span class="ase-k">Para disfrutar sin culpa</span>' + (disf.libre > 0
       ? "<b>" + m$(disf.diario) + " al día</b><span>o unos " + m$(disf.semana) + " esta semana, en lo que quieras. Tus gastos necesarios, tus pagos y tu ahorro del mes ya están cubiertos.</span>"
-      : "<b>Este mes, planes sencillos</b><span>El espacio para gustos de " + mesNom + " ya se usó. No pasa nada: lo que queda va para lo necesario y el próximo mes arrancas de cero.</span>") + "</div>";
+      : "<b>Este mes, planes sencillos</b><span>El espacio para gustos de " + mesNom + " ya se usó. No pasa nada: Lo que queda va para lo necesario y el próximo mes arrancas de cero.</span>") + "</div>";
     // 3. Así cierras el mes
     h += '<div class="ase-cierre' + (cierre.p50 < 0 ? " ojo" : "") + '"><span class="ase-k">Así cierras ' + mesNom + "</span><b>" + m$(cierre.p50) + "</b>" +
       "<span>" + (cierre.actual ? "Vas en el día " + cierre.dia + " de " + cierre.dias + ". " : "") + "Lo más probable es que quede entre " + m$(cierre.p10) + " y " + m$(cierre.p90) + ". " +
@@ -262,7 +262,7 @@
         (x.accion ? '<button type="button" class="btn ase-acc" data-plan="' + esc(x.accion.cat) + '">' + esc(x.accion.texto) + "</button>" : "") + fb(x.clave) + "</div></li>";
     }).join("") + "</ul>" + (pat.items.length > 3 ? '<button type="button" class="link-btn" data-ase-mas>Ver ' + (pat.items.length - 3) + " más de lo que aprendí</button>" : "");
     if (!pat.suficiente) h += '<div class="ase-apr"><span>' + (state.movs.length ? "Sigo conociéndote. Con " + plural(Math.max(1, pat.faltan), "movimiento") + " más" + (pat.dias < 14 ? " y un par de semanas" : "") + " te muestro en qué días y horas gastas más, tus pagos que se repiten y tus gastos pequeños."
-      : "Cada gasto que registres me ayuda a conocerte: en qué días y horas gastas más, qué pagos se repiten y qué disfrutas. Todo se queda en tu dispositivo.") + '</span><span class="ase-barra"><i style="width:' + Math.min(100, Math.round(pat.movimientos / 12 * 100)) + '%"></i></span></div>';
+      : "Cada gasto que registres me ayuda a conocerte: En qué días y horas gastas más, qué pagos se repiten y qué disfrutas. Todo se queda en tu dispositivo.") + '</span><span class="ase-barra"><i style="width:' + Math.min(100, Math.round(pat.movimientos / 12 * 100)) + '%"></i></span></div>';
     // 5. Ideas para ti
     h += '<h3 class="ase-h">Ideas para ti</h3>';
     if (recs.length) h += '<ol class="ase-lista">' + recs.map(function (x) {
@@ -279,14 +279,14 @@
     $("ase-como").innerHTML = "<ul>" +
       "<li>Simulamos " + SUPUESTOS.sims.toLocaleString("es-CO") + " futuros posibles con tus cifras. El escenario más probable es el del medio.</li>" +
       "<li>Este mes: tus gastos variables siguen tu ritmo diario; los fijos se toman de tu plan; los ingresos que faltan, como planeados.</li>" +
-      "<li>Para disfrutar sin culpa: lo que entra este mes menos tus gastos necesarios y pagos, tu ahorro planeado y lo que ya gastaste en gustos, repartido en los días que quedan.</li>" +
-      "<li>Lo que aprendí de ti: tus movimientos de los últimos 120 días (día de la semana, hora, días de pago, pagos que se repiten, compras pequeñas) y tus últimos meses. Las ideas que marcas como útiles aparecen primero y las que no son para ti no vuelven a salir.</li>" +
-      "<li>Base mensual: " + (base.meses > 1 ? "promedio de tus últimos " + base.meses + " meses (los recientes pesan más)" : "este mes, porque aún no hay más historial") + ", con su variación real" + (base.tend ? " y tu tendencia (" + (base.tend * 100).toFixed(1).replace(".", ",") + " % al mes)" : "") + ".</li>" +
+      "<li>Para disfrutar sin culpa: Lo que entra este mes menos tus gastos necesarios y pagos, tu ahorro planeado y lo que ya gastaste en gustos, repartido en los días que quedan.</li>" +
+      "<li>Lo que aprendí de ti: Tus movimientos de los últimos 120 días (día de la semana, hora, días de pago, pagos que se repiten, compras pequeñas) y tus últimos meses. Las ideas que marcas como útiles aparecen primero y las que no son para ti no vuelven a salir.</li>" +
+      "<li>Base mensual: " + (base.meses > 1 ? "Promedio de tus últimos " + base.meses + " meses (los recientes pesan más)" : "Este mes, porque aún no hay más historial") + ", con su variación real" + (base.tend ? " y tu tendencia (" + (base.tend * 100).toFixed(1).replace(".", ",") + " % al mes)" : "") + ".</li>" +
       "<li>Inflación de " + (SUPUESTOS.inflacion * 100).toFixed(2).replace(".", ",") + " % al año (" + SUPUESTOS.inflacionFuente + "). Los ingresos se ajustan en enero.</li>" +
-      "<li>Temporadas: diciembre más caro (+18 %), enero (+8 %), febrero (+3 %) y junio (+4 %).</li>" +
+      "<li>Temporadas: Diciembre más caro (+18 %), enero (+8 %), febrero (+3 %) y junio (+4 %).</li>" +
       "<li>Imprevistos: 1 de cada 8 meses aparece un gasto inesperado de entre el 10 % y el 50 % de tu gasto mensual.</li>" +
-      "<li>Deudas: interés mensual según su tasa E. A., tu cuota y el abono extra por el método " + (state.deudaMetodo === "bola" ? "bola de nieve" : "avalancha") + ". Al saldar una, su cuota queda libre. Si un mes falta plata, se cubre con crédito a la " + SUPUESTOS.usuraFuente + " (" + (SUPUESTOS.usura * 100).toFixed(2).replace(".", ",") + " %).</li>" +
-      "<li>Patrimonio: saldo de tus cuentas (sin tarjetas de crédito) menos tus deudas registradas.</li></ul>";
+      "<li>Deudas: Interés mensual según su tasa E. A., tu cuota y el abono extra por el método " + (state.deudaMetodo === "bola" ? "bola de nieve" : "avalancha") + ". Al saldar una, su cuota queda libre. Si un mes falta plata, se cubre con crédito a la " + SUPUESTOS.usuraFuente + " (" + (SUPUESTOS.usura * 100).toFixed(2).replace(".", ",") + " %).</li>" +
+      "<li>Patrimonio: Saldo de tus cuentas (sin tarjetas de crédito) menos tus deudas registradas.</li></ul>";
   }
   // Lo que la persona le enseña al asesor: qué le sirve, qué no y ajustes de plan en un toque.
   function anotarAsesor(lista, clave, quitar) {
@@ -300,7 +300,7 @@
     var meta = Math.ceil(Math.max(real, vals.length >= 2 ? vals[Math.floor(vals.length / 2)] : 0) / 10000) * 10000; if (meta <= plan) return;
     var antes = filas.map(function (x) { return x.plan; }), mayor = filas.slice().sort(function (a, b) { return b.real - a.real; })[0];
     mayor.plan += meta - plan; changed(); renderAll();
-    toast("Listo: " + esc((catById(cat) || { name: "Otros" }).name.toLowerCase()) + " queda en <b>" + money(meta) + "</b>. Un plan realista se cumple más fácil.", { action: "Deshacer", onAction: function () { filas.forEach(function (x, i) { x.plan = antes[i]; }); changed(); renderAll(); } });
+    toast("Listo: " + esc((catById(cat) || { name: "Otros" }).name) + " queda en <b>" + money(meta) + "</b>. Un plan realista se cumple más fácil.", { action: "Deshacer", onAction: function () { filas.forEach(function (x, i) { x.plan = antes[i]; }); changed(); renderAll(); } });
   }
   function clicAsesor(e) {
     var b = e.target.closest("[data-fb],[data-plan],[data-ase-reset],[data-ase-mas]"); if (!b) return;

@@ -9,7 +9,7 @@
       { sel: "#hoy-registrar", t: "Cuéntame un gasto", x: "Escríbelo como lo dirías, por ejemplo \"$ 18.000 en almuerzo\", y yo lo anoto en su categoría." },
       { sel: ".month-nav", t: "Cambia de mes", x: "Con las flechas ves los meses anteriores. Con \"+ Nuevo mes\" arrancas el siguiente con la misma lista de conceptos." },
       { sel: ["#btn-menu", "#tabs"], t: "El menú", x: "Aquí están las secciones (Movimientos, Metas, Cuentas, Análisis y Tu presupuesto), además de conectar bancos, importar el extracto y estas guías." },
-      { sel: REG_SEL, t: "Registrar", x: "El botón más importante: anota un gasto o un ingreso en segundos." }
+      { sel: REG_SEL, t: "Registrar", x: "El botón más importante: Anota un gasto o un ingreso en segundos." }
     ] },
     { id: "registrar", t: "Registrar un gasto", d: "Anota lo que gastas en 5 segundos.", ic: "i-plus", cierra: ["dlg-add"], pasos: [
       { vista: "inicio", sel: REG_SEL, t: "Empieza aquí", x: "Toca \"Registrar\" cada vez que gastes o te entre plata. Anotarlo al momento es lo que hace que la app te conozca." },
@@ -21,8 +21,8 @@
     { id: "presupuesto", t: "Tu presupuesto del mes", d: "Lo planeado frente a lo real.", ic: "i-list", pasos: [
       { vista: "presupuesto", sel: "#h-ing", panel: true, t: "Ingresos", x: "Lo que esperas recibir (planeado) y lo que de verdad te ha entrado (real)." },
       { sel: "#h-gas", panel: true, t: "Gastos", x: "Cada concepto con su categoría. La diferencia en verde es lo que te sobra; en rojo, lo que te pasaste. En \"Día\" va la fecha de pago, si tiene." },
-      { sel: "#add-gas", t: "Agrega conceptos", x: "Suma los gastos que faltan: el gimnasio, la cuota del carro, lo que sea tuyo." },
-      { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: se copia tu lista con lo planeado y lo real arranca en cero." }
+      { sel: "#add-gas", t: "Agrega conceptos", x: "Suma los gastos que faltan: El gimnasio, la cuota del carro, lo que sea tuyo." },
+      { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: Se copia tu lista con lo planeado y lo real arranca en cero." }
     ] },
     { id: "notas", t: "Notas del mes", d: "Logros, alertas, recordatorios e ideas.", ic: "i-edit", pasos: [
       { vista: "analisis", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
@@ -50,7 +50,7 @@
       { sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "analisis", sel: "#h-cat", panel: true, t: "Ejecución por categoría", x: "Cada categoría frente a lo planeado, en su color: el porcentaje se pone ámbar desde el 90 % y la barra, roja al pasarte." },
+      { vista: "analisis", sel: "#h-cat", panel: true, t: "Ejecución por categoría", x: "Cada categoría frente a lo planeado, en su color: El porcentaje se pone ámbar desde el 90 % y la barra, roja al pasarte." },
       { sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
       { sel: ["#sec-ia", "#h-hist"], panel: true, t: "Historial y asesor", x: "Con Premium ves tus meses anteriores y un asesor que simula tu futuro y te da ideas con tus números." }
     ] },

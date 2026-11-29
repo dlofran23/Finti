@@ -75,7 +75,7 @@
     if (d) {
       var x = subsDet[+d.dataset.subDet]; if (!x) return;
       state.porPagar.push({ id: rid("p"), nombre: x.nombre, monto: x.monto, f: "mensual", dia: x.dia, fecha: "", cat: catById(x.cat) ? x.cat : "suscripciones", cuenta: "", aviso: 2, creado: hoyStr(), pagos: {} });
-      changed(); renderPorPagar(); renderPagos(); toast("Listo: te aviso 2 días antes de que cobren <b>" + esc(x.nombre) + "</b>."); return;
+      changed(); renderPorPagar(); renderPagos(); toast("Listo: Te aviso 2 días antes de que cobren <b>" + esc(x.nombre) + "</b>."); return;
     }
     if (s) { var b2 = state.porPagar.find(function (y) { return y.id === s.dataset.sub; }); if (b2) subsEditar(b2, "monto"); }
   });
@@ -95,12 +95,12 @@
     var transcurridos = Math.max(0, Math.min(R.d, diasEntre(ini, hasta) + 1)), terminado = hoy > fin, e = { avance: 0, linea: "", logrado: false, roto: false, terminado: terminado };
     if (R.modo === "sin") {
       var malo = state.movs.filter(function (x) { return dentro(x) && R.re.test(subsNorm((x.c || "") + " " + (x.com || ""))); })[0];
-      if (malo) { e.roto = true; e.avance = Math.max(0, diasEntre(ini, parseD(malo.f))) / R.d; e.linea = "Hubo un domicilio el " + fechaLarga(parseD(malo.f)) + ". Llevabas " + plural(Math.max(0, diasEntre(ini, parseD(malo.f))), "día") + ": vuelve a empezar cuando quieras."; }
+      if (malo) { e.roto = true; e.avance = Math.max(0, diasEntre(ini, parseD(malo.f))) / R.d; e.linea = "Hubo un domicilio el " + fechaLarga(parseD(malo.f)) + ". Llevabas " + plural(Math.max(0, diasEntre(ini, parseD(malo.f))), "día") + ": Vuelve a empezar cuando quieras."; }
       else { e.avance = transcurridos / R.d; e.logrado = terminado; e.linea = terminado ? "¡Lo lograste! Una semana entera sin domicilios." : "Vas " + plural(transcurridos, "día") + " de " + R.d + " sin domicilios."; }
     } else if (R.modo === "tope") {
       var g = state.movs.filter(function (x) { return dentro(x) && (R.cats.indexOf(x.cat) > -1 || R.re.test(subsNorm(x.c))); }).reduce(function (s, x) { return s + x.m; }, 0);
       e.avance = Math.min(1, g / R.tope); e.roto = g > R.tope; e.logrado = terminado && !e.roto;
-      e.linea = e.roto ? "Te pasaste " + money(g - R.tope) + " del tope. Lo bueno: ya sabes cuánto se va en antojos." : e.logrado ? "¡Lo lograste! Gastaste " + money(g) + " en antojos esta semana." : "Llevas " + money(g) + " de " + money(R.tope) + ". Te quedan " + money(R.tope - g) + " para " + plural(R.d - transcurridos + 1, "día") + ".";
+      e.linea = e.roto ? "Te pasaste " + money(g - R.tope) + " del tope. Lo bueno: Ya sabes cuánto se va en antojos." : e.logrado ? "¡Lo lograste! Gastaste " + money(g) + " en antojos esta semana." : "Llevas " + money(g) + " de " + money(R.tope) + ". Te quedan " + money(R.tope - g) + " para " + plural(R.d - transcurridos + 1, "día") + ".";
     } else if (R.modo === "check") {
       var n = (r.checks || []).length; e.avance = n / R.d; e.logrado = n >= R.d;
       e.linea = e.logrado ? "¡Lo lograste! Guardaste " + money(n * R.meta) + "." : "Llevas " + money(n * R.meta) + " guardados en " + plural(n, "día") + ".";
@@ -109,7 +109,7 @@
       var con = {}; state.movs.forEach(function (x) { if (dentro(x)) con[x.f] = 1; });
       var sin = 0, f = new Date(ini); while (f < hoy && f <= fin) { if (!con[hoyStr(f)]) sin++; f.setDate(f.getDate() + 1); }
       e.avance = Math.min(1, sin / R.meta); e.logrado = sin >= R.meta; e.roto = terminado && !e.logrado;
-      e.linea = e.logrado ? "¡Lo lograste! " + plural(sin, "día") + " sin gastar." : "Llevas " + sin + " de " + R.meta + " días sin gastar" + (terminado ? ". Casi: inténtalo otra vez." : ".");
+      e.linea = e.logrado ? "¡Lo lograste! " + plural(sin, "día") + " sin gastar." : "Llevas " + sin + " de " + R.meta + " días sin gastar" + (terminado ? ". Casi: Inténtalo otra vez." : ".");
     }
     return e;
   }
@@ -149,7 +149,7 @@
     var l = dvNombres(), t = dvTotal(), out = $("dv-res");
     if (!(t > 0) || !l.length) { out.innerHTML = '<p class="hint">Escribe cuánto fue y con quién la compartiste.</p>'; return null; }
     var n = l.length + 1, cada = Math.round(t / n / 50) * 50, mio = t - cada * l.length;
-    out.innerHTML = '<p>Son <b>' + n + "</b> contándote a ti: cada uno pone <b>" + money(cada) + "</b>" + (mio !== cada ? " (tú, " + money(mio) + ")" : "") + ".</p><p>Te deben: " + l.map(function (q) { return "<b>" + esc(q) + "</b> " + money(cada); }).join(", ") + ".</p>";
+    out.innerHTML = '<p>Son <b>' + n + "</b> contándote a ti: Cada uno pone <b>" + money(cada) + "</b>" + (mio !== cada ? " (tú, " + money(mio) + ")" : "") + ".</p><p>Te deben: " + l.map(function (q) { return "<b>" + esc(q) + "</b> " + money(cada); }).join(", ") + ".</p>";
     return { l: l, t: t, cada: cada, mio: mio };
   }
   function abrirDividir() {
@@ -172,7 +172,7 @@
     v.l.forEach(function (q) { state.meDeben.push({ id: rid("q"), quien: q, m: v.cada, c: concepto, f: hoyStr() }); });
     marcarRegistro(); closeDlg("dlg-dividir");
     changed(); renderIngresos(); renderGastos(); recompute(); renderCuentas(); renderMeDeben();
-    toast("Listo: anoté tu parte (" + money(v.mio) + ") y " + (v.l.length === 1 ? esc(v.l[0]) + " te debe " : "cada uno te debe ") + money(v.cada) + ".");
+    toast("Listo: Anoté tu parte (" + money(v.mio) + ") y " + (v.l.length === 1 ? esc(v.l[0]) + " te debe " : "cada uno te debe ") + money(v.cada) + ".");
   });
 
   // ---------- Calendario de pagos: también los días en que te pagan ----------

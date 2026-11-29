@@ -126,7 +126,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   await pagarCon(p); ok(/anoté los 2/.test(await ultimo()), 'elegir la cuenta anota los dos');
   await p.click('[data-ch="otro"]');
   await say('cuadrar billetera'); await say('tengo 10 mil');
-  ok(/faltan/.test(await ultimo()) && await p.isVisible('[data-ch="cuadre-ajustar"]'), 'cuadre: dice cuánto falta y ofrece ajustar');
+  ok(/[Ff]altan/.test(await ultimo()) && await p.isVisible('[data-ch="cuadre-ajustar"]'), 'cuadre: dice cuánto falta y ofrece ajustar');
   await p.click('[data-ch="cuadre-ajustar"]'); await p.waitForTimeout(200);
   ok(/queda en \$\s?10\.000/.test(await ultimo()), 'ajusta el efectivo a lo que hay en la billetera');
   await p.click('[data-ch="cerrar"]'); await p.waitForTimeout(150);

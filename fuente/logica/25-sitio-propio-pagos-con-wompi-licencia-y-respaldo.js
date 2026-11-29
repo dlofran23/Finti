@@ -36,7 +36,7 @@
         setTimeout(function () { revisarPago(ref, extra, intentos - 1); }, 4000);
         return;
       }
-      if (j.estado === "PENDIENTE") { webStatus("Wompi aún no confirma el pago. Si pagaste por PSE o Nequi puede tardar unos minutos: vuelve a abrir esta ventana más tarde."); return; }
+      if (j.estado === "PENDIENTE") { webStatus("Wompi aún no confirma el pago. Si pagaste por PSE o Nequi puede tardar unos minutos: Vuelve a abrir esta ventana más tarde."); return; }
       if (j.estado === "DECLINED" || j.estado === "VOIDED" || j.estado === "ERROR") {
         try { localStorage.removeItem(PAGO_KEY); } catch (e) {}
         webStatus("El pago no se aprobó. Puedes intentarlo de nuevo.", "err"); return;

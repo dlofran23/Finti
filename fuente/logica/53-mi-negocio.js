@@ -102,7 +102,7 @@
     }
     var r = negResumen(state.mes);
     $("h-trabajo").textContent = "Mi negocio en " + MESES[parseKey(state.mes).m - 1];
-    $("trabajo-txt").textContent = r.n ? "Vendiste " + money(r.ventas) + " y gastaste " + money(r.gastos) + ": " + (r.ganancia >= 0 ? "ganancia de " + money(r.ganancia) + "." : "vas " + money(-r.ganancia) + " abajo.") : "Anota las ventas y los gastos del negocio aparte de los tuyos y mira cuánto te queda.";
+    $("trabajo-txt").textContent = r.n ? "Vendiste " + money(r.ventas) + " y gastaste " + money(r.gastos) + ": " + (r.ganancia >= 0 ? "Ganancia de " + money(r.ganancia) + "." : "Vas " + money(-r.ganancia) + " abajo.") : "Anota las ventas y los gastos del negocio aparte de los tuyos y mira cuánto te queda.";
     $("trabajo-btn").textContent = r.n ? "Ver y anotar" : "Empezar"; $("trabajo-btn").dataset.abrir = "negocio";
   }
   // Pregúntale: el negocio y la seguridad social
@@ -111,7 +111,7 @@
     PR.ctx = { intent: "negocio" };
     if (!state.negocio.movs.length) return { html: "<p>Todavía no has anotado ventas ni gastos de tu negocio. En el menú, <b>Mi negocio</b>, los anotas aparte de tus gastos personales y te digo cuánto ganas.</p>", chips: ["¿Cómo anoto las ventas de mi negocio?"] };
     if (!r.n) return { html: "<p>En " + nom + " no hay movimientos de tu negocio.</p>", chips: [] };
-    var h = "<p>En " + nom + " tu negocio vendió <b>" + money(r.ventas) + "</b> y gastó " + money(r.gastos) + ": " + (r.ganancia >= 0 ? "<b>ganancia de " + money(r.ganancia) + "</b>." : "va <b>" + money(-r.ganancia) + " abajo</b>.") + "</p>";
+    var h = "<p>En " + nom + " tu negocio vendió <b>" + money(r.ventas) + "</b> y gastó " + money(r.gastos) + ": " + (r.ganancia >= 0 ? "<b>Ganancia de " + money(r.ganancia) + "</b>." : "Va <b>" + money(-r.ganancia) + " abajo</b>.") + "</p>";
     var sug = negSugerido(per); if (sug) h += "<p>Un sueldo fijo sano para ti sería de " + money(sug) + " al mes.</p>";
     return { html: h, chips: ["¿Cuánto me queda este mes?"] };
   };
@@ -120,16 +120,16 @@
     PR.ctx = { intent: "seguridad" };
     if (!ing) return { html: "<p>Dime cuánto te entra al mes, por ejemplo: \"¿cuánto pago de seguridad social si gano $ 3.000.000?\"</p>", chips: [] };
     var c = calcSeguridad(ing, true);
-    return { html: "<p>Si te entran " + money(ing) + " al mes como independiente, aparta unos <b>" + money(c.total) + "</b>: salud " + money(c.salud) + ", pensión " + money(c.pension) + (c.fsp ? ", solidaridad " + money(c.fsp) : "") + " y ARL " + money(c.arl) + ".</p><p class=\"pr-nota\">Es un cálculo de referencia sobre el 40 % de tus ingresos. El valor exacto lo da tu planilla PILA.</p>", chips: [] };
+    return { html: "<p>Si te entran " + money(ing) + " al mes como independiente, aparta unos <b>" + money(c.total) + "</b>: Salud " + money(c.salud) + ", pensión " + money(c.pension) + (c.fsp ? ", solidaridad " + money(c.fsp) : "") + " y ARL " + money(c.arl) + ".</p><p class=\"pr-nota\">Es un cálculo de referencia sobre el 40 % de tus ingresos. El valor exacto lo da tu planilla PILA.</p>", chips: [] };
   };
   PR_INT.splice(1, 0, ["seguridad", /seguridad social|\bpila\b|cuanto (pago|debo pagar|me toca pagar) de (salud|pension)|cotizar (salud|pension)|aportes? (a|de) (salud|pension)/],
     ["negocio", /\bvend(i|o|imos|ido)\b|ventas|mi negocio|el negocio|ganancia|cuanto gane en el negocio/]);
   PR_COMO.unshift(
-    [/cuenta de cobro|cobrarle a un cliente/, "trabajo", "En el menú, <b>Para independientes</b>, pestaña Cuenta de cobro: llenas tus datos y los del cliente y la guardas en PDF."],
-    [/seguridad social|\bpila\b|sueldo fijo|ingresos? variables?/, "trabajo", "En el menú, <b>Para independientes</b>: ahí calculas tu sueldo fijo y cuánto apartar para seguridad social."],
-    [/negocio|ventas|vender/, "trabajo", "En el menú, <b>Mi negocio</b>: anotas ventas y gastos del negocio aparte de los tuyos, ves la ganancia y te pagas un sueldo."],
-    [/invit|referi|recomendar la app|compartir la app|premium gratis/, "", "En el menú, <b>Invita y gana Premium</b>: compartes tu enlace y, por cada persona que compre Premium con él, te damos un código de Premium."],
-    [/(rehacer|cambiar|armar de nuevo|plantilla).{0,25}presupuesto|plantilla/, "", "En el menú, <b>Rehacer mi presupuesto</b>: eliges para quién es (estudiante, familia, independiente…) y lo armo de nuevo sin perder lo que ya gastaste."]
+    [/cuenta de cobro|cobrarle a un cliente/, "trabajo", "En el menú, <b>Para independientes</b>, pestaña Cuenta de cobro: Llenas tus datos y los del cliente y la guardas en PDF."],
+    [/seguridad social|\bpila\b|sueldo fijo|ingresos? variables?/, "trabajo", "En el menú, <b>Para independientes</b>: Ahí calculas tu sueldo fijo y cuánto apartar para seguridad social."],
+    [/negocio|ventas|vender/, "trabajo", "En el menú, <b>Mi negocio</b>: Anotas ventas y gastos del negocio aparte de los tuyos, ves la ganancia y te pagas un sueldo."],
+    [/invit|referi|recomendar la app|compartir la app|premium gratis/, "", "En el menú, <b>Invita y gana Premium</b>: Compartes tu enlace y, por cada persona que compre Premium con él, te damos un código de Premium."],
+    [/(rehacer|cambiar|armar de nuevo|plantilla).{0,25}presupuesto|plantilla/, "", "En el menú, <b>Rehacer mi presupuesto</b>: Eliges para quién es (estudiante, familia, independiente…) y lo armo de nuevo sin perder lo que ya gastaste."]
   );
   PR_EJ.push("¿Cuánto vendí este mes?", "¿Cuánto pago de seguridad social?");
   $("trabajo-btn").addEventListener("click", function () { if (this.dataset.abrir === "indep") abrirIndep(); else abrirNegocio(); });

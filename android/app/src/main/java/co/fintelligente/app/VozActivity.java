@@ -36,11 +36,11 @@ public class VozActivity extends Activity {
     /** Lo que se le puede decir: gastos, ingresos, deudas con amigos y preguntas (estas van a Pregúntale). */
     private static final String[] EJEMPLOS = {
         "Por ejemplo: $ 18.000 en almuerzo",
-        "Por ejemplo: le presté $ 50.000 a Juan",
+        "Por ejemplo: Le presté $ 50.000 a Juan",
         "Por ejemplo, Caro ya me pagó",
-        "Por ejemplo: ¿cuánto puedo gastar hoy?",
-        "Por ejemplo: me pagaron la quincena",
-        "Por ejemplo: ¿quién me debe plata?"
+        "Por ejemplo: ¿Cuánto puedo gastar hoy?",
+        "Por ejemplo: Me pagaron la quincena",
+        "Por ejemplo: ¿Quién me debe plata?"
     };
 
     private SpeechRecognizer rec;

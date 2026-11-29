@@ -38,7 +38,7 @@
       var libre = tj && c.cupo > 0 ? c.cupo - c.saldo : 0, uso = tj && c.cupo > 0 ? Math.min(1, c.saldo / c.cupo) : 0;
       var detalle = m.clase === "tarjeta" ? '<svg class="bt-chip" viewBox="0 0 42 32" aria-hidden="true"><rect x=".5" y=".5" width="41" height="31" rx="7" fill="#e3bc5a" stroke="rgba(80,55,0,.35)"/><rect x=".5" y=".5" width="41" height="14" rx="7" fill="#f7de97" opacity=".7"/><path d="M14 1v30M28 1v30M1 11h13M1 21h13M28 11h13M28 21h13M14 16h14" fill="none" stroke="rgba(90,60,0,.45)" stroke-width="1.2"/></svg><svg class="bt-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5a5 5 0 0 1 0 7M11 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17"/></svg>'
         : '<span class="bt-ic"><svg class="ic" aria-hidden="true"><use href="#' + (m.clase === "efectivo" ? "i-wallet" : "c-celular") + '"/></svg></span><span>' + (m.clase === "efectivo" ? "Billetes y monedas" : "En tu celular") + "</span>";
-      return '<button type="button" class="bt-carta" data-bt="' + esc(c.id) + '" aria-pressed="' + (pos === 0) + '" aria-label="' + esc(c.nombre) + ", " + tipo + ": " + (tj ? "debes " : "") + money(c.saldo) + '"' +
+      return '<button type="button" class="bt-carta" data-bt="' + esc(c.id) + '" aria-pressed="' + (pos === 0) + '" aria-label="' + esc(c.nombre) + ", " + tipo + ": " + (tj ? "Debes " : "") + money(c.saldo) + '"' +
         ' style="--fondo:' + m.g + ";--tinta:" + m.t + ";--aro:" + m.a + ";--sombra:" + m.s + ";--pos:" + pos + ";--y:" + (paso * (l.length - 1 - pos)) + 'px;z-index:' + (20 - pos) + '">' +
         '<span class="bt-arriba"><b>' + esc(c.nombre) + "</b><em>" + esc(tipo) + "</em></span>" +
         '<span class="bt-medio">' + detalle + "</span>" +
@@ -158,7 +158,7 @@
   function renderPagos() {
     var body = $("pagos-body");
     if (!state.porPagar.length) {
-      body.innerHTML = '<div class="locked"><p>Agrega tu arriendo, servicios y cuotas: te avisamos antes de cada vencimiento y, al pagar, se suman solos a tus gastos.</p>' +
+      body.innerHTML = '<div class="locked"><p>Agrega tu arriendo, servicios y cuotas: Te avisamos antes de cada vencimiento y, al pagar, se suman solos a tus gastos.</p>' +
         '<button class="btn primary" type="button" data-nuevo-pago>+ Agregar cuenta por pagar</button></div>';
       return;
     }
@@ -170,7 +170,7 @@
   }
   function billRowHtml(x) {
     var b = x.b, e = x.e, d = e.pagado ? (e.prox || e.due) : e.due;
-    var sub = money(b.monto) + " · " + (e.pagado ? "Próximo: " + fechaCorta(d) : freqTxt(b));
+    var sub = money(b.monto) + " · " + (e.pagado ? "Próximo: " + cap(fechaCorta(d)) : freqTxt(b));
     return '<div class="bill' + (!e.pagado && e.dias < 0 ? " vencido" : "") + '" data-id="' + esc(b.id) + '" style="' + colorPago(b) + '"><div class="bill-row">' + calBox(d) +
       '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + esc(sub) + '</span></span><span class="act">' + chipPago(e, b) +
       (e.pagado ? "" : '<button class="btn primary" type="button" data-pagar="' + esc(b.id) + '">Pagar</button>') + "</span></div></div>";
@@ -302,7 +302,7 @@
       cur().gastos.filter(function (r) { return r.dia > 0 && !state.porPagar.some(function (b) { return normal(b.nombre) === normal(r.concepto); }); }).forEach(function (r) {
         state.porPagar.push({ id: rid("p"), nombre: r.concepto.slice(0, 60), monto: r.plan, f: "mensual", dia: r.dia, fecha: "", cat: r.cat, cuenta: "", aviso: 2, creado: hoyStr(), pagos: {} });
       });
-      changed(); renderV5(); toast("Listo: tus pagos con día quedaron como cuentas por pagar.");
+      changed(); renderV5(); toast("Listo: Tus pagos con día quedaron como cuentas por pagar.");
     }
   });
   function onPagoInput(e) {
@@ -394,7 +394,7 @@
         '<div class="two"><label>Tipo<select class="field" data-f="tipo">' + TIPOS_CUENTA.map(function (o) { return '<option value="' + o.id + '"' + (c.tipo === o.id ? " selected" : "") + ">" + o.name + "</option>"; }).join("") + "</select></label>" +
         "<label>" + (tj ? "Deuda usada" : "Saldo") + '<input class="field" data-f="saldo" type="number" inputmode="numeric" step="1000" value="' + c.saldo + '"></label></div>' +
         (tj ? '<label>Cupo total<input class="field" data-f="cupo" type="number" inputmode="numeric" min="0" step="100000" value="' + c.cupo + '"></label>' +
-          (c.cupo > 0 ? '<div class="bar" role="img" aria-label="Usas el ' + pctf(Math.min(uso, 1)) + ' del cupo"><div class="fill" style="width:' + (Math.min(uso, 1) * 100).toFixed(1) + '%"></div></div><span class="hint">Usas el ' + pctf(uso) + " del cupo" + (uso > 0.3 ? ": intenta bajar del 30 %." : ".") + "</span>" : "") : "") +
+          (c.cupo > 0 ? '<div class="bar" role="img" aria-label="Usas el ' + pctf(Math.min(uso, 1)) + ' del cupo"><div class="fill" style="width:' + (Math.min(uso, 1) * 100).toFixed(1) + '%"></div></div><span class="hint">Usas el ' + pctf(uso) + " del cupo" + (uso > 0.3 ? ": Intenta bajar del 30 %." : ".") + "</span>" : "") : "") +
         "</div>";
     }).join("") + "</div>";
     if (!state.cuentas.length) html += '<p class="empty">Agrega dónde tienes tu plata para ver tu dinero disponible en un solo lugar.</p>';
@@ -688,7 +688,7 @@
   function renderReto() {
     var r = state.reto, body = $("reto-body");
     if (!r.inicio) {
-      body.innerHTML = '<p class="hint">Cada semana guardas un poco más que la anterior: en la semana 1 guardas una vez la base, en la 2, dos veces, y así hasta la 52. Al final reúnes <b>' + money(retoBase * 1378) + "</b>.</p>" +
+      body.innerHTML = '<p class="hint">Cada semana guardas un poco más que la anterior: En la semana 1 guardas una vez la base, en la 2, dos veces, y así hasta la 52. Al final reúnes <b>' + money(retoBase * 1378) + "</b>.</p>" +
         '<div class="seg" id="reto-base" role="group" aria-label="Base semanal">' + [2000, 5000, 10000].map(function (b) { return '<button type="button" data-base="' + b + '" aria-pressed="' + (b === retoBase) + '">' + money(b) + "</button>"; }).join("") + "</div>" +
         '<button class="btn primary" type="button" id="reto-go">Empezar el reto</button>';
       return;
@@ -697,7 +697,7 @@
     var total = r.hechas.reduce(function (s, n) { return s + n * r.base; }, 0), meta = r.base * 1378;
     var sem = clamp(Math.floor(diasEntre(parseD(r.inicio), d0()) / 7) + 1, 1, 52), cells = "";
     for (var n = 1; n <= 52; n++) cells += '<button type="button" data-sem="' + n + '" class="' + (hechas[n] ? "done" : "") + (n === sem ? " now" : "") + '" aria-pressed="' + !!hechas[n] + '" title="Semana ' + n + ": " + money(n * r.base) + '">' + n + "</button>";
-    body.innerHTML = '<div class="reto-top"><span>Llevas <b>' + money(total) + "</b> de " + money(meta) + '</span><span>Semana ' + sem + ": te toca guardar <b>" + money(sem * r.base) + "</b></span></div>" +
+    body.innerHTML = '<div class="reto-top"><span>Llevas <b>' + money(total) + "</b> de " + money(meta) + '</span><span>Semana ' + sem + ": Te toca guardar <b>" + money(sem * r.base) + "</b></span></div>" +
       '<div class="bar" role="img" aria-label="' + pctf(total / meta) + ' del reto"><div class="fill" style="width:' + (total / meta * 100).toFixed(1) + '%"></div></div>' +
       '<div class="reto-grid" id="reto-grid">' + cells + "</div>" +
       '<p class="hint">Toca cada semana cuando guardes su monto. ' + plural(r.hechas.length, "semana") + ' completada' + (r.hechas.length === 1 ? "" : "s") + '. <button class="link-btn" type="button" id="reto-reset">Reiniciar el reto</button></p>';
@@ -808,7 +808,7 @@
     $("av-push").className = "btn" + (avDev.push ? "" : " primary");
     $("av-push-txt").textContent = esIOS() && !instalada() && !avDev.push ?
       "En iPhone funcionan cuando instalas la app. En Safari toca Compartir y luego Agregar a inicio. Ábrela desde ese ícono y actívalas aquí." :
-      "Te llegan como las de cualquier app: pagos por vencer, un recordatorio suave si no has registrado nada y un consejo a la semana.";
+      "Te llegan como las de cualquier app: Pagos por vencer, un recordatorio suave si no has registrado nada y un consejo a la semana.";
     $("av-email").value = avDev.email || "";
     var prem = hasPremium();
     $("av-email").disabled = !prem;

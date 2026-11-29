@@ -95,7 +95,7 @@ async function crearXlsx(destino) {
   // Subir el mismo archivo otra vez no duplica nada
   await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-extracto-menu"]'); await p.waitForTimeout(250);
   await p.setInputFiles('#f-extracto', csv); await p.waitForTimeout(500);
-  ok(/No hay movimientos nuevos/.test(await T(p, '#extracto-res')) && /los 5 del archivo ya estaban registrados/.test(await T(p, '#extracto-res')) && !(await p.$('#extracto-ok')), 'el mismo archivo otra vez: nada nuevo');
+  ok(/No hay movimientos nuevos/.test(await T(p, '#extracto-res')) && /Los 5 del archivo ya estaban registrados/.test(await T(p, '#extracto-res')) && !(await p.$('#extracto-ok')), 'el mismo archivo otra vez: nada nuevo');
 
   // Excel con débito y crédito
   await p.setInputFiles('#f-extracto', xlsx); await p.waitForTimeout(800);

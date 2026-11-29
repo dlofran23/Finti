@@ -17,7 +17,7 @@ export default async (req, context) => {
       await actualizar(store, id, (p) => { if (!p) return undefined; p.email = ""; return p; });
       ok = true;
     }
-    const msg = ok ? "Listo: ya no te enviaremos correos. Si quieres, puedes volver a activarlos desde la app." : "El enlace no es válido.";
+    const msg = ok ? "Listo: Ya no te enviaremos correos. Si quieres, puedes volver a activarlos desde la app." : "El enlace no es válido.";
     return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finti</title><body style="font-family:Arial,sans-serif;max-width:480px;margin:60px auto;padding:0 20px;color:#141b2d"><h1 style="font-size:22px">Finti</h1><p>${msg}</p><p><a href="/">Abrir la app</a></p></body>`,
       { status: ok ? 200 : 400, headers: { "Content-Type": "text/html; charset=utf-8" } });
   }

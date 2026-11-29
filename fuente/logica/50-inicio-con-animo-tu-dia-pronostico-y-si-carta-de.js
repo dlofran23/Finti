@@ -6,7 +6,7 @@
     $("ms-moneda").setAttribute("transform", "translate(" + (32 + k * 2).toFixed(1) + " " + (31 - k * 2).toFixed(1) + ") scale(" + r.toFixed(2) + ")");
     $("saludo").dataset.animo = animo;
     $("saludo").classList.toggle("ahorro-meta", p >= 0.2);
-    $("saludo-mascota").setAttribute("aria-label", t.ingReal > 0 ? "Tu moneda crece con tu ahorro: va en " + pctf(p) + " de lo que entró." : "Tu moneda crece cuando ahorras.");
+    $("saludo-mascota").setAttribute("aria-label", t.ingReal > 0 ? "Tu moneda crece con tu ahorro: Va en " + pctf(p) + " de lo que entró." : "Tu moneda crece cuando ahorras.");
   }
   function esTemporada(d) { d = d || new Date(); return (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6); }
   function aplicarTemporada() { root.classList.toggle("navidad", state.prefs.temporada !== false && esTemporada()); }
@@ -133,10 +133,10 @@
       html += '<div class="ysi-tiles dos"><div><b class="cifra">' + money(redondeoMil(antes)) + '</b><span>Por día, hoy</span></div><div class="' + (despues < antes * 0.7 ? "ojo" : "") + '"><b class="cifra">' + money(redondeoMil(despues)) + "</b><span>Por día, si lo compras</span></div></div>";
     }
     var saldo = t.saldo - v;
-    html += saldo >= 0 ? "<p>Te alcanza: el mes cerraría con <b>" + money(saldo) + "</b> disponibles.</p>" : "<p>Este mes no alcanza: faltarían <b>" + money(-saldo) + "</b>.</p>";
+    html += saldo >= 0 ? "<p>Te alcanza: El mes cerraría con <b>" + money(saldo) + "</b> disponibles.</p>" : "<p>Este mes no alcanza: Faltarían <b>" + money(-saldo) + "</b>.</p>";
     if (saldo < 0 || (h && h.plan && h.resto - v < 0)) {
       var meses = Math.max(2, Math.ceil(v / Math.max(50000, t.saldo > 0 ? t.saldo : 50000)));
-      html += "<p>Una idea: apartar <b>" + money(Math.ceil(v / meses / 1000) * 1000) + "</b> al mes y comprarlo en " + pl2(meses, "mes", "meses") + ", sin apretarte.</p>";
+      html += "<p>Una idea: Apartar <b>" + money(Math.ceil(v / meses / 1000) * 1000) + "</b> al mes y comprarlo en " + pl2(meses, "mes", "meses") + ", sin apretarte.</p>";
     }
     out.innerHTML = html;
   }
@@ -164,10 +164,10 @@
     var p = [];
     if (S.n) {
       var dif = A.tot - S.tot;
-      p.push("Esta semana gastaste <b>" + money(S.tot) + "</b>" + (A.n ? (dif > 0 ? ", <b>" + money(dif) + " menos</b> que la semana anterior. ¡Qué buen ritmo!" : dif < 0 ? ", " + money(-dif) + " más que la anterior. Pasa; la próxima la equilibramos." : ", igual que la anterior: constancia pura.") : "."));
+      p.push("Esta semana gastaste <b>" + money(S.tot) + "</b>" + (A.n ? (dif > 0 ? ", <b>" + money(dif) + " menos</b> que la semana anterior. ¡Qué buen ritmo!" : dif < 0 ? ", " + money(-dif) + " más que la anterior. Pasa; la próxima la equilibramos." : ", igual que la anterior: Constancia pura.") : "."));
       if (S.top) p.push("Lo que más se llevó fue " + esc((catById(S.top) || { name: "Otros" }).name) + ", con " + money(S.topV) + ".");
     } else p.push("Esta semana no anotaste gastos. Si de verdad no gastaste, ¡felicitaciones!");
-    p.push(S.dias >= 6 ? "Anotaste " + S.dias + " de 7 días: tu constancia es admirable." : S.dias >= 3 ? "Anotaste " + S.dias + " de 7 días. Un minuto al día y llegas a los 7." : "Esta semana que viene, ¿probamos anotar algo cada día? Un minuto basta.");
+    p.push(S.dias >= 6 ? "Anotaste " + S.dias + " de 7 días: Tu constancia es admirable." : S.dias >= 3 ? "Anotaste " + S.dias + " de 7 días. Un minuto al día y llegas a los 7." : "Esta semana que viene, ¿probamos anotar algo cada día? Un minuto basta.");
     var t = totalsOf(cur()), h = hoyPuedes(t);
     if (h && h.plan && h.resto > 0) p.push("Para lo que queda del mes tienes " + money(redondeoMil(h.resto / Math.max(1, h.quedan))) + " por día para el día a día.");
     var f1 = new Date(ini), f2 = new Date(ini); f2.setDate(f2.getDate() + 6);

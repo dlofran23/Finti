@@ -199,13 +199,13 @@
     var desde = an.nuevos.length ? an.nuevos[0].fecha : "", hasta = an.nuevos.length ? an.nuevos[an.nuevos.length - 1].fecha : "";
     var f = function (d, conAno) { var p = d.split("-"); return +p[2] + " de " + MESES[+p[1] - 1] + (conAno ? " de " + p[0] : ""); };
     var rango = desde.slice(0, 4) === hasta.slice(0, 4) ? "Del " + f(desde) + " al " + f(hasta, 1) : "Del " + f(desde, 1) + " al " + f(hasta, 1);
-    box.innerHTML = !an.nuevos.length ? '<p class="msg">No hay movimientos nuevos para importar' + (an.repetidos ? ": los " + an.repetidos + " del archivo ya estaban registrados." : ".") + "</p>" :
+    box.innerHTML = !an.nuevos.length ? '<p class="msg">No hay movimientos nuevos para importar' + (an.repetidos ? ": Los " + an.repetidos + " del archivo ya estaban registrados." : ".") + "</p>" :
       '<div class="extracto-res-top"><b>' + plural(an.nuevos.length, "movimiento") + " nuevo" + (an.nuevos.length === 1 ? "" : "s") + "</b><span>" + rango + "</span></div>" +
       '<div class="extracto-cifras"><span><small>Gastos</small><b>' + money(an.gastos) + "</b><small>" + plural(an.nG, "movimiento") + '</small></span><span><small>Ingresos</small><b>' + money(an.ingresos) + "</b><small>" + plural(an.nI, "movimiento") + "</small></span></div>" +
       (top.length ? '<ul class="extracto-cats">' + top.map(function (k) { var c = catById(k); return "<li><span>" + esc(c ? c.name : "Otros") + "</span><b>" + money(an.porCat[k]) + "</b></li>"; }).join("") + "</ul>" : "") +
-      '<ul class="extracto-notas">' + (an.repetidos ? "<li>" + plural(an.repetidos, "movimiento") + " ya estaba" + (an.repetidos === 1 ? "" : "n") + " registrado" + (an.repetidos === 1 ? "" : "s") + ": no se repite" + (an.repetidos === 1 ? "" : "n") + ".</li>" : "") +
-      (an.traslados ? "<li>" + plural(an.traslados, "traslado") + " entre tus cuentas o pagos de tarjeta: no cuentan como gasto.</li>" : "") +
-      (an.retiros ? "<li>" + plural(an.retiros, "retiro") + " de cajero: ese efectivo cuenta como gasto cuando lo uses.</li>" : "") +
+      '<ul class="extracto-notas">' + (an.repetidos ? "<li>" + plural(an.repetidos, "movimiento") + " ya estaba" + (an.repetidos === 1 ? "" : "n") + " registrado" + (an.repetidos === 1 ? "" : "s") + ": No se repite" + (an.repetidos === 1 ? "" : "n") + ".</li>" : "") +
+      (an.traslados ? "<li>" + plural(an.traslados, "traslado") + " entre tus cuentas o pagos de tarjeta: No cuentan como gasto.</li>" : "") +
+      (an.retiros ? "<li>" + plural(an.retiros, "retiro") + " de cajero: Ese efectivo cuenta como gasto cuando lo uses.</li>" : "") +
       (an.sinSigno ? "<li>El archivo no dice qué es gasto y qué es ingreso; lo deducimos por la descripción. Puedes corregirlo después en la tabla del mes.</li>" : "") +
       (fuera.length ? "<li>En la versión gratis se guardan tus últimos " + MESES_GRATIS + " meses en las tablas. Los movimientos de " + fuera.map(function (k) { return monthLabel(k).toLowerCase(); }).join(", ") + " también le sirven al asesor para conocerte.</li>" : "") + "</ul>" +
       '<button class="btn primary full" type="button" id="extracto-ok">Importar ' + plural(an.nuevos.length, "movimiento") + "</button>";

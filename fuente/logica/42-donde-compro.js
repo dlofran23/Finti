@@ -41,7 +41,7 @@
       }
       var gf = genteFilas(k, ciudad);
       if (gf) h += '<span class="dc-k">Precios en las cadenas</span><ul class="dc-gente">' + gf.filas.slice(0, 6).map(function (f, i) {
-        return '<li style="--i:' + i + '"><b>' + esc(f.c) + "</b><span>" + canPrecio(f.v) + genteUnidad(gf.u) + "</span><small>" + genteOrigen(f, ciudad) + (f.ej ? ": " + esc(f.ej) : "") + "</small></li>"; }).join("") + "</ul>" +
+        return '<li style="--i:' + i + '"><b>' + esc(f.c) + "</b><span>" + canPrecio(f.v) + genteUnidad(gf.u) + "</span><small>" + genteOrigen(f, ciudad) + (f.ej ? ": " + esc(cap(f.ej)) : "") + "</small></li>"; }).join("") + "</ul>" +
         (gf.filas.some(function (f) { return f.en === "gente"; }) ? '<p class="dc-vacio">Lo de la gente es de los últimos ' + ((GENTE.d && GENTE.d.dias) || 14) + " días en " + esc(ciudad) + ". Los precios en línea pueden cambiar en cada tienda.</p>" : '<p class="dc-vacio">Los precios en línea pueden cambiar en cada tienda.</p>');
       // Búsqueda en vivo en las tiendas en línea (se llena cuando llega la respuesta)
       h += '<div class="dc-vivo" data-q="' + esc(q) + '"><div class="vivo-cargando" aria-label="Buscando en las tiendas en línea"><i></i><i></i></div></div>';
@@ -90,7 +90,7 @@
     var el = $("dc-aportar"), v = state.prefs.aportar; if (!el) return;
     el.hidden = !WEB || !GENTE.d; if (el.hidden) return;
     var sinCiudad = genteCiudades().indexOf(state.prefs.ciudad || "") < 0;
-    if (!v) el.innerHTML = '<p class="dc-ap-t">¿Ayudas a otros a comprar más barato?</p><p>Si dices que sí, Finti comparte el precio de lo que compras en cadenas, por ejemplo: papa criolla en D1 de Bogotá a $ 3.900 el kilo. Va sin tu nombre, sin tu cuenta y sin cuánto gastas en total, y un precio solo se muestra cuando lo reportan al menos 3 personas. Puedes cambiarlo cuando quieras.</p>' +
+    if (!v) el.innerHTML = '<p class="dc-ap-t">¿Ayudas a otros a comprar más barato?</p><p>Si dices que sí, Finti comparte el precio de lo que compras en cadenas, por ejemplo: Papa criolla en D1 de Bogotá a $ 3.900 el kilo. Va sin tu nombre, sin tu cuenta y sin cuánto gastas en total, y un precio solo se muestra cuando lo reportan al menos 3 personas. Puedes cambiarlo cuando quieras.</p>' +
       '<div class="dc-ap-b"><button type="button" class="btn primary" data-aportar="si">Sí, compartir</button><button type="button" class="btn" data-aportar="no">Ahora no</button></div>';
     else el.innerHTML = "<p>" + (v === "si" ? "Compartes tus precios de forma anónima." + (sinCiudad ? " Elige tu ciudad para que cuenten." : "") + ' <button type="button" class="dc-ap-l" data-aportar="no">Dejar de compartir</button>'
       : 'No compartes tus precios. <button type="button" class="dc-ap-l" data-aportar="si">Compartir los míos</button>') + "</p>";

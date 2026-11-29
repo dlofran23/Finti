@@ -105,7 +105,7 @@
     state.pendientes = state.pendientes.filter(function (p) { return p.id !== id; });
     delete bandejaSel[id];
     changed(); renderIngresos(); renderGastos(); recompute(); renderCuentas(); renderBandeja();
-    toast(dif ? "Era lo mismo. Lo dejé en " + money(it.monto) + ", como dice " + (it.banco || "el banco") + "." : "Era lo mismo que me contaste: no lo anoto dos veces.", { action: "Deshacer", ms: 6500, onAction: function () {
+    toast(dif ? "Era lo mismo. Lo dejé en " + money(it.monto) + ", como dice " + (it.banco || "el banco") + "." : "Era lo mismo que me contaste: No lo anoto dos veces.", { action: "Deshacer", ms: 6500, onAction: function () {
       state = sanitize(JSON.parse(antes)); changed(); renderAll(); renderBandeja();
     } });
   }
@@ -165,7 +165,7 @@
       if (a) a.saldo += signoCuenta(a, "ingreso") * it.monto;
       var nc = LECTOR.normal(it.comercio);
       if (nc && nc !== "entre tus cuentas" && state.propios.indexOf(nc) < 0) { state.propios.push(nc); state.propios = state.propios.slice(-100); }
-      return "Traslado de " + money(it.monto) + (de && a ? " de " + esc(de.nombre) + " a " + esc(a.nombre) : "") + ": no cuenta como gasto.";
+      return "Traslado de " + money(it.monto) + (de && a ? " de " + esc(de.nombre) + " a " + esc(a.nombre) : "") + ": No cuenta como gasto.";
     }
     if (s.pago && it.tipo !== "ingreso") {
       var b = state.porPagar.find(function (x) { return x.id === s.pago; });
@@ -186,13 +186,13 @@
       if (acc) acc.saldo += signoCuenta(acc, "gasto") * it.monto;
       var efe = state.cuentas.find(function (c) { return c.tipo === "efectivo"; });
       if (efe) efe.saldo += it.monto;
-      return "Retiro de " + money(it.monto) + (efe ? ": pasó a tu efectivo." : ".");
+      return "Retiro de " + money(it.monto) + (efe ? ": Pasó a tu efectivo." : ".");
     }
     if (it.tipo === "pagoTarjeta") {
       if (acc) acc.saldo += signoCuenta(acc, "gasto") * it.monto;
       var tj = state.cuentas.find(function (c) { return c.tipo === "tarjeta" && c.id !== s.cuenta; });
       if (tj) tj.saldo = Math.max(0, tj.saldo - it.monto);
-      if (!s.sumar) return "Pago de tarjeta por " + money(it.monto) + (tj ? ": bajó la deuda de " + esc(tj.nombre) + "." : ".");
+      if (!s.sumar) return "Pago de tarjeta por " + money(it.monto) + (tj ? ": Bajó la deuda de " + esc(tj.nombre) + "." : ".");
     }
     var ingreso = it.tipo === "ingreso", lista = ingreso ? m.ingresos : m.gastos, row;
     if (s.fila && s.fila !== "__nuevo") row = lista.find(function (r) { return r.id === s.fila; });
@@ -254,8 +254,8 @@
     var signo = ingreso ? "+" : movInterno ? "" : "−", f = parseD(it.fecha);
     var sub = [f ? fechaLarga(f) : "", it.hora, it.medio ? it.medio + (it.u4 ? " *" + it.u4 : "") : "", ORIGEN_TXT[it.origen] || ""].filter(Boolean).join(" · ");
     var b = s.pago ? state.porPagar.find(function (x) { return x.id === s.pago; }) : null;
-    var tipoTxt = s.propio ? "Traslado entre tus cuentas: pasa plata de una cuenta a otra; no es gasto ni ingreso." : it.tipo === "retiro" ? "Retiro de efectivo: pasa de tu cuenta a tu efectivo, no es un gasto." :
-      it.tipo === "pagoTarjeta" ? "Pago de tarjeta: baja tu deuda. Tus compras con la tarjeta ya cuentan como gasto." : "";
+    var tipoTxt = s.propio ? "Traslado entre tus cuentas: pasa plata de una cuenta a otra; no es gasto ni ingreso." : it.tipo === "retiro" ? "Retiro de efectivo: Pasa de tu cuenta a tu efectivo, no es un gasto." :
+      it.tipo === "pagoTarjeta" ? "Pago de tarjeta: Baja tu deuda. Tus compras con la tarjeta ya cuentan como gasto." : "";
     var out = '<div class="mov' + (it.dup ? " dup" : "") + '" data-id="' + esc(it.id) + '"><div class="mov-top">' +
       (ingreso ? '<span class="cat-ic" style="--c:#0ca678"><svg class="ic"><use href="#c-ingreso"/></svg></span>' : catIcon(s.cat || "otros")) +
       '<span class="nm"><b>' + esc(it.comercio || (ingreso ? "Ingreso" : "Movimiento")) + (it.banco ? ' <small class="bk">' + esc(it.banco) + "</small>" : "") + "</b><span>" + esc(sub) + "</span></span>" +
@@ -272,7 +272,7 @@
     }
     if (tipoTxt) out += '<p class="mov-note">' + tipoTxt + "</p>";
     var pareja = it.par && state.pendientes.find(function (p) { return p.id === it.par; });
-    if (pareja) out += '<p class="mov-note">También llegó el aviso de entrada' + (pareja.banco ? " de " + esc(pareja.banco) : "") + ": los unimos para no contarlo dos veces.</p>";
+    if (pareja) out += '<p class="mov-note">También llegó el aviso de entrada' + (pareja.banco ? " de " + esc(pareja.banco) : "") + ": Los unimos para no contarlo dos veces.</p>";
     if (it.tipo === "gasto" || it.tipo === "ingreso" || it.tipo === "propio") out += '<label class="switch-row"><span><b>Es entre mis cuentas</b><span>' + (s.propio ? "Si no lo es, apágalo y se registra como " + ((it.tipoOriginal || it.tipo) === "ingreso" ? "ingreso" : "gasto") + "." : "Por ejemplo, de tu banco a tu Nequi. No cuenta como gasto.") + '</span></span><span class="switch"><input type="checkbox" data-f="propio"' + (s.propio ? " checked" : "") + "><i></i></span></label>";
     if (b) out += '<label class="switch-row"><span><b>Es el pago de ' + esc(b.nombre) + '</b><span>Lo marcamos como pagado en tus cuentas por pagar.</span></span><span class="switch"><input type="checkbox" data-f="pago" checked><i></i></span></label>';
     if (it.tipo === "pagoTarjeta" && !b) out += '<label class="switch-row"><span><b>Contarlo como gasto</b><span>Solo si no registras una a una las compras de la tarjeta.</span></span><span class="switch"><input type="checkbox" data-f="sumar"' + (s.sumar ? " checked" : "") + "><i></i></span></label>";
@@ -493,7 +493,7 @@
     var a = e.target.closest && e.target.closest('a[href="' + APK_URL + '"]');
     if (!a || apkHay === true) return;
     e.preventDefault();
-    var no = function () { apkHay = false; toast("La app de Android de Finti sale muy pronto. Mientras tanto, instálala desde Chrome: menú y luego Instalar app."); };
+    var no = function () { apkHay = false; toast("La app de Android de Finti sale muy pronto. Mientras tanto, instálala desde Chrome: Menú y luego Instalar app."); };
     if (apkHay === false) return no();
     fetch(APK_URL, { method: "HEAD", cache: "no-store" }).then(function (r) {
       if (!r.ok) return no();
@@ -654,18 +654,18 @@
   var fuenteTab = esIOS() ? "iphone" : esAndroid() ? "android" : "correo", masFormasAbierto = false;
   var INTENT_BOTON = "intent://boton-efectivo#Intent;scheme=fintelligente;package=co.fintelligente.app;end";
   function tarjetaBotonEfectivo() {
-    return '<div class="app-card"><h4>Finti con un toque</h4><p>Agrega el botón Finti a la barra de notificaciones. Tócalo y dile lo que pasó: un gasto, lo que te pagaron, que le prestaste plata a alguien o que ya te pagó. Si le preguntas algo, como cuánto puedes gastar hoy, te responde Pregúntale.</p>' +
+    return '<div class="app-card"><h4>Finti con un toque</h4><p>Agrega el botón Finti a la barra de notificaciones. Tócalo y dile lo que pasó: Un gasto, lo que te pagaron, que le prestaste plata a alguien o que ya te pagó. Si le preguntas algo, como cuánto puedes gastar hoy, te responde Pregúntale.</p>' +
       '<a class="btn" href="' + INTENT_BOTON + '">Agregar el botón Finti</a>' +
       '<p class="privacy">Tu voz se entiende en el teléfono y no se guarda. También puedes mantener presionado el ícono de Finti y elegir Gasto en efectivo, Le presté o Me pagaron.</p></div>';
   }
   function tarjetaApp() {
     if (APP_ANDROID.activa) {
       return APP_ANDROID.lectura ?
-        '<div class="app-card"><h4>Lectura automática</h4><p class="ok-line">Activa en este celular</p><p>Cada vez que te llegue un aviso de compra, pago o transferencia de tu banco o billetera, aparece aquí en <b>Por confirmar</b>. Todo se lee dentro de tu celular: no pedimos claves y el texto de tus mensajes no pasa por ningún servidor.</p>' +
+        '<div class="app-card"><h4>Lectura automática</h4><p class="ok-line">Activa en este celular</p><p>Cada vez que te llegue un aviso de compra, pago o transferencia de tu banco o billetera, aparece aquí en <b>Por confirmar</b>. Todo se lee dentro de tu celular: No pedimos claves y el texto de tus mensajes no pasa por ningún servidor.</p>' +
           '<a class="link-btn" href="' + INTENT_AJUSTES + '">Revisar permisos</a></div>' + tarjetaBotonEfectivo() :
         '<div class="app-card"><h4>Lectura automática</h4><p>Actívala y cada pago o transferencia de Nequi, Bancolombia, Daviplata y demás bancos llega solo, segundos después de hacerlo.</p>' +
           '<a class="btn primary" href="' + INTENT_AJUSTES + '">Activar lectura automática</a>' +
-          '<p class="privacy">Se abre un ajuste de Android: busca Finti y actívalo. Si aparece en gris, sigue los pasos que muestra la app.</p></div>' + tarjetaConfianza(true) + tarjetaBotonEfectivo();
+          '<p class="privacy">Se abre un ajuste de Android: Busca Finti y actívalo. Si aparece en gris, sigue los pasos que muestra la app.</p></div>' + tarjetaConfianza(true) + tarjetaBotonEfectivo();
     }
     if (!esAndroid()) return "";
     return '<div class="app-card"><h4>Registra tus pagos sin hacer nada</h4><p>Con la app de Finti para Android, cada pago o transferencia que hagas con Nequi, Bancolombia, Daviplata u otro banco aparece solo, segundos después. Sin claves del banco y sin configurar correos.</p>' +
@@ -685,7 +685,7 @@
     var html = '<div class="app-card ios-card"><h4>Conecta tu iPhone</h4>' +
       '<p>Con el atajo de Finti, tus compras con Apple Pay y los mensajes de texto del banco se registran solos. Lo demás lo envías con dos toques en la parte de atrás del iPhone, y el efectivo lo sumas o restas desde el Centro de control.</p>' +
       '<ol class="ios-pasos"><li><b>Tu código de conexión</b>' +
-      (cod ? copiable(cod, "código") + '<span class="hint">Es privado: con él, el atajo envía avisos a tu cuenta. No lo compartas.</span>'
+      (cod ? copiable(cod, "código") + '<span class="hint">Es privado: Con él, el atajo envía avisos a tu cuenta. No lo compartas.</span>'
            : '<span class="hint">Lo usa el atajo para enviar los avisos a tu cuenta, cifrados.</span><button class="btn primary" type="button" id="btn-crear-buzon">Crear mi código</button>') + "</li>" +
       '<li><b>Instala el atajo</b>' + (atajo ? '<span class="hint">Cuando te lo pregunte, pega tu código.</span><a class="btn' + (cod ? " primary" : "") + '" href="' + esc(atajo) + '" target="_blank" rel="noopener">Instalar atajo</a>'
            : '<span class="hint">El atajo estará disponible muy pronto. Mientras tanto, usa Pegar aviso.</span>') + "</li>" +
@@ -693,9 +693,9 @@
       pasosIos("applepay", "Compras con Apple Pay", "Automático", [
         "Abre la app <b>Atajos</b>, ve a <b>Automatización</b> y toca <b>+</b>.",
         "Elige <b>Transacción</b>, selecciona tus tarjetas y marca <b>Ejecutar inmediatamente</b>. Toca <b>Siguiente</b> y luego <b>Nuevo atajo en blanco</b>.",
-        "Agrega la acción <b>Texto</b> y arma esta frase: escribe <b>Compraste</b>, toca <b>Entrada del atajo</b> y elige el monto; escribe <b>en</b>, toca otra vez <b>Entrada del atajo</b> y elige el comercio; termina con <b>con Apple Pay</b>.",
+        "Agrega la acción <b>Texto</b> y arma esta frase: Escribe <b>Compraste</b>, toca <b>Entrada del atajo</b> y elige el monto; escribe <b>en</b>, toca otra vez <b>Entrada del atajo</b> y elige el comercio; termina con <b>con Apple Pay</b>.",
         "Agrega la acción <b>Ejecutar atajo</b>, elige <b>Finti</b> y, en Entrada, elige <b>Texto</b>.",
-        "Listo: cada vez que pagues con el iPhone en un datáfono, el movimiento llega a Por confirmar."]) +
+        "Listo: Cada vez que pagues con el iPhone en un datáfono, el movimiento llega a Por confirmar."]) +
       pasosIos("sms", "Mensajes de texto del banco", "Automático", [
         "En <b>Atajos</b>, ve a <b>Automatización</b>, toca <b>+</b> y elige <b>Mensaje</b>.",
         "En <b>El mensaje contiene</b> escribe el nombre de tu banco, por ejemplo <b>Bancolombia</b>. Marca <b>Ejecutar inmediatamente</b> y toca <b>Siguiente</b>.",
@@ -710,11 +710,11 @@
         "Abre el <b>Centro de control</b> (desliza desde la esquina de arriba a la derecha), toca <b>+</b> y luego <b>Agregar un control</b>.",
         "Busca <b>Atajos</b>, elige <b>Ejecutar atajo</b> y selecciona <b>Finti</b>.",
         "Cuando pagues o recibas efectivo, toca ese control y elige <b>Gasto en efectivo</b> o <b>Ingreso en efectivo</b>. Se registra de una vez en tu cuenta de efectivo.",
-        "Con Siri también funciona: di <b>Oye Siri, Finti</b> y responde cuánto y en qué."]) +
+        "Con Siri también funciona: Di <b>Oye Siri, Finti</b> y responde cuánto y en qué."]) +
       pasosIos("amigos", "Plata que prestas a amigos", "Un toque", [
-        "Con el mismo control o con <b>Oye Siri, Finti</b>, elige <b>Le presté a alguien</b>: dile a quién y cuánto.",
+        "Con el mismo control o con <b>Oye Siri, Finti</b>, elige <b>Le presté a alguien</b>: Dile a quién y cuánto.",
         "Cuando te paguen, elige <b>Me pagaron</b> y di quién.",
-        "No llega a Por confirmar: queda en <b>Te deben</b>, en Cuentas, listo para anotar."]) +
+        "No llega a Por confirmar: Queda en <b>Te deben</b>, en Cuentas, listo para anotar."]) +
       '<div class="pc-iphone"><p><b>¿Prefieres hacerlo a mano?</b> Copia el aviso y pégalo.</p><button class="btn" type="button" id="btn-pegar-aviso">Pegar aviso</button></div>';
     return html;
   }
@@ -748,7 +748,7 @@
   }
   function contenidoBuzon() {
     if (!buzon) {
-      return '<div class="channel"><h4>Tu buzón privado</h4><p>Para quienes quieren automatizarlo con Atajos de iPhone o MacroDroid. Lo que llegue se guarda cifrado con una llave que vive únicamente en este dispositivo: ni nosotros podemos leerlo.</p>' +
+      return '<div class="channel"><h4>Tu buzón privado</h4><p>Para quienes quieren automatizarlo con Atajos de iPhone o MacroDroid. Lo que llegue se guarda cifrado con una llave que vive únicamente en este dispositivo: Ni nosotros podemos leerlo.</p>' +
         '<div class="row"><button class="btn primary" type="button" id="btn-crear-buzon">Crear mi buzón</button></div></div>';
     }
     var correo = buzon.buzon + "@" + (buzonCfg.dominio || "entrada.tudominio.com"), url = (buzonCfg.sitio || location.origin) + "/api/entrada";

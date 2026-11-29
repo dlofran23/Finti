@@ -49,14 +49,14 @@
     var on = !!state.prefs.redondeo, k = state.mes, a = state.alcancia[k] || { j: 0, p: 0 }, libre = Math.max(0, a.j - a.p);
     $("f-redondeo").checked = on; $("alc-acc").hidden = !on;
     $("alc-v").textContent = money(libre);
-    $("alc-s").textContent = !on ? "Actívalo y cada gasto que anotes se redondea hacia arriba: la diferencia va a tu alcancía." :
+    $("alc-s").textContent = !on ? "Actívalo y cada gasto que anotes se redondea hacia arriba: La diferencia va a tu alcancía." :
       libre ? "Juntaste esto redondeando tus gastos de " + MESES[parseKey(k).m - 1].toLowerCase() + "." + (a.p ? " Ya pasaste " + money(a.p) + " a tu ahorro." : "") :
       a.p ? "¡Todo lo de este mes ya está en tu ahorro! Pasaste " + money(a.p) + "." : "Cuando anotes tu próximo gasto, la alcancía empieza a llenarse.";
     [].forEach.call(document.querySelectorAll("[data-rd]"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.rd === state.prefs.redondeoA)); });
     $("alc-pasar").disabled = !libre;
     document.querySelector(".alcancia").classList.toggle("llena", libre > 0);
   }
-  $("f-redondeo").addEventListener("change", function () { state.prefs.redondeo = this.checked; changed(); renderAlcancia(); if (this.checked) toast("Listo: desde tu próximo gasto, la alcancía empieza a juntar."); });
+  $("f-redondeo").addEventListener("change", function () { state.prefs.redondeo = this.checked; changed(); renderAlcancia(); if (this.checked) toast("Listo: Desde tu próximo gasto, la alcancía empieza a juntar."); });
   document.querySelector(".alc-paso").addEventListener("click", function (e) { var b = e.target.closest("[data-rd]"); if (!b) return; state.prefs.redondeoA = +b.dataset.rd; changed(); renderAlcancia(); });
   $("alc-pasar").addEventListener("click", function () {
     var k = state.mes, a = state.alcancia[k]; if (!a) return; var v = a.j - a.p; if (!(v > 0)) return;

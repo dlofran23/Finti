@@ -84,7 +84,7 @@ public class BienvenidaActivity extends Activity {
         TextView priv = texto("¿Qué leemos y para qué? Con tu permiso, Finti lee en tu celular las notificaciones de bancos y billeteras "
             + "(por ejemplo, Nequi, Daviplata o Bancolombia) para tomar el valor, el comercio y el medio de pago, y proponerte el movimiento. "
             + "Nunca lee WhatsApp ni tus chats, y los códigos de seguridad se bloquean sin guardarse. Las demás notificaciones se ignoran. "
-            + "El texto de los avisos no se envía a ningún servidor: lo que confirmes queda en tu presupuesto (y en tu cuenta, cifrado, si tienes una). "
+            + "El texto de los avisos no se envía a ningún servidor: Lo que confirmes queda en tu presupuesto (y en tu cuenta, cifrado, si tienes una). "
             + "No pedimos claves del banco. Puedes pausar la lectura, elegir si se leen los mensajes de texto o el correo, y quitar el permiso cuando quieras.", 13, TINTA, false, dp(24));
         priv.setPadding(dp(14), dp(12), dp(14), dp(12));
         priv.setBackground(fondo(0xFFF6F4FA, 0xFFE4E0EE));
@@ -101,7 +101,7 @@ public class BienvenidaActivity extends Activity {
         luego.setOnClickListener(v -> { prefs.edit().putLong("omitido_hasta", System.currentTimeMillis() + HORAS_12).apply(); abrirApp(); });
         raiz.addView(luego, margen(dp(10)));
 
-        TextView guia = texto("Te pediremos dos permisos: avisarte cuando llegue un movimiento y leer los avisos de tus bancos. "
+        TextView guia = texto("Te pediremos dos permisos: Avisarte cuando llegue un movimiento y leer los avisos de tus bancos. "
             + "En el segundo, busca Finti y actívalo.", 13, GRIS, false, dp(8));
         guia.setGravity(Gravity.CENTER_HORIZONTAL);
         raiz.addView(guia);

@@ -73,7 +73,7 @@ public class PrivacidadActivity extends Activity {
         raiz.addView(fila("Apps de bancos y billeteras", "Siempre que la lectura esté activa. Es lo que anota tus pagos.", dp(10)));
         raiz.addView(interruptor("Mensajes de texto del banco", "Solo los que nombran un banco, una tarjeta o una cuenta. Los demás mensajes se ignoran sin guardarse.", "leer_sms", Registro.leerSms(this)));
         raiz.addView(interruptor("Alertas del banco en tu correo", "Solo las que nombran un banco o una tarjeta. Los demás correos se ignoran sin guardarse.", "leer_correo", Registro.leerCorreo(this)));
-        TextView nunca = texto("Nunca se leen WhatsApp, Telegram, Messenger, Instagram ni otras apps de chat. Los códigos de seguridad y las claves se bloquean y no se guardan. Si llega un mensaje que pide confirmar un pago por un enlace, no se registra y te avisamos: es la estafa más común con Bre-B.", 14, TINTA, false, dp(12));
+        TextView nunca = texto("Nunca se leen WhatsApp, Telegram, Messenger, Instagram ni otras apps de chat. Los códigos de seguridad y las claves se bloquean y no se guardan. Si llega un mensaje que pide confirmar un pago por un enlace, no se registra y te avisamos: Es la estafa más común con Bre-B.", 14, TINTA, false, dp(12));
         nunca.setPadding(dp(14), dp(12), dp(14), dp(12));
         nunca.setBackground(fondo(0xFFF6F4FA, 0xFFE4E0EE));
         raiz.addView(nunca);

@@ -268,7 +268,7 @@
     addDicho = r.c || "";
     renderRegistro();
     out.hidden = false;
-    out.innerHTML = partes.length ? "Entendí: " + partes.join(" · ") + (r.comp ? '. <button type="button" class="link-btn" id="add-a-charla">Es compartido: anotarlo en la charla</button>' : "") : "Todavía no entiendo. Prueba con el monto y en qué fue.";
+    out.innerHTML = partes.length ? "Entendí: " + partes.join(" · ") + (r.comp ? '. <button type="button" class="link-btn" id="add-a-charla">Es compartido: Anotarlo en la charla</button>' : "") : "Todavía no entiendo. Prueba con el monto y en qué fue.";
   }
   $("add-entendi").addEventListener("click", function (e) {
     if (!e.target.closest("#add-a-charla")) return;

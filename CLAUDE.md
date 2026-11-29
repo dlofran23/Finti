@@ -28,6 +28,8 @@ App de finanzas personales para Colombia (antes Fintelligente). Web (PWA) en Clo
 
 - Normas de la RAE: ortografía, tildes, puntuación y mayúsculas. Las preguntas y exclamaciones llevan los dos signos
   (¿…?, ¡…!), también en títulos y botones. Un título que empieza con palabra interrogativa se escribe como pregunta.
+- Después de dos puntos va mayúscula en toda la app ("Diferencia positiva: Gastaste menos"), también en los textos que se
+  arman con variables (usa `cap()`). Es decisión del dueño y se aparta de la RAE; `ortografia.py` lo exige.
 - La app tutea (nunca "usted"). Montos como `$ 50.000`; con millones, `4,9 millones`. Comillas dobles "…",
   nunca « ». Nada de caracteres que parezcan de IA (rayas largas decorativas, emojis de relleno).
 - El asesor y las preguntas son positivos: orientan, nunca regañan.

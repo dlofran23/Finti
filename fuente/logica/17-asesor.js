@@ -20,14 +20,14 @@
     if (ing) diag.push(t.saldo >= 0 ? "Este mes entraron " + money(ing) + " y van " + money(gas) + " en gastos: te quedan " + money(t.saldo) + " libres."
       : "Este mes van " + money(gas) + " en gastos y entraron " + money(ing) + ". Con unos ajustes pequeños lo cierras tranquilo.");
     else diag.push("Llevas " + money(gas) + " en gastos. Cuando registres tus ingresos te digo cuánto te queda libre.");
-    if (enCurso) { if (t.byGroup.aho > 0) logros.push("Ya apartaste " + money(t.byGroup.aho) + " para tu ahorro este mes. Págate a ti primero: así se hace."); }
+    if (enCurso) { if (t.byGroup.aho > 0) logros.push("Ya apartaste " + money(t.byGroup.aho) + " para tu ahorro este mes. Págate a ti primero: Así se hace."); }
     else if (ing && tasa >= 0.2) logros.push("Estás ahorrando el " + pctf(tasa) + " de lo que entra. Eso es excelente.");
-    else if (ing && tasa >= 0.1) logros.push("Estás ahorrando el " + pctf(tasa) + ": vas por buen camino hacia el 20 %.");
+    else if (ing && tasa >= 0.1) logros.push("Estás ahorrando el " + pctf(tasa) + ": Vas por buen camino hacia el 20 %.");
     else if (t.ahorro > 0) logros.push("Ya apartaste " + money(t.ahorro) + " para ahorrar. Cada peso cuenta.");
     if (!enCurso && pt && pt.gasReal) { var dv = (gas - pt.gasReal) / pt.gasReal; if (dv <= -0.1) logros.push("Gastaste " + pctf(-dv) + " menos que en " + monthLabel(pk).toLowerCase() + ". Buen trabajo."); }
     var gustos = Object.keys(t.byCat).filter(function (k) { return grupo(k) === "gus" && t.byCat[k].real > 0; }).sort(function (a, b) { return t.byCat[b].real - t.byCat[a].real; });
     if (ing && t.saldo < 0) rec(100, "cerrar-mes", "Ajustemos " + money(-t.saldo) + " para cerrar el mes tranquilo",
-      "Lo más fácil suele estar en " + (gustos.length ? gustos.slice(0, 2).map(function (k) { return nombreCat(k).toLowerCase(); }).join(" y ") : "los gustos") + ". No tienes que dejarlos: bajar un poco el ritmo estas semanas ya ayuda. Mejor no cubrirlo con la tarjeta de crédito, que luego cobra intereses.");
+      "Lo más fácil suele estar en " + (gustos.length ? gustos.slice(0, 2).map(function (k) { return nombreCat(k).toLowerCase(); }).join(" y ") : "los gustos") + ". No tienes que dejarlos: Bajar un poco el ritmo estas semanas ya ayuda. Mejor no cubrirlo con la tarjeta de crédito, que luego cobra intereses.");
     Object.keys(t.byCat).map(function (k) { return { k: k, d: t.byCat[k].real - t.byCat[k].plan, c: t.byCat[k] }; })
       .filter(function (x) { return x.c.plan > 0 && x.d >= 20000 && x.c.real > x.c.plan * 1.1; })
       .sort(function (a, b) { return b.d - a.d; }).slice(0, 2).forEach(function (x, i) {
@@ -40,10 +40,10 @@
       if (gus > ing * 0.3) rec(70, "gustos-30", "Tus gustos son el " + pctf(gus / ing) + " de lo que entra",
         "Disfrutar es parte del plan. Si quieres más espacio para tus metas, mover " + money(gus - ing * 0.3) + " al mes de " + (gustos.length ? nombreCat(gustos[0]).toLowerCase() : "los gustos") + " te lo da, sin dejar de darte tus gustos.");
       if (nec > ing * 0.6) rec(55, "fijos", "Tus gastos fijos ocupan el " + pctf(nec / ing),
-        "Es lo que más espacio te quita, y se arregla una sola vez: revisar el plan del celular, el internet o los seguros puede liberar plata todos los meses sin cambiar tu día a día.");
+        "Es lo que más espacio te quita, y se arregla una sola vez: Revisar el plan del celular, el internet o los seguros puede liberar plata todos los meses sin cambiar tu día a día.");
       if (tasa < 0.1 && t.saldo >= 0) rec(65, "pagate-primero", "Págate a ti primero: " + money(ing * 0.1) + " al mes",
         "Apenas llegue tu ingreso, pasa ese 10 % a una cuenta aparte. Lo que no ves en la cuenta del día a día, no lo extrañas.");
-      else if (tasa < 0.2 && t.saldo > 0) rec(35, "ahorro-20", "Un paso más: ahorrar el 20 %",
+      else if (tasa < 0.2 && t.saldo > 0) rec(35, "ahorro-20", "Un paso más: Ahorrar el 20 %",
         "Te faltan " + money(Math.max(0, ing * 0.2 - t.ahorro)) + " al mes. Subiendo un 2 % cada mes llegas sin sentirlo.");
       if (pt && pt.ingReal && ing < pt.ingReal * 0.85) rec(45, "ingreso-bajo", "Este mes entró un poco menos",
         "Pasa. Ajusta el plan a lo que llegó y el resto del mes se siente más liviano.");
@@ -65,7 +65,7 @@
       var f = parseKey(g.fecha), meses = Math.max(1, (f.y - hoy.y) * 12 + (f.m - hoy.m)), porMes = falta / meses;
       if (ing && t.saldo >= 0 && porMes > Math.max(t.saldo, 0) + t.byGroup.aho) rec(50, "meta:" + g.nombre, "Para llegar a " + g.nombre + " a tiempo: " + money(porMes) + " al mes",
         "Con lo que te sobra hoy no alcanza todavía. Puedes mover la fecha unos meses o darle un empujón con lo que liberes en otros gastos. Las dos opciones son válidas.");
-      else rec(25, "meta:" + g.nombre, g.nombre + ": aparta " + money(porMes) + " al mes", "Así llegas a " + money(g.objetivo) + " en " + monthLabel(g.fecha).toLowerCase() + ". Si lo programas como pago automático, te olvidas.");
+      else rec(25, "meta:" + g.nombre, g.nombre + ": Aparta " + money(porMes) + " al mes", "Así llegas a " + money(g.objetivo) + " en " + monthLabel(g.fecha).toLowerCase() + ". Si lo programas como pago automático, te olvidas.");
     });
     var tieneFondo = state.metas.some(function (g) { return /emergencia|imprevist|colch/i.test(g.nombre); });
     if (!tieneFondo && t.byGroup.nec) rec(40, "fondo", "Arma tu colchón para imprevistos", "Con unos " + money(t.byGroup.nec * 3) + " (tres meses de gastos necesarios) un daño o una cita médica no te descuadra el mes.");
@@ -118,7 +118,7 @@
       if (conHora.length >= 10) {
         var noche = conHora.filter(function (x) { return x.h >= 20 || x.h < 5; }), sn = noche.reduce(function (a, x) { return a + x.m; }, 0), st = conHora.reduce(function (a, x) { return a + x.m; }, 0);
         if (st && sn / st >= 0.35) items.push({ ic: "i-bell", clave: "noche", titulo: "Muchas compras pasan de noche",
-          texto: "El " + pctf(sn / st) + " de tus gastos variables es después de las 8 p. m. Las compras nocturnas suelen ser más impulsivas: dejar el carrito para mañana es un truco que funciona." });
+          texto: "El " + pctf(sn / st) + " de tus gastos variables es después de las 8 p. m. Las compras nocturnas suelen ser más impulsivas: Dejar el carrito para mañana es un truco que funciona." });
       }
       // 3. Gastos pequeños de los últimos 30 días
       var hace30 = new Date(hoy); hace30.setDate(hace30.getDate() - 30);
@@ -159,7 +159,7 @@
     // 6. Lo que más disfruta
     var porCat = {}; variables.filter(function (x) { return grupo(x.cat) === "gus"; }).forEach(function (x) { porCat[x.cat] = (porCat[x.cat] || 0) + x.m; });
     var tv = variables.reduce(function (a, x) { return a + x.m; }, 0), fav = Object.keys(porCat).sort(function (a, b) { return porCat[b] - porCat[a]; })[0];
-    if (suficiente && fav && tv && porCat[fav] / tv >= 0.15) items.push({ ic: "i-star", clave: "favorito", titulo: "Lo que más disfrutas: " + (catById(fav) || { name: "Otros" }).name.toLowerCase(),
+    if (suficiente && fav && tv && porCat[fav] / tv >= 0.15) items.push({ ic: "i-star", clave: "favorito", titulo: "Lo que más disfrutas: " + (catById(fav) || { name: "Otros" }).name,
       texto: "Es el " + pctf(porCat[fav] / tv) + " de tus gastos variables. Está bien gastar en lo que te hace feliz; la idea es que esté en tu plan para disfrutarlo sin culpa." });
     // 7. Categorías cuyo plan siempre se queda corto (meses guardados; no necesita historial de movimientos)
     var ks = monthKeys().filter(function (k) { return k <= state.mes; }).slice(-3);

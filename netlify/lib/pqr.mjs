@@ -88,7 +88,7 @@ export async function crearPqr({ store, limites, body, ip, enviarCorreo, avisarA
   const nombre = unaLinea(b.nombre, 80), correo = unaLinea(b.correo, 254).toLowerCase(), mensaje = limpio(b.mensaje, 3000), ref = unaLinea(b.ref, 40);
   if (!TIPOS[tipo]) return { status: 400, body: { error: "Elige el tipo de solicitud." } };
   if (nombre.length < 2) return { status: 400, body: { error: "Escribe tu nombre." } };
-  if (!CORREO.test(correo)) return { status: 400, body: { error: "Escribe un correo válido: ahí te llega el radicado y la respuesta." } };
+  if (!CORREO.test(correo)) return { status: 400, body: { error: "Escribe un correo válido: Ahí te llega el radicado y la respuesta." } };
   if (mensaje.length < 10) return { status: 400, body: { error: "Cuéntanos un poco más (mínimo 10 caracteres)." } };
   if (!b.acepto) return { status: 400, body: { error: "Para atenderte necesitamos tu autorización para usar estos datos." } };
   if (limites && !(await limitar(limites, "pqr:" + (ip || "?"), 5, HORA, ahora))) return { status: 429, body: { error: "Ya enviaste varias solicitudes. Intenta de nuevo en una hora." } };

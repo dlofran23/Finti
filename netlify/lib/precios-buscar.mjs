@@ -46,7 +46,7 @@ export function itemsDe(resultados) {
 
 export async function buscar({ store, limites, q, ip, fetchImpl = fetch, ahora = Date.now() }) {
   const c = consultaLimpia(q);
-  if (!c) return { status: 400, body: { error: "Escribe un producto (por ejemplo: jabón rey)." } };
+  if (!c) return { status: 400, body: { error: "Escribe un producto (por ejemplo: Jabón rey)." } };
   const k = "b-" + c, g = await store.get(k, { type: "json" });
   if (g && ahora - g.t < GUARDA) {
     // Cuántas veces se buscó (aproximado): los más buscados entran al flujo diario (populares)

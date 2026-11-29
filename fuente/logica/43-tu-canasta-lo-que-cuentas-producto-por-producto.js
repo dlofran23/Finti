@@ -112,7 +112,7 @@
     var sobra = P && P.d >= 3 ? redondeoMil(P.cierre) : redondeoMil(entra - Math.max(gasto, actual ? t.gasPlan : gasto));
     if (!(entra > 0) && !(gasto > 0)) return { estado: "Empecemos", frase: "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas." };
     if (sobra >= Math.max(1000, entra * 0.05)) return { estado: "Vas bien", frase: actual ? "Si sigues así, al final del mes te sobran unos " + money(sobra) + "." : "Cerraste el mes con unos " + money(Math.max(0, entra - gasto)) + " de sobra." };
-    if (sobra >= 0) return { estado: "Vas justo", frase: actual ? "Llegas al final del mes, pero con poco margen: unos " + money(sobra) + "." : "Cerraste el mes justo." };
+    if (sobra >= 0) return { estado: "Vas justo", frase: actual ? "Llegas al final del mes, pero con poco margen: Unos " + money(sobra) + "." : "Cerraste el mes justo." };
     return { estado: "Ojo", frase: actual ? "A este ritmo te faltarían unos " + money(-sobra) + ". Te ayudo a ajustar lo que queda." : "Ese mes gastaste " + money(-sobra) + " más de lo que entró." };
   }
   var PR_R = {
@@ -206,7 +206,7 @@
       return { html: "<p><b>" + a.estado + ".</b> " + a.frase + "</p>" + prAviso(), chips: a.estado === "Ojo" ? ["¿Qué me recomiendas?", "¿En qué gasto más?"] : ["¿En qué gasto más?", "¿Cuánto puedo gastar hoy?"] };
     },
     saludo: function () {
-      return { html: "<p>¡Hola! Pregúntame lo que quieras sobre tu plata: cuánto llevas gastado, si te alcanza para algo o qué tienes que pagar.</p>", chips: ["¿Cuánto me queda este mes?", "¿En qué gasto más?", "¿Qué tengo que pagar esta semana?"] };
+      return { html: "<p>¡Hola! Pregúntame lo que quieras sobre tu plata: Cuánto llevas gastado, si te alcanza para algo o qué tienes que pagar.</p>", chips: ["¿Cuánto me queda este mes?", "¿En qué gasto más?", "¿Qué tengo que pagar esta semana?"] };
     },
     gracias: function () { return { html: "<p>¡Con gusto! Aquí estoy cuando quieras revisar algo más.</p>", chips: ["¿Cómo voy frente al mes pasado?", "¿Cómo cierro el mes?"] }; },
     ayuda: function () {
@@ -220,7 +220,7 @@
         "<li><b>Compromisos:</b> ¿qué tengo que pagar esta semana?, ¿cuánto debo?, ¿cuándo llego a mi meta?</li>" +
         "<li><b>Hábitos:</b> ¿cuánto se me va en gastos hormiga?, ¿qué día gasto más?</li>" +
         "<li><b>La app:</b> ¿cómo conecto mi banco?, ¿cómo importo el extracto?</li></ul>" +
-        "<p>También entiendo seguimientos: después de una respuesta puedes decir \"¿y en transporte?\" o \"¿y el mes pasado?\".</p>",
+        "<p>También entiendo seguimientos: Después de una respuesta puedes decir \"¿y en transporte?\" o \"¿y el mes pasado?\".</p>",
         chips: ["¿Cuánto gasté en comida?", "¿Me alcanza para algo de $ 200.000?", "¿Cómo cierro el mes?"] };
     },
     gasto: function (q) {
@@ -230,7 +230,7 @@
       var que = com ? "en " + esc(com.nombre) : cat ? "en " + esc(prCatNombre(cat)) : "en total", h;
       if (com || !tot.tabla) {
         if (!tot.n) {
-          h = "<p>No encontré gastos " + que + " " + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
+          h = "<p>No encontré gastos " + que + " " + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: Se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
           return { html: h, chips: com ? ["¿Cuánto gasté este mes?"] : ["¿Cuánto gasté este mes?", "¿En qué gasto más?"] };
         }
         var prom = tot.real / tot.n;
@@ -242,9 +242,9 @@
       if (tot.plan > 0) {
         var pct = tot.real / tot.plan;
         h += " de " + money(tot.plan) + " que planeaste (" + prPct(pct) + ").</p>";
-        h += tot.real > tot.plan ? "<p>Te pasaste por " + money(tot.real - tot.plan) + ". No pasa nada: " + (per.k === nowKey() ? "lo importante es ajustar lo que queda del mes." : "sirve para planear mejor el próximo.") + "</p>"
+        h += tot.real > tot.plan ? "<p>Te pasaste por " + money(tot.real - tot.plan) + ". No pasa nada: " + (per.k === nowKey() ? "Lo importante es ajustar lo que queda del mes." : "Sirve para planear mejor el próximo.") + "</p>"
           : tot.real === tot.plan ? "<p>Llegaste justo a lo planeado.</p>"
-          : pct >= 0.9 ? "<p>Vas cerca del límite: te quedan " + money(tot.plan - tot.real) + ".</p>" : "<p>Te quedan " + money(tot.plan - tot.real) + ". Vas bien.</p>";
+          : pct >= 0.9 ? "<p>Vas cerca del límite: Te quedan " + money(tot.plan - tot.real) + ".</p>" : "<p>Te quedan " + money(tot.plan - tot.real) + ". Vas bien.</p>";
       } else h += ".</p>";
       var chips = cat ? prChipPasado().concat(["¿En qué gasto más?"]) : ["¿En qué gasto más?"].concat(prChipPasado("¿Cómo voy frente al mes pasado?"));
       if (!cat && !com) { PR.espera = { tipo: "cat", texto: "¿Quieres verlo por categoría?" }; h += "<p>¿Quieres verlo de alguna categoría en particular?</p>"; chips = prTopCats(per, 3).map(function (c) { return "¿Y en " + prCatNombre(c) + "?"; }).concat(chips.slice(0, 1)); }
@@ -256,7 +256,7 @@
       if (!top.length) return { html: "<p>No tengo gastos registrados " + esc(per.nombre) + ".</p>", chips: ["¿Cuánto me queda este mes?"] };
       var total = top.total, h = "<p>" + cap(esc(per.nombre)) + " tu plata se va sobre todo en:</p><ol class=\"pr-lista\">" + top.map(function (c) { return "<li><b>" + esc(cap(prCatNombre(c.id))) + ":</b> " + money(c.real) + " (" + prPct(c.real / total) + ")</li>"; }).join("") + "</ol>";
       var gus = top.filter(function (c) { return (catById(c.id) || { group: "gus" }).group === "gus"; })[0];
-      if (gus) h += "<p>Si quisieras ahorrar más, " + esc(prCatNombre(gus.id)) + " es donde un pequeño ajuste se nota: un 10 % menos son " + money(Math.round(gus.real * 0.1 / 1000) * 1000) + " al mes.</p>";
+      if (gus) h += "<p>Si quisieras ahorrar más, " + esc(prCatNombre(gus.id)) + " es donde un pequeño ajuste se nota: Un 10 % menos son " + money(Math.round(gus.real * 0.1 / 1000) * 1000) + " al mes.</p>";
       return { html: h + prAviso(), chips: top.slice(0, 2).map(function (c) { return "¿Cuánto gasté en " + prCatNombre(c.id) + "?"; }).concat(["¿Cuánto se me va en gastos hormiga?"]) };
     },
     ingresos: function (q) {
@@ -276,9 +276,9 @@
       }
       var ci = prCierre(), d = ci.disf, h = "<p>Te quedan <b>" + money(t.saldo) + "</b> de lo que te ha entrado en " + esc(monthLabel(state.mes).toLowerCase()) + ".</p>";
       if (ci.actual) h += d.libre > 0 ? "<p>Para gustos, sin tocar lo necesario, tus pagos ni tu ahorro, tienes unos <b>" + money(Math.round(d.diario / 1000) * 1000) + " al día</b> (" + money(Math.round(d.libre / 1000) * 1000) + " en los " + plural(d.quedan, "día") + " que quedan).</p>"
-        : "<p>El espacio para gustos de este mes ya se usó. Lo que queda va para lo necesario y tus pagos: mejor planes sencillos hasta fin de mes.</p>";
+        : "<p>El espacio para gustos de este mes ya se usó. Lo que queda va para lo necesario y tus pagos: Mejor planes sencillos hasta fin de mes.</p>";
       h += prCalc(["Ingresos reales: " + money(t.ingReal) + ".", "Gastos reales: " + money(t.gasReal) + ".",
-        ci.actual ? "Para gustos: lo que esperas recibir este mes menos tus gastos necesarios, tus pagos con fecha y tu ahorro planeado, menos lo que ya gastaste en gustos, repartido en los días que quedan." : "Estás viendo un mes que no es el actual: el cálculo por día solo aplica al mes en curso."]);
+        ci.actual ? "Para gustos: Lo que esperas recibir este mes menos tus gastos necesarios, tus pagos con fecha y tu ahorro planeado, menos lo que ya gastaste en gustos, repartido en los días que quedan." : "Estás viendo un mes que no es el actual: El cálculo por día solo aplica al mes en curso."]);
       return { html: h + prAviso(), chips: ["¿Me alcanza para algo de $ 100.000?", "¿Cómo cierro el mes?"] };
     },
     alcanza: function (q) {
@@ -311,12 +311,12 @@
       if (ci.p50 < 0) {
         var porDia = Math.ceil(-ci.p50 / Math.max(1, ci.dias - ci.dia) / 1000) * 1000;
         h = "<p>A este ritmo <b>cerrarías el mes en rojo</b>, con unos " + m$(-ci.p50) + " de menos (entre " + m$(Math.max(0, -ci.p90)) + " y " + m$(-ci.p10) + ").</p>";
-        h += "<p>Todavía estás a tiempo: si bajas tus gastos variables unos " + money(porDia) + " al día, cierras en cero. Revisa primero los gustos.</p>";
+        h += "<p>Todavía estás a tiempo: Si bajas tus gastos variables unos " + money(porDia) + " al día, cierras en cero. Revisa primero los gustos.</p>";
       } else {
         h = "<p>Si sigues a este ritmo, lo más probable es que cierres el mes con <b>" + m$(ci.p50) + "</b> a favor (entre " + m$(Math.max(0, ci.p10)) + " y " + m$(ci.p90) + ").</p>";
         h += ci.rojo >= 0.05 ? "<p>Hay un " + Math.round(ci.rojo * 100) + " % de probabilidad de cerrar en rojo. Un ajuste pequeño en gustos lo evita.</p>" : "<p>Todo indica que cierras en orden.</p>";
       }
-      h += prCalc(["Vas en el día " + ci.dia + " de " + ci.dias + ".", "Tus gastos variables van a " + m$(ci.diario) + " al día y se proyectan al resto del mes, mezclados con tu plan.", "Los pagos con fecha se toman de tu plan y los ingresos que faltan, como planeados.", "Simulé 400 cierres posibles con esa variación: el rango cubre 8 de cada 10."]);
+      h += prCalc(["Vas en el día " + ci.dia + " de " + ci.dias + ".", "Tus gastos variables van a " + m$(ci.diario) + " al día y se proyectan al resto del mes, mezclados con tu plan.", "Los pagos con fecha se toman de tu plan y los ingresos que faltan, como planeados.", "Simulé 400 cierres posibles con esa variación: El rango cubre 8 de cada 10."]);
       return { html: h + prAviso(), chips: ["¿Cuánto puedo gastar hoy?", "¿En qué gasto más?"] };
     },
     comparar: function (q) {
@@ -363,8 +363,8 @@
       var tot = state.deudas.reduce(function (a, d) { return a + d.saldo; }, 0), cuotas = state.deudas.reduce(function (a, d) { return a + d.cuota; }, 0);
       var orden = state.deudas.filter(function (d) { return d.saldo > 0; }).slice().sort(state.deudaMetodo === "bola" ? function (a, b) { return a.saldo - b.saldo; } : function (a, b) { return b.tasa - a.tasa; }), p = orden[0];
       var h = "<p>Debes <b>" + money(tot) + "</b> en " + plural(state.deudas.length, "deuda") + ", con cuotas de " + money(cuotas) + " al mes.</p>";
-      if (p) h += "<p>Si te sobra algo, abónalo primero a <b>" + esc(p.nombre || "tu deuda") + "</b>: " + (state.deudaMetodo === "bola" ? "es la de menor saldo, y saldarla pronto te da impulso para seguir (método bola de nieve)." : "es la que cobra más interés (" + String(p.tasa).replace(".", ",") + " % E. A.), así pagas menos intereses en total (método avalancha).") + "</p>";
-      var ing = totalsOf(cur()).ingReal; if (ing > 0) h += "<p>Tus cuotas son el " + prPct(cuotas / ing) + " de tus ingresos." + (cuotas / ing > 0.3 ? " Es alto: evita nuevas deudas por ahora." : " Es un nivel manejable.") + "</p>";
+      if (p) h += "<p>Si te sobra algo, abónalo primero a <b>" + esc(p.nombre || "tu deuda") + "</b>: " + (state.deudaMetodo === "bola" ? "Es la de menor saldo, y saldarla pronto te da impulso para seguir (método bola de nieve)." : "Es la que cobra más interés (" + String(p.tasa).replace(".", ",") + " % E. A.), así pagas menos intereses en total (método avalancha).") + "</p>";
+      var ing = totalsOf(cur()).ingReal; if (ing > 0) h += "<p>Tus cuotas son el " + prPct(cuotas / ing) + " de tus ingresos." + (cuotas / ing > 0.3 ? " Es alto: Evita nuevas deudas por ahora." : " Es un nivel manejable.") + "</p>";
       return { html: h, chips: ["¿Cuánto puedo gastar hoy?", "¿Qué tengo que pagar esta semana?"] };
     },
     pagos: function (q) {
@@ -391,7 +391,7 @@
       var tot = prSuma(l), por = {}; l.forEach(function (x) { var c = x.c || "Otros"; por[c] = (por[c] || 0) + x.m; });
       var top = Object.keys(por).sort(function (a, b) { return por[b] - por[a]; }).slice(0, 3);
       var h = "<p>En los últimos 30 días tuviste <b>" + plural(l.length, "gasto") + " pequeño" + (l.length === 1 ? "" : "s") + "</b> que suman " + money(tot) + ". Al año serían unos <b>" + money(Math.round(tot * 12 / 1000) * 1000) + "</b>.</p>";
-      h += "<p>Los que más se repiten: " + top.map(function (c) { return esc(c) + " (" + money(por[c]) + ")"; }).join(", ") + ".</p><p>No se trata de dejarlos todos: elige uno o dos que no extrañarías.</p>";
+      h += "<p>Los que más se repiten: " + top.map(function (c) { return esc(c) + " (" + money(por[c]) + ")"; }).join(", ") + ".</p><p>No se trata de dejarlos todos: Elige uno o dos que no extrañarías.</p>";
       return { html: h, chips: ["¿En qué gasto más?", "¿Qué día gasto más?"] };
     },
     habitos: function () {
@@ -403,7 +403,7 @@
     salud: function () {
       PR.ctx = { intent: "salud" };
       var p = puntaje(totalsOf(cur()));
-      return { html: "<p>Tu salud financiera de " + esc(monthLabel(state.mes).toLowerCase()) + " es <b>" + p.score + " de 100: " + esc(p.label.toLowerCase()) + "</b>.</p><ul class=\"pr-lista\">" + p.tips.map(function (x) { return "<li>" + x.txt + "</li>"; }).join("") + "</ul>" + prCalc(["35 puntos por tu tasa de ahorro (la meta es 20 %).", "30 por cumplir lo planeado en cada categoría.", "15 por gastar menos de lo que te entra.", "20 por mantener tus cuotas de deuda por debajo del 20 % de tus ingresos."]) + prAviso(), chips: ["¿En qué gasto más?", "¿Cuánto estoy ahorrando?"] };
+      return { html: "<p>Tu salud financiera de " + esc(monthLabel(state.mes).toLowerCase()) + " es <b>" + p.score + " de 100: " + esc(p.label) + "</b>.</p><ul class=\"pr-lista\">" + p.tips.map(function (x) { return "<li>" + x.txt + "</li>"; }).join("") + "</ul>" + prCalc(["35 puntos por tu tasa de ahorro (la meta es 20 %).", "30 por cumplir lo planeado en cada categoría.", "15 por gastar menos de lo que te entra.", "20 por mantener tus cuotas de deuda por debajo del 20 % de tus ingresos."]) + prAviso(), chips: ["¿En qué gasto más?", "¿Cuánto estoy ahorrando?"] };
     }
   };
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -420,7 +420,7 @@
     var h = "<p>Para juntar " + money(falta) + ":</p><ul class=\"pr-lista\">";
     if (gus > 0) { var m1 = Math.max(1, Math.ceil(falta / (gus * 0.15))); h += "<li>Con un 15 % menos en gustos (" + money(Math.round(gus * 0.15 / 1000) * 1000) + " al mes) lo tienes en " + prMeses(m1) + ".</li>"; }
     if (ah > 0) { var m2 = Math.max(1, Math.ceil(falta / (ah * 0.5))); h += "<li>Apartando la mitad de tu ahorro promedio (" + money(Math.round(ah / 2 / 1000) * 1000) + " al mes), en " + prMeses(m2) + ".</li>"; }
-    h += "<li>Apartando " + money(Math.ceil(falta / 3 / 1000) * 1000) + " al mes, en 3 meses.</li></ul><p>Un consejo: crea una meta con ese nombre para ver tu avance.</p>";
+    h += "<li>Apartando " + money(Math.ceil(falta / 3 / 1000) * 1000) + " al mes, en 3 meses.</li></ul><p>Un consejo: Crea una meta con ese nombre para ver tu avance.</p>";
     PR.ctx = { intent: "alcanza", monto: monto };
     return { html: h, chips: ["¿Cómo creo una meta?", "¿Cuánto puedo gastar hoy?"] };
   }
@@ -452,17 +452,17 @@
     var top = l.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
     var h = "<p>En los últimos 3 meses, en lo que más se te va del mercado:</p><ul class=\"pr-lista\">" + top.map(function (o) { return "<li><b>" + esc(canNombre(o.n)) + "</b>: " + money(o.total) + " (" + plural(o.veces, "compra") + ")</li>"; }).join("") + "</ul>";
     var mov = l.filter(function (o) { return Math.abs(o.cambio) >= 0.05; }).sort(function (a, b) { return Math.abs(b.cambio) - Math.abs(a.cambio); }).slice(0, 3);
-    if (mov.length) h += "<p>Cómo van los precios: " + mov.map(function (o) { return esc(canNombre(o.n).toLowerCase()) + " " + (o.cambio > 0 ? "subió" : "bajó") + " " + pctf(Math.abs(o.cambio)); }).join("; ") + ".</p>";
+    if (mov.length) h += "<p>Cómo van los precios: " + cap(mov.map(function (o) { return esc(canNombre(o.n).toLowerCase()) + " " + (o.cambio > 0 ? "subió" : "bajó") + " " + pctf(Math.abs(o.cambio)); }).join("; ")) + ".</p>";
     else if (l.some(function (o) { return o.regs.length > 1; })) h += "<p>Los precios de lo que repites se han mantenido estables.</p>";
     var barato = l.filter(function (o) { return o.lugares.length > 1 && o.lugares[0].pu < o.lugares[o.lugares.length - 1].pu * 0.9; })[0];
-    if (barato) h += "<p>Un dato: " + esc(canNombre(barato.n).toLowerCase()) + " te sale más barato en <b>" + esc(barato.lugares[0].lugar) + "</b> que en " + esc(barato.lugares[barato.lugares.length - 1].lugar) + ".</p>";
+    if (barato) h += "<p>Un dato: " + esc(canNombre(barato.n)) + " te sale más barato en <b>" + esc(barato.lugares[0].lugar) + "</b> que en " + esc(barato.lugares[barato.lugares.length - 1].lugar) + ".</p>";
     return { html: h, chips: ["¿Cómo puedo ahorrar en el mercado?", "¿Cuánto gasté en comida este mes?"] };
   };
   function prConsejoMercado() {
     var t = totalsOf(cur()), c = t.byCat.alimentacion || { plan: 0, real: 0 }, ideas = [], l = canResumen(90), d = new Date(), dias = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     if (c.plan) {
       var esperado = c.plan * d.getDate() / dias;
-      ideas.push(c.real <= esperado ? "Vas bien: llevas " + money(c.real) + " en alimentación de " + money(c.plan) + " que planeaste, y el mes va en el día " + d.getDate() + "."
+      ideas.push(c.real <= esperado ? "Vas bien: Llevas " + money(c.real) + " en alimentación de " + money(c.plan) + " que planeaste, y el mes va en el día " + d.getDate() + "."
         : "Llevas " + money(c.real) + " en alimentación de " + money(c.plan) + " que planeaste. Para cerrar dentro del plan te quedan " + money(Math.max(0, c.plan - c.real)) + " para el resto del mes.");
     }
     var barato = l.filter(function (o) { return o.lugares.length > 1 && o.lugares[0].pu < o.lugares[o.lugares.length - 1].pu * 0.9; }).sort(function (a, b) { return b.total - a.total; })[0];
@@ -471,7 +471,7 @@
     if (top && top.total > 0) ideas.push("Donde más se te va es en " + canNombre(top.n).toLowerCase() + ": " + money(top.total) + " en 3 meses. Comprarlo en presentación grande o en promoción es donde más se nota.");
     var chicas = state.movs.filter(function (m) { return m.t === "g" && m.cat === "alimentacion" && m.f && m.f.slice(0, 7) === state.mes && m.m < 15000; });
     if (chicas.length >= 8) ideas.push("Este mes hiciste " + chicas.length + " compras pequeñas de comida que suman " + money(chicas.reduce(function (a, m) { return a + m.m; }, 0)) + ". Una compra grande con lista a la semana suele salir más barata que muchas sueltas.");
-    ideas.push("Haz la lista mirando la nevera y la despensa antes de salir: lo que no está en la lista casi siempre sobra.");
+    ideas.push("Haz la lista mirando la nevera y la despensa antes de salir: Lo que no está en la lista casi siempre sobra.");
     ideas.push("Las marcas propias de los supermercados y las frutas y verduras de la plaza o el fruver suelen costar menos.");
     return { html: "<p>Ideas para que el mercado rinda más:</p><ul class=\"pr-lista\">" + ideas.slice(0, 4).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       (l.length ? "" : '<p class="pr-nota">Si me cuentas tu mercado producto por producto, te digo dónde te sale más barato cada cosa.</p>'), chips: ["¿Qué es lo que más compro?", "¿Cuánto gasté en comida este mes?"] };
@@ -480,7 +480,7 @@
     var t = totalsOf(cur()), ing = t.ingReal || t.ingPlan, cuotas = state.deudas.filter(function (x) { return x.saldo > 0; }).reduce(function (a, x) { return a + (x.cuota || 0); }, 0);
     if (!ing) return { html: "<p>Para decirte si un crédito te conviene necesito saber cuánto te entra al mes. Anota tus ingresos en <b>Tu presupuesto</b> y te respondo con tus números.</p>", chips: ["¿Cuánto debo?"] };
     var r = cuotas / ing, libre = Math.max(0, ing * 0.3 - cuotas), h = "<p>Hoy tus cuotas son <b>" + money(cuotas) + "</b> al mes, el " + pctf(r) + " de lo que te entra.</p>";
-    h += r >= 0.3 ? "<p>Ya pasas del 30 %, que es el límite cómodo. Mejor no sumar deudas nuevas por ahora: primero abona a la más cara o pídele al banco mejor tasa o más plazo.</p>"
+    h += r >= 0.3 ? "<p>Ya pasas del 30 %, que es el límite cómodo. Mejor no sumar deudas nuevas por ahora: Primero abona a la más cara o pídele al banco mejor tasa o más plazo.</p>"
       : r >= 0.2 ? "<p>Estás cerca del límite cómodo del 30 %. Si lo necesitas, que la cuota nueva no pase de <b>" + money(redondeoMil(libre)) + "</b>.</p>"
       : "<p>Tienes espacio. Para quedarte por debajo del 30 %, la cuota nueva no debería pasar de <b>" + money(redondeoMil(libre)) + "</b> al mes.</p>";
     h += "<p>Antes de firmar, compara la tasa efectiva anual (E. A.) y el costo total, no solo la cuota. Si es para algo que pierde valor, ahorrar primero casi siempre sale más barato.</p>";
@@ -490,10 +490,10 @@
     var t = totalsOf(cur()), ing = t.ingReal || t.ingPlan, nec = t.byGroup.nec || t.gasPlan * 0.5;
     if (!ing) return { html: "<p>Anota tus ingresos en <b>Tu presupuesto</b> y te digo cuánto te conviene ahorrar con tus números. Como regla general, entre el 10 % y el 20 % de lo que entra.</p>", chips: ["¿Cómo puedo ahorrar en el mercado?"] };
     var fondo = state.metas.filter(function (g) { return /emergencia|imprevist|colch/i.test(g.nombre); })[0];
-    var h = "<p>Una buena meta es ahorrar entre el 10 % y el 20 % de lo que entra: con tus ingresos son entre <b>" + money(redondeoMil(ing * 0.1)) + "</b> y <b>" + money(redondeoMil(ing * 0.2)) + "</b> al mes. Este mes vas en " + money(t.ahorro) + " (" + pctf(t.ahorro / ing) + ").</p>";
+    var h = "<p>Una buena meta es ahorrar entre el 10 % y el 20 % de lo que entra: Con tus ingresos son entre <b>" + money(redondeoMil(ing * 0.1)) + "</b> y <b>" + money(redondeoMil(ing * 0.2)) + "</b> al mes. Este mes vas en " + money(t.ahorro) + " (" + pctf(t.ahorro / ing) + ").</p>";
     h += fondo ? "<p>Tu colchón para imprevistos va en " + money(fondo.ahorrado) + " de " + money(fondo.objetivo) + ". Mientras lo completas, que sea lo primero que apartas.</p>"
-      : "<p>Lo primero: un colchón para imprevistos de unos <b>" + money(redondeoMil(nec * 3)) + "</b> (tres meses de tus gastos necesarios). Después, tus metas.</p>";
-    h += "<p>Si empiezas con poco, sube un 1 % cada mes: casi no se siente y en un año el cambio es grande.</p>";
+      : "<p>Lo primero: Un colchón para imprevistos de unos <b>" + money(redondeoMil(nec * 3)) + "</b> (tres meses de tus gastos necesarios). Después, tus metas.</p>";
+    h += "<p>Si empiezas con poco, sube un 1 % cada mes: Casi no se siente y en un año el cambio es grande.</p>";
     return { html: h + PR_NO_PROF, chips: ["¿Cuándo llego a mi meta?", "¿Cómo puedo ahorrar en el mercado?"] };
   }
   PR_R.consejo = function (q) {
@@ -509,15 +509,15 @@
   };
   var PR_COMO = [
     [/(registr|anot|agreg|apunt|meter|poner).{0,20}(gasto|ingreso|compra|plata)|como (registro|anoto)\b/, "registrar", "Toca el botón <b>Registrar</b> (el +), escribe el valor y elige en qué fue. Toma 5 segundos."],
-    [/(conect|vincul|enlaz|sincroniz).{0,20}(banco|nequi|daviplata|bancolombia|cuenta)|avisos? automatic|lectura automatic|solos? los gastos/, "bancos", "En <b>Conectar bancos</b> eliges cómo te llegan los avisos de tu banco: en Android se leen solos y en iPhone o el computador, por correo. Nunca pedimos tus claves."],
-    [/extracto|(importar|subir|cargar).{0,20}(movimientos|excel|csv|archivo)/, "extracto", "En el menú, <b>Importar extracto</b>: subes el Excel o CSV de movimientos que descargas de tu banco y los ordeno por mes y categoría."],
-    [/\bnotas?\b/, "notas", "En Inicio, en <b>Notas del mes</b>: eliges si es logro, alerta, recordatorio o idea, la escribes y listo. Las más importantes salen arriba."],
+    [/(conect|vincul|enlaz|sincroniz).{0,20}(banco|nequi|daviplata|bancolombia|cuenta)|avisos? automatic|lectura automatic|solos? los gastos/, "bancos", "En <b>Conectar bancos</b> eliges cómo te llegan los avisos de tu banco: En Android se leen solos y en iPhone o el computador, por correo. Nunca pedimos tus claves."],
+    [/extracto|(importar|subir|cargar).{0,20}(movimientos|excel|csv|archivo)/, "extracto", "En el menú, <b>Importar extracto</b>: Subes el Excel o CSV de movimientos que descargas de tu banco y los ordeno por mes y categoría."],
+    [/\bnotas?\b/, "notas", "En Inicio, en <b>Notas del mes</b>: Eliges si es logro, alerta, recordatorio o idea, la escribes y listo. Las más importantes salen arriba."],
     [/\bmetas?\b/, "metas", "En la sección <b>Metas</b> creas una meta con nombre, valor y fecha, y le vas sumando lo que ahorras."],
     [/\bdeudas?\b|\bcredito/, "metas", "En <b>Metas</b>, en \"Plan para salir de deudas\", agregas cada deuda con su saldo, tasa y cuota, y te digo cuál pagar primero."],
     [/recordatorio|cuentas? por pagar|vencimiento|avis.{0,15}pago|pago.{0,15}avis/, "pagos", "En <b>Cuentas</b>, en \"Cuentas por pagar\", agregas el arriendo, los servicios o las cuotas con su día, y te aviso antes de que venzan."],
     [/excel|descarg|exportar|copiar/, "excel", "En el menú de los tres puntos tienes <b>Descargar Excel</b> y <b>Copiar para Excel</b>."],
     [/categori|(nuevo|otro|siguiente|cambiar de?) mes|presupuesto|planead|plan del mes/, "presupuesto", "En <b>Movimientos</b> están tus ingresos y gastos del mes con lo planeado y lo real. Con <b>+ Nuevo mes</b> arrancas el siguiente con la misma lista."],
-    [/premium|cuanto cuesta la app|pagar la app|codigo de regalo/, "premium", "Toca la estrella de <b>Premium</b>: ahí ves qué incluye, el precio de pago único y, si te regalaron un código, dónde activarlo."],
+    [/premium|cuanto cuesta la app|pagar la app|codigo de regalo/, "premium", "Toca la estrella de <b>Premium</b>: Ahí ves qué incluye, el precio de pago único y, si te regalaron un código, dónde activarlo."],
     [/\bcuenta\b|nube|otro (dispositivo|celular|computador)|respaldo|iniciar sesion|entrar con/, "cuenta", "Crea tu <b>cuenta</b> con tu correo para guardar tu presupuesto cifrado en la nube y abrirlo en otros dispositivos."],
     [/preguntar|preguntas|asistente|hablar contigo/, "preguntas", "Escríbeme tu pregunta aquí abajo, como se la harías a una persona. Te respondo con tus números."]
   ];
@@ -687,7 +687,7 @@
     // "¿Dónde compro papa?" (el botón de la respuesta) abre la pantalla ¿Dónde compro? con ese producto
     if (/^donde (compro|consigo|puedo comprar)\b/.test(t) && !/barat/.test(t)) {
       var dq = t.replace(/^donde (compro|consigo|puedo comprar)\s*/, "").replace(/^(el|la|los|las|un|una) /, "").trim();
-      return { fn: function () { setTimeout(function () { closeDlg("dlg-preguntas"); abrirDonde(dq ? canNombre(dq) : ""); }, 450); return { html: "<p>Te abro <b>¿Dónde compro?</b>" + (dq ? " con " + esc(dq) : "") + ": ahí ves lo que has pagado tú y cómo va el precio en el país.</p>" }; } };
+      return { fn: function () { setTimeout(function () { closeDlg("dlg-preguntas"); abrirDonde(dq ? canNombre(dq) : ""); }, 450); return { html: "<p>Te abro <b>¿Dónde compro?</b>" + (dq ? " con " + esc(dq) : "") + ": Ahí ves lo que has pagado tú y cómo va el precio en el país.</p>" }; } };
     }
     // 2. Un producto: "¿cuánto gasté en leche?", "¿dónde compro más barato el arroz?"
     if (/(?:^| )(cuanto|cuantos|sale|salen|cuesta|cuestan|vale|valen|precio|barat|caro|cara|a como|donde|gaste|gasto|gastado|compro|compre|llevo|como esta|como estan|subiendo|bajando|subio|bajo el|bajo la)/.test(t) && !/consejo|recomiend|ahorrar en/.test(t)) {
@@ -740,7 +740,7 @@
       else if (r.intent && PR_R[r.intent]) out = PR_R[r.intent](r.q);
       else {
         var par = prParecidas(texto);
-        out = { noEntendi: texto, html: "<p>Mmm, esa no la entendí del todo. " + (par.length ? "¿Quisiste preguntar alguna de estas?" : "Todavía estoy aprendiendo: pregúntame sobre tus gastos, lo que te queda, tus pagos, tus deudas o tus metas.") + "</p>",
+        out = { noEntendi: texto, html: "<p>Mmm, esa no la entendí del todo. " + (par.length ? "¿Quisiste preguntar alguna de estas?" : "Todavía estoy aprendiendo: Pregúntame sobre tus gastos, lo que te queda, tus pagos, tus deudas o tus metas.") + "</p>",
           chips: par.length ? par : ["¿Qué puedo preguntarte?", "¿Cuánto me queda este mes?", "¿En qué gasto más?"] };
       }
     } catch (e) {

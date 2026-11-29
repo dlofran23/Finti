@@ -38,7 +38,7 @@
       '<button class="add-btn" type="button" id="add-deuda">+ Agregar deuda</button>' +
       '<div class="debt-extra"><label>Pago extra al mes<input class="field" id="f-extra" type="number" inputmode="numeric" step="10000" min="0" value="' + state.deudaExtra + '"></label>' +
       '<div class="seg" role="group" aria-label="Método"><button type="button" data-metodo="avalancha" aria-pressed="' + (state.deudaMetodo === "avalancha") + '">Avalancha</button><button type="button" data-metodo="bola" aria-pressed="' + (state.deudaMetodo === "bola") + '">Bola de nieve</button></div></div>' +
-      '<p class="hint">' + (state.deudaMetodo === "avalancha" ? "Avalancha: primero la deuda con la tasa más alta. Es la que menos intereses te cobra en total." : "Bola de nieve: primero la deuda más pequeña. Te da victorias rápidas que motivan a seguir.") +
+      '<p class="hint">' + (state.deudaMetodo === "avalancha" ? "Avalancha: Primero la deuda con la tasa más alta. Es la que menos intereses te cobra en total." : "Bola de nieve: Primero la deuda más pequeña. Te da victorias rápidas que motivan a seguir.") +
       " Cuando terminas una deuda, su cuota pasa a la siguiente.</p>" +
       '<div id="deu-res"></div>';
     renderDebtResults();
@@ -50,7 +50,7 @@
     var plan = simulate(valid, state.deudaExtra, state.deudaMetodo, true);
     var minOnly = simulate(valid, 0, state.deudaMetodo, false);
     var warn = valid.filter(function (d) { return d.cuota <= d.saldo * (Math.pow(1 + d.tasa / 100, 1 / 12) - 1); });
-    var html = warn.length ? '<p class="warn-box">La cuota de ' + warn.map(function (d) { return "<b>" + esc(d.nombre) + "</b>"; }).join(", ") + " no alcanza a cubrir los intereses del mes: así la deuda no baja. Revisa la cuota o súmale un pago extra.</p>" : "";
+    var html = warn.length ? '<p class="warn-box">La cuota de ' + warn.map(function (d) { return "<b>" + esc(d.nombre) + "</b>"; }).join(", ") + " no alcanza a cubrir los intereses del mes: Así la deuda no baja. Revisa la cuota o súmale un pago extra.</p>" : "";
     if (!plan.ok) { box.innerHTML = html + '<p class="warn-box">Con estos pagos, las deudas no terminan de pagarse en 50 años. Aumenta el pago extra o las cuotas.</p>'; return; }
     var fin = addMonths(nowKey(), plan.months);
     var ahorroInt = minOnly.ok ? minOnly.interest - plan.interest : null;

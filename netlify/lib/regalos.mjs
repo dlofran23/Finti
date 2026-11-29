@@ -107,7 +107,7 @@ export async function anularRegalo({ store, limites, env, autorizacion, ip, id, 
     x.estado = "anulado"; x.anulado = new Date(ahora).toISOString();
     return x;
   });
-  if (estado === "usado") return { status: 409, body: { error: "Ese código ya se usó: no se puede anular." } };
+  if (estado === "usado") return { status: 409, body: { error: "Ese código ya se usó: No se puede anular." } };
   return { status: 200, body: { ok: true } };
 }
 

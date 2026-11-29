@@ -28,7 +28,7 @@
     e.preventDefault();
     var msg = $("pqr-msg"), btn = $("pqr-enviar");
     var d = { tipo: $("pqr-tipo").value, nombre: $("pqr-nombre").value.trim(), correo: $("pqr-correo").value.trim(), ref: $("pqr-ref").value.trim(), mensaje: $("pqr-mensaje").value.trim(), acepto: $("pqr-acepto").checked, web: $("pqr-web").value };
-    var falta = !d.tipo ? ["Elige el tipo de solicitud.", "pqr-tipo"] : d.nombre.length < 2 ? ["Escribe tu nombre.", "pqr-nombre"] : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.correo) ? ["Escribe un correo válido: ahí te llega el radicado.", "pqr-correo"] :
+    var falta = !d.tipo ? ["Elige el tipo de solicitud.", "pqr-tipo"] : d.nombre.length < 2 ? ["Escribe tu nombre.", "pqr-nombre"] : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.correo) ? ["Escribe un correo válido: Ahí te llega el radicado.", "pqr-correo"] :
       d.mensaje.length < 10 ? ["Cuéntanos un poco más (mínimo 10 caracteres).", "pqr-mensaje"] : !d.acepto ? ["Marca la autorización para que podamos atenderte.", "pqr-acepto"] : null;
     if (falta) { msg.textContent = falta[0]; msg.className = "msg err"; $(falta[1]).focus(); return; }
     btn.disabled = true; msg.textContent = "Enviando…"; msg.className = "msg";
@@ -38,7 +38,7 @@
       msg.textContent = "";
       $("pqr-hecho-rad").textContent = j.radicado;
       $("pqr-hecho-fechas").innerHTML = "Recibida el <b>" + esc(j.recibidoTexto) + "</b> (hora de Colombia). Te respondemos a más tardar el <b>" + esc(j.venceTexto) + "</b>.";
-      $("pqr-hecho-correo").textContent = j.correoEnviado ? "Te enviamos el radicado a " + d.correo + "." : "Guarda este número: con él y tu correo consultas el estado.";
+      $("pqr-hecho-correo").textContent = j.correoEnviado ? "Te enviamos el radicado a " + d.correo + "." : "Guarda este número: Con él y tu correo consultas el estado.";
       pqrRecien = true; $("pqr-form").hidden = true; $("pqr-hecho").hidden = false; $("pqr-hecho").focus();
       $("pqr-mensaje").value = ""; $("pqr-acepto").checked = false;
       sonar("monedas"); vibrar(15);

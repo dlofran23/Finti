@@ -39,7 +39,7 @@
       '<p class="nac-nota"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Esto no se muestra a nadie. Solo confirma que tienes la edad mínima de <b>' + EDAD_MIN + ' años</b>; la fecha se queda en tu dispositivo.</span></p></div>' +
       '<label class="acepto-chk" data-rep hidden><input type="checkbox" data-k="rep"><span>Mi mamá, mi papá o mi representante legal leyó la política de datos y me dio permiso para crear la cuenta.</span></label>' +
       '<label class="acepto-chk"><input type="checkbox" data-k="ok"><span>Acepto los <a href="/legal/terminos.html" target="_blank" rel="noopener">términos</a> y autorizo el tratamiento de mis datos según la <a href="/legal/privacidad.html" target="_blank" rel="noopener">política de datos</a>.</span></label>' +
-      '<p class="acepto-menor">¿Tienes menos de ' + EDAD_MIN + ' años? Puedes usar la app sin cuenta: tus datos se quedan en este dispositivo.</p>';
+      '<p class="acepto-menor">¿Tienes menos de ' + EDAD_MIN + ' años? Puedes usar la app sin cuenta: Tus datos se quedan en este dispositivo.</p>';
     var caja = el.querySelector(".nac"), btn = caja.querySelector(".nac-btn"), panel = caja.querySelector(".nac-panel"), salida = caja.querySelector(".nac-edad");
     var R = {}, ALTO = 40, tocado = false, tecleo = "", tTecleo = 0;
     // Valor que muestran las ruedas (si no hay fecha elegida, arrancan en hoy, como en Instagram)
@@ -155,7 +155,7 @@
   }
   function faltaAcepto(decir) {
     if (aceptoValido()) return false;
-    decir(!acepto.edad ? "Primero elige tu fecha de cumpleaños para confirmar tu edad." : acepto.edad === "-14" ? "Con menos de 14 años no se puede crear una cuenta. Puedes usar la app sin cuenta: tus datos se quedan en este dispositivo." : acepto.edad === "14-17" && !acepto.rep ? "Como tienes menos de 18 años, necesitamos la autorización de tu mamá, papá o representante legal." : "Para crear o abrir tu cuenta, acepta los términos y la política de datos.");
+    decir(!acepto.edad ? "Primero elige tu fecha de cumpleaños para confirmar tu edad." : acepto.edad === "-14" ? "Con menos de 14 años no se puede crear una cuenta. Puedes usar la app sin cuenta: Tus datos se quedan en este dispositivo." : acepto.edad === "14-17" && !acepto.rep ? "Como tienes menos de 18 años, necesitamos la autorización de tu mamá, papá o representante legal." : "Para crear o abrir tu cuenta, acepta los términos y la política de datos.");
     document.querySelectorAll(".acepto").forEach(function (el) { if (el.offsetParent) { el.classList.remove("falta"); void el.offsetWidth; el.classList.add("falta"); } });
     return true;
   }
@@ -177,7 +177,7 @@
   // Aviso único de un cambio que no pide aceptar de nuevo
   function avisoCambioLegal() {
     try { if (localStorage.getItem(AVISO_LEGAL_KEY) === LEGAL_V) return; localStorage.setItem(AVISO_LEGAL_KEY, LEGAL_V); } catch (e) { return; }
-    toast("Actualizamos la política de privacidad (versión " + LEGAL_V + "): el micrófono usa el reconocimiento de voz de tu celular o navegador, que entiende mejor. Si prefieres que tu voz no salga del teléfono, elígelo en Privacidad y bloqueo.",
+    toast("Actualizamos la política de privacidad (versión " + LEGAL_V + "): El micrófono usa el reconocimiento de voz de tu celular o navegador, que entiende mejor. Si prefieres que tu voz no salga del teléfono, elígelo en Privacidad y bloqueo.",
       { action: "Ver cambios", ms: 12000, onAction: function () { window.open("/legal/privacidad.html#cambios", "_blank", "noopener"); } });
   }
   $("acepto-ok").addEventListener("click", function () {
@@ -210,7 +210,7 @@
       // Sin datos propios aquí (ejemplo o vacío): se traen los de la cuenta. Nunca se sube un presupuesto vacío encima.
       if (sinDatosPropios()) return bajarNube().then(function (ok) { if (ok) mostrarListo(); else if (!pendienteE2E) abrirElegir(m, "primera"); });
       abrirElegir(m, "primera");
-    }, function () { status("Sin conexión: se copiará cuando vuelva el internet", "dirty"); cuenta.sucio = true; cuentaGuardar(); mostrarListo(); });
+    }, function () { status("Sin conexión: Se copiará cuando vuelva el internet", "dirty"); cuenta.sucio = true; cuentaGuardar(); mostrarListo(); });
   }
   function sinDatosPropios() {
     if (state.ejemplo) return true;
@@ -324,7 +324,7 @@
   });
   $("cta-usar-nube").addEventListener("click", function () {
     ctaMsg("cta-msg3", "Trayendo tus datos…");
-    bajarNube().then(function (ok) { if (ok) { toast("Listo: estás viendo los datos de tu cuenta. Los de antes quedaron como copia en este dispositivo."); mostrarListo(); } });
+    bajarNube().then(function (ok) { if (ok) { toast("Listo: Estás viendo los datos de tu cuenta. Los de antes quedaron como copia en este dispositivo."); mostrarListo(); } });
   });
   $("cta-usar-local").addEventListener("click", function () {
     ctaMsg("cta-msg3", "Guardando los datos de este dispositivo…");
@@ -430,7 +430,7 @@
       (hasPremium() ? '<span class="pill-gold">★ Premium</span>' : "");
     var ok = !cuenta.sucio;
     $("perfil-est").textContent = ok ? "Todo guardado" : "Cambios por copiar";
-    $("perfil-est-sub").textContent = cuenta.actualizado ? "Última copia: " + haceCuanto(cuenta.actualizado) : "Aún no hay copia en la nube";
+    $("perfil-est-sub").textContent = cuenta.actualizado ? "Última copia: " + cap(haceCuanto(cuenta.actualizado)) : "Aún no hay copia en la nube";
     $("perfil-est-ic").className = "cta-ic sm " + (ok ? "ok" : "warn");
     $("perfil-auto").checked = cuenta.auto !== false;
     $("perfil-e2e").checked = !!(cuenta.e2e && cuenta.e2e.activo);
@@ -459,7 +459,7 @@
       cuenta.e2e = { activo: true, salt: salt }; cuentaGuardar();
       $("e2e-1").value = ""; $("e2e-2").value = ""; $("perfil-e2e-form").hidden = true;
       return subirNube();
-    }).then(function (ok) { renderPerfil(); msg.textContent = ok ? "Listo: tu copia en la nube ahora está cifrada con tu clave." : "No se pudo copiar ahora; se intentará de nuevo."; msg.className = "msg " + (ok ? "ok" : "err"); });
+    }).then(function (ok) { renderPerfil(); msg.textContent = ok ? "Listo: Tu copia en la nube ahora está cifrada con tu clave." : "No se pudo copiar ahora; se intentará de nuevo."; msg.className = "msg " + (ok ? "ok" : "err"); });
   });
   $("perfil-dev").addEventListener("click", function (e) {
     var b = e.target.closest("[data-cerrar-dev]"); if (!b) return;
@@ -547,7 +547,7 @@
     $("bienv-ios").hidden = !(esIOS() && !instalada());
     var cierre = ""; try { cierre = localStorage.getItem(CIERRE_KEY) || ""; localStorage.removeItem(CIERRE_KEY); } catch (e) {}
     $("bienv-cierre").hidden = !cierre;
-    $("bienv-cierre").textContent = cierre === "limpio" ? "Cerraste sesión. Tu presupuesto quedó guardado en tu cuenta: entra de nuevo para verlo."
+    $("bienv-cierre").textContent = cierre === "limpio" ? "Cerraste sesión. Tu presupuesto quedó guardado en tu cuenta: Entra de nuevo para verlo."
       : cierre ? "Tu sesión terminó. Tus cambios sin copiar siguen en este dispositivo." : "";
     $("dlg-bienvenida").hidden = false;
     quizaHistoria(cierre);

@@ -15,8 +15,8 @@
       else if (!g.fecha) note = "Faltan <b>" + money(g.objetivo - g.ahorrado) + "</b>. Ponle una fecha para calcular cuánto ahorrar al mes.";
       else {
         var n = monthsBetween(nk, g.fecha);
-        note = n <= 0 ? "La fecha ya pasó: faltan <b>" + money(g.objetivo - g.ahorrado) + "</b>." :
-          "Faltan <b>" + money(g.objetivo - g.ahorrado) + "</b>: ahorra <b>" + money(Math.ceil((g.objetivo - g.ahorrado) / n / 1000) * 1000) + " al mes</b> durante " + n + (n === 1 ? " mes" : " meses") + ".";
+        note = n <= 0 ? "La fecha ya pasó: Faltan <b>" + money(g.objetivo - g.ahorrado) + "</b>." :
+          "Faltan <b>" + money(g.objetivo - g.ahorrado) + "</b>: Ahorra <b>" + money(Math.ceil((g.objetivo - g.ahorrado) / n / 1000) * 1000) + " al mes</b> durante " + n + (n === 1 ? " mes" : " meses") + ".";
       }
       var pc = Math.min(ratio, 1), jid = "jar-" + String(g.id).replace(/[^a-z0-9_-]/gi, ""), nueva = !jarVisto[g.id]; jarVisto[g.id] = 1;
       // Una alcancía que se llena con una ola; la primera vez sube desde abajo y cae una moneda

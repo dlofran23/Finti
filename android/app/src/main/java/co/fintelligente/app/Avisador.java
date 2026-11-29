@@ -65,7 +65,7 @@ final class Avisador {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL_CUIDADO) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notif)
             .setColor(0xFFC2410C)
-            .setContentTitle("Cuidado: parece una estafa")
+            .setContentTitle("Cuidado: Parece una estafa")
             .setContentText(cuerpo)
             .setStyle(new Notification.BigTextStyle().bigText(cuerpo))
             .setAutoCancel(true)

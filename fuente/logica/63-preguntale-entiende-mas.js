@@ -4,7 +4,7 @@
   // el plan). Además, "¿qué suscripciones tengo?" cuenta también las que anotaste en Tus suscripciones.
   PR_R.premium = function () {
     PR.ctx = null;
-    return { html: "<p>Premium es un pago único, sin mensualidades: desbloquea todo tu historial, todas las metas que quieras, el plan para salir de deudas, el asesor que simula cómo cierras el mes, categorías propias, Excel completo y los temas de color.</p><p>Toca la estrella de <b>Premium</b> arriba: ahí ves el precio y, si te regalaron un código, dónde activarlo.</p>", guia: "premium", chips: ["¿Qué puedo preguntarte?"] };
+    return { html: "<p>Premium es un pago único, sin mensualidades: Desbloquea todo tu historial, todas las metas que quieras, el plan para salir de deudas, el asesor que simula cómo cierras el mes, categorías propias, Excel completo y los temas de color.</p><p>Toca la estrella de <b>Premium</b> arriba: Ahí ves el precio y, si te regalaron un código, dónde activarlo.</p>", guia: "premium", chips: ["¿Qué puedo preguntarte?"] };
   };
   // "Quiero ahorrar $ 500.000 para diciembre", "necesito juntar 2 millones en 6 meses"
   PR_R.planAhorro = function (q) {
@@ -22,7 +22,7 @@
     var h = "<p>Para tener <b>" + money(monto) + "</b> " + cuando + " aparta <b>" + money(cada) + "</b>" + (meses > 1 ? " al mes durante " + meses + " meses" : " este mes") + ".</p>";
     if (entra > 0) {
       var pc = cada / entra;
-      h += "<p>Es el " + pctf(pc) + " de lo que te entra. " + (pc <= 0.1 ? "Muy alcanzable: apártalo apenas te paguen y casi no lo sientes." : pc <= 0.2 ? "Se puede: apártalo apenas te paguen, antes de gastar." : "Es un esfuerzo grande. Si le das un poco más de tiempo, la cuota baja y es más fácil cumplirla.") + "</p>";
+      h += "<p>Es el " + pctf(pc) + " de lo que te entra. " + (pc <= 0.1 ? "Muy alcanzable: Apártalo apenas te paguen y casi no lo sientes." : pc <= 0.2 ? "Se puede: Apártalo apenas te paguen, antes de gastar." : "Es un esfuerzo grande. Si le das un poco más de tiempo, la cuota baja y es más fácil cumplirla.") + "</p>";
     }
     h += "<p>Créala como meta en <b>Metas</b> y te voy mostrando cuánto llevas.</p>";
     return { html: h, chips: ["¿Cómo creo una meta?", "¿Cuánto debería ahorrar al mes?"] };
@@ -33,7 +33,7 @@
     var l = state.porPagar.filter(esSub);
     if (!l.length) return _prSubs0(q);
     var mes = l.reduce(function (a, b) { return a + (b.f === "anual" ? b.monto / 12 : b.monto); }, 0);
-    return { html: "<p>Tienes " + plural(l.length, "suscripción").replace("suscripcións", "suscripciones") + " anotada" + (l.length > 1 ? "s" : "") + ": unos <b>" + money(mes) + "</b> al mes (" + money(mes * 12) + " al año).</p><ul class=\"pr-lista\">" +
+    return { html: "<p>Tienes " + plural(l.length, "suscripción").replace("suscripcións", "suscripciones") + " anotada" + (l.length > 1 ? "s" : "") + ": Unos <b>" + money(mes) + "</b> al mes (" + money(mes * 12) + " al año).</p><ul class=\"pr-lista\">" +
       l.map(function (b) { var p = subsProximo(b); return "<li>" + esc(b.nombre) + ": " + money(b.monto) + (b.f === "anual" ? " al año" : " al mes") + (p ? ", se cobra el " + fechaLarga(p) : "") + "</li>"; }).join("") +
       "</ul><p>¿Hay alguna que ya no uses? Cancelarla es plata que te queda todos los meses.</p>", chips: ["¿Hay algo raro en mis gastos?", "¿Qué tengo que pagar?"] };
   };

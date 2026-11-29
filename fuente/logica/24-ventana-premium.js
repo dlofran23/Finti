@@ -43,7 +43,7 @@
       $("tienda-nota").hidden = prem || !enTienda;
       if (!prem && cuenta && cuenta.usuario && cuenta.usuario.correo && !$("f-regalo-email").value) $("f-regalo-email").value = cuenta.usuario.correo;
       if (prem) {
-        msg.textContent = "Premium está activo en este dispositivo. Tu referencia es " + licencia.ref + ": guárdala para activarlo en otro dispositivo.";
+        msg.textContent = "Premium está activo en este dispositivo. Tu referencia es " + licencia.ref + ": Guárdala para activarlo en otro dispositivo.";
         msg.className = "msg ok";
       } else {
         msg.textContent = (reason ? reason + " " : "") + (enTienda ? "Premium desbloquea todas las funciones." : webPrecio ? "Desbloquea todo por " + money(webPrecio) + ", pago único." : "Desbloquea todas las funciones con un pago único.");
@@ -98,7 +98,7 @@
       state.prefs.premium = true; state.prefs.codigo = h;
       changed(); renderAll(); renderPremium();
       $("f-codigo").value = "";
-      redeemStatus("¡Listo! Ya tienes Premium: todas las funciones y temas están desbloqueados.", "ok");
+      redeemStatus("¡Listo! Ya tienes Premium: Todas las funciones y temas están desbloqueados.", "ok");
       celebrar();
     }).catch(function (err) {
       redeemStatus(err && err.msg ? err.msg : "No se pudo verificar el código ahora. Intenta de nuevo.", "err");

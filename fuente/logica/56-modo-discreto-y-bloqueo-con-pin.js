@@ -26,7 +26,7 @@
     b.title = discreto ? "Mostrar las cifras" : "Ocultar las cifras";
     b.querySelector("use").setAttribute("href", discreto ? "#i-eye-off" : "#i-eye");
     if (discreto) marcarCifras();
-    if (avisar) toast(discreto ? "Modo discreto: las cifras quedan ocultas. Toca el ojo para verlas." : "Cifras visibles.");
+    if (avisar) toast(discreto ? "Modo discreto: Las cifras quedan ocultas. Toca el ojo para verlas." : "Cifras visibles.");
   }
   $("btn-discreto").addEventListener("click", function () { ponerDiscreto(!discreto, true); });
   try { if (localStorage.getItem(DISC_KEY)) ponerDiscreto(true); } catch (e) {}
@@ -133,7 +133,7 @@
   $("priv-discreto").addEventListener("change", function () { ponerDiscreto(this.checked, false); });
   $("priv-voz-local").addEventListener("change", function () {
     state.prefs.vozLocal = this.checked; changed();
-    toast(this.checked ? "Listo: tu voz se entiende dentro del teléfono, sin internet." : "Listo: el reconocimiento de voz de Google o de Apple te entiende mejor.");
+    toast(this.checked ? "Listo: Tu voz se entiende dentro del teléfono, sin internet." : "Listo: El reconocimiento de voz de Google o de Apple te entiende mejor.");
   });
   $("priv-pin-crear").addEventListener("click", function () { $("priv-pin-form").hidden = false; $("priv-pin1").value = ""; $("priv-pin2").value = ""; $("priv-pin1").focus(); });
   $("priv-pin-form").addEventListener("submit", function (e) {

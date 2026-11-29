@@ -86,14 +86,14 @@
     if (!o.precio) return { html: "<p>No alcancé a leer el precio de la oferta. Prueba con la foto más cerca y derecha, o escríbeme: \"¿me alcanza para algo de $ 50.000?\".</p>", chips: ["¿Me alcanza para algo de $ 50.000?", "¿Cuánto puedo gastar hoy?"] };
     var c = ofCuentas(o), nom = o.producto ? "<b>" + esc(o.producto) + "</b>" : "lo de la oferta", h = "", lineas = [];
     h += "<p>" + (o.producto ? "Leí la oferta de " + nom + ": " : "Leí la oferta: ") + "<b>" + money(o.precio) + "</b>" + (o.lleva ? " cada una" : "") + ".</p>";
-    if (o.antes && c.ahorro > 0 && !o.lleva) lineas.push("Antes costaba " + money(o.antes) + ": te ahorras " + money(c.ahorro) + (o.pct ? " (" + o.pct + " %)" : "") + ".");
+    if (o.antes && c.ahorro > 0 && !o.lleva) lineas.push("Antes costaba " + money(o.antes) + ": Te ahorras " + money(c.ahorro) + (o.pct ? " (" + o.pct + " %)" : "") + ".");
     else if (o.pct && !o.lleva) lineas.push("Dice que tiene " + o.pct + " % de descuento.");
-    if (o.lleva) lineas.push("Con la promoción (" + esc(o.promo) + ") pagas " + money(c.total) + " por " + o.lleva + ": cada una te sale a " + money(c.unidad) + ", y te ahorras " + money(c.ahorro) + ". Conviene si de verdad vas a usar las " + o.lleva + ".");
+    if (o.lleva) lineas.push("Con la promoción (" + esc(o.promo) + ") pagas " + money(c.total) + " por " + o.lleva + ": Cada una te sale a " + money(c.unidad) + ", y te ahorras " + money(c.ahorro) + ". Conviene si de verdad vas a usar las " + o.lleva + ".");
     if (c.porKilo) lineas.push("Te sale a " + canPrecio(c.porKilo) + (o.unidad === "kg" ? " el kilo" : " el litro") + ", útil para comparar con otros tamaños.");
     if (o.cuotas) {
       if (c.cuotasTotal) {
         var extra = c.cuotasTotal - (o.precio || 0);
-        lineas.push(o.cuotas + " cuotas de " + money(o.cuota) + " suman " + money(c.cuotasTotal) + (extra > o.precio * 0.02 && o.precio !== c.cuotasTotal ? ": pagarías " + money(extra) + " más que de contado." : o.sinInteres ? ", sin intereses: si ya lo ibas a comprar, no te cuesta más." : "."));
+        lineas.push(o.cuotas + " cuotas de " + money(o.cuota) + " suman " + money(c.cuotasTotal) + (extra > o.precio * 0.02 && o.precio !== c.cuotasTotal ? ": Pagarías " + money(extra) + " más que de contado." : o.sinInteres ? ", sin intereses: Si ya lo ibas a comprar, no te cuesta más." : "."));
       } else lineas.push("Se puede pagar en " + o.cuotas + " cuotas" + (o.sinInteres ? " sin intereses" : "; pregunta cuánto suman con intereses antes de decidir") + ".");
     }
     // Lo que la persona pagó antes por el mismo producto
@@ -101,14 +101,14 @@
       var k = canClave(o.producto), r = k && canResumen(120).find(function (x) { return x.k === k; });
       if (r && r.ult) {
         var suyo = r.ult.pu, compara = r.unidad === "u" ? c.unidad : r.unidad === o.unidad && c.porKilo ? c.porKilo : 0;
-        if (compara) lineas.push(compara < suyo * 0.97 ? "La última vez lo pagaste a " + canPrecio(suyo) + canPorUnidad(r) + ": esta oferta está más barata." : compara > suyo * 1.03 ? "Ojo: la última vez lo pagaste a " + canPrecio(suyo) + canPorUnidad(r) + ", más barato que esta oferta." : "Está casi al mismo precio que la última vez que lo compraste.");
+        if (compara) lineas.push(compara < suyo * 0.97 ? "La última vez lo pagaste a " + canPrecio(suyo) + canPorUnidad(r) + ": Esta oferta está más barata." : compara > suyo * 1.03 ? "Ojo: La última vez lo pagaste a " + canPrecio(suyo) + canPorUnidad(r) + ", más barato que esta oferta." : "Está casi al mismo precio que la última vez que lo compraste.");
       }
     }
     // Cómo queda el día si la compra
     var t = totalsOf(cur()), hp = hoyPuedes(t), paga = o.lleva ? c.total : o.precio;
     if (hp && hp.plan) {
       var queda = hp.puede - paga;
-      lineas.push(queda >= 0 ? "Si la compras hoy, todavía te quedarían " + money(redondeoMil(queda)) + " para el día." : "Hoy tienes " + money(Math.max(0, redondeoMil(hp.puede))) + " para gastar: si la compras, saca esa plata de otra parte del mes o espera unos días.");
+      lineas.push(queda >= 0 ? "Si la compras hoy, todavía te quedarían " + money(redondeoMil(queda)) + " para el día." : "Hoy tienes " + money(Math.max(0, redondeoMil(hp.puede))) + " para gastar: Si la compras, saca esa plata de otra parte del mes o espera unos días.");
     }
     h += lineas.map(function (x) { return "<p>" + x + "</p>"; }).join("");
     return { html: h, chips: ["¿Y si la compro?", "¿Cuánto puedo gastar hoy?"], monto: paga };

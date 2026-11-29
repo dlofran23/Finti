@@ -104,7 +104,7 @@
       return false;
     }, function (err) {
       if (err && err.e2e) { status("Falta tu clave de cifrado en este dispositivo", "dirty"); abrirCuenta("clave"); }
-      else status("Sin conexión: se copiará cuando vuelva el internet", "dirty");
+      else status("Sin conexión: Se copiará cuando vuelva el internet", "dirty");
       return false;
     }).then(function (ok) { subiendoNube = false; subidaNube = null; return ok; });
     return subidaNube;
