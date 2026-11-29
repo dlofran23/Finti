@@ -1,0 +1,25 @@
+<div id="dlg-lista" class="dlg-backdrop sheet" hidden>
+  <div class="dlg sheet-panel lista-dlg" role="dialog" aria-modal="true" aria-labelledby="lm-t">
+    <div class="cd-top">
+      <span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-cart"/></svg></span>
+      <div class="cd-tit"><h2 id="lm-t">Lista de mercado</h2><small>Lo que vas a comprar y cuánto te va a costar</small></div>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="lm-total" id="lm-total" aria-live="polite"></div>
+    <form id="lm-form" class="dc-fila" novalidate>
+      <label class="sr-only" for="lm-nuevo">¿Qué vas a comprar?</label>
+      <input id="lm-nuevo" class="field" type="text" maxlength="160" autocomplete="off" placeholder="Ej.: 2 kilos de papa, leche, pan">
+      <button class="btn primary" type="submit">Agregar</button>
+    </form>
+    <div class="dd-nombres lm-sugeridos" id="lm-sugeridos"></div>
+    <ul class="lm-lista" id="lm-lista"></ul>
+    <div class="lm-acc" id="lm-acc">
+      <button class="btn primary full" type="button" id="lm-compre"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>Ya compré: anotar el gasto</span></button>
+      <div class="lm-acc2">
+        <button class="btn" type="button" id="lm-donde"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>¿Dónde sale más barato?</button>
+        <button class="link-btn" type="button" id="lm-limpiar">Quitar lo comprado</button>
+      </div>
+    </div>
+    <p class="privacy">Calculo con lo que has pagado tú y, si no lo has comprado, con el precio del DANE por kilo (mayorista: en la tienda suele ser un poco más). La lista se guarda solo en este teléfono.</p>
+  </div>
+</div>

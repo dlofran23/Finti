@@ -1312,3 +1312,18 @@ estrellas (`.bienv-estrellas`) y el sol de Finti (`.bienv-sol`) en la esquina; "
 agrupa la fecha de cumpleaños y la aceptación, con casilla grande y redonda. El título ya no muestra el recuadro de foco
 cuando la app lo enfoca sola. El script de Google se pide con `?hl=es`, para que el botón salga en español aunque el
 navegador esté en otro idioma (las pruebas interceptan `gsi/client*`). Prueba: `pruebas/navegador/entrada-noche.test.js`.
+
+## Lista de mercado (29 de noviembre de 2026)
+
+`#dlg-lista` (`fuente/pantallas/17-lista-de-mercado.html`, `fuente/logica/66-lista-de-mercado.js`, estilos `129-…`). Se abre
+desde el menú, desde ¿Dónde compro? ("Pasar a mi lista de mercado") y desde Pregúntale.
+
+- `lmEntender` lee cantidades y unidades: "2 kilos de papa", "media libra de queso", "una docena de huevos", "leche".
+- `lmPrecio`: primero lo que pagó la persona (Tu canasta, `canResumen`, convierte kilo y libra); si no, el precio del DANE por
+  kilo (`sipsaBuscar`, de su ciudad si la eligió). Sin unidad se calcula un kilo. Lo que no tiene precio dice "sin precio".
+- Arriba: total, barra del carrito, si alcanza con lo que queda en la fila "Mercado" (o en Alimentación) y dónde le rinde
+  más. Lo marcado baja y se tacha. "Ya compré" abre el registro con "mercado" y el total; "¿Dónde sale más barato?" abre
+  ¿Dónde compro? con lo que falta.
+- Se guarda solo en el teléfono (`localStorage` `finti-lista-mercado`, hasta 80 productos): no viaja a la nube.
+- Pregúntale: `listaAgregar` ("agrega aguacate y 2 libras de carne a la lista") y `listaVer` ("¿qué hay en mi lista?").
+- `window.__lista` expone `entender`, `precio` y `clave` para las pruebas (`pruebas/navegador/lista-mercado.test.js`).
