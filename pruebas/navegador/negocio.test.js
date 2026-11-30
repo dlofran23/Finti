@@ -60,7 +60,7 @@ const estado = (p) => p.evaluate(() => { for (const k of Object.keys(localStorag
   ok(s.meses[s.mes].ingresos.filter((x) => x.id === 'neg-sueldo').length === 1 && s.meses[s.mes].ingresos.find((x) => x.id === 'neg-sueldo').real === 1000000, 'al actualizarlo no se duplica');
   await p.screenshot({ path: path.join(CAPTURAS, 'negocio.png'), fullPage: true });
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  ok(/Vendiste \$ 2\.050\.000/.test(await T(p, '#trabajo-txt')) && /ganancia de \$ 1\.200\.000/.test(await T(p, '#trabajo-txt')), 'la tarjeta de Análisis resume el mes: ' + await T(p, '#trabajo-txt'));
+  ok(/Vendiste \$ 2\.050\.000/.test(await T(p, '#trabajo-txt')) && /[Gg]anancia de \$ 1\.200\.000/.test(await T(p, '#trabajo-txt')), 'la tarjeta de Análisis resume el mes: ' + await T(p, '#trabajo-txt'));
 
   // Sugerido con meses anteriores y comparación
   await p.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.meses) {
@@ -78,7 +78,7 @@ const estado = (p) => p.evaluate(() => { for (const k of Object.keys(localStorag
   const preg = async (q) => { await p.fill('#pr-input', q); await p.press('#pr-input', 'Enter'); await p.waitForTimeout(600); return p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-msg.app')].pop().textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ')); };
   await p.evaluate(() => document.getElementById('btn-preguntas-menu').click()); await p.waitForTimeout(300);
   let a = await preg('¿Cuánto vendí este mes?');
-  ok(/vendió \$ 2\.050\.000/.test(a) && /ganancia de \$ 1\.200\.000/.test(a), 'Pregúntale responde por el negocio: ' + a.slice(0, 90));
+  ok(/vendió \$ 2\.050\.000/.test(a) && /[Gg]anancia de \$ 1\.200\.000/.test(a), 'Pregúntale responde por el negocio: ' + a.slice(0, 90));
   a = await preg('¿Cuánto pago de seguridad social si gano 5 millones?');
   ok(/aparta unos \$ 580\.500/.test(a), 'y por la seguridad social: ' + a.slice(0, 90));
   a = await preg('¿Cómo hago una cuenta de cobro?');

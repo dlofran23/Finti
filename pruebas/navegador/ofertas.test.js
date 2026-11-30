@@ -26,7 +26,7 @@ const foto = { name: 'oferta.png', mimeType: 'image/png', buffer: PNG };
   // Antes y ahora, con tamaño
   let r = await leer('SUPER OFERTA\nArroz Diana 5 kg\nAntes $ 22.500\nAhora $ 18.900');
   ok(/Arroz Diana 5 kg/.test(r) && /\$\s18\.900/.test(r), 'lee el producto y el precio de ahora: ' + r.slice(0, 70));
-  ok(/te ahorras \$\s3\.600 \(16 %\)/.test(r), 'dice cuánto se ahorra y el porcentaje');
+  ok(/[Tt]e ahorras \$\s3\.600 \(16 %\)/.test(r), 'dice cuánto se ahorra y el porcentaje');
   ok(/\$\s3\.800 el kilo/.test(r), 'y cuánto sale el kilo');
   ok(/Si la compras hoy|Hoy tienes/.test(r), 'y cómo queda el día');
   ok((await p.$$eval('#pr-chips .pr-chip', (x) => x.map((e) => e.textContent))).includes('¿Y si la compro?'), 'ofrece ¿Y si la compro?');

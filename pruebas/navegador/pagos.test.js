@@ -37,7 +37,7 @@ const ok2 = (c, m) => console.log((c ? 'ok - ' : 'FALLA - ') + m);
   const graf = await p.getAttribute('#ase-res .ase-graf', 'aria-label').catch(() => '');
   const pred = await p.$$eval('#ase-res .ase-pred li', l => l.map(x => x.textContent));
   const recs = await p.$$eval('#ase-res .ase-lista li', l => l.length);
-  console.log(/Así cierras/.test(cierre) && /\$/.test(cierre) && /en 12 meses/.test(graf) && pred.length >= 3 && recs >= 2 ? 'ok - asesor predictivo: ' + graf + ' | ' + pred[0].slice(0, 80) : 'FALLA - asesor predictivo incompleto: ' + cierre.slice(0, 80) + ' | ' + graf + ' | ' + pred.length + ' | ' + recs);
+  console.log(/Así cierras/.test(cierre) && /\$/.test(cierre) && /[Ee]n 12 meses/.test(graf) && pred.length >= 3 && recs >= 2 ? 'ok - asesor predictivo: ' + graf + ' | ' + pred[0].slice(0, 80) : 'FALLA - asesor predictivo incompleto: ' + cierre.slice(0, 80) + ' | ' + graf + ' | ' + pred.length + ' | ' + recs);
   ok2(pred.some(x => /saldada en|a este ritmo toma más de/.test(x)) && pred.some(x => /probabilidad de lograrla/.test(x)), 'predice cuándo se saldan las deudas y la probabilidad de las metas');
   const antes = graf;
   // Condiciones: recortar gustos 30 % mejora el escenario más probable
@@ -48,7 +48,7 @@ const ok2 = (c, m) => console.log((c ? 'ok - ' : 'FALLA - ') + m);
   ok2(valor(conRecorte) > valor(antes), 'recortar gustos 30 % sube el escenario más probable (' + valor(antes) + ' → ' + valor(conRecorte) + ')');
   ok2((await p.textContent('#ase-v-recorte')).trim() === '30 %', 'el control muestra el valor elegido');
   await p.click('#ase-cond [data-h="24"]'); await p.waitForTimeout(400);
-  ok2(/en 24 meses/.test(await p.getAttribute('#ase-res .ase-graf', 'aria-label')) && (await p.$$eval('#ase-res .ase-graf .ase-eje', l => l.length)) > 3, 'cambia el horizonte a 24 meses');
+  ok2(/[Ee]n 24 meses/.test(await p.getAttribute('#ase-res .ase-graf', 'aria-label')) && (await p.$$eval('#ase-res .ase-graf .ase-eje', l => l.length)) > 3, 'cambia el horizonte a 24 meses');
   const sinIA = await p.evaluate(() => /Claude|inteligencia artificial/i.test(document.getElementById('ia-body').textContent));
   console.log(sinIA ? 'FALLA - el asesor menciona Claude o IA' : 'ok - el asesor no depende de Claude');
   // El asesor acompaña, no regaña: primero lo que va bien, ideas con "Me sirve / No es para mí" y aprende de eso
