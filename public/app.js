@@ -10198,7 +10198,7 @@
 
   // --- Voz, solo dentro del dispositivo ---
   var CH_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  var CH_IDIOMAS = ["es-CO", "es-419", "es-US", "es-MX", "es-ES"], chRec = null, chIdioma = null;
+  var CH_IDIOMAS = ["es-CO", "es-419", "es-US", "es-MX", "es-ES"], chIdioma = null;
   function chVozApp() { return APP_ANDROID.activa && APP_ANDROID.v >= 9; }
   // Desde el 28 de noviembre de 2026 (decisión del dueño, porque la voz dentro del teléfono entendía mal): se usa el
   // reconocimiento de voz del navegador (en Chrome y Safari, el de Google o Apple, que es más preciso). Quien prefiera
@@ -10218,31 +10218,88 @@
       return st === "unavailable" ? chBuscarIdioma(i + 1) : { lang: CH_IDIOMAS[i], st: st };
     }, function () { return chBuscarIdioma(i + 1); });
   }
+  // Sesión de voz (30 de noviembre de 2026). El dueño vio que el micrófono "se abre y se cierra al mismo tiempo" y no
+  // queda nada: el reconocedor del navegador a veces termina solo apenas arranca (en Android con el modo continuo, por
+  // otra app que usa el micrófono o porque se va el sonido). Ahora:
+  // - En el celular no se usa el modo continuo (falla en Chrome de Android); en el computador sí.
+  // - Si el reconocedor termina y la persona no ha parado, se vuelve a abrir solo y se junta lo que va diciendo.
+  // - Termina al tocar el micrófono, tras 3 s de silencio después de hablar, o a los 12 s si no oyó nada.
+  // - Si se cierra tres veces seguidas sin oír nada, o hay un error que no se arregla solo (permiso, sin micrófono,
+  //   sin internet), lo dice claro y deja listo el micrófono del teclado. El código del error queda en
+  //   localStorage (finti-voz-diag) y se reporta como error técnico anónimo, sin lo dicho.
+  var VOZ = { s: null }, VOZ_MOVIL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ""), VOZ_SILENCIO = 3000;
+  var VOZ_FATALES = { "not-allowed": 1, "service-not-allowed": 1, "audio-capture": 1, "network": 1, "language-not-supported": 1 };
+  function vozDiag(x) {
+    try { var l = JSON.parse(localStorage.getItem("finti-voz-diag") || "[]"); l.push(Object.assign({ t: Date.now(), movil: VOZ_MOVIL }, x)); localStorage.setItem("finti-voz-diag", JSON.stringify(l.slice(-15))); } catch (e) {}
+  }
+  function vozMensaje(err) {
+    if (err === "not-allowed" || err === "service-not-allowed") return "Necesito permiso para usar el micrófono. Dámelo en el candado de la barra de direcciones (o en los ajustes del navegador) y vuelve a tocarlo.";
+    if (err === "audio-capture") return "No encuentro el micrófono, o lo está usando otra app (una llamada, WhatsApp, una grabadora). Ciérrala y vuelve a intentarlo.";
+    if (err === "network") return "Para entender tu voz necesito internet. Revisa tu conexión.";
+    if (err === "language-not-supported") return "Tu navegador no entiende español con la voz.";
+    return "";
+  }
+  function vozSesion(o) {
+    if (VOZ.s) return;
+    var s = { o: o, acumulado: "", parcial: "", t0: Date.now(), ultimo: 0, oyo: false, cortes: 0, rec: null, fin: false, parar: false, fatal: "", err: "" };
+    VOZ.s = s;
+    o.boton.setAttribute("aria-pressed", "true"); o.input.placeholder = o.escucha;
+    try { if (SON.ctx && SON.ctx.state === "running") SON.ctx.suspend(); } catch (e) {}   // que ningún sonido le quite el micrófono
+    var reloj = setInterval(function () {
+      var ahora = Date.now();
+      if (s.oyo && ahora - s.ultimo > VOZ_SILENCIO) terminar();
+      else if (!s.oyo && ahora - s.t0 > 12000) { s.sinVoz = true; terminar(); }
+      else if (ahora - s.t0 > 90000) terminar();
+    }, 200);
+    function texto() { return (s.acumulado + " " + s.parcial).replace(/\s+/g, " ").trim(); }
+    function arrancar() {
+      var r, ini = Date.now(), fin = "", medio = "", oyoAqui = false;
+      try { r = new CH_SR(); r.lang = o.lang; if (vozLocal()) r.processLocally = true; r.interimResults = true; r.maxAlternatives = 1; r.continuous = !VOZ_MOVIL; }
+      catch (e) { s.fatal = "crear"; return finalizar(); }
+      r.onresult = function (ev) {
+        var f = "", m = "";
+        for (var i = 0; i < ev.results.length; i++) { var x = ((ev.results[i][0] || {}).transcript || "").trim(); if (!x) continue; if (ev.results[i].isFinal) f += (f ? " " : "") + x; else m += (m ? " " : "") + x; }
+        fin = f; medio = m; s.parcial = (f + " " + m).trim();
+        if (s.parcial) { oyoAqui = true; s.oyo = true; s.ultimo = Date.now(); s.cortes = 0; }
+        o.input.value = texto();
+      };
+      r.onerror = function (ev) { s.err = ev.error || ""; if (VOZ_FATALES[s.err]) s.fatal = s.err; };
+      r.onend = function () {
+        s.acumulado = (s.acumulado + " " + (fin || medio)).trim(); s.parcial = ""; s.rec = null;
+        if (s.fin || s.parar || s.fatal) return finalizar();
+        if (!oyoAqui && Date.now() - ini < 1500) s.cortes++;
+        if (s.cortes >= 3) { s.seCierra = true; return finalizar(); }
+        setTimeout(function () { if (VOZ.s === s && !s.fin) arrancar(); }, s.cortes ? 300 : 60);
+      };
+      s.rec = r;
+      try { r.start(); } catch (e) { s.rec = null; s.cortes++; if (s.cortes >= 3) { s.seCierra = true; return finalizar(); } setTimeout(function () { if (VOZ.s === s && !s.fin) arrancar(); }, 400); }
+    }
+    function terminar() {
+      if (s.fin) return; s.fin = true; clearInterval(reloj);
+      if (s.rec) { try { s.rec.stop(); } catch (e) {} setTimeout(finalizar, 1200); } else finalizar();   // el stop entrega lo último que oyó
+    }
+    function finalizar() {
+      if (s.listo) return; s.listo = true; s.fin = true; clearInterval(reloj);
+      if (s.rec) { try { s.rec.abort(); } catch (e) {} s.rec = null; }
+      if (VOZ.s === s) VOZ.s = null;
+      o.boton.setAttribute("aria-pressed", "false"); o.input.placeholder = o.normal;
+      if (s.cancelado) return;
+      var v = vozArreglar(texto());
+      if (v) { o.input.value = ""; o.alTerminar(v); return; }
+      var raz = s.fatal || (s.seCierra ? "se-cierra" : s.sinVoz ? "sin-voz" : "");
+      if (raz && raz !== "sin-voz") { vozDiag({ e: raz, ult: s.err }); reportarError("voz: " + raz + (s.err && s.err !== raz ? " (" + s.err + ")" : ""), "", "voz " + (VOZ_MOVIL ? "celular" : "computador")); }
+      if (s.fatal) { o.decir(vozMensaje(s.fatal) || "No pude usar el micrófono. Escríbelo y lo anoto igual."); if (s.fatal !== "not-allowed") o.teclado(true); }
+      else if (s.seCierra) { o.decir("El reconocimiento de voz de tu navegador se cierra solo" + (s.err ? " (" + esc(s.err) + ")" : "") + ". Te dejé lista la caja: Toca el <b>micrófono de tu teclado</b> y dilo ahí."); o.teclado(true); }
+      else if (s.sinVoz) o.decir("No te escuché. Acércate al micrófono y vuelve a tocarlo, o escríbelo.");
+    }
+    s.terminar = terminar; s.cancelar = function () { s.cancelado = true; finalizar(); };
+    arrancar();
+  }
+  function vozParar() { if (VOZ.s) { VOZ.s.parar = true; VOZ.s.terminar(); } }
+  function vozCancelar() { if (VOZ.s) VOZ.s.cancelar(); }
   function chEscuchar(lang) {
-    try {
-      chRec = new CH_SR(); chRec.lang = lang; if (vozLocal()) chRec.processLocally = true; chRec.interimResults = true; chRec.maxAlternatives = 1;
-      // Una historia de mercado tiene pausas: se sigue escuchando hasta 3,5 s de silencio o hasta que toque el micrófono otra vez
-      chRec.continuous = true;
-    } catch (e) { chMsg("app", "No pude usar el micrófono. Escríbemelo y lo anoto igual."); return; }
-    var final = "", silencio = null, rec = chRec;
-    function callar() { clearTimeout(silencio); silencio = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 4000); }
-    $("ch-voz").setAttribute("aria-pressed", "true"); $("ch-input").placeholder = "Te escucho… toca el micrófono al terminar";
-    callar();
-    chRec.onresult = function (ev) {
-      var t = "", f = ""; for (var i = 0; i < ev.results.length; i++) { var x = ev.results[i][0].transcript.trim(); t += (t ? " " : "") + x; if (ev.results[i].isFinal) f += (f ? " " : "") + x; }
-      final = f; $("ch-input").value = t; callar();
-    };
-    chRec.onerror = function (ev) {
-      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") chMsg("app", "Necesito permiso para usar el micrófono. Puedes dármelo en los ajustes del navegador, o escribirme.");
-      else if (ev.error === "network") chMsg("app", "Para entender tu voz necesito internet. Revisa tu conexión o escríbemelo.");
-      else if (ev.error !== "no-speech" && ev.error !== "aborted") chMsg("app", "No te escuché bien. Inténtalo otra vez o escríbemelo.");
-    };
-    chRec.onend = function () {
-      clearTimeout(silencio);
-      $("ch-voz").setAttribute("aria-pressed", "false"); $("ch-input").placeholder = "Ej.: $ 18.000 en almuerzo"; chRec = null;
-      var v = vozArreglar(final || $("ch-input").value); if (v) { $("ch-input").value = ""; chUsuario(v); }
-    };
-    try { chRec.start(); } catch (e) { $("ch-voz").setAttribute("aria-pressed", "false"); }
+    vozSesion({ lang: lang, boton: $("ch-voz"), input: $("ch-input"), escucha: "Te escucho… toca el micrófono al terminar", normal: "Ej.: $ 18.000 en almuerzo",
+      decir: function (h) { chMsg("app", h); }, alTerminar: function (v) { chUsuario(v); }, teclado: function (ya) { if (ya) chDictadoDicho = true; chDictarTeclado(); } });
   }
   // Sin voz dentro del navegador (Chrome en Android, Safari en iPhone, la app de Android vieja): se dicta con el micrófono
   // del teclado del celular. Ese dictado lo hace el teléfono; Finti no recibe audio.
@@ -10259,7 +10316,7 @@
     }
   }
   $("ch-voz").addEventListener("click", function () {
-    if (chRec) { try { chRec.stop(); } catch (e) {} return; }
+    if (VOZ.s) { vozParar(); return; }
     if (chVozApp()) { location.href = "intent://voz" + (state.prefs.vozLocal ? "/local" : "") + "#Intent;scheme=fintelligente;package=co.fintelligente.app;end"; return; }
     if (!chVozWeb()) return chDictarTeclado();
     if (!vozLocal()) return chEscuchar("es-CO");
@@ -10280,35 +10337,15 @@
       else chMsg("app", "No se pudo descargar ahora. Escríbemelo y lo anoto igual.");
     }, function () { chMsg("app", "No se pudo descargar ahora. Escríbemelo y lo anoto igual."); });
   });
-  onCloseHooks["dlg-charla"] = function () { if (chRec) try { chRec.abort(); } catch (e) {} };
+  onCloseHooks["dlg-charla"] = function () { vozCancelar(); };
 
   // --- Pregúntale también escucha: la voz se entiende dentro del teléfono, como en Cuéntame un gasto ---
   // Con la voz del navegador (sin internet, processLocally), con la app de Android (su reconocimiento en el teléfono;
   // la respuesta vuelve marcada para Pregúntale) o, si no hay ninguna, con el micrófono del teclado.
-  var prRec = null;
   function prVozDecir(html) { prBurbuja("<p>" + html + "</p>", "app"); }
   function prEscuchar(lang) {
-    var inp = $("pr-input"), boton = $("pr-voz");
-    try { prRec = new CH_SR(); prRec.lang = lang; if (vozLocal()) prRec.processLocally = true; prRec.interimResults = true; prRec.maxAlternatives = 1; prRec.continuous = true; }
-    catch (e) { prVozDecir("No pude usar el micrófono. Escríbeme tu pregunta."); return; }
-    var final = "", rec = prRec, silencio = null;
-    function callar() { clearTimeout(silencio); silencio = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 3500); }
-    boton.setAttribute("aria-pressed", "true"); inp.placeholder = "Te escucho…";
-    callar();
-    prRec.onresult = function (ev) {
-      var t = "", f = ""; for (var i = 0; i < ev.results.length; i++) { var x = ev.results[i][0].transcript.trim(); t += (t ? " " : "") + x; if (ev.results[i].isFinal) f += (f ? " " : "") + x; }
-      final = f; inp.value = t; callar();
-    };
-    prRec.onerror = function (ev) {
-      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") prVozDecir("Necesito permiso para usar el micrófono. Puedes dármelo en los ajustes del navegador, o escribirme.");
-      else if (ev.error === "network") prVozDecir("Para entender tu voz necesito internet. Revisa tu conexión o escríbeme.");
-      else if (ev.error !== "no-speech" && ev.error !== "aborted") prVozDecir("No te escuché bien. Inténtalo otra vez o escríbeme.");
-    };
-    prRec.onend = function () {
-      clearTimeout(silencio); boton.setAttribute("aria-pressed", "false"); inp.placeholder = "Dime tu pregunta…"; prRec = null;
-      var v = vozArreglar(final || inp.value); if (v) { inp.value = ""; prPreguntar(v); }
-    };
-    try { prRec.start(); } catch (e) { boton.setAttribute("aria-pressed", "false"); }
+    vozSesion({ lang: lang, boton: $("pr-voz"), input: $("pr-input"), escucha: "Te escucho…", normal: "Dime tu pregunta…",
+      decir: prVozDecir, alTerminar: function (v) { prPreguntar(v); }, teclado: function (ya) { if (ya) prDictadoDicho = true; prDictarTeclado(); } });
   }
   var prDictadoDicho = false;
   function prDictarTeclado() {
@@ -10317,7 +10354,7 @@
     if (!prDictadoDicho) { prDictadoDicho = true; prVozDecir("Toca el <b>micrófono de tu teclado</b> y pregúntame, por ejemplo <b>¿cuánto gasté en comida?</b> Tu celular lo convierte en texto y yo te respondo."); }
   }
   $("pr-voz").addEventListener("click", function () {
-    if (prRec) { try { prRec.stop(); } catch (e) {} return; }
+    if (VOZ.s) { vozParar(); return; }
     if (chVozApp()) { try { sessionStorage.setItem("fintelligente-voz-para", "preguntas"); } catch (e) {} location.href = "intent://voz" + (state.prefs.vozLocal ? "/local" : "") + "#Intent;scheme=fintelligente;package=co.fintelligente.app;end"; return; }
     if (!chVozWeb()) return prDictarTeclado();
     if (!vozLocal()) return prEscuchar("es-CO");
@@ -10336,7 +10373,7 @@
       if (ok) { chIdioma.st = "available"; prVozDecir("Listo. Toca el micrófono y pregúntame."); } else prVozDecir("No se pudo descargar ahora. Escríbeme tu pregunta.");
     }, function () { prVozDecir("No se pudo descargar ahora. Escríbeme tu pregunta."); });
   });
-  onCloseHooks["dlg-preguntas"] = (function (antes) { return function () { if (prRec) try { prRec.abort(); } catch (e) {} if (antes) antes(); }; })(onCloseHooks["dlg-preguntas"]);
+  onCloseHooks["dlg-preguntas"] = (function (antes) { return function () { vozCancelar(); if (antes) antes(); }; })(onCloseHooks["dlg-preguntas"]);
   window.FinCharla = { entender: function (t) { return chEntender(t); }, todo: function (t) { return chEntenderTodo(t); }, numeros: chNumeros, palabras: function () { return chLista().length; }, tirilla: leerTirilla };
 
   window.FinPreguntas = { entender: function (t) { var r = prEntender(t); PR.espera = null; return { intent: r.intent || (r.fn ? "accion" : ""), cat: r.q && r.q.cat, monto: r.q && r.q.monto, per: r.q && r.q.per && (r.q.per.k || r.q.per.nombre), com: r.q && r.q.com && r.q.com.nombre }; } };

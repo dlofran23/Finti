@@ -30,7 +30,7 @@ import java.util.ArrayList;
  * Si no hay ninguno, abre la charla para escribir.
  */
 public class VozActivity extends Activity {
-    private static final int PEDIR_MIC = 21;
+    private static final int PEDIR_MIC = 21, PEDIR_DIALOGO = 22;
     private static final int TINTA = Color.parseColor("#14121F"), GRIS = Color.parseColor("#5B576B"), VIOLETA = Color.parseColor("#2E5BFF");
 
     /** Lo que se le puede decir: gastos, ingresos, deudas con amigos y preguntas (estas van a Pregúntale). */
@@ -48,13 +48,16 @@ public class VozActivity extends Activity {
     private View mic;
     private boolean conIdiomaGeneral = false, termino = false, enLinea = false, soloLocal = false;
     private TextView nota;
+    /** Cuándo empezó a escuchar y cuántas veces se reintentó porque el reconocedor se cerró solo (30-nov-2026). */
+    private long inicio = 0;
+    private int reintentos = 0;
 
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
         soloLocal = getIntent() != null && getIntent().getBooleanExtra("local", false);
         enLinea = !soloLocal && SpeechRecognizer.isRecognitionAvailable(this);
-        if (!enLinea && !adentroPosible()) { abrirCharla(null); return; }
+        if (!enLinea && !adentroPosible()) { pintar(); dialogoDelSistema(); return; }
         pintar();
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) escuchar();
         else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PEDIR_MIC);
@@ -65,6 +68,17 @@ public class VozActivity extends Activity {
         super.onRequestPermissionsResult(req, p, r);
         if (req != PEDIR_MIC) return;
         if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) escuchar(); else abrirCharla(null);
+    }
+
+    /** Respuesta del cuadro de voz del sistema (el de Google), que se usa cuando el reconocedor de aquí no funciona. */
+    @Override
+    protected void onActivityResult(int req, int res, Intent datos) {
+        super.onActivityResult(req, res, datos);
+        if (req != PEDIR_DIALOGO) return;
+        ArrayList<String> l = res == RESULT_OK && datos != null ? datos.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+        if (l != null && !l.isEmpty() && l.get(0) != null && !l.get(0).trim().isEmpty()) abrirCharla(l.get(0).trim());
+        else if (res == RESULT_CANCELED) cancelar();
+        else noEscuche(-1);
     }
 
     @Override
@@ -143,23 +157,24 @@ public class VozActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !enLinea);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        // Una historia de mercado tiene pausas: se espera un poco más antes de cortar
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        // Sin EXTRA_SPEECH_INPUT_*_SILENCE_LENGTH_MILLIS (30-nov-2026): en algunos teléfonos hacían que el reconocedor
+        // terminara apenas empezaba (el micrófono "se abría y se cerraba al mismo tiempo").
         return i;
     }
 
     private void escuchar() {
-        if (!enLinea && !adentroPosible()) { abrirCharla(null); return; }
+        if (!enLinea && !adentroPosible()) { dialogoDelSistema(); return; }
         try {
             if (rec == null) {
                 rec = enLinea ? SpeechRecognizer.createSpeechRecognizer(this) : SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
                 rec.setRecognitionListener(new Oyente());
             }
             titulo.setText("Te escucho…");
+            inicio = System.currentTimeMillis();
             rec.startListening(pedido());
         } catch (Exception e) {
-            abrirCharla(null);
+            dialogoDelSistema();
         }
     }
 
@@ -178,12 +193,20 @@ public class VozActivity extends Activity {
 
         @Override public void onResults(Bundle b) {
             String t = primero(b);
-            if (t == null || t.trim().isEmpty()) { noEscuche(); return; }
+            if (t == null || t.trim().isEmpty()) { noEscuche(0); return; }
             abrirCharla(t.trim());
         }
 
         @Override public void onError(int e) {
             if (termino) return;
+            // Se cerró solo apenas empezó: se vuelve a abrir (con un reconocedor nuevo) hasta dos veces; si sigue, se
+            // usa el cuadro de voz del sistema, que es el más estable.
+            boolean rapido = System.currentTimeMillis() - inicio < 2500;
+            if (rapido && (e == SpeechRecognizer.ERROR_CLIENT || e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                    || e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == 11)) {
+                if (reintentos < 2) { reintentos++; reiniciar(); return; }
+                dialogoDelSistema(); return;
+            }
             // Sin internet (o el servicio no responde): se pasa al reconocimiento dentro del teléfono, si lo hay
             if (enLinea && (e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER || e == 11) && adentroPosible()) {
                 enLinea = false; conIdiomaGeneral = false;
@@ -198,16 +221,31 @@ public class VozActivity extends Activity {
                 dicho.setText("Tu teléfono está bajando el español para entenderte sin internet. Mientras tanto, puedes escribirlo.");
                 return;
             }
-            if (e == 12 || e == 13) { abrirCharla(null); return; }
-            if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { abrirCharla(null); return; }
-            noEscuche();
+            if (e == 12 || e == 13 || e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS || e == SpeechRecognizer.ERROR_AUDIO) { dialogoDelSistema(); return; }
+            noEscuche(e);
         }
     }
 
-    private void noEscuche() {
+    private void noEscuche(int e) {
         titulo.setText("No te escuché bien");
-        dicho.setText("Toca el círculo para intentarlo otra vez.");
-        mic.setOnClickListener(v -> { dicho.setText(""); escuchar(); });
+        dicho.setText("Toca el círculo para intentarlo otra vez." + (e != 0 ? " (Código " + e + ")" : ""));
+        mic.setOnClickListener(v -> { dicho.setText(""); reintentos = 0; escuchar(); });
+    }
+
+    private void reiniciar() {
+        if (rec != null) { try { rec.destroy(); } catch (Exception ignorada) { } rec = null; }
+        titulo.setText("Te escucho…");
+        mic.postDelayed(() -> { if (!termino) escuchar(); }, 400);
+    }
+
+    /** El cuadro de voz del sistema; si el teléfono no tiene ninguno, se abre la charla para escribir. */
+    private void dialogoDelSistema() {
+        if (termino) return;
+        if (rec != null) { try { rec.destroy(); } catch (Exception ignorada) { } rec = null; }
+        Intent i = pedido();
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Cuéntale a Finti");
+        try { startActivityForResult(i, PEDIR_DIALOGO); }
+        catch (Exception sinDialogo) { abrirCharla(null); }
     }
 
     private static String primero(Bundle b) {

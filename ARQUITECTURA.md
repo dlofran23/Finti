@@ -1327,3 +1327,19 @@ desde el menú, desde ¿Dónde compro? ("Pasar a mi lista de mercado") y desde P
 - Se guarda solo en el teléfono (`localStorage` `finti-lista-mercado`, hasta 80 productos): no viaja a la nube.
 - Pregúntale: `listaAgregar` ("agrega aguacate y 2 libras de carne a la lista") y `listaVer` ("¿qué hay en mi lista?").
 - `window.__lista` expone `entender`, `precio` y `clave` para las pruebas (`pruebas/navegador/lista-mercado.test.js`).
+
+## El micrófono ya no se cierra solo (30 de noviembre de 2026)
+
+El dueño reportó que el micrófono "se abre y se cierra al mismo tiempo" y no queda nada, en el celular y en el computador.
+
+- **Web** (`vozSesion` en `fuente/logica/51-…`, la usan Cuéntame y Pregúntale): en el celular no usa el modo continuo (en
+  Chrome de Android termina apenas arranca); si el reconocedor termina y la persona no ha parado, se vuelve a abrir solo y
+  junta lo dicho. Termina al tocar el micrófono, con 3 s de silencio después de hablar o a los 12 s sin oír nada. Mientras
+  escucha se suspende el sonido de la app. Si se cierra tres veces seguidas sin oír nada, o el error no se arregla solo
+  (permiso, micrófono ocupado por otra app, sin internet), lo explica y deja lista la caja para el micrófono del teclado.
+  El código queda en `localStorage` `finti-voz-diag` (últimos 15) y se reporta como error técnico anónimo ("voz: …"), sin
+  lo dicho. Prueba: `pruebas/navegador/voz-se-cierra.test.js`.
+- **Android 1.11** (`VozActivity`): sin los extras de silencio (en algunos teléfonos cortaban el reconocimiento al
+  empezar); si el reconocedor se cierra en menos de 2,5 s (errores 5, 6, 7, 8 u 11) se vuelve a abrir con uno nuevo hasta
+  dos veces, y después, o si el idioma o el permiso del servicio fallan, se usa el cuadro de voz del sistema (Google).
+  "No te escuché bien" muestra el código del error.
