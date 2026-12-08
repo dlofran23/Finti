@@ -1362,3 +1362,11 @@ Se corrigió:
 - **http://**: el trabajador redirige a https:// (antes workers.dev respondía la página sin cifrar).
 - **fflate 0.8.2 → 0.8.4** en `correo-worker` (un ZIP dañado podía dejarlo en un ciclo infinito). Ese trabajador se
   publica aparte: hay que volver a publicarlo (LEEME, paso 8).
+- **Dependabot** (`.github/dependabot.yml`): revisa cada semana las dependencias de npm (raíz, `cloudflare`,
+  `correo-worker`) y cada mes las de Android y las acciones de GitHub; abre un pull request, nada se publica solo.
+
+Contra la lista "23 formas de hackear la app que hiciste con IA" (reel del 5-dic-2026) quedan como recomendaciones para el
+dueño, fuera del código: doble factor (2FA) en Cloudflare, GitHub, Google, Wompi y Resend (es lo que más protege de
+suplantación, ransomware y llaves robadas); bajar de vez en cuando un respaldo fuera de Cloudflare, porque los respaldos
+diarios viven en la misma base D1; publicar la app en Google Play para que nadie instale un APK falso; y, si se usa un
+dominio propio, una regla de límite de peticiones en el WAF de Cloudflare contra DDoS (workers.dev no la permite).

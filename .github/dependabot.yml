@@ -1,0 +1,24 @@
+# Avisos y arreglos automáticos cuando una dependencia tiene una falla conocida o una versión nueva (8-dic-2026, revisión
+# de seguridad: "paquete infectado" y "zero-day"). Dependabot abre un pull request; nada se publica solo: hay que revisarlo
+# y unirlo. Una vez por semana, para no llenar de avisos.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: "/cloudflare"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: "/correo-worker"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: gradle
+    directory: "/android"
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
