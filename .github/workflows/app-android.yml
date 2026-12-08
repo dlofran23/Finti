@@ -52,11 +52,11 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/finti.aab"
           rm -f "$RUNNER_TEMP/finti.jks"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/finti.apk" | grep -i "SHA-256" | head -1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: finti-apk
           path: ${{ runner.temp }}/finti.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: finti-aab-google-play
           path: ${{ runner.temp }}/finti.aab
