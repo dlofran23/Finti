@@ -86,5 +86,15 @@ cod = /(\d{6})/.exec(correo[1].subject)[1];
 const x2 = await C.verificarCodigo(deps, { correo: "luis@correo.com", codigo: cod, consentimiento: { v: "1.0", edad: "18+" }, ip: "1" });
 ok(x1.status === 200 && x2.status === 200 && cuentas === 1, "cuenta nueva: se cuenta una vez; volver a entrar no cuenta, y la métrica nunca impide entrar");
 
+// Clave del panel a la fuerza (8-dic-2026): tras 10 claves equivocadas en una hora, ni la correcta entra; otra IP sí
+{
+  const lim = memStore(), envP = { PANEL_CLAVE: "una-clave-larga-del-panel" };
+  for (let i = 0; i < 10; i++) await TE.panel({ store, limites: lim, env: envP, autorizacion: "Bearer mala-" + i, ip: "9.9.9.9", ahora: T0 });
+  const bloqueada = await TE.panel({ store, limites: lim, env: envP, autorizacion: "Bearer una-clave-larga-del-panel", ip: "9.9.9.9", ahora: T0 + 1000 });
+  ok(bloqueada.status === 429, "tras 10 claves equivocadas, el panel se bloquea aunque llegue la correcta");
+  ok((await TE.panel({ store, limites: lim, env: envP, autorizacion: "Bearer una-clave-larga-del-panel", ip: "8.8.8.8", ahora: T0 + 1000 })).status === 200, "desde otra IP la clave correcta sí entra");
+  ok((await TE.panel({ store, limites: lim, env: envP, autorizacion: "Bearer una-clave-larga-del-panel", ip: "9.9.9.9", ahora: T0 + 3700000 })).status === 200, "pasada la hora, vuelve a entrar");
+}
+
 console.log(fallas ? "FALLAS: " + fallas : "TODO BIEN (telemetría)");
 process.exitCode = fallas ? 1 : 0;

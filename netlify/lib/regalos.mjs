@@ -7,7 +7,7 @@
 // - Cada código sirve una vez. El dueño puede anular los que no se han usado.
 import crypto from "node:crypto";
 import { actualizar, crearSiNoExiste, limitar } from "./atomico.mjs";
-import { claveValida } from "./telemetria.mjs";
+import { autorizarPanel } from "./telemetria.mjs";
 import { tokenLicencia, nuevaReferencia, correoValido } from "./pagos.mjs";
 
 const HORA = 3600 * 1000;
@@ -32,12 +32,7 @@ export function normalizarCodigo(c) {
 }
 
 async function autorizar({ env, autorizacion, limites, ip, ahora }) {
-  const ok = claveValida(env, String(autorizacion || "").replace(/^Bearer\s+/i, ""));
-  if (ok === null) return { status: 503, body: { error: "Falta configurar PANEL_CLAVE (mínimo 16 caracteres) en las llaves del servidor." } };
-  if (!ok) {
-    if (limites) await limitar(limites, "panel:" + (ip || "?"), 10, HORA, ahora);
-    return { status: 401, body: { error: "Clave incorrecta." } };
-  }
+  const no = await autorizarPanel({ env, autorizacion, limites, ip, ahora }); if (no) return no;
   if (limites && !(await limitar(limites, "panel-ok:" + (ip || "?"), 120, HORA, ahora))) return { status: 429, body: { error: "Demasiadas consultas." } };
   return null;
 }

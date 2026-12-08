@@ -10,6 +10,7 @@ import { reservarCorreo } from "./cupo-correo.mjs";
 const MIN = 60 * 1000, HORA = 60 * MIN, DIA = 24 * HORA;
 export const MAX_DATOS = 1_500_000;          // caracteres del contenido guardado
 const MAX_SESIONES = 20;
+export const SESION_VENCE = 180 * 24 * 60 * 60 * 1000;   // 180 días sin usar la app en ese dispositivo
 
 const sha = (t) => crypto.createHash("sha256").update(String(t), "utf8").digest("hex");
 const b64u = (buf) => Buffer.from(buf).toString("base64url");
@@ -99,6 +100,8 @@ export async function sesionDe(deps, autorizacion) {
   // Una sesión que ya no está en la lista del usuario fue cerrada: no vale aunque quede el registro.
   if (!u || !(u.sesiones || []).includes(h)) { if (u) await deps.stores.sesiones.delete(h); return null; }
   const t = ahoraDe(deps);
+  // Una sesión sin uso en 180 días vence (8-dic-2026: antes no vencía nunca; un teléfono perdido seguía entrando).
+  if (t - (s.ultimo || s.creado || t) > SESION_VENCE) { await deps.stores.sesiones.delete(h); return null; }
   // Se anota la última actividad solo si nadie cerró la sesión entre medio (así no se revive una sesión cerrada).
   if (t - (s.ultimo || 0) > 10 * MIN) { s.ultimo = t; await deps.stores.sesiones.setJSON(h, s, leido.etag ? { onlyIfMatch: leido.etag } : {}); }
   return { h, s, u };

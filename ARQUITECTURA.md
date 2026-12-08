@@ -1343,3 +1343,22 @@ El dueño reportó que el micrófono "se abre y se cierra al mismo tiempo" y no 
   empezar); si el reconocedor se cierra en menos de 2,5 s (errores 5, 6, 7, 8 u 11) se vuelve a abrir con uno nuevo hasta
   dos veces, y después, o si el idioma o el permiso del servicio fallan, se usa el cuadro de voz del sistema (Google).
   "No te escuché bien" muestra el código del error.
+
+## Revisión de seguridad (8 de diciembre de 2026)
+
+Revisión de las fallas típicas de las apps hechas con IA (llaves en el código, base de datos abierta, panel sin clave,
+sesiones, límites, pagos, XSS, encabezados, dependencias). Estaba bien: ninguna llave real en el código ni en el
+historial de git; consultas a D1 con parámetros; cada persona solo lee sus datos con su sesión (token aleatorio de 32
+bytes guardado con hash); códigos de entrada con 5 intentos y comparación en tiempo constante; Google con firma, `aud` e
+`iss` verificados; webhook de Wompi con firma, monto y moneda revisados; precio fijado en el servidor; CSP sin
+`'unsafe-inline'`, HSTS, `X-Frame-Options: DENY`, `nosniff`; panel, PQR y regalos con `PANEL_CLAVE`; textos ajenos
+escapados; tamaño máximo en cada ruta; `/api/migrar` apagado sin `MIGRAR_CLAVE`.
+
+Se corrigió:
+- **Clave del panel a la fuerza**: los intentos fallidos se contaban pero nunca bloqueaban. Ahora `autorizarPanel`
+  (`netlify/lib/telemetria.mjs`, usado también por PQR y regalos) revisa con `yaBloqueado` (`atomico.mjs`) antes de
+  comparar: 10 claves equivocadas en una hora desde una IP bloquean aunque llegue la correcta.
+- **Sesiones sin vencimiento**: ahora vencen a los 180 días sin uso en ese dispositivo (`SESION_VENCE` en `cuentas.mjs`).
+- **http://**: el trabajador redirige a https:// (antes workers.dev respondía la página sin cifrar).
+- **fflate 0.8.2 → 0.8.4** en `correo-worker` (un ZIP dañado podía dejarlo en un ciclo infinito). Ese trabajador se
+  publica aparte: hay que volver a publicarlo (LEEME, paso 8).

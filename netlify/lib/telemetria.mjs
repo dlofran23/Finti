@@ -5,7 +5,7 @@
 //   por tipo de dispositivo. No se guarda quién, ni la dirección IP, ni ningún identificador.
 // La IP solo se usa unos minutos, en forma de huella, para frenar abusos (ver atomico.limitar).
 import crypto from "node:crypto";
-import { actualizar, limitar, Conflicto } from "./atomico.mjs";
+import { actualizar, limitar, yaBloqueado, Conflicto } from "./atomico.mjs";
 
 export const EVENTOS = ["abrir", "inicio", "inicio_omitido", "registro", "aviso_auto", "conecto", "vio_premium", "inicio_pago", "asesor", "extracto", "pregunta", "guia", "guia_completa", "cuenta", "premium_aprobado", "regalo", "pin", "informe", "cobro", "negocio", "invita", "referido"];
 const SOLO_SERVIDOR = ["cuenta", "premium_aprobado", "regalo", "invita", "referido"];
@@ -81,13 +81,21 @@ export function claveValida(env, dada) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export async function panel({ store, limites, env, autorizacion, ip, dias = 30, ahora = Date.now() }) {
+// La clave del panel (métricas, PQR y regalos). Tras 10 claves equivocadas en una hora desde la misma IP se bloquea,
+// aunque después llegue la correcta (8-dic-2026: antes los intentos se contaban pero nunca se bloqueaban).
+export async function autorizarPanel({ env, autorizacion, limites, ip, ahora = Date.now() }) {
   const ok = claveValida(env, String(autorizacion || "").replace(/^Bearer\s+/i, ""));
   if (ok === null) return { status: 503, body: { error: "Falta configurar PANEL_CLAVE (mínimo 16 caracteres) en las llaves del servidor." } };
+  if (limites && (await yaBloqueado(limites, "panel:" + (ip || "?"), 10, HORA, ahora))) return { status: 429, body: { error: "Demasiados intentos con la clave. Espera una hora." } };
   if (!ok) {
     if (limites) await limitar(limites, "panel:" + (ip || "?"), 10, HORA, ahora);
     return { status: 401, body: { error: "Clave incorrecta." } };
   }
+  return null;
+}
+
+export async function panel({ store, limites, env, autorizacion, ip, dias = 30, ahora = Date.now() }) {
+  const no = await autorizarPanel({ env, autorizacion, limites, ip, ahora }); if (no) return no;
   if (limites && !(await limitar(limites, "panel-ok:" + (ip || "?"), 120, HORA, ahora))) return { status: 429, body: { error: "Demasiadas consultas." } };
   const metricas = [], errores = {};
   for (let i = dias - 1; i >= 0; i--) {

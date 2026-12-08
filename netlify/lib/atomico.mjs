@@ -55,6 +55,12 @@ export async function crearSiNoExiste(store, clave, valor) {
 
 // Límite por ventana de tiempo (contra abuso). Guarda solo una huella de la clave, nunca la clave.
 // Dos solicitudes al mismo tiempo no se cuentan como una sola.
+// Sin sumar un intento: ¿esta clave ya llegó al máximo en la ventana? (para bloquear ANTES de comprobar una contraseña)
+export async function yaBloqueado(store, clave, max, ventanaMs, ahora = Date.now()) {
+  const k = crypto.createHash("sha256").update(String(clave)).digest("hex").slice(0, 40);
+  const reg = await store.get(k, { type: "json" });
+  return ((reg && reg.t) || []).filter((x) => ahora - x < ventanaMs).length >= max;
+}
 export async function limitar(store, clave, max, ventanaMs, ahora = Date.now()) {
   const k = crypto.createHash("sha256").update(String(clave)).digest("hex").slice(0, 40);
   let permitido = false;

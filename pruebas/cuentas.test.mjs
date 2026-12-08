@@ -54,6 +54,10 @@ ok((await C.entrarConGoogle(deps, { consentimiento: CONS, credencial: jwt(base, 
 let s1 = await C.sesionDe(deps, "Bearer " + tok1), s2 = await C.sesionDe(deps, "Bearer " + tok2);
 ok(s1 && s2 && s1.u.id === s2.u.id, "dos sesiones, una cuenta");
 ok(!(await C.sesionDe(deps, "Bearer fs_falso_falso_falso_falso_falso_falso")), "token falso");
+// 180 días sin usar la app en un dispositivo: la sesión vence (8-dic-2026)
+{ const futuro = { ...deps, ahora: () => T + C.SESION_VENCE + 60000 }; const tokV = (await C.verificarCodigo(deps, { correo: "vence@correo.com", codigo: await (async () => { await C.pedirCodigo(deps, { correo: "vence@correo.com", ip: "7" }); return /\b(\d{6})\b/.exec(correos[correos.length - 1].html || correos[correos.length - 1].texto || JSON.stringify(correos[correos.length - 1]))[1]; })(), consentimiento: CONS, ip: "7" })).body.token;
+  ok(!!(await C.sesionDe(deps, "Bearer " + tokV)), "la sesión sirve hoy");
+  ok(!(await C.sesionDe(futuro, "Bearer " + tokV)), "tras 180 días sin uso, la sesión vence"); }
 x = await C.verCuenta(deps, s1); ok(x.body.dispositivos.length === 2 && x.body.dispositivos.some((d) => d.actual), "lista dispositivos");
 
 // Datos: cifrados en reposo, versiones y conflicto

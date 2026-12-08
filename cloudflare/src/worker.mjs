@@ -97,6 +97,8 @@ export default {
   async fetch(req, env, ctx) {
     preparar(env, req);
     const url = new URL(req.url);
+    // Sin HTTPS, a HTTPS (8-dic-2026): workers.dev también responde por http:// y ahí todo viaja sin cifrar
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") { url.protocol = "https:"; return Response.redirect(url.toString(), 301); }
     // Dirección vieja de workers.dev → dominio propio (si se configura DOMINIO_PRINCIPAL)
     if (env.DOMINIO_PRINCIPAL && url.hostname !== env.DOMINIO_PRINCIPAL && url.hostname.endsWith(".workers.dev") && !url.pathname.startsWith("/api/"))
       return Response.redirect("https://" + env.DOMINIO_PRINCIPAL + url.pathname + url.search, 301);

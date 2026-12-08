@@ -8,7 +8,7 @@
 // Se conservan 3 años desde la última actuación (lo dice la política de datos) y luego se borran.
 import crypto from "node:crypto";
 import { actualizar, crearSiNoExiste, limitar } from "./atomico.mjs";
-import { claveValida } from "./telemetria.mjs";
+import { autorizarPanel } from "./telemetria.mjs";
 
 export const TIPOS = {
   peticion: "Petición", queja: "Queja", reclamo: "Reclamo", retracto: "Retracto o devolución",
@@ -121,9 +121,7 @@ export async function consultarPqr({ store, limites, radicado, correo, ip, ahora
 }
 
 async function autorizar({ env, autorizacion, limites, ip, ahora }) {
-  const ok = claveValida(env, String(autorizacion || "").replace(/^Bearer\s+/i, ""));
-  if (ok === null) return { status: 503, body: { error: "Falta configurar PANEL_CLAVE (mínimo 16 caracteres) en las llaves del servidor." } };
-  if (!ok) { if (limites) await limitar(limites, "panel:" + (ip || "?"), 10, HORA, ahora); return { status: 401, body: { error: "Clave incorrecta." } }; }
+  const no = await autorizarPanel({ env, autorizacion, limites, ip, ahora }); if (no) return no;
   return null;
 }
 
