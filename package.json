@@ -11,7 +11,7 @@
   "devDependencies": {
     "axe-core": "4.11.0",
     "playwright": "1.63.0",
-    "smtp-server": "^3.21.3"
+    "smtp-server": "^3.21.9"
   },
   "scripts": {
     "test": "node pruebas/correr.mjs",
