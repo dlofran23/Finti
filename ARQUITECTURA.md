@@ -1370,3 +1370,10 @@ dueño, fuera del código: doble factor (2FA) en Cloudflare, GitHub, Google, Wom
 suplantación, ransomware y llaves robadas); bajar de vez en cuando un respaldo fuera de Cloudflare, porque los respaldos
 diarios viven en la misma base D1; publicar la app en Google Play para que nadie instale un APK falso; y, si se usa un
 dominio propio, una regla de límite de peticiones en el WAF de Cloudflare contra DDoS (workers.dev no la permite).
+
+## Todas las ventanas se cierran (10 de diciembre de 2026)
+
+Prima, renta y 4x1000, Lista de mercado, Elegir banco, Dividir y PQR no se cerraban con la × en la web: no estaban en la
+lista de `fuente/logica/11-dialogos.js`. Ahora toda `.dlg-backdrop` que no esté en esa lista se cierra sola con la ×,
+tocando afuera o con Escape (`dlgAuto`), salvo las que exigen respuesta (`DLG_OBLIGADAS`: aceptar los términos y la
+mudanza). Prueba: `pruebas/navegador/ventanas-cierran.test.js` abre cada ventana y la cierra de las tres formas.
