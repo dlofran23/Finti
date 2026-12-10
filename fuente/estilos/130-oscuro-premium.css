@@ -54,7 +54,7 @@
 :root[data-modo-oscuro] :is(.bar, .ct-barra) { background: #1c212c; box-shadow: none; }
 
 /* ---------- Ventanas ---------- */
-:root[data-modo-oscuro] .dlg { background: var(--surface); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
+:root[data-modo-oscuro] .dlg { background: var(--surface); border: 1px solid rgba(255,255,255,.08); box-shadow: var(--elev-hoja); }
 :root[data-modo-oscuro] .dlg-backdrop { background: rgba(3,4,8,.66); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 :root[data-modo-oscuro] .pr-msg.app { background: var(--p-elev); box-shadow: none; border: 1px solid var(--p-borde); }
 :root[data-modo-oscuro] .pr-msg:not(.app) { box-shadow: none; }

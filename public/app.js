@@ -3048,8 +3048,14 @@
       .filter(function (x) { return x.plan > 0 || x.real > 0; })
       .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 0) - (a.plan > 0 ? a.real / a.plan : 0) || b.real - a.real; });
     sec.hidden = !lista.length;
-    var max = 6, mostrar = mostrarTodasCat ? lista : lista.slice(0, max);
-    $("ct-todas").hidden = lista.length <= max; $("ct-todas").textContent = mostrarTodasCat ? "Ver menos" : "Ver todas (" + lista.length + ")";
+    // Rediseño (10 de diciembre de 2026): "¿En qué se va tu plata?" ya muestra todas las categorías; aquí quedan solo
+    // las que piden atención (pasadas, casi al límite o sin plan) y "Ver todas" abre la lista completa.
+    var ojo = lista.filter(function (x) { var r = x.plan > 0 ? x.real / x.plan : 0; return x.plan > 0 ? r > 1 || (r >= 0.85 && r < 1) : x.real > 0; });
+    var max = 6, mostrar = mostrarTodasCat ? lista : ojo.slice(0, max);
+    $("ct-t").textContent = mostrarTodasCat || !ojo.length ? "Tus categorías" : "Ojo con estas";
+    $("ct-todas").hidden = !mostrarTodasCat && ojo.length === lista.length && lista.length <= max;
+    $("ct-todas").textContent = mostrarTodasCat ? "Ver menos" : "Ver todas (" + lista.length + ")";
+    if (!mostrar.length) { $("ct-grid").innerHTML = '<p class="ct-bien">Todas van bien: Ninguna categoría se pasó ni está cerca del límite.</p>'; return; }
     $("ct-grid").innerHTML = mostrar.map(function (x, i) {
       var col = fondoLegible(catColor(x.c.id)), tinta = tintaPara(col), r = x.plan > 0 ? x.real / x.plan : 0;
       var linea = !(x.plan > 0) ? "Gastaste " + money(x.real) : r > 1 ? "Te pasaste " + money(x.real - x.plan) : r >= 1 ? "Ya está completo"

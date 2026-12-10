@@ -1475,6 +1475,12 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   "Hoy puedes gastar" a debajo de Cuéntame y Pregúntale, y la prima entró a la fila de un aviso a la vez
   (`AVISOS_ORDEN`). En 390 × 844 la cifra y los dos botones quedan arriba del pliegue.
 - **Próximos pagos:** las tarjetas se detienen enteras (scroll-snap) y el borde derecho se desvanece.
+- **"Ojo con estas" en Inicio** (`renderTarjetasCat`, en `29-sonidos-y-vibracion-por-momento.js`): Muestra solo las
+  categorías con presupuesto que se pasaron o van del 85 % al 99 %, más el gasto sin presupuesto. "Ver todas" abre la
+  lista completa con el título "Tus categorías"; si ninguna pide atención, sale "Todas van bien".
+- **Sombras y colores de estado con tokens:** paneles `--elev-1`, tarjeta al pasar el mouse `--elev-2`, avisos
+  `--elev-3`, ventanas `--elev-4` y la hoja de la noche `--elev-hoja`. Los colores de las notas por tipo y de las
+  alertas usan `--good`, `--bad` y `--warn` del tema.
 - **Capturas para revisar cambios:** `herramientas/capturas-diseno.cjs` (celular oscuro y claro, computador; fecha fija).
   Guía de uso de los tokens: `docs/diseno/sistema.md`.
 

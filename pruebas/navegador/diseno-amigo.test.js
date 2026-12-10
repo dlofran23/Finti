@@ -32,6 +32,14 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const fila = await p.$('#ct-grid .ct-fila');
   ok(fila && !!(await fila.$('.cat-ic.ficha svg use')), 'cada categoría lleva su ficha con el trazo de Finti');
   ok(await p.$$eval('#ct-grid .ct-fila .ct-l', (l) => l.every((x) => /Vas bien|Casi al límite|Ya está completo|Te pasaste|Gastaste/.test(x.textContent))), 'cada categoría dice cómo va en palabras');
+  // Inicio muestra primero solo las que piden atención; "Ver todas" abre la lista completa
+  const ojo = await p.evaluate(() => ({ t: document.getElementById('ct-t').textContent, n: document.querySelectorAll('#ct-grid .ct-fila').length,
+    bien: [...document.querySelectorAll('#ct-grid .ct-fila .ct-l')].every((x) => /Te pasaste|Casi al límite|Gastaste/.test(x.textContent)) }));
+  ok(ojo.t === 'Ojo con estas' && ojo.n >= 1 && ojo.bien, 'Inicio muestra solo las categorías que se pasaron o van casi al límite');
+  await p.evaluate(() => document.getElementById('ct-todas').click()); await p.waitForTimeout(300);
+  const todas = await p.evaluate(() => ({ t: document.getElementById('ct-t').textContent, n: document.querySelectorAll('#ct-grid .ct-fila').length, b: document.getElementById('ct-todas').textContent }));
+  ok(todas.t === 'Tus categorías' && todas.n > ojo.n && todas.b === 'Ver menos', '"Ver todas" muestra todas las categorías');
+  await p.evaluate(() => document.getElementById('ct-todas').click()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !document.querySelector('img[src*="/3d/"]')), 'no quedan objetos 3D genéricos');
   ok(await p.$eval('#ct-grid .cat-ic.ficha', (x) => getComputedStyle(x).boxShadow !== 'none'), 'las fichas tienen grosor');
   // La dona: con grosor, esta semana o este mes

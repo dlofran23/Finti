@@ -4,7 +4,7 @@
 .nv-head h2 { font-size: var(--t-lg); margin: 0; }
 .nv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .nv-lista li { --c: var(--accent); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 9px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--c) 9%, var(--surface)); }
-.nv-lista li[data-tipo="logro"] { --c: #1d7a4e; } .nv-lista li[data-tipo="alerta"] { --c: #b8322a; } .nv-lista li[data-tipo="recordatorio"] { --c: #a0640a; } .nv-lista li[data-tipo="idea"] { --c: #6a4af0; }
+.nv-lista li[data-tipo="logro"] { --c: var(--good); } .nv-lista li[data-tipo="alerta"] { --c: var(--bad); } .nv-lista li[data-tipo="recordatorio"] { --c: var(--warn); } .nv-lista li[data-tipo="idea"] { --c: #6a4af0; }
 
 .nv-lista .tx { display: grid; gap: 1px; min-width: 0; font-size: var(--t-base); }
 .nv-lista .tx small { font-size: var(--t-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--c); }

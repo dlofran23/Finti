@@ -17,8 +17,8 @@
 .ana-grid > .ana-cat, .ana-grid > #sec-ia { grid-column: 1 / -1; }
 .ana-grid > .panel { align-content: start; }
 .ana-cat .cat-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap: 32px; }
-.panel { border-radius: var(--r-lg); padding: 18px; box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 10px 30px -22px rgba(0,0,0,.35); }
+.panel { border-radius: var(--r-lg); padding: 18px; box-shadow: var(--elev-1); }
 .tile { border-radius: var(--r-lg); transition: transform .2s ease, box-shadow .2s ease; }
-.tile:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -18px rgba(0,0,0,.35); }
+.tile:hover { transform: translateY(-2px); box-shadow: var(--elev-2); }
 .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 

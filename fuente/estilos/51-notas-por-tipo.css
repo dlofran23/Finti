@@ -7,7 +7,7 @@
 .notas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .nota { --c: var(--accent); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 10px 10px 10px 12px; border-radius: var(--r-md);
   background: color-mix(in srgb, var(--c) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 28%, var(--line)); animation: fadeUp .25s ease both; }
-.nota[data-tipo="logro"] { --c: #1d7a4e; } .nota[data-tipo="alerta"] { --c: #b8322a; } .nota[data-tipo="recordatorio"] { --c: #a0640a; } .nota[data-tipo="idea"] { --c: #6a4af0; }
+.nota[data-tipo="logro"] { --c: var(--good); } .nota[data-tipo="alerta"] { --c: var(--bad); } .nota[data-tipo="recordatorio"] { --c: var(--warn); } .nota[data-tipo="idea"] { --c: #6a4af0; }
 .nota .em, .nv-lista .em { line-height: 1.3; } .nota .em .ic, .nv-lista .em .ic, .nv-p .ic { width: 18px; height: 18px; }
 [data-tipo="logro"] > .em, .nv-p[data-tipo="logro"] { color: #e8590c; } [data-tipo="alerta"] > .em { color: #e03131; } [data-tipo="recordatorio"] > .em { color: #1c7ed6; } [data-tipo="idea"] > .em { color: #f59f00; } [data-tipo="nota"] > .em { color: var(--muted); }
 [data-tipo-nota] .ic { width: 16px; height: 16px; vertical-align: -3px; }

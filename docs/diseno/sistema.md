@@ -47,8 +47,12 @@ Los pone el tema en tiempo de ejecución (`fuente/logica/10-tema.js`), así que 
   tarjetas, `--e-4` o `--e-5`; entre secciones, `--e-8`.
 - **Radios:** `--r-2xs` 4, `--r-xs` 6, `--r-sm` 10 (campos), `--r-md` 14 (botones, filas), `--r-lg` 18 (tarjetas),
   `--r-xl` 22 (paneles y ventanas), `--r-2xl` 28 (hojas que suben), `--r-3xl` 32 (islas flotantes, como la barra de abajo), `--r-full` (píldoras).
-- **Elevación:** `--elev-0` a `--elev-4`. En la noche se marca con un filo de luz arriba y sombra larga y suave; en el
-  modo claro, con sombra. El foco del teclado usa `--anillo-foco`.
+- **Elevación:** `--elev-1` paneles, `--elev-2` tarjeta que se levanta al pasar el mouse, `--elev-3` avisos y
+  barras flotantes, `--elev-4` ventanas y `--elev-hoja` hojas que suben desde abajo (sombra hacia arriba). En el modo
+  claro son sombras; en la noche, un filo de luz arriba y una sombra larga y suave. El foco del teclado usa
+  `--anillo-foco`. Una sombra nueva usa uno de estos tokens, no un valor suelto.
+- **Colores de estado:** Lo que va bien usa `--good`, lo que se pasó `--bad` y lo que pide atención `--warn`, así
+  cambian con el tema. Los fondos suaves se arman con `color-mix(in srgb, var(--warn) 14%, transparent)`.
 
 ## Movimiento
 

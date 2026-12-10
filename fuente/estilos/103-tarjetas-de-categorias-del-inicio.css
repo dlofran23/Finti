@@ -19,3 +19,4 @@
 @keyframes ctBarra { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .ct-carta, .ct-barra i { animation: none; } }
 
+.ct-bien { margin: 0; padding: var(--e-3) var(--e-4); border-radius: var(--r-lg); background: var(--good-soft); color: var(--good); font-size: var(--t-md); font-weight: 600; }
