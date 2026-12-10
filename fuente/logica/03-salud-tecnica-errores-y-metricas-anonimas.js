@@ -2,7 +2,7 @@
   // Si la app falla en un teléfono, llega el mensaje del error (sin números, correos ni datos de la persona) para
   // poder arreglarlo. Las métricas son contadores por día (abrir la app, primer movimiento, ver Premium…) sin
   // ningún identificador. Quien activa "No rastrear" o el Control Global de Privacidad no envía métricas.
-  var VERSION_APP = "2026.11.30";   // actualízala al publicar una versión
+  var VERSION_APP = "2026.12.10";   // actualízala al publicar una versión
   function plataformaApp() {
     try { if (APP_ANDROID.activa) return "android-app"; } catch (e) {}
     var ua = navigator.userAgent;
