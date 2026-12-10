@@ -60,7 +60,7 @@
     setTimeout(function () { $("hi-cerrar").focus(); }, 50);
     metrica(anio ? "historia_anio" : "historia_mes", "una");
   }
-  var LOGO_VIVO = '<svg class="logo-vivo" viewBox="0 0 32 32" aria-hidden="true"><g class="lv-cuadro"><rect width="32" height="32" rx="9" fill="#2e5bff"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><circle class="lv-moneda" cx="23" cy="21" r="2.6" fill="#ffc53d"/></svg>';
+  var LOGO_VIVO = '<svg class="logo-vivo lv-sello" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="#F4F4F2"/><path d="M8 20.7 16 12l8 8.7" fill="none" stroke="#0B0D12" stroke-width="3.7" stroke-linecap="square"/><rect x="14.3" y="22.7" width="3.4" height="3.4" fill="#3562F5"/></svg>';   // el sello (10-dic-2026)
   var HI_MS = 5500;
   function hiMostrar(i) {
     if (!HI) return;

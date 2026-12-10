@@ -1410,3 +1410,21 @@ brillos de la Noche (126) en modo oscuro, que es el modo por defecto:
   aguinaldos día a día, Nochebuena, Navidad, fin de año, año nuevo, Reyes), una tira de 11 luces de colores que titilan
   sobre "Hoy puedes gastar" y destellos dorados que bajan despacio en el fondo oscuro. El saludo viejo de temporada (fondo
   rojo y verde, gorro y nieve) ya no se ve. `window.__diciembre` es para las pruebas (`pruebas/navegador/diciembre.test.js`).
+
+## Identidad del sello (10 de diciembre de 2026)
+
+El dueño eligió un logo nuevo en el lienzo "Finti: identidad premium" (artefacto): **el sello**, un círculo marfil
+(`#F4F4F2`) con una flecha que sube calada (grafito `#0B0D12`) y un cuadrito azul (`#3562F5`) debajo, junto a "Finti" en
+Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
+- Íconos de la app (web, maskable, Apple y Android): `herramientas/iconos-sello.cjs` los genera en `public/`, en los
+  `mipmap-*` de Android y en el kit `marca-finti/` (que `pruebas/cabecera.test.mjs` compara). El favicon es el sello solo.
+  El manifiesto usa grafito `#0b0d12` como color de fondo y de tema.
+- `#i-logo` (barra de arriba, Cuéntame): toma el color del texto (marfil en oscuro, grafito en claro). La bienvenida, las
+  historias del mes, el inicio guiado, el informe en PDF, la historia de bienvenida y las páginas legales llevan el sello;
+  las marcas de agua y la F grande de la franja (modo claro) son su contorno.
+- **Pantalla de carga** (`#arranque.ar-sello-v`, estilos en `132-identidad-sello.css`): el sello llega desde el fondo con
+  profundidad, la flecha sube y el cuadro azul cae con un rebote; después aparece "Finti". No gira (parecería una moneda).
+- **El sello en 3D en "Hoy puedes gastar"** (`public/historia/sello3d.js`, cargado por `fuente/logica/68-el-sello-en-3d.js`
+  si hay WebGL): disco con volumen y la flecha calada de lado a lado, el cuadro azul como bloque; llega desde el fondo,
+  flota apenas y se inclina con el teléfono o el mouse (unos 14° como máximo). Prueba: `pruebas/navegador/sello.test.js`.
+- Las páginas legales pasan al azul profundo del diseño oscuro premium.

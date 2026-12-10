@@ -9,7 +9,7 @@ const leer = (p) => readFileSync(new URL(p, raiz));
 const html = leer("public/index.html").toString("utf8");
 for (const t of ['<link rel="manifest" href="/manifest.webmanifest">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="icon" href="/favicon.svg"'])
   assert.ok(html.includes(t), "falta en la cabecera: " + t);
-assert.ok(leer("public/favicon.svg").toString("utf8").includes("#2e5bff"), "el favicon debe ser el azul de Finti");
+assert.ok(leer("public/favicon.svg").toString("utf8").includes("#3562F5"), "el favicon debe ser el sello de Finti, con su cuadrito azul");
 const huella = (p) => createHash("sha1").update(leer(p)).digest("hex");
 for (const f of ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png"])
   assert.equal(huella("public/" + f), huella("marca-finti/web/" + f), f + " debe ser el del kit de Finti");

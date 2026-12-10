@@ -9919,7 +9919,7 @@
     setTimeout(function () { $("hi-cerrar").focus(); }, 50);
     metrica(anio ? "historia_anio" : "historia_mes", "una");
   }
-  var LOGO_VIVO = '<svg class="logo-vivo" viewBox="0 0 32 32" aria-hidden="true"><g class="lv-cuadro"><rect width="32" height="32" rx="9" fill="#2e5bff"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><circle class="lv-moneda" cx="23" cy="21" r="2.6" fill="#ffc53d"/></svg>';
+  var LOGO_VIVO = '<svg class="logo-vivo lv-sello" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="#F4F4F2"/><path d="M8 20.7 16 12l8 8.7" fill="none" stroke="#0B0D12" stroke-width="3.7" stroke-linecap="square"/><rect x="14.3" y="22.7" width="3.4" height="3.4" fill="#3562F5"/></svg>';   // el sello (10-dic-2026)
   var HI_MS = 5500;
   function hiMostrar(i) {
     if (!HI) return;
@@ -11370,6 +11370,25 @@
   renderAll = function () { _renderAllDic.apply(this, arguments); pintarDiciembre(); };
   pintarDiciembre();
   window.__diciembre = { fecha: fechaDecembrina, alDia: ponerseAlDia, reloj: RELOJ };   // usado en pruebas
+  // ===================== El sello en 3D en "Hoy puedes gastar" (10 de diciembre de 2026) =====================
+  // El dueño eligió el sello en 3D para la tarjeta principal (public/historia/sello3d.js, con el three.js propio de la
+  // app). Se carga después del primer dibujo y solo si hay WebGL; si no, la tarjeta queda como siempre.
+  (function () {
+    var hecho = false;
+    function webgl() { try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { return false; } }
+    function cargar() {
+      var card = $("hoy-card");
+      if (hecho || !card || card.hidden || !card.offsetParent || !webgl()) return;
+      hecho = true;
+      var lienzo = document.createElement("canvas"); lienzo.className = "sello3d"; lienzo.setAttribute("aria-hidden", "true");
+      card.appendChild(lienzo);
+      import("/historia/sello3d.js").then(function (m) { m.iniciar(lienzo); card.classList.add("con-sello3d"); })
+        .catch(function (e) { lienzo.remove(); reportarError("sello3d: " + (e && e.message), e && e.stack, "inicio"); });
+    }
+    setTimeout(cargar, 900);
+    window.addEventListener("hashchange", function () { setTimeout(cargar, 400); });
+    document.addEventListener("click", function () { setTimeout(cargar, 400); }, true);
+  })();
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita
   // otra sección o una ventana abierta, la guía la abre y la cierra al terminar. Se marcan las guías vistas.
@@ -11709,7 +11728,7 @@
     movsMes.forEach(function (x) { var c = x.c || "Otros"; porCom[c] = (porCom[c] || 0) + x.m; });
     var topCom = Object.keys(porCom).sort(function (a, b) { return porCom[b] - porCom[a]; }).slice(0, 8);
     var notas = leerNotas(m.notas), dif = function (a, b) { return b ? (a >= b ? "+" : "−") + prPct(Math.abs(a / b - 1)) : ""; };
-    var logo = '<svg class="inf-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2e5bff"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="21" r="2.6" fill="#ffc53d"/></svg>';
+    var logo = '<svg class="inf-logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="#0B0D12"/><path d="M8 20.7 16 12l8 8.7" fill="none" stroke="#F4F4F2" stroke-width="3.7" stroke-linecap="square"/><rect x="14.3" y="22.7" width="3.4" height="3.4" fill="#3562F5"/></svg>';
     var h = '<header class="inf-cab"><div class="inf-id">' + logo + '<div><b class="inf-marca">Finti</b><span>' + esc(state.titulo || "Mi presupuesto") + "</span></div></div><div class=\"inf-mes\"><b>" + esc(monthLabel(k)) + "</b><span>Generado el " + fechaLarga(hoy) + " de " + hoy.getFullYear() + "</span></div></header>";
     h += '<section class="inf-cifras"><div><span>Ingresos</span><b>' + money(t.ingReal) + "</b><small>de " + money(t.ingPlan) + " planeados</small></div>" +
       "<div><span>Gastos</span><b>" + money(t.gasReal) + "</b><small>de " + money(t.gasPlan) + " planeados</small></div>" +

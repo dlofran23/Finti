@@ -9,7 +9,7 @@
     movsMes.forEach(function (x) { var c = x.c || "Otros"; porCom[c] = (porCom[c] || 0) + x.m; });
     var topCom = Object.keys(porCom).sort(function (a, b) { return porCom[b] - porCom[a]; }).slice(0, 8);
     var notas = leerNotas(m.notas), dif = function (a, b) { return b ? (a >= b ? "+" : "−") + prPct(Math.abs(a / b - 1)) : ""; };
-    var logo = '<svg class="inf-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2e5bff"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="21" r="2.6" fill="#ffc53d"/></svg>';
+    var logo = '<svg class="inf-logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="#0B0D12"/><path d="M8 20.7 16 12l8 8.7" fill="none" stroke="#F4F4F2" stroke-width="3.7" stroke-linecap="square"/><rect x="14.3" y="22.7" width="3.4" height="3.4" fill="#3562F5"/></svg>';
     var h = '<header class="inf-cab"><div class="inf-id">' + logo + '<div><b class="inf-marca">Finti</b><span>' + esc(state.titulo || "Mi presupuesto") + "</span></div></div><div class=\"inf-mes\"><b>" + esc(monthLabel(k)) + "</b><span>Generado el " + fechaLarga(hoy) + " de " + hoy.getFullYear() + "</span></div></header>";
     h += '<section class="inf-cifras"><div><span>Ingresos</span><b>' + money(t.ingReal) + "</b><small>de " + money(t.ingPlan) + " planeados</small></div>" +
       "<div><span>Gastos</span><b>" + money(t.gasReal) + "</b><small>de " + money(t.gasPlan) + " planeados</small></div>" +
