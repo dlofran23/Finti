@@ -1150,6 +1150,36 @@ panel). `legal/datos.json` tiene `"trasladoTerminado": true`: la política ya no
   de las ciegas anteriores). Con sus errores se corrigieron reglas generales y quedó en 100 %; ya no es ciega. Todas
   las baterías están en la prueba permanente con un mínimo de 95 %.
 
+## Pregúntale responde lo que preguntas (10 de diciembre de 2026)
+- **El problema:** Pregúntale entendía el tema, pero respondía la ficha fija de ese tema. "¿Cuánto me ahorro si dejo de
+  pedir domicilios?" decía cuánto ahorras en general; "¿en cuánto tiempo pago mis deudas?" repetía la lista; "compara
+  comida y transporte" decía cómo cierra el mes; "¿debería invertir?" respondía lo que te deben. Además, "¿cómo voy?"
+  usaba el pronóstico de Análisis y "¿cómo cierro el mes?" la simulación del asesor, así que daban cifras distintas.
+- `fuente/logica/70-preguntale-responde-lo-que-preguntas.js` envuelve `prEntender`: antes de los temas (`PR_INT`)
+  revisa `PR_FORMAS`, formas de pregunta que piden algo concreto, cada una con su respuesta en `PR_R`:
+  - `simular` (¿y si…?): la cosa que se recorta sale de la frase (`prQueDeja`); su gasto, de los movimientos de los
+    últimos 90 días (`PR_PALABRAS_DE`: domicilios, tinto, uber, cerveza…) o del promedio de la categoría. Si no hay
+    datos, pregunta cuánto gasta al mes (`PR.sim`, `PR.espera`). Dice cuánto queda al mes, en seis meses y en un año, y
+    qué logras con eso (`prEfectoAhorro`: salir antes de las deudas con `simulate` o completar una meta). Seguimientos:
+    "¿y si fuera la mitad?", "¿y con el 30 %?".
+  - `compararCats` (dos categorías de `prCats`), `deudasPlazo` (plazo de cada deuda, abono mensual o único, intereses
+    ahorrados, con `simulate` de `16-deudas.js`), `diferir` (cuota e intereses a 3, 6, 12, 24 y 36 cuotas con la tasa
+    de la tarjeta o la de usura de `SUPUESTOS`).
+  - `glosario` (`PR_GLOSARIO`: CDT, 4x1000, 50/30/20, E. A., usura, interés compuesto, inflación, cesantías, prima,
+    centrales de riesgo, cuota de manejo, avalancha y bola de nieve, Bre-B, UVT, retención, fondos de inversión,
+    pensión voluntaria y AFC, salario mínimo, acciones y cripto), con una frase con los números de la persona cuando
+    aplica. Una palabra sola con cálculo propio ("prima", "4x1000") va a su cálculo, no al glosario.
+  - `invertir` (orden: deuda cara, colchón, según el plazo, cuidado con estafas), `fondo` (de 3 a 6 meses de gastos
+    necesarios), `resumen`, `porque` (lo que se pasó del plan, lo que subió frente al mes pasado, un gasto grande),
+    `subio`, `despues` ("¿cuánto me queda después de pagar el arriendo?"), `proyeccion`, `detalle` ("¿en qué gasté
+    ayer?") y `promedio` por mes de una categoría. El promedio diario ya no mezcla el arriendo con el día a día.
+- **Un solo cierre:** `prCierreUno()` toma el número de `pronostico()` (el de Análisis) y de `cierreMes()` solo el rango.
+  `cierre`, `estado`, `resumen`, `proyeccion` y `diferir` lo usan.
+- `PR_R.comparar` con una categoría y sin el mes anterior responde esa categoría frente a su plan; `PR_R.deudas` suma
+  cuándo sales de todas.
+- Las intenciones nuevas no están en el clasificador: las reglas las atrapan antes. Prueba:
+  `pruebas/navegador/preguntale-responde.test.js` (con noviembre y movimientos sembrados).
+
 ## Todo se siente vivo: sistema de movimiento (28 de noviembre de 2026)
 - `fuente/estilos/121-todo-se-siente-vivo.css` y `fuente/logica/58-todo-se-siente-vivo.js`. Tiempos y curvas comunes en
   `:root` (`--mov-rapido` 140 ms, `--mov-medio` 260 ms, `--mov-lento` 520 ms; `--curva-salida`, `--curva-resorte`,
