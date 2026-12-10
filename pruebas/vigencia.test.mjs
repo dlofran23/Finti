@@ -1,0 +1,27 @@
+// Cifras que envejecen: salario mínimo, auxilio de transporte, UVT, inflación y tasa de usura.
+// CLAUDE.md pide actualizarlas cada año (o cada mes, las del asesor). Esta prueba falla cuando se pasaron:
+// - SMMLV_ANO, AUX_TRANSPORTE y la UVT del año en curso: desde el 1 de febrero (el decreto y la resolución salen en diciembre).
+// - Inflación y usura del asesor predictivo: con más de 120 días.
+import fs from "node:fs";
+const leer = (f) => fs.readFileSync(new URL("../fuente/logica/" + f, import.meta.url), "utf8");
+const hoy = process.env.HOY ? new Date(process.env.HOY) : new Date(), ano = hoy.getFullYear(), febrero = hoy.getMonth() >= 1;
+let fallas = 0; const falla = (m) => { fallas++; console.log("FALLA:", m); };
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+const indep = leer("54-para-independientes.js"), prima = leer("65-prima-renta-y-4x1000.js"), asesor = leer("18-asesor-predictivo.js");
+const smmlvAno = +(/SMMLV_ANO = (\d{4})/.exec(indep) || [])[1];
+if (!smmlvAno) falla("no encontré SMMLV_ANO en 54-para-independientes.js");
+else if (febrero && smmlvAno < ano) falla(`SMMLV_ANO es ${smmlvAno}: actualiza SMMLV, SMMLV_ANO y AUX_TRANSPORTE con el decreto de ${ano}`);
+const uvt = /COL_UVT = \{([^}]*)\}/.exec(prima);
+if (!uvt) falla("no encontré COL_UVT en 65-prima-renta-y-4x1000.js");
+else if (febrero && !new RegExp("\\b" + ano + "\\s*:").test(uvt[1])) falla(`COL_UVT no tiene la UVT de ${ano}: agrégala con la resolución de la DIAN`);
+
+for (const [campo, nombre] of [["inflacionFuente", "inflación"], ["usuraFuente", "tasa de usura"]]) {
+  const m = new RegExp(campo + ': "[^"]*?(' + MESES.join("|") + ') de (\\d{4})"').exec(asesor);
+  if (!m) { falla(`no encontré la fecha de ${campo} en 18-asesor-predictivo.js`); continue; }
+  const desde = new Date(+m[2], MESES.indexOf(m[1]), 1), dias = (hoy - desde) / 864e5;
+  if (dias > 120) falla(`la ${nombre} del asesor es de ${m[1]} de ${m[2]} (${Math.round(dias)} días): actualízala en SUPUESTOS`);
+}
+
+console.log(fallas ? `${fallas} fallas` : "cifras vigentes: bien");
+process.exit(fallas ? 1 : 0);

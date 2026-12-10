@@ -89,6 +89,7 @@ notificaciones, correos o el extracto, y así lo dice.
 | H9 | `wrangler` (solo herramienta de publicación, no producción) arrastra `ws` con una falla alta de denegación de servicio; también en `correo-worker` | Sin impacto en producción | Baja | Dependabot o `npm audit fix` en esas carpetas |
 | H10 | Webhook de Wompi sin ventana de tiempo para eventos repetidos | Bajo: el registro es idempotente y el aprobado no se pisa | Baja | Plan, fase 7 |
 | H11 | Premium se decide en el navegador (licencia en localStorage revisada una vez al día) | Quien edite el JS desbloquea Premium | Aceptable para un pago único; documentado | Decisión de negocio |
+| H13 | Inflación (IPC a septiembre) y tasa de usura (noviembre) del asesor predictivo, escritas a mano, ya estaban viejas; nada avisaba | El asesor simulaba con cifras de hace uno y tres meses | Media | **Corregido** (IPC 6,62 % a noviembre, usura 29,27 % de diciembre) y `pruebas/vigencia.test.mjs` falla cuando vuelven a envejecer |
 | H12 | UVT 2027: la DIAN publicó el proyecto ($ 55.673) el 25 de noviembre, pero aún no la resolución final | Los topes de renta de 2027 usarán 2026 hasta actualizar | Baja | Actualizar `COL_UVT` cuando salga la resolución |
 
 ## 5. Exactitud financiera
@@ -159,7 +160,8 @@ Estas partes del pedido van en contra de `CLAUDE.md`. No las hice; necesitan una
 | 5a | Tokens de diseño: una sola paleta, escala de letra, espacios, radios, sombras y elevaciones en `estilos/00-tokens.css`; las capas viejas pasan a usarlos | Menos de 30 colores, 8 tamaños de letra, 6 radios, 6 sombras; capturas iguales o mejores | Visto bueno visual del dueño |
 | 5b | Inicio: un solo aviso a la vez, "Hoy puedes gastar" arriba del pliegue en 390 × 844; Próximos pagos sin cortes | Prueba de navegador que mide la posición de la cifra | 5a |
 | 5c | Revisión de todas las pantallas con el sistema nuevo, en celular, tableta y computador | Capturas por pantalla y `accesibilidad.test.js` (axe) sin fallas | 5a |
-| 6 | Copiloto local: anomalías por categoría, proyección de cierre con rango, escenarios explicados | Pruebas con datos fijos; cada recomendación cita su cifra | Decisión sobre IA externa |
+| 6 | Copiloto local (decidido: sin IA externa). Ya existe más de lo que pedía el plan: cierre del mes con rango p10–p90 (`cierreMes`), 1.000 futuros simulados con inflación, temporadas e imprevistos, y cinco alertas de anomalías (cobro que sube, duplicado, categoría disparada, suscripción nueva, gasto grande), cubiertas por `privado-alertas.test.js`. Falta: sacar esas reglas a funciones puras con pruebas propias, como se hizo con `FinCalc` | Pruebas unitarias con movimientos fijos | — |
+| 7 (medido) | Ver sección 9.1. Lo que más pesa en un celular modesto es compilar 1 MB de JS (656 ms de bloqueo con la CPU 4 veces más lenta). Minificar `app.js` lo baja a 739 KB (252 KB con gzip, 21 % menos), pero los errores que llegan al panel traerían pilas ilegibles; conviene hacerlo con mapa de fuente | Medición antes y después | Decisión del dueño |
 | 7 | Rendimiento: plantilla de Excel y modelo de Pregúntale a archivos aparte que se piden cuando se usan; presupuesto de 300 KB comprimidos en la primera carga | Medición con Lighthouse en celular simulado | — |
 | 8 | Lista de verificación de lanzamiento y decisión final | Esta tabla con evidencia | Todo lo anterior |
 
@@ -174,9 +176,25 @@ Los módulos nuevos (inversiones, productos financieros, educación) van despué
 | Servidor (25) | `npm test` | Todas bien |
 | Cloudflare (workerd + D1 local) | `npm test` | Bien |
 | Cálculos financieros (nueva) | `node pruebas/calculos.test.mjs` | 100 verificaciones bien |
+| Cifras vigentes (nueva) | `node pruebas/vigencia.test.mjs` | Bien; probada también con fechas de 2027, donde falla como debe |
 | Plan de deudas (nueva) | prueba de navegador `deudas-plan.test.js` | Bien con el arreglo; 4 fallas en `main` (dice "1 mes") |
 | Navegador (72) | `npm test` | Ver el PR: el resultado completo se anota allí |
 | Android (Robolectric) | `./gradlew -Psim :app:testReleaseUnitTest` | No corrida: este cambio no toca Android |
+
+### 9.1. Rendimiento medido
+
+Chromium con Playwright contra el servidor de pruebas, en 390 × 844, mediana de 3 cargas. "Cifra lista" es cuando se ve
+"Hoy puedes gastar".
+
+| Escenario | FCP | Cifra lista | Bloqueo total (tareas de más de 50 ms) |
+|---|---|---|---|
+| Computador | 112 ms | 241 ms | 23 ms |
+| Celular modesto (CPU 4 veces más lenta), sin límite de red | 328 ms | 1.187 ms | 656 ms |
+
+El servidor de pruebas no comprime; en producción Cloudflare sí, y la primera visita baja unos 465 KB (148 KB del HTML
+y 317 KB de `app.js`, con gzip). Con 4G lento (1,6 Mb/s) eso son unos 2,3 s más de red en la primera visita; las
+siguientes salen del caché (app.js se guarda un año). Presupuesto propuesto: 300 KB comprimidos en la primera carga y
+menos de 300 ms de bloqueo en el celular modesto.
 
 `auditoria.test.js` falla en este contenedor con "gis is not defined": es el script de Google, que no termina de
 cargar porque la red del contenedor bloquea `ssl.gstatic.com`. En GitHub Actions la misma prueba pasa (`main`, 10 de
@@ -196,7 +214,7 @@ diciembre). No es un error de Finti.
 | Experiencia móvil | 76 | Pensada para celular primero; jerarquía del Inicio (H6) |
 | Funcionalidades | 70 | Amplias para presupuesto; faltan inversiones, productos y educación |
 | Matemática financiera | 85 (antes 60) | Fórmulas correctas y ahora probadas; H1 era grave |
-| IA | 60 | Útil y privada, sin modelo de lenguaje por decisión |
+| IA | 70 | Privada y más completa de lo que parece: cierre con rango, 1.000 futuros simulados, cinco alertas de anomalías. Sin modelo de lenguaje, por decisión del dueño |
 | Integraciones | 55 | Ingeniosas (notificaciones, correo), sin API bancaria |
 | Seguridad | 82 | Sin críticas ni altas en producción; falta pentest externo |
 | Rendimiento | 62 | 465 KB comprimidos en la primera carga (H8) |

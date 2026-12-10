@@ -1458,3 +1458,7 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   último) y la sección tiene "Convertir una tasa" (`FinCalc.convertirTasa`: mensual, N. M. V. y E. A.). Los `<details>`
   abiertos siguen abiertos al recalcular. No incluye la tasa de usura: cambia cada mes y habría que actualizarla a mano.
 - Auditoría completa y plan por fases: `docs/auditoria/2026-12-10-diagnostico-y-plan.md`.
+- **Cifras que envejecen:** `pruebas/vigencia.test.mjs` falla si desde el 1 de febrero `SMMLV_ANO` no es el año en curso
+  o falta la UVT del año en `COL_UVT`, o si la inflación o la usura del asesor predictivo (`SUPUESTOS`, con su mes en
+  `inflacionFuente` y `usuraFuente`) tienen más de 120 días. Al 10 de diciembre de 2026: IPC 6,62 % a noviembre y usura
+  de consumo 29,27 % para diciembre.
