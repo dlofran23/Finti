@@ -1,3 +1,179 @@
+// ===================== Cálculos financieros (puros) =====================
+// Las cuentas de plata de la app, sin pantalla ni estado: reciben números y devuelven números. La página las usa
+// a través de FinCalc y pruebas/calculos.test.mjs las compara con valores calculados aparte (fórmulas cerradas,
+// tablas de referencia y casos extremos). Convenciones, en ARQUITECTURA.md ("Exactitud financiera"):
+// - Moneda: pesos colombianos (COP) sin centavos. Se calcula con decimales y se redondea al peso solo al mostrar o
+//   al guardar el resultado final; nunca se redondea un paso intermedio.
+// - Tasas: en porcentaje (24,5 = 24,5 %). La tasa de las deudas es efectiva anual (E. A.), como la publica la
+//   Superintendencia Financiera; la mensual equivalente es (1 + EA)^(1/12) - 1.
+// - Fechas: meses de 30 días para prestaciones (como se liquida en Colombia), contando el primero y el último.
+(function (root) {
+  "use strict";
+
+  function n(v) { v = +v; return isFinite(v) ? v : 0; }
+
+  // ---------- Tasas ----------
+  // Efectiva anual (%) → efectiva mensual (decimal). 26,8242 % E. A. ≈ 2 % mensual.
+  function mensualDeEA(ea) { ea = n(ea); return ea <= -100 ? -1 : Math.pow(1 + ea / 100, 1 / 12) - 1; }
+  // Efectiva mensual (decimal) → efectiva anual (%)
+  function eaDeMensual(m) { return (Math.pow(1 + n(m), 12) - 1) * 100; }
+  // Nominal anual mes vencido (%) → efectiva anual (%). 24 % N. M. V. = 2 % mensual = 26,82 % E. A.
+  function eaDeNominalMV(nmv) { return eaDeMensual(n(nmv) / 100 / 12); }
+
+  // ---------- Amortización (cuota fija, sistema francés) ----------
+  // Cuota para pagar `saldo` en `meses` cuotas iguales con tasa mensual `r` (decimal). Con r = 0, saldo / meses.
+  function cuotaFija(saldo, r, meses) {
+    saldo = n(saldo); r = n(r); meses = Math.floor(n(meses));
+    if (saldo <= 0 || meses <= 0) return 0;
+    if (r === 0) return saldo / meses;
+    return saldo * r / (1 - Math.pow(1 + r, -meses));
+  }
+  // Tabla mes a mes. La última cuota se ajusta para que el saldo termine en cero exacto.
+  function tablaAmortizacion(saldo, r, meses) {
+    var c = cuotaFija(saldo, r, meses), s = n(saldo), filas = [];
+    for (var m = 1; m <= meses && s > 0; m++) {
+      var i = s * r, cuota = m === meses ? s + i : Math.min(c, s + i), abono = cuota - i;
+      s = Math.max(0, s - abono);
+      filas.push({ mes: m, cuota: cuota, interes: i, abono: abono, saldo: s });
+    }
+    return filas;
+  }
+
+  // ---------- Plan para salir de deudas (avalancha o bola de nieve) ----------
+  // deudas: [{ id, nombre, saldo, tasa (E. A. %), cuota }]. Cada mes: se suman los intereses, se paga la cuota de
+  // cada deuda y lo que sobra (el pago extra y, con `rollover`, las cuotas de las deudas ya pagadas) va a la deuda
+  // que toca según el método. Avalancha: la de tasa más alta; bola de nieve: la de saldo más pequeño.
+  // Saldos de menos de 50 centavos cuentan como pagados (el redondeo del peso).
+  function simularDeudas(deudas, extra, metodo, rollover) {
+    var ds = (deudas || []).filter(function (d) { return n(d.saldo) > 0; }).map(function (d) {
+      return { id: d.id, nombre: d.nombre, b: n(d.saldo), r: mensualDeEA(d.tasa), cuota: Math.max(0, n(d.cuota)), paid: 0 };
+    });
+    var res = { ok: true, months: 0, interest: 0, order: [] };
+    if (!ds.length) return res;
+    extra = Math.max(0, n(extra));
+    var budget = ds.reduce(function (s, d) { return s + d.cuota; }, 0) + extra;
+    for (var m = 1; m <= 600; m++) {
+      var active = ds.filter(function (d) { return d.b > 0.5; });
+      if (!active.length) break;
+      active.forEach(function (d) { var i = d.b * d.r; d.b += i; res.interest += i; });
+      var avail = rollover ? budget : active.reduce(function (s, d) { return s + d.cuota; }, 0) + extra;
+      active.forEach(function (d) { var p = Math.min(d.cuota, d.b, avail); d.b -= p; avail -= p; });
+      active.filter(function (d) { return d.b > 0.5; })
+        .sort(metodo === "bola" ? function (a, b) { return a.b - b.b; } : function (a, b) { return b.r - a.r || a.b - b.b; })
+        .forEach(function (d) { if (avail <= 0) return; var p = Math.min(avail, d.b); d.b -= p; avail -= p; });
+      active.forEach(function (d) { if (d.b <= 0.5 && !d.paid) d.paid = m; });
+    }
+    res.ok = ds.every(function (d) { return d.paid > 0; });
+    res.months = res.ok ? Math.max.apply(null, ds.map(function (d) { return d.paid; })) : 600;
+    res.order = ds.slice().sort(function (a, b) { return (a.paid || 9999) - (b.paid || 9999); });
+    return res;
+  }
+
+  // ---------- Prestaciones sociales (empleados) ----------
+  // Días entre dos fechas con meses de 30, contando el primero y el último: 1 de enero a 30 de junio = 180.
+  function dias360(a, b) {
+    return (b.getFullYear() - a.getFullYear()) * 360 + (b.getMonth() - a.getMonth()) * 30 + (Math.min(b.getDate(), 30) - Math.min(a.getDate(), 30)) + 1;
+  }
+  function semestre(hoy) {
+    var y = hoy.getFullYear(), primero = hoy.getMonth() < 6;
+    return { ini: new Date(y, primero ? 0 : 6, 1), fin: new Date(y, primero ? 5 : 11, 30), paga: primero ? "30 de junio" : "20 de diciembre", nombre: primero ? "de junio" : "de diciembre", id: y + "-" + (primero ? 1 : 2) };
+  }
+  // Prima de servicios (base × días del semestre / 360), cesantías (base × días del año / 360) e intereses de
+  // cesantías (12 % anual proporcional). La base suma el auxilio de transporte a quien gana hasta 2 SMMLV.
+  // Desde 13 SMMLV se asume salario integral (10 SMMLV + 30 % de factor prestacional): sin prima ni cesantías.
+  // p: { smmlv, auxTransporte }
+  function prima(salario, ingreso, hoy, p) {
+    salario = n(salario); hoy = hoy || new Date();
+    var y = hoy.getFullYear(), s = semestre(hoy), integral = salario >= 13 * p.smmlv;
+    var aux = salario > 0 && salario <= 2 * p.smmlv ? p.auxTransporte : 0, base = salario + aux;
+    var desde = function (ini) { return ingreso && ingreso > ini ? ingreso : ini; };
+    var dSem = Math.max(0, Math.min(180, dias360(desde(s.ini), s.fin))), dAno = Math.max(0, Math.min(360, dias360(desde(new Date(y, 0, 1)), new Date(y, 11, 30))));
+    if (ingreso && ingreso > s.fin) dSem = 0;
+    if (ingreso && ingreso > new Date(y, 11, 30)) dAno = 0;
+    var ces = base * dAno / 360;
+    return { integral: integral, aux: aux, base: base, sem: s, diasSem: dSem, diasAno: dAno, prima: integral ? 0 : Math.round(base * dSem / 360),
+      cesantias: integral ? 0 : Math.round(ces), intereses: integral ? 0 : Math.round(ces * 0.12 * dAno / 360), ano: y };
+  }
+
+  // ---------- Seguridad social de independientes ----------
+  // IBC: 40 % del ingreso, entre 1 y 25 SMMLV. Salud 12,5 %, pensión 16 %, ARL riesgo I 0,522 %.
+  // Fondo de solidaridad pensional (Ley 797 de 2003, art. 8; la reforma de la Ley 2381 de 2024 está suspendida):
+  // 1 % desde 4 SMMLV y, desde 16 SMMLV, 0,2 puntos más por cada salario: 1,2 % (16 a 17), 1,4 % (17 a 18),
+  // 1,6 % (18 a 19), 1,8 % (19 a 20, inclusive) y 2 % (más de 20). Cada aporte se redondea a la centena de arriba, como en la PILA.
+  function tasaSolidaridad(ibc, smmlv) {
+    var x = ibc / smmlv;
+    if (x < 4) return 0;
+    if (x < 16) return 0.01;
+    if (x > 20) return 0.02;
+    return 0.01 + 0.002 * Math.min(4, Math.floor(x - 16) + 1);
+  }
+  function seguridadIndependiente(ingreso, arl, smmlv) {
+    ingreso = n(ingreso);
+    var ibc = Math.min(25 * smmlv, Math.max(smmlv, Math.round(ingreso * 0.4))), tfsp = tasaSolidaridad(ibc, smmlv);
+    var r = function (v) { return Math.ceil(v / 100) * 100; };
+    var sal = r(ibc * 0.125), pen = r(ibc * 0.16), fsp = r(ibc * tfsp), ar = arl ? r(ibc * 0.00522) : 0;
+    return { ibc: ibc, salud: sal, pension: pen, fsp: fsp, tasaFsp: tfsp, arl: ar, total: sal + pen + fsp + ar, bajo: ingreso < smmlv };
+  }
+
+  // ---------- Impuestos ----------
+  // ¿Declaro renta? Topes de personas naturales: ingresos brutos desde 1.400 UVT; patrimonio, compras con tarjeta,
+  // compras totales o consignaciones de más de 4.500 / 1.400 UVT del año gravable.
+  function topesRenta(uvt) { return { uvt: uvt, ingresos: 1400 * uvt, patrimonio: 4500 * uvt, tarjeta: 1400 * uvt, compras: 1400 * uvt, consignaciones: 1400 * uvt }; }
+  function renta(d, uvt) {
+    var t = topesRenta(uvt), l = [
+      ["ingresos", "Lo que te entró", n(d.ingresos) >= t.ingresos, t.ingresos, n(d.ingresos)],
+      ["patrimonio", "Lo que tienes", n(d.patrimonio) > t.patrimonio, t.patrimonio, n(d.patrimonio)],
+      ["tarjeta", "Compras con tarjeta de crédito", n(d.tarjeta) > t.tarjeta, t.tarjeta, n(d.tarjeta)],
+      ["compras", "Todas tus compras", n(d.compras) > t.compras, t.compras, n(d.compras)],
+      ["consignaciones", "Consignaciones y depósitos", n(d.consignaciones) > t.consignaciones, t.consignaciones, n(d.consignaciones)]];
+    return { topes: t, lista: l, debe: l.some(function (x) { return x[2]; }) };
+  }
+  // 4x1000 (GMF): 0,4 % de lo que sale de las cuentas. Una cuenta exenta no paga por los primeros 350 UVT del mes.
+  function gmf(mov, exenta, uvt) {
+    mov = Math.max(0, n(mov));
+    var tope = 350 * uvt, sin = Math.round(mov * 0.004), con = Math.round(Math.max(0, mov - tope) * 0.004);
+    return { tope: tope, sinExencion: sin, conExencion: con, ahorroAno: (sin - con) * 12, pagas: exenta ? con : sin };
+  }
+
+  // ---------- Dividir una cuenta ----------
+  // Cada persona pone lo mismo, redondeado a `paso` pesos; tu parte absorbe la diferencia para que todo sume
+  // exactamente el total. Si el redondeo hacia arriba te dejara en negativo (cuentas muy pequeñas), se redondea hacia abajo.
+  function dividir(total, otros, paso) {
+    total = Math.max(0, Math.round(n(total))); otros = Math.max(0, Math.floor(n(otros))); paso = paso || 50;
+    var cada = Math.round(total / (otros + 1) / paso) * paso;
+    if (cada * otros > total) cada = Math.floor(total / (otros + 1) / paso) * paso;
+    return { cada: cada, mio: total - cada * otros };
+  }
+
+  // ---------- Variación porcentual ----------
+  // (actual / anterior) - 1. Sin base (anterior en cero o negativo) no hay variación que mostrar: null.
+  function variacion(actual, anterior) { actual = n(actual); anterior = n(anterior); return anterior > 0 ? actual / anterior - 1 : null; }
+
+  // ---------- Cifras en letras (cuenta de cobro) ----------
+  // 1.250.000 → "un millón doscientos cincuenta mil pesos"
+  function enLetras(v) {
+    v = Math.floor(Math.abs(n(v)));
+    var U = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+    var D = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+    var C = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
+    function cien(x) { if (x === 100) return "cien"; var c = Math.floor(x / 100), r = x % 100, s = C[c]; if (r) s += (s ? " " : "") + (r < 30 ? U[r] : D[Math.floor(r / 10)] + (r % 10 ? " y " + U[r % 10] : "")); return s; }
+    function un(t) { return t.replace(/veintiuno$/, "veintiún").replace(/uno$/, "un"); }
+    function mil(x) { var m = Math.floor(x / 1000), r = x % 1000, s = m ? (m === 1 ? "" : un(cien(m)) + " ") + "mil " : ""; if (r) s += cien(r); return s.trim(); }
+    if (!v) return "cero pesos";
+    if (v === 1) return "un peso";
+    var mm = Math.floor(v / 1e6), r = v % 1e6, s = mm ? (mm === 1 ? "un millón" : un(mil(mm)) + " millones") : "";
+    if (r) s += (s ? " " : "") + un(mil(r));
+    return s + (r === 0 && mm ? " de pesos" : " pesos");
+  }
+
+  root.FinCalc = {
+    mensualDeEA: mensualDeEA, eaDeMensual: eaDeMensual, eaDeNominalMV: eaDeNominalMV,
+    cuotaFija: cuotaFija, tablaAmortizacion: tablaAmortizacion, simularDeudas: simularDeudas,
+    dias360: dias360, semestre: semestre, prima: prima,
+    tasaSolidaridad: tasaSolidaridad, seguridadIndependiente: seguridadIndependiente,
+    topesRenta: topesRenta, renta: renta, gmf: gmf, dividir: dividir, variacion: variacion, enLetras: enLetras
+  };
+})(typeof window !== "undefined" ? window : globalThis);
 (function () {
   "use strict";
 
@@ -902,29 +1078,8 @@
   });
 
   // ===================== Deudas =====================
-  function simulate(debts, extra, method, rollover) {
-    var ds = debts.filter(function (d) { return d.saldo > 0; }).map(function (d) {
-      return { id: d.id, nombre: d.nombre, b: d.saldo, r: Math.pow(1 + d.tasa / 100, 1 / 12) - 1, cuota: d.cuota, paid: 0 };
-    });
-    var res = { ok: true, months: 0, interest: 0, order: [] };
-    if (!ds.length) return res;
-    var budget = ds.reduce(function (s, d) { return s + d.cuota; }, 0) + extra;
-    for (var m = 1; m <= 600; m++) {
-      var active = ds.filter(function (d) { return d.b > 0.5; });
-      if (!active.length) break;
-      active.forEach(function (d) { var i = d.b * d.r; d.b += i; res.interest += i; });
-      var avail = rollover ? budget : active.reduce(function (s, d) { return s + d.cuota; }, 0) + extra;
-      active.forEach(function (d) { var p = Math.min(d.cuota, d.b, avail); d.b -= p; avail -= p; });
-      active.filter(function (d) { return d.b > 0.5; })
-        .sort(method === "bola" ? function (a, b) { return a.b - b.b; } : function (a, b) { return b.r - a.r || a.b - b.b; })
-        .forEach(function (d) { if (avail <= 0) return; var p = Math.min(avail, d.b); d.b -= p; avail -= p; });
-      active.forEach(function (d) { if (d.b <= 0.5 && !d.paid) d.paid = m; });
-    }
-    res.ok = ds.every(function (d) { return d.paid > 0; });
-    res.months = res.ok ? Math.max.apply(null, ds.map(function (d) { return d.paid; })) : 600;
-    res.order = ds.slice().sort(function (a, b) { return (a.paid || 9999) - (b.paid || 9999); });
-    return res;
-  }
+  // La simulación vive en 00-calculos-financieros.js (FinCalc.simularDeudas), probada en pruebas/calculos.test.mjs.
+  function simulate(debts, extra, method, rollover) { return FinCalc.simularDeudas(debts, extra, method, rollover); }
 
   function renderDeudas() {
     var body = $("deudas-body");
@@ -952,7 +1107,7 @@
     if (!valid.length) { box.innerHTML = ""; return; }
     var plan = simulate(valid, state.deudaExtra, state.deudaMetodo, true);
     var minOnly = simulate(valid, 0, state.deudaMetodo, false);
-    var warn = valid.filter(function (d) { return d.cuota <= d.saldo * (Math.pow(1 + d.tasa / 100, 1 / 12) - 1); });
+    var warn = valid.filter(function (d) { return d.cuota <= d.saldo * FinCalc.mensualDeEA(d.tasa); });
     var html = warn.length ? '<p class="warn-box">La cuota de ' + warn.map(function (d) { return "<b>" + esc(d.nombre) + "</b>"; }).join(", ") + " no alcanza a cubrir los intereses del mes: Así la deuda no baja. Revisa la cuota o súmale un pago extra.</p>" : "";
     if (!plan.ok) { box.innerHTML = html + '<p class="warn-box">Con estos pagos, las deudas no terminan de pagarse en 50 años. Aumenta el pago extra o las cuotas.</p>'; return; }
     var fin = addMonths(nowKey(), plan.months);
@@ -973,8 +1128,13 @@
     var f = t.dataset.f;
     if (f === "nombre") d.nombre = t.value.slice(0, 60);
     else if (f === "tasa") d.tasa = clamp(num(t.value), 0, 400);
-    else d[f] = Math.max(0, num(t.value));
+    else d[f] = parseMonto(t.value);   // "1.500.000" son un millón quinientos mil (num() lo leía como 1,5)
     changed(); renderDebtResults();
+  });
+  $("deudas-body").addEventListener("focusout", function (e) {
+    var t = e.target; if (!t.classList || !t.classList.contains("money")) return;
+    var tr = t.closest("tr[data-id]"), d = tr && state.deudas.find(function (x) { return x.id === tr.dataset.id; });
+    if (d) t.value = miles(d[t.dataset.f]);
   });
   $("deudas-body").addEventListener("click", function (e) {
     var m = e.target.closest("[data-metodo]");
@@ -4572,7 +4732,7 @@
   function dvVista() {
     var l = dvNombres(), t = dvTotal(), out = $("dv-res");
     if (!(t > 0) || !l.length) { out.innerHTML = '<p class="hint">Escribe cuánto fue y con quién la compartiste.</p>'; return null; }
-    var n = l.length + 1, cada = Math.round(t / n / 50) * 50, mio = t - cada * l.length;
+    var n = l.length + 1, dv = FinCalc.dividir(t, l.length, 50), cada = dv.cada, mio = dv.mio;
     out.innerHTML = '<p>Son <b>' + n + "</b> contándote a ti: Cada uno pone <b>" + money(cada) + "</b>" + (mio !== cada ? " (tú, " + money(mio) + ")" : "") + ".</p><p>Te deben: " + l.map(function (q) { return "<b>" + esc(q) + "</b> " + money(cada); }).join(", ") + ".</p>";
     return { l: l, t: t, cada: cada, mio: mio };
   }
@@ -10889,11 +11049,7 @@
     }
     $("ind-sueldo-res").innerHTML = h;
   }
-  function calcSeguridad(ingreso, arl) {
-    var ibc = Math.min(25 * SMMLV, Math.max(SMMLV, Math.round(ingreso * 0.4))), sal = ibc * 0.125, pen = ibc * 0.16, fsp = ibc >= 4 * SMMLV ? ibc * 0.01 : 0, ar = arl ? ibc * 0.00522 : 0;
-    var r = function (v) { return Math.ceil(v / 100) * 100; };
-    return { ibc: ibc, salud: r(sal), pension: r(pen), fsp: r(fsp), arl: r(ar), total: r(sal) + r(pen) + r(fsp) + r(ar), bajo: ingreso < SMMLV };
-  }
+  function calcSeguridad(ingreso, arl) { return FinCalc.seguridadIndependiente(ingreso, arl, SMMLV); }
   function pintarSeguridad() {
     var ing = parseMonto($("ind-ss-ing").value), arl = $("ind-ss-arl").checked, out = $("ind-ss-res");
     if (!ing) { out.innerHTML = ""; return; }
@@ -10902,25 +11058,12 @@
       '<div class="ind-cifra"><span>Aparta al mes</span><b>' + money(c.total) + "</b><small>El " + prPct(c.total / ing) + " de lo que te entra.</small></div>" +
       '<table class="ind-tabla"><tr><td>Ingreso base de cotización (40 %' + (c.ibc === SMMLV ? ", mínimo un salario" : "") + ")</td><td>" + money(c.ibc) + "</td></tr>" +
       "<tr><td>Salud (12,5 %)</td><td>" + money(c.salud) + "</td></tr><tr><td>Pensión (16 %)</td><td>" + money(c.pension) + "</td></tr>" +
-      (c.fsp ? "<tr><td>Fondo de solidaridad pensional (1 %)</td><td>" + money(c.fsp) + "</td></tr>" : "") +
+      (c.fsp ? "<tr><td>Fondo de solidaridad pensional (" + pctf(c.tasaFsp) + ")</td><td>" + money(c.fsp) + "</td></tr>" : "") +
       (arl ? "<tr><td>ARL, riesgo I (0,522 %)</td><td>" + money(c.arl) + "</td></tr>" : "") + "</table>" +
       '<p class="pr-nota">Cálculo de referencia con el salario mínimo de ' + SMMLV_ANO + " (" + money(SMMLV) + "). El valor exacto lo da tu planilla PILA; tu contador puede ayudarte con costos deducibles.</p>";
   }
   // Cifras en letras para la cuenta de cobro: 1.250.000 → "un millón doscientos cincuenta mil pesos"
-  function enLetras(n) {
-    n = Math.floor(Math.abs(n));
-    var U = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
-    var D = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
-    var C = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
-    function cien(x) { if (x === 100) return "cien"; var c = Math.floor(x / 100), r = x % 100, s = C[c]; if (r) s += (s ? " " : "") + (r < 30 ? U[r] : D[Math.floor(r / 10)] + (r % 10 ? " y " + U[r % 10] : "")); return s; }
-    function un(t) { return t.replace(/veintiuno$/, "veintiún").replace(/uno$/, "un"); }
-    function mil(x) { var m = Math.floor(x / 1000), r = x % 1000, s = m ? (m === 1 ? "" : un(cien(m)) + " ") + "mil " : ""; if (r) s += cien(r); return s.trim(); }
-    if (!n) return "cero pesos";
-    if (n === 1) return "un peso";
-    var mm = Math.floor(n / 1e6), r = n % 1e6, s = mm ? (mm === 1 ? "un millón" : un(mil(mm)) + " millones") : "";
-    if (r) s += (s ? " " : "") + un(mil(r));
-    return s + (r === 0 && mm ? " de pesos" : " pesos");
-  }
+  function enLetras(n) { return FinCalc.enLetras(n); }
   function leerCobro() { try { return JSON.parse(localStorage.getItem(COBRO_KEY) || "{}"); } catch (e) { return {}; } }
   var COBRO_CAMPOS = ["nombre", "doc", "ciudad", "tel", "correo", "cliente", "clienteDoc", "banco", "cuenta"];
   function abrirIndep(tab) {
@@ -10979,24 +11122,9 @@
   // noviembre o diciembre) y auxilio de transporte (decreto de enero), junto con SMMLV de fuente/logica/54-….
   var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = 249095;
   function colUvt(ano) { var a = Object.keys(COL_UVT).map(Number).sort(); return COL_UVT[ano] || COL_UVT[a[a.length - 1]]; }
-  // Días con meses de 30 (como se liquida en Colombia), contando el primero y el último
-  function dias360(a, b) { return (b.getFullYear() - a.getFullYear()) * 360 + (b.getMonth() - a.getMonth()) * 30 + (Math.min(b.getDate(), 30) - Math.min(a.getDate(), 30)) + 1; }
-  function colSemestre(hoy) {
-    var y = hoy.getFullYear(), primero = hoy.getMonth() < 6;
-    return { ini: new Date(y, primero ? 0 : 6, 1), fin: new Date(y, primero ? 5 : 11, 30), paga: primero ? "30 de junio" : "20 de diciembre", nombre: primero ? "de junio" : "de diciembre", id: y + "-" + (primero ? 1 : 2) };
-  }
-  function calcPrima(salario, ingreso, hoy) {
-    hoy = hoy || new Date();
-    var y = hoy.getFullYear(), s = colSemestre(hoy), integral = salario >= 13 * SMMLV;
-    var aux = salario > 0 && salario <= 2 * SMMLV ? AUX_TRANSPORTE : 0, base = salario + aux;
-    var desde = function (ini) { return ingreso && ingreso > ini ? ingreso : ini; };
-    var dSem = Math.max(0, Math.min(180, dias360(desde(s.ini), s.fin))), dAno = Math.max(0, Math.min(360, dias360(desde(new Date(y, 0, 1)), new Date(y, 11, 30))));
-    if (ingreso && ingreso > s.fin) dSem = 0;
-    if (ingreso && ingreso > new Date(y, 11, 30)) dAno = 0;
-    var ces = Math.round(base * dAno / 360);
-    return { integral: integral, aux: aux, base: base, sem: s, diasSem: dSem, diasAno: dAno, prima: integral ? 0 : Math.round(base * dSem / 360),
-      cesantias: integral ? 0 : ces, intereses: integral ? 0 : Math.round(ces * 0.12 * dAno / 360), ano: y };
-  }
+  // Las fórmulas viven en 00-calculos-financieros.js (FinCalc), probadas en pruebas/calculos.test.mjs.
+  function colSemestre(hoy) { return FinCalc.semestre(hoy); }
+  function calcPrima(salario, ingreso, hoy) { return FinCalc.prima(salario, ingreso, hoy, { smmlv: SMMLV, auxTransporte: AUX_TRANSPORTE }); }
   // Una forma de repartir la prima: si hay deudas, primero un abono; siempre algo para enero y algo para disfrutar
   function planPrima(p) {
     var deudas = (state.deudas || []).filter(function (d) { return d.saldo > 0; }).sort(function (a, b) { return (b.tasa || 0) - (a.tasa || 0); });
@@ -11029,19 +11157,8 @@
   }
   // ¿Declaro renta? Año gravable: de julio en adelante, el que va corriendo; antes, el anterior (el que se declara ese año)
   function colAnoRenta(hoy) { hoy = hoy || new Date(); return hoy.getMonth() >= 6 ? hoy.getFullYear() : hoy.getFullYear() - 1; }
-  function topesRenta(ano) {
-    var u = colUvt(ano);
-    return { uvt: u, ingresos: 1400 * u, patrimonio: 4500 * u, tarjeta: 1400 * u, compras: 1400 * u, consignaciones: 1400 * u };
-  }
-  function calcRenta(d, ano) {
-    var t = topesRenta(ano), l = [
-      ["ingresos", "Lo que te entró", d.ingresos >= t.ingresos, t.ingresos, d.ingresos],
-      ["patrimonio", "Lo que tienes", d.patrimonio > t.patrimonio, t.patrimonio, d.patrimonio],
-      ["tarjeta", "Compras con tarjeta de crédito", d.tarjeta > t.tarjeta, t.tarjeta, d.tarjeta],
-      ["compras", "Todas tus compras", d.compras > t.compras, t.compras, d.compras],
-      ["consignaciones", "Consignaciones y depósitos", d.consignaciones > t.consignaciones, t.consignaciones, d.consignaciones]];
-    return { topes: t, lista: l, debe: l.some(function (x) { return x[2]; }) };
-  }
+  function topesRenta(ano) { return FinCalc.topesRenta(colUvt(ano)); }
+  function calcRenta(d, ano) { return FinCalc.renta(d, colUvt(ano)); }
   function colIngresosAno(ano) {
     return monthKeys().filter(function (k) { return k.indexOf(ano + "-") === 0; }).reduce(function (a, k) { return a + totalsOf(state.meses[k]).ingReal; }, 0);
   }
@@ -11059,10 +11176,7 @@
       '<p class="pr-nota">Topes de la DIAN para el año ' + ano + ": 1.400 y 4.500 UVT, con la UVT en " + money(r.topes.uvt) + ". Declarar no siempre significa pagar: Muchas personas declaran y les sale en cero. Si tienes dudas, consulta a un contador o en dian.gov.co.</p>";
     $("col-renta-res").innerHTML = h;
   }
-  function calcGmf(mov, exenta, ano) {
-    var tope = 350 * colUvt(ano), sin = Math.round(mov * 0.004), con = Math.round(Math.max(0, mov - tope) * 0.004);
-    return { tope: tope, sinExencion: sin, conExencion: con, ahorroAno: (sin - con) * 12, pagas: exenta ? con : sin };
-  }
+  function calcGmf(mov, exenta, ano) { return FinCalc.gmf(mov, exenta, colUvt(ano)); }
   function pintarGmf() {
     var mov = parseMonto($("col-g-mov").value), ex = $("col-g-ex").checked, el = $("col-gmf-res");
     if (!mov) { el.innerHTML = '<p class="pr-nota">Escribe cuánto sale de tus cuentas al mes (pagos, transferencias, retiros).</p>'; return; }

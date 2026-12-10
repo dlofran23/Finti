@@ -26,11 +26,7 @@
     }
     $("ind-sueldo-res").innerHTML = h;
   }
-  function calcSeguridad(ingreso, arl) {
-    var ibc = Math.min(25 * SMMLV, Math.max(SMMLV, Math.round(ingreso * 0.4))), sal = ibc * 0.125, pen = ibc * 0.16, fsp = ibc >= 4 * SMMLV ? ibc * 0.01 : 0, ar = arl ? ibc * 0.00522 : 0;
-    var r = function (v) { return Math.ceil(v / 100) * 100; };
-    return { ibc: ibc, salud: r(sal), pension: r(pen), fsp: r(fsp), arl: r(ar), total: r(sal) + r(pen) + r(fsp) + r(ar), bajo: ingreso < SMMLV };
-  }
+  function calcSeguridad(ingreso, arl) { return FinCalc.seguridadIndependiente(ingreso, arl, SMMLV); }
   function pintarSeguridad() {
     var ing = parseMonto($("ind-ss-ing").value), arl = $("ind-ss-arl").checked, out = $("ind-ss-res");
     if (!ing) { out.innerHTML = ""; return; }
@@ -39,25 +35,12 @@
       '<div class="ind-cifra"><span>Aparta al mes</span><b>' + money(c.total) + "</b><small>El " + prPct(c.total / ing) + " de lo que te entra.</small></div>" +
       '<table class="ind-tabla"><tr><td>Ingreso base de cotización (40 %' + (c.ibc === SMMLV ? ", mínimo un salario" : "") + ")</td><td>" + money(c.ibc) + "</td></tr>" +
       "<tr><td>Salud (12,5 %)</td><td>" + money(c.salud) + "</td></tr><tr><td>Pensión (16 %)</td><td>" + money(c.pension) + "</td></tr>" +
-      (c.fsp ? "<tr><td>Fondo de solidaridad pensional (1 %)</td><td>" + money(c.fsp) + "</td></tr>" : "") +
+      (c.fsp ? "<tr><td>Fondo de solidaridad pensional (" + pctf(c.tasaFsp) + ")</td><td>" + money(c.fsp) + "</td></tr>" : "") +
       (arl ? "<tr><td>ARL, riesgo I (0,522 %)</td><td>" + money(c.arl) + "</td></tr>" : "") + "</table>" +
       '<p class="pr-nota">Cálculo de referencia con el salario mínimo de ' + SMMLV_ANO + " (" + money(SMMLV) + "). El valor exacto lo da tu planilla PILA; tu contador puede ayudarte con costos deducibles.</p>";
   }
   // Cifras en letras para la cuenta de cobro: 1.250.000 → "un millón doscientos cincuenta mil pesos"
-  function enLetras(n) {
-    n = Math.floor(Math.abs(n));
-    var U = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
-    var D = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
-    var C = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
-    function cien(x) { if (x === 100) return "cien"; var c = Math.floor(x / 100), r = x % 100, s = C[c]; if (r) s += (s ? " " : "") + (r < 30 ? U[r] : D[Math.floor(r / 10)] + (r % 10 ? " y " + U[r % 10] : "")); return s; }
-    function un(t) { return t.replace(/veintiuno$/, "veintiún").replace(/uno$/, "un"); }
-    function mil(x) { var m = Math.floor(x / 1000), r = x % 1000, s = m ? (m === 1 ? "" : un(cien(m)) + " ") + "mil " : ""; if (r) s += cien(r); return s.trim(); }
-    if (!n) return "cero pesos";
-    if (n === 1) return "un peso";
-    var mm = Math.floor(n / 1e6), r = n % 1e6, s = mm ? (mm === 1 ? "un millón" : un(mil(mm)) + " millones") : "";
-    if (r) s += (s ? " " : "") + un(mil(r));
-    return s + (r === 0 && mm ? " de pesos" : " pesos");
-  }
+  function enLetras(n) { return FinCalc.enLetras(n); }
   function leerCobro() { try { return JSON.parse(localStorage.getItem(COBRO_KEY) || "{}"); } catch (e) { return {}; } }
   var COBRO_CAMPOS = ["nombre", "doc", "ciudad", "tel", "correo", "cliente", "clienteDoc", "banco", "cuenta"];
   function abrirIndep(tab) {

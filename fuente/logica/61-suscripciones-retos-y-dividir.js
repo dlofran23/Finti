@@ -148,7 +148,7 @@
   function dvVista() {
     var l = dvNombres(), t = dvTotal(), out = $("dv-res");
     if (!(t > 0) || !l.length) { out.innerHTML = '<p class="hint">Escribe cuánto fue y con quién la compartiste.</p>'; return null; }
-    var n = l.length + 1, cada = Math.round(t / n / 50) * 50, mio = t - cada * l.length;
+    var n = l.length + 1, dv = FinCalc.dividir(t, l.length, 50), cada = dv.cada, mio = dv.mio;
     out.innerHTML = '<p>Son <b>' + n + "</b> contándote a ti: Cada uno pone <b>" + money(cada) + "</b>" + (mio !== cada ? " (tú, " + money(mio) + ")" : "") + ".</p><p>Te deben: " + l.map(function (q) { return "<b>" + esc(q) + "</b> " + money(cada); }).join(", ") + ".</p>";
     return { l: l, t: t, cada: cada, mio: mio };
   }

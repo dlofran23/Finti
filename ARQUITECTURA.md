@@ -1436,3 +1436,21 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   dos veces; se va solo a los 2,3 s. `window.__fiesta3d` es para las pruebas.
 - **Transiciones con profundidad**: `vtHunde` y `vtPortal` (cambio de pestaña) se redefinen en `132-identidad-sello.css`:
   la pantalla vieja se aleja inclinándose y la nueva llega un poco desde adelante.
+
+## Exactitud financiera (10 de diciembre de 2026)
+
+- **Cálculos puros en `fuente/logica/00-calculos-financieros.js` (`FinCalc`):** tasas (E. A., mensual, N. M. V.), cuota
+  fija y tabla de amortización, plan de deudas, prima y cesantías, seguridad social de independientes, topes de renta,
+  4x1000, dividir una cuenta, variación y cifras en letras. No leen pantalla ni estado; los módulos de la app los llaman
+  (`simulate`, `calcPrima`, `calcSeguridad`, `calcGmf`, `calcRenta`, `enLetras`, Dividir). Va primero en el script
+  principal. Los valores legales siguen donde estaban (`SMMLV` en 54, `COL_UVT` y `AUX_TRANSPORTE` en 65) y se pasan
+  como parámetro.
+- **Convenciones:** pesos sin centavos, se redondea solo el resultado final; tasas en porcentaje, las deudas en E. A.
+  con mensual (1 + EA)^(1/12) - 1; meses de 30 días para prestaciones.
+- **Pruebas:** `pruebas/calculos.test.mjs` (85 verificaciones contra fórmulas cerradas, cifras escritas a mano y
+  propiedades: la división suma el total, el saldo termina en cero, avalancha no cobra más que bola de nieve) y
+  `pruebas/navegador/deudas-plan.test.js`.
+- **Arreglos:** el plan de deudas leía "1.500.000" como 1,5 (ahora usa `parseMonto` y vuelve a poner los puntos al
+  salir del campo); el fondo de solidaridad pensional sube de 1 % a 2 % desde 16 SMMLV (Ley 797 de 2003; la reforma de
+  la Ley 2381 de 2024 está suspendida); Dividir nunca deja tu parte en negativo.
+- Auditoría completa y plan por fases: `docs/auditoria/2026-12-10-diagnostico-y-plan.md`.
