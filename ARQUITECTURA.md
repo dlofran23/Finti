@@ -1462,3 +1462,19 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   o falta la UVT del año en `COL_UVT`, o si la inflación o la usura del asesor predictivo (`SUPUESTOS`, con su mes en
   `inflacionFuente` y `usuraFuente`) tienen más de 120 días. Al 10 de diciembre de 2026: IPC 6,62 % a noviembre y usura
   de consumo 29,27 % para diciembre.
+
+## Sistema de diseño (10 de diciembre de 2026)
+
+- **Tokens en `fuente/estilos/00-tokens.css`**, primero en la hoja: 13 tamaños de letra (`--t-3xs` a `--t-6xl`),
+  espacios de 4 en 4 (`--e-*`), radios (`--r-2xs` a `--r-3xl` y `--r-full`), elevación (`--elev-0` a `--elev-4`, con
+  filo de luz en la noche), anillo de foco, capas y ancho de lectura. Los colores siguen saliendo del tema (`10-tema.js`).
+- **`herramientas/diseno.py`:** pasó a tokens 736 `font-size` y `border-radius` en px (de 51 tamaños de letra distintos a
+  13). `--revisar` corre en `npm test` y falla si aparece un valor suelto. Quedan fuera, a propósito, letras de menos de
+  10 px, rem, em, pt (impresión), clamp() y radios compuestos o en porcentaje.
+- **Inicio:** los avisos (carta del domingo, prima, recordatorio, lectura automática, cuenta) pasaron de arriba de
+  "Hoy puedes gastar" a debajo de Cuéntame y Pregúntale, y la prima entró a la fila de un aviso a la vez
+  (`AVISOS_ORDEN`). En 390 × 844 la cifra y los dos botones quedan arriba del pliegue.
+- **Próximos pagos:** las tarjetas se detienen enteras (scroll-snap) y el borde derecho se desvanece.
+- **Capturas para revisar cambios:** `herramientas/capturas-diseno.cjs` (celular oscuro y claro, computador; fecha fija).
+  Guía de uso de los tokens: `docs/diseno/sistema.md`.
+

@@ -82,9 +82,9 @@ notificaciones, correos o el extracto, y así lo dice.
 | H2 | Fondo de solidaridad pensional fijo en 1 % (la ley sube a 1,2 % – 2 % desde 16 SMMLV) | Subestima aportes de ingresos altos | Media | **Corregido** |
 | H3 | Ninguna fórmula financiera tenía pruebas unitarias propias | Errores como H1 y H2 pasan desapercibidos | Alta | **Corregido** (85 verificaciones) |
 | H4 | Dividir una cuenta: en totales muy pequeños tu parte podía quedar negativa | Cifra absurda en un caso raro | Baja | **Corregido** |
-| H5 | CSS sin sistema de tokens: 132 archivos, 140 colores, 115 sombras, 51 tamaños de letra, 29 `!important` | Pantallas inconsistentes, cada cambio visual cuesta más | Alta para el rediseño | Plan, fase 5 |
-| H6 | Inicio en el celular: cuatro avisos (ejemplo, temporada, saludo, prima) antes de "Hoy puedes gastar" | La cifra principal queda bajo el pliegue | Media | Plan, fase 5 |
-| H7 | Próximos pagos en el computador: la tercera tarjeta queda cortada a media palabra | Parece un error | Baja | Plan, fase 5 |
+| H5 | CSS sin sistema de tokens: 132 archivos, 140 colores, 115 sombras, 51 tamaños de letra, 29 `!important` | Pantallas inconsistentes, cada cambio visual cuesta más | Alta para el rediseño | **En curso:** letra y radios con tokens (51 → 13 tamaños); sombras y colores, siguiente paso |
+| H6 | Inicio en el celular: cuatro avisos (ejemplo, temporada, saludo, prima) antes de "Hoy puedes gastar" | La cifra principal queda bajo el pliegue | Media | **Corregido** |
+| H7 | Próximos pagos en el computador: la tercera tarjeta queda cortada a media palabra | Parece un error | Baja | **Corregido** (scroll-snap y borde que se desvanece) |
 | H8 | 1,5 MB de HTML y JS en la primera carga (465 KB comprimidos) | Lento en celulares modestos con datos móviles | Media | Plan, fase 7 |
 | H9 | `wrangler` (solo herramienta de publicación, no producción) arrastra `ws` con una falla alta de denegación de servicio; también en `correo-worker` | Sin impacto en producción | Baja | Dependabot o `npm audit fix` en esas carpetas |
 | H10 | Webhook de Wompi sin ventana de tiempo para eventos repetidos | Bajo: el registro es idempotente y el aprobado no se pisa | Baja | Plan, fase 7 |

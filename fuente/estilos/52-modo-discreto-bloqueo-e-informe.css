@@ -6,21 +6,21 @@ body.discreto .cifra:active { filter: none; }
 html.con-pin .bloqueo { display: grid; }
 html.con-pin body > :not(.bloqueo):not(script) { visibility: hidden; }
 .bloq-caja { width: min(360px, 100%); display: grid; gap: 12px; text-align: center; justify-items: center; }
-.bloq-caja h2 { margin: 0; font-size: 20px; } .bloq-caja .hint { margin: 0; }
-.bloq-logo { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.bloq-caja h2 { margin: 0; font-size: var(--t-2xl); } .bloq-caja .hint { margin: 0; }
+.bloq-logo { width: 56px; height: 56px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .bloq-logo .ic { width: 26px; height: 26px; }
 .bloq-form { display: grid; gap: 12px; width: 100%; justify-items: center; }
 .bloq-puntos { display: flex; gap: 12px; }
 .bloq-puntos i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
 .bloq-puntos i.lleno { background: var(--accent); } .bloq-puntos i.opc:not(.lleno) { opacity: .35; }
-.bloq-pin { text-align: center; letter-spacing: .5em; font-size: 22px; max-width: 220px; }
-.bloq-reset { display: grid; gap: 10px; font-size: 14px; color: var(--muted); text-align: left; }
+.bloq-pin { text-align: center; letter-spacing: .5em; font-size: var(--t-3xl); max-width: 220px; }
+.bloq-reset { display: grid; gap: 10px; font-size: var(--t-md); color: var(--muted); text-align: left; }
 .sacudir { animation: sacudir .35s; }
 @keyframes sacudir { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 .priv-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.priv-fila span { display: grid; gap: 2px; } .priv-fila small { color: var(--muted); font-size: 13px; }
+.priv-fila span { display: grid; gap: 2px; } .priv-fila small { color: var(--muted); font-size: var(--t-sm); }
 .priv-col { flex-direction: column; align-items: stretch; }
-.priv-pin-form { display: grid; gap: 10px; } .priv-pin-form label, .priv-tiempo { display: grid; gap: 4px; font-size: 14px; }
+.priv-pin-form { display: grid; gap: 10px; } .priv-pin-form label, .priv-tiempo { display: grid; gap: 4px; font-size: var(--t-md); }
 .informe { display: none; }
 @media print {
   body.imprimiendo > :not(#informe) { display: none !important; }

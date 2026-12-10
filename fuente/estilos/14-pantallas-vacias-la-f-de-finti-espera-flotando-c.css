@@ -5,7 +5,7 @@ p.empty::before { content: ""; width: 72px; height: 72px; animation: fFlota 3.2s
 @keyframes fFlota { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
 .pd-anotar { display: flex; margin: 10px auto 4px; }
 .por-dia .panel-head { align-items: baseline; }
-.pd-total { color: var(--muted); font-size: 13px; }
+.pd-total { color: var(--muted); font-size: var(--t-sm); }
 .pd-dia { display: grid; gap: 4px; animation: bloqueSube .6s cubic-bezier(.22,1.2,.36,1) both; animation-delay: calc(var(--i) * 45ms); }
 .pd-dia + .pd-dia { margin-top: 10px; }
 .pd-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; padding: 6px 2px; font: 700 13px var(--font-body); color: var(--muted); text-transform: none; border-bottom: 1px solid var(--line); }

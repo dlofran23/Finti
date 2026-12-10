@@ -1,8 +1,8 @@
 /* Avisos y confeti */
 .toasts { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 70; display: grid; gap: 8px; width: min(440px, calc(100% - 32px)); pointer-events: none; }
-.toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 16px 36px -14px rgba(0,0,0,.5); animation: toastIn .25s ease both; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--ink); color: var(--bg); font-size: var(--t-md); box-shadow: 0 16px 36px -14px rgba(0,0,0,.5); animation: toastIn .25s ease both; }
 .toast .tmsg { flex: 1; }
-.toast .tbar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--bg) 25%, transparent); margin-top: 6px; overflow: hidden; }
+.toast .tbar { height: 4px; border-radius: var(--r-2xs); background: color-mix(in srgb, var(--bg) 25%, transparent); margin-top: 6px; overflow: hidden; }
 .toast .tbar i { display: block; height: 100%; background: var(--good); }
 .toast .tbar i.warn { background: var(--warn); } .toast .tbar i.bad { background: var(--bad); }
 .toast button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px; }
