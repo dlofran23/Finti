@@ -8,7 +8,8 @@ import * as THREE from './three.module.min.js';
 const FLECHA = [[16.23, 62.31], [48, 27.87], [79.77, 62.31], [71.69, 69.77], [48, 44.09], [24.31, 69.77]];
 const uv = ([x, y]) => new THREE.Vector2((x - 48) / 44, (48 - y) / 44);
 
-export function iniciar(lienzo) {
+export function iniciar(lienzo, modo) {
+  const fiesta = modo === 'fiesta';
   const W = lienzo.clientWidth || 80, H = lienzo.clientHeight || 80;
   const r = new THREE.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: 'low-power' });
   r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(W, H, false); r.outputColorSpace = THREE.SRGBColorSpace;
@@ -27,7 +28,7 @@ export function iniciar(lienzo) {
   cubo.position.set(0, -(73 - 48) / 44, .04);
   const sello = new THREE.Group(); sello.add(disco); sello.add(cubo); escena.add(sello);
 
-  escena.add(new THREE.AmbientLight(0x8fa8ff, 1.1));
+  escena.add(new THREE.AmbientLight(0xffffff, .9));
   const luz = new THREE.DirectionalLight(0xffffff, 2.6); luz.position.set(-2.5, 3, 4); escena.add(luz);
   const contra = new THREE.DirectionalLight(0x5b86ff, 1.6); contra.position.set(3, -2, -2); escena.add(contra);
 
@@ -42,12 +43,13 @@ export function iniciar(lienzo) {
     const s = quieto ? 3 : (t - t0) / 1000, e = 1 - Math.pow(1 - Math.min(1, s / 1.1), 3);
     tx += (ox - tx) * .06; ty += (oy - ty) * .06;
     sello.position.z = -2.2 * (1 - e); sello.position.y = Math.sin(s * 1.3) * .03;
-    sello.scale.setScalar(.75 + .25 * e);
+    sello.scale.setScalar(fiesta ? .4 + .6 * e + Math.max(0, Math.sin(Math.min(1, s / .9) * Math.PI)) * .12 : .75 + .25 * e);
+    if (fiesta) { const j = s - .7; cubo.position.y = -(73 - 48) / 44 + (j > 0 && j < 1.2 ? Math.abs(Math.sin(j * Math.PI * 1.65)) * .55 * (1.2 - j) : 0); }
     sello.rotation.y = tx * .24 + Math.sin(s * .5) * .05 + (1 - e) * .5;
     sello.rotation.x = ty * .2 - (1 - e) * .4;
     r.render(escena, cam);
   };
-  const bucle = (t) => { if (!visible || document.hidden || quieto) { corriendo = false; return; } pintar(t); requestAnimationFrame(bucle); };
+  const bucle = (t) => { if (!visible || document.hidden || quieto || (fiesta && t - t0 > 2600)) { corriendo = false; return; } pintar(t); requestAnimationFrame(bucle); };
   const seguir = () => { if (!corriendo && visible && !document.hidden && !quieto) { corriendo = true; requestAnimationFrame(bucle); } };
   try { new IntersectionObserver((l) => { visible = l[0].isIntersecting; seguir(); }).observe(lienzo); } catch (e) {}
   document.addEventListener('visibilitychange', seguir);

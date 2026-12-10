@@ -48,7 +48,7 @@
     if (reduceMotion) return;
     var cv = $("confetti"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
     var W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
-    var colors = ["#2e5bff", "#ffc53d", "#19c3a0", "#ff5c9a", "#38bdf8", "#ff7a59"];
+    var colors = ["#3562f5", "#f4f4f2", "#2ee6a8", "#8fb0ff", "#ff7a6e", "#5b86ff"];   // colores del sello (10-dic-2026)
     var ps = [];
     for (var i = 0; i < 160; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .55, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 26 - 10) * devicePixelRatio,
       s: (6 + Math.random() * 7) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[i % colors.length] });

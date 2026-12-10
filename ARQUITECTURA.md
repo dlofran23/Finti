@@ -1428,3 +1428,11 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   si hay WebGL): disco con volumen y la flecha calada de lado a lado, el cuadro azul como bloque; llega desde el fondo,
   flota apenas y se inclina con el teléfono o el mouse (unos 14° como máximo). Prueba: `pruebas/navegador/sello.test.js`.
 - Las páginas legales pasan al azul profundo del diseño oscuro premium.
+- **Íconos de línea premium**: la barra de abajo (`i-f-*`), Buscar, Avisos, Calendario, Pregúntale (`i-chispa`) y 18
+  categorías (`c-*`) usan el juego nuevo del lienzo (cuadrícula de 24, solo trazo, puntas redondas). Los demás símbolos
+  siguen como estaban.
+- **Logros y metas en 3D** (`fuente/logica/69-logros-en-3d.js`): `celebrar()` además del confeti (ahora en los colores del
+  sello) muestra el sello en 3D en el centro (`sello3d.js` en modo `fiesta`): llega desde el fondo y el cuadro azul salta
+  dos veces; se va solo a los 2,3 s. `window.__fiesta3d` es para las pruebas.
+- **Transiciones con profundidad**: `vtHunde` y `vtPortal` (cambio de pestaña) se redefinen en `132-identidad-sello.css`:
+  la pantalla vieja se aleja inclinándose y la nueva llega un poco desde adelante.

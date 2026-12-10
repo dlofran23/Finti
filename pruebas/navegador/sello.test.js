@@ -20,6 +20,13 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(await p.evaluate(() => !!document.querySelector('#hoy-card canvas.sello3d') && document.getElementById('hoy-card').classList.contains('con-sello3d')), '"Hoy puedes gastar" lleva el sello en 3D');
     ok(await p.evaluate(() => { const r = document.querySelector('#hoy-card canvas.sello3d').getBoundingClientRect(); return r.width === 62 && r.height === 62; }), 'del tamaño justo, arriba a la derecha');
   } else ok(await p.evaluate(() => !document.querySelector('#hoy-card canvas.sello3d')), 'sin WebGL, la tarjeta queda igual');
+  // Logros y metas: el sello en 3D aparece con el confeti y se va solo
+  if (gl) {
+    await p.evaluate(() => window.__fiesta3d()); await esp(700);
+    ok(await p.evaluate(() => !!document.querySelector('.fiesta3d canvas')), 'al cumplir una meta, el sello aparece en 3D en el centro');
+    await esp(2600);
+    ok(await p.evaluate(() => !document.querySelector('.fiesta3d')), 'y se va solo');
+  }
   // Los íconos de la app son del sello: fondo grafito en las esquinas del ícono maskable
   const png = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'icon-maskable-512.png'));
   ok(png.length > 2000, 'el ícono de la app existe');

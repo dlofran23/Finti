@@ -2564,7 +2564,7 @@
     if (reduceMotion) return;
     var cv = $("confetti"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
     var W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
-    var colors = ["#2e5bff", "#ffc53d", "#19c3a0", "#ff5c9a", "#38bdf8", "#ff7a59"];
+    var colors = ["#3562f5", "#f4f4f2", "#2ee6a8", "#8fb0ff", "#ff7a6e", "#5b86ff"];   // colores del sello (10-dic-2026)
     var ps = [];
     for (var i = 0; i < 160; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .55, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 26 - 10) * devicePixelRatio,
       s: (6 + Math.random() * 7) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[i % colors.length] });
@@ -11388,6 +11388,26 @@
     setTimeout(cargar, 900);
     window.addEventListener("hashchange", function () { setTimeout(cargar, 400); });
     document.addEventListener("click", function () { setTimeout(cargar, 400); }, true);
+  })();
+  // ===================== Logros y metas en 3D (10 de diciembre de 2026) =====================
+  // Cuando se cumple una meta, un reto o un logro (todo lo que llama a celebrar()), además del confeti aparece el sello
+  // en 3D en el centro: llega desde el fondo, crece y el cuadrito azul salta dos veces de alegría; luego se va solo.
+  // No gira (parecería una moneda). Sin WebGL o con "reducir movimiento", queda solo lo de siempre.
+  (function () {
+    var activo = false;
+    function webgl() { try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { return false; } }
+    var _celebrar0 = celebrar;
+    celebrar = function () {
+      _celebrar0.apply(this, arguments);
+      if (reduceMotion || activo || !webgl()) return;
+      activo = true;
+      var caja = document.createElement("div"); caja.className = "fiesta3d"; caja.setAttribute("aria-hidden", "true");
+      var lienzo = document.createElement("canvas"); caja.appendChild(lienzo); document.body.appendChild(caja);
+      var fin = function () { caja.classList.add("fuera"); setTimeout(function () { caja.remove(); activo = false; }, 400); };
+      import("/historia/sello3d.js").then(function (m) { m.iniciar(lienzo, "fiesta"); setTimeout(fin, 2300); })
+        .catch(function (e) { caja.remove(); activo = false; reportarError("fiesta3d: " + (e && e.message), e && e.stack, "logros"); });
+    };
+    window.__fiesta3d = function () { celebrar(); };   // usado en pruebas
   })();
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita

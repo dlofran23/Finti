@@ -29,3 +29,16 @@ body[data-vista="inicio"].sobre-banda .topbar .logo { color: #f4f4f2; }
 .hoy-card { position: relative; }
 .hoy-card canvas.sello3d { position: absolute; right: 8px; top: 4px; width: 62px; height: 62px; pointer-events: none; z-index: 1;
   filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); }
+
+/* ---------- Logros y metas: el sello en 3D en el centro, con el confeti ---------- */
+.fiesta3d { position: fixed; left: 50%; top: 42%; width: 220px; height: 220px; margin: -110px 0 0 -110px; z-index: 300; pointer-events: none;
+  filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); transition: opacity .35s ease, transform .35s ease; }
+.fiesta3d canvas { width: 100%; height: 100%; display: block; }
+.fiesta3d.fuera { opacity: 0; transform: scale(.85); }
+
+/* ---------- Transiciones con profundidad entre pestañas ----------
+   La pantalla que se va se aleja hacia atrás, inclinándose apenas; la nueva se abre en círculo desde el dedo y llega
+   un poco desde adelante. Reemplaza los cuadros de clave del archivo 72 (mismo nombre, este se carga después). */
+@keyframes vtHunde { to { transform: perspective(900px) translateZ(-110px) rotateX(5deg); filter: brightness(.4) blur(2px); } }
+@keyframes vtPortal { from { clip-path: circle(0px at var(--px, 50%) var(--py, 100%)); transform: perspective(900px) translateZ(70px); filter: brightness(1.3) saturate(1.1); }
+  to { clip-path: circle(var(--pr, 150vmax) at var(--px, 50%) var(--py, 100%)); transform: none; filter: none; } }
