@@ -9982,40 +9982,47 @@
     if (e.target.closest("#hi-otra")) return hiMostrar(0);
     if (e.target.closest("#hi-compartir")) return compartirHistoria();
   });
-  // Imagen para compartir (1080 x 1920), sin montos
+  // Imagen para compartir (1080 x 1920), sin montos. Al estilo del sello (10-dic-2026): fondo grafito, el sello en marfil
+  // arriba, barras sobrias y el sello de marca de agua abajo. Se dibuja en el dispositivo; no sale ningún dato.
+  function dibujarSello(x, cx, cy, r, disco, flecha) {
+    var k = r / 44;
+    x.fillStyle = disco; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    x.strokeStyle = flecha; x.lineWidth = 11 * k; x.lineCap = "butt"; x.lineJoin = "miter";
+    x.beginPath(); x.moveTo(cx - 24 * k, cy + 14 * k); x.lineTo(cx, cy - 12 * k); x.lineTo(cx + 24 * k, cy + 14 * k); x.stroke();
+    x.fillStyle = "#3562f5"; x.fillRect(cx - 5 * k, cy + 20 * k, 10 * k, 10 * k);
+  }
   function compartirHistoria() {
     var R = HI.R, cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
-    var x = cv.getContext("2d"), g = x.createLinearGradient(0, 0, 260, 1920);
-    g.addColorStop(0, "#4a74ff"); g.addColorStop(.3, "#2e5bff"); g.addColorStop(.58, "#1838b8"); g.addColorStop(.82, "#0c1a5c"); g.addColorStop(1, "#09090b"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-    // La F de Finti de marca de agua, como en la banda de Inicio
-    x.save(); x.strokeStyle = "rgba(255,255,255,.08)"; x.lineWidth = 46; x.lineCap = "round"; x.lineJoin = "round";
-    x.beginPath(); x.moveTo(760, 1010); x.lineTo(760, 150); x.lineTo(1180, 150); x.moveTo(760, 580); x.lineTo(1060, 580); x.stroke(); x.restore();
+    var x = cv.getContext("2d"), F = "'Plus Jakarta Sans', system-ui, sans-serif";
+    x.fillStyle = "#0b0d12"; x.fillRect(0, 0, 1080, 1920);
+    var h = x.createRadialGradient(240, 200, 0, 240, 200, 900); h.addColorStop(0, "rgba(53,98,245,.30)"); h.addColorStop(1, "rgba(53,98,245,0)"); x.fillStyle = h; x.fillRect(0, 0, 1080, 1920);
+    // El sello de marca de agua, solo el contorno, abajo a la derecha
+    x.save(); x.globalAlpha = .07; x.strokeStyle = "#f4f4f2"; x.lineWidth = 34; x.beginPath(); x.arc(930, 1560, 420, 0, 7); x.stroke();
+    x.lineWidth = 105; x.beginPath(); x.moveTo(700, 1700); x.lineTo(930, 1450); x.lineTo(1160, 1700); x.stroke(); x.restore();
     var rr = function (X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
-    var gl = x.createLinearGradient(90, 110, 200, 220); gl.addColorStop(0, "#5c84ff"); gl.addColorStop(.45, "#2e5bff"); gl.addColorStop(1, "#1630b8");
-    x.fillStyle = gl; rr(90, 110, 110, 110, 30); x.fill(); x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 3; x.stroke(); x.strokeStyle = "#fff"; x.lineWidth = 11; x.lineCap = "round"; x.lineJoin = "round";
-    x.beginPath(); x.moveTo(124, 190); x.lineTo(124, 140); x.lineTo(164, 140); x.moveTo(124, 165); x.lineTo(153, 165); x.stroke();
-    x.fillStyle = "#ffc53d"; x.beginPath(); x.arc(169, 186, 9, 0, 7); x.fill();
-    x.fillStyle = "#fff"; x.font = "700 46px Unbounded, sans-serif"; x.fillText("Finti", 225, 182);
-    x.font = "600 44px Manrope, sans-serif"; x.globalAlpha = .85; x.fillText(HI.sub, 90, 360); x.globalAlpha = 1;
+    dibujarSello(x, 145, 165, 55, "#f4f4f2", "#0b0d12");
+    x.fillStyle = "#f2f4f8"; x.font = "800 56px " + F; x.fillText("Finti", 228, 184);
+    x.font = "600 42px " + F; x.fillStyle = "#a0a6b4"; x.fillText(HI.sub, 90, 360);
     // Cada texto se achica hasta caber en su espacio
     var cabe = function (txt, peso, tam, fam, ancho) { do { x.font = peso + " " + tam + "px " + fam; tam -= 2; } while (x.measureText(txt).width > ancho && tam > 16); };
-    cabe(HI.titulo, 700, 120, "Unbounded, sans-serif", 900); x.fillText(HI.titulo, 90, 500);
+    x.fillStyle = "#f2f4f8"; cabe(HI.titulo, 800, 120, F, 900); x.fillText(HI.titulo, 90, 500);
     var y = 640;
-    x.font = "600 42px Manrope, sans-serif"; x.fillText("En qué se fue mi plata", 90, y); y += 40;
+    x.font = "700 40px " + F; x.fillStyle = "#a0a6b4"; x.fillText("¿En qué se fue mi plata?", 90, y); y += 40;
     R.cats.slice(0, 4).forEach(function (o) {
-      y += 90; var p = R.total ? o.real / R.total : 0;
-      x.fillStyle = "rgba(255,255,255,.22)"; rr(90, y - 50, 900, 66, 33); x.fill();
-      x.fillStyle = catColor(o.id); rr(90, y - 50, Math.max(66, 900 * p), 66, 33); x.fill();
-      x.fillStyle = "#fff"; x.font = "700 38px Manrope, sans-serif"; x.fillText((catById(o.id) || { name: "Otros" }).name, 120, y - 5);
+      y += 96; var p = R.total ? o.real / R.total : 0;
+      x.fillStyle = "rgba(255,255,255,.07)"; rr(90, y - 52, 900, 70, 20); x.fill();
+      x.fillStyle = catColor(o.id); x.globalAlpha = .9; rr(90, y - 52, Math.max(70, 900 * p), 70, 20); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = "#fff"; x.font = "700 36px " + F; x.fillText((catById(o.id) || { name: "Otros" }).name, 120, y - 5);
       x.textAlign = "right"; x.fillText(pctf(p), 965, y - 5); x.textAlign = "left";
     });
     y += 170;
     [["Ahorré", pctf(R.pAho)], ["Días anotando", String(R.dias)], ["Categorías en el plan", R.conPlan ? R.dentroN + " de " + R.conPlan : "–"]].forEach(function (k, i) {
-      var X = 90 + i * 310; x.fillStyle = "rgba(255,255,255,.18)"; rr(X, y - 70, 280, 220, 36); x.fill();
-      x.fillStyle = "#fff"; cabe(k[1], 700, 72, "Unbounded, sans-serif", 230); x.fillText(k[1], X + 30, y + 40);
-      cabe(k[0], 600, 30, "Manrope, sans-serif", 230); x.fillText(k[0], X + 30, y + 110);
+      var X = 90 + i * 310; x.fillStyle = "#12151c"; rr(X, y - 70, 280, 220, 32); x.fill(); x.strokeStyle = "rgba(255,255,255,.09)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "#f2f4f8"; cabe(k[1], 800, 72, F, 230); x.fillText(k[1], X + 30, y + 40);
+      x.fillStyle = "#a0a6b4"; cabe(k[0], 600, 30, F, 230); x.fillText(k[0], X + 30, y + 110);
     });
-    x.font = "600 36px Manrope, sans-serif"; x.globalAlpha = .9; x.fillText("Mi plata en orden, con Finti.", 90, 1780); x.globalAlpha = 1;
+    dibujarSello(x, 112, 1768, 22, "#f4f4f2", "#0b0d12");
+    x.font = "600 36px " + F; x.fillStyle = "#d4d8e0"; x.fillText("Mi plata en orden, con Finti.", 150, 1781);
     cv.toBlob(function (blob) {
       if (!blob) return;
       var nombre = (HI && HI.anio ? "mi-año" : "mi-mes") + "-finti.png", file = null;
