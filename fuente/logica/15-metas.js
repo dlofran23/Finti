@@ -28,8 +28,8 @@
         (nueva && pc > 0 ? '<circle class="jar-moneda" cx="28" cy="0" r="4.5"/>' : "") +
         "</svg>";
       return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta">' + delBtn(g.nombre) + "</div>" +
-        '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="number" inputmode="numeric" step="10000" min="0" value="' + g.objetivo + '"></label>' +
-        '<label>Ahorrado<input class="field" data-f="ahorrado" type="number" inputmode="numeric" step="10000" min="0" value="' + g.ahorrado + '"></label>' +
+        '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
+        '<label>Ahorrado<input class="field" data-f="ahorrado" type="text" inputmode="numeric" autocomplete="off" value="' + (g.ahorrado ? "$ " + fmtMiles(g.ahorrado) : "") + '" placeholder="$ 0"></label>' +
         '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label></div>' +
         '<div class="bar" role="img" aria-label="' + pctf(Math.min(ratio, 1)) + ' completado"><div class="fill' + (done ? " done" : "") + '" style="width:' + (Math.min(ratio, 1) * 100).toFixed(1) + '%"></div></div>' +
         '<div class="goal-note">' + pctf(Math.min(ratio, 1)) + " · " + note + "</div></div>";
@@ -45,7 +45,7 @@
     var f = t.dataset.f, antesCumplida = g.objetivo > 0 && g.ahorrado >= g.objetivo;
     if (f === "nombre") { g.nombre = t.value.slice(0, 60); changed(); return; }
     if (f === "fecha") g.fecha = validKey(t.value) ? t.value : "";
-    else g[f] = Math.max(0, num(t.value));
+    else g[f] = Math.max(0, parseMonto(t.value));   // los montos se ven con puntos ($ 6.000.000), 10-dic-2026
     changed(); renderMetas();
     if (!antesCumplida && g.objetivo > 0 && g.ahorrado >= g.objetivo) { celebrar(); toast("¡Meta cumplida: <b>" + esc(g.nombre || "tu meta") + "</b>!"); }
     var again = $("metas-body").querySelector('.goal[data-id="' + g.id + '"] [data-f="' + f + '"]'); if (again) again.focus();

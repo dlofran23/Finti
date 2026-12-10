@@ -1,0 +1,107 @@
+/* Oscuro premium (10 de diciembre de 2026): el rediseño que el dueño aprobó en la maqueta "Finti: rediseño oscuro
+   premium" (inspirada en sus referencias). Reemplaza los brillos de la Noche (archivo 126) en modo oscuro:
+   - Grafito casi negro (#0b0d12), tarjetas sobrias con un borde fino y un filo de luz arriba. Sin aurora ni estrellas.
+   - Un solo acento azul. Verde solo para lo que entra o va bien, coral solo para lo que se pasó.
+   - "Hoy puedes gastar" en un panel azul profundo; la franja azul de borde a borde y el sol en 3D ya no van.
+   - Barra de abajo: la pestaña activa sube dentro de una burbuja azul que se desliza y se funde con la barra.
+   - Botones planos con poco brillo; íconos de categoría en un cuadro teñido de su color, sin relieve.
+   Con "reducir movimiento", nada se anima. */
+:root[data-modo-oscuro] {
+  --p-borde: rgba(255,255,255,.07);
+  --p-filo: inset 0 1px 0 rgba(255,255,255,.05);
+  --p-elev: #181c26;
+  --p-azul: #3562f5;   /* blanco encima: 4,9 a 1 */
+  --noche-vidrio: none;
+  --noche-filo: inset 0 1px 0 rgba(255,255,255,.05);
+  --noche-sombra: none;
+}
+
+/* ---------- Fondo: sin aurora ni estrellas, solo un halo azul arriba ---------- */
+:root[data-modo-oscuro] body { background: var(--bg); }
+:root[data-modo-oscuro] body::before { inset: auto; left: -140px; top: -180px; width: 560px; height: 460px; transform: none; animation: none;
+  background: radial-gradient(closest-side, rgba(76,125,255,.16), rgba(76,125,255,0)); }
+:root[data-modo-oscuro] body::after { display: none; }
+
+/* ---------- Tarjetas ---------- */
+:root[data-modo-oscuro] :is(.panel, .tile, .acct, .bill, .goal, .rm-card, .rm-nuevo, .calpag, .ct-carta.ct-fila, .an-cat, .nudge, .hist-play, .notas-vista) {
+  background: var(--surface); border: 1px solid var(--p-borde); box-shadow: var(--p-filo); }
+:root[data-modo-oscuro] .panel { border-radius: 20px; }
+:root[data-modo-oscuro] .panel h2 { border-left: 0; padding-left: 0; text-shadow: none; }
+:root[data-modo-oscuro] .notas-vista { border-left-width: 1px; }
+
+/* ---------- Cifras: blancas y con números parejos (sin destello dorado) ---------- */
+:root[data-modo-oscuro] :is(.tile .value, .hero-amount, #donut-v) { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); animation: none; font-variant-numeric: tabular-nums; }
+:root[data-modo-oscuro] .tile .value.neg { color: var(--bad); }
+
+/* ---------- Botones ---------- */
+:root[data-modo-oscuro] :is(.btn.primary, #noche-id[data-a][data-b]) { background: var(--p-azul); color: #fff; border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 22px -14px rgba(61,107,255,.9); }
+:root[data-modo-oscuro] :is(.btn:not(.primary), .add-btn, .chip-btn) { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.09); box-shadow: none; }
+:root[data-modo-oscuro] .icon-btn { border-radius: 50%; }
+
+/* ---------- Íconos de categoría: cuadro teñido, sin relieve ---------- */
+:root[data-modo-oscuro] .cat-ic, :root[data-modo-oscuro] .cat-ic.ficha { background: color-mix(in srgb, var(--c, var(--accent)) 16%, var(--surface));
+  color: color-mix(in srgb, var(--c, var(--accent)) 72%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--accent)) 24%, transparent); }
+:root[data-modo-oscuro] .cat-ic.ficha::after { display: none; }
+:root[data-modo-oscuro] .cat-ic .ic, :root[data-modo-oscuro] .cat-ic.ficha .ic { filter: none; }
+
+/* ---------- Campos ---------- */
+:root[data-modo-oscuro] .field { background: var(--bg); border-color: rgba(255,255,255,.09); box-shadow: none; }
+:root[data-modo-oscuro] .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ---------- Barras: finas y sin brillo ---------- */
+:root[data-modo-oscuro] :is(.fill, .hero-fill) { box-shadow: none; }
+:root[data-modo-oscuro] :is(.bar, .ct-barra) { background: #1c212c; box-shadow: none; }
+
+/* ---------- Ventanas ---------- */
+:root[data-modo-oscuro] .dlg { background: var(--surface); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
+:root[data-modo-oscuro] .dlg-backdrop { background: rgba(3,4,8,.66); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+:root[data-modo-oscuro] .pr-msg.app { background: var(--p-elev); box-shadow: none; border: 1px solid var(--p-borde); }
+:root[data-modo-oscuro] .pr-msg:not(.app) { box-shadow: none; }
+
+/* ---------- Inicio: sin franja azul ni sol; "Hoy puedes gastar" en un panel azul profundo ---------- */
+@media (max-width: 760px) {
+  :root[data-modo-oscuro] body[data-vista="inicio"] .banda { display: none; }
+  :root[data-modo-oscuro] body[data-vista="inicio"] .topbar { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+}
+:root[data-modo-oscuro] .hoy-card { color: #fff; border: 0; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(120% 90% at 85% 0%, #2b4bc4 0%, #142463 45%, #0e1530 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 20px 40px -24px rgba(30,60,200,.8); transform: none; }
+:root[data-modo-oscuro] .hoy-card .marca-agua { display: none; }
+:root[data-modo-oscuro] .hoy-card :is(.hoy-k, .hoy-dias, .hoy-s) { color: #bfd0ff; }
+:root[data-modo-oscuro] .hoy-card .hoy-v { color: #fff; text-shadow: none; font-variant-numeric: tabular-nums; }
+:root[data-modo-oscuro] .hoy-card .hoy-barra { background: rgba(0,0,0,.35); }
+:root[data-modo-oscuro] .hoy-card .hoy-barra i { background: #fff; box-shadow: none; }
+/* "Tu mes contado" va en su lugar, no flotando encima de "Hoy puedes gastar" */
+:root[data-modo-oscuro] body[data-vista="inicio"] .hist-play:not([hidden]) { position: relative; left: auto; right: auto; bottom: auto; width: 100%; margin-top: 12px; }
+
+/* ---------- Barra de abajo: la burbuja azul de la pestaña activa ---------- */
+@media (max-width: 760px) {
+  :root[data-modo-oscuro] .barra { background: rgba(22,26,35,.94); border: 1px solid rgba(255,255,255,.08); border-radius: 26px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); }
+  :root[data-modo-oscuro] .barra-luz { top: -13px; bottom: auto; width: 50px; height: 50px; border-radius: 50%; background: var(--p-azul);
+    box-shadow: 0 0 0 6px var(--bg), 0 10px 22px -6px rgba(61,107,255,.9); z-index: 0; transition: transform .5s cubic-bezier(.65,0,.35,1), opacity .2s; }
+  :root[data-modo-oscuro] .barra-luz.viaja { animation: burbujaViaja .5s cubic-bezier(.65,0,.35,1); }
+  @keyframes burbujaViaja { 0% { scale: 1 1; } 45% { scale: 1.22 .82; } 100% { scale: 1 1; } }
+  :root[data-modo-oscuro] .barra [data-ir] .ic { transition: transform .5s cubic-bezier(.65,0,.35,1), color .25s; }
+  :root[data-modo-oscuro] .barra [data-ir][aria-current="page"] { color: #fff; }
+  :root[data-modo-oscuro] .barra [data-ir][aria-current="page"] .ic { color: #fff; transform: translateY(-17px); }
+  :root[data-modo-oscuro] .barra-reg { width: 52px; height: 52px; background: var(--p-elev); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(255,255,255,.08), 0 10px 20px -10px rgba(0,0,0,.8); }
+  :root[data-modo-oscuro] .barra-reg::after { right: 11px; bottom: 11px; width: 7px; height: 7px; box-shadow: none; }
+}
+
+/* ---------- Textos que se cortaban ---------- */
+:root[data-modo-oscuro] :is(.calpag, .bill) :is(b, strong, .nombre, .t) { white-space: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-modo-oscuro] :is(.barra-luz, .barra [data-ir] .ic) { transition: none; }
+  :root[data-modo-oscuro] .barra-luz.viaja { animation: none; }
+}
+
+/* ---------- Los otros paneles azules, igual que "Hoy puedes gastar" (Análisis y Lista de mercado) ---------- */
+:root[data-modo-oscuro] :is(.an-estado, .lm-total) { color: #fff; border: 0; border-radius: 22px;
+  background: radial-gradient(120% 90% at 85% 0%, #2b4bc4 0%, #142463 45%, #0e1530 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 20px 40px -24px rgba(30,60,200,.8); }
+:root[data-modo-oscuro] .an-estado .marca-agua { display: none; }
+:root[data-modo-oscuro] .an-estado :is(.an-k, .an-frase) { color: #bfd0ff; }

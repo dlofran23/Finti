@@ -13,7 +13,7 @@ const acento = (p) => p.evaluate(() => getComputedStyle(document.documentElement
   let c = await b.newContext({ viewport: { width: 1200, height: 900 }, colorScheme: 'light' });
   let p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(900);
-  ok(await acento(p) === '#7d97ff', 'tema por defecto: Finti, en modo oscuro (azul claro #7d97ff, la noche del 19-nov-2026)');
+  ok(await acento(p) === '#8fb0ff', 'tema por defecto: Finti, en modo oscuro (azul claro #8fb0ff, oscuro premium del 10-dic-2026)');
   const fuentes = await p.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--font-display'), getComputedStyle(document.body).fontFamily]);
   ok(/^\s*"?Plus Jakarta Sans/.test(fuentes[0]) && /^\s*"?Plus Jakarta Sans/.test(fuentes[1]), 'letras: Plus Jakarta Sans para títulos y texto');
   ok(await p.evaluate(async () => { await document.fonts.ready; return !!document.querySelector('link[href="/fuentes/fuentes.css"]') && document.fonts.check('700 20px "Plus Jakarta Sans"'); }), 'carga Plus Jakarta Sans desde la app (/fuentes/)');

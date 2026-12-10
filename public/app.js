@@ -95,7 +95,7 @@
     // Identidad Finti (17 de noviembre de 2026): azul eléctrico que actúa y moneda amarilla que crece; el resto, blanco y negro.
     { id: "finti", name: "Finti", premium: false,
       light: { bg: "#f3f4f7", surface: "#ffffff", ink: "#0b0c10", muted: "#565b67", line: "#e3e5eb", accent: "#2e5bff", soft: "#e8edff", fuerte: "#2e5bff" },
-      dark:  { bg: "#09090b", surface: "#141417", ink: "#f6f7f9", muted: "#9c9fab", line: "#24242b", accent: "#7d97ff", soft: "#18203f", fuerte: "#2e5bff" } },
+      dark:  { bg: "#0b0d12", surface: "#12151c", ink: "#f2f4f8", muted: "#9aa3b2", line: "#222836", accent: "#8fb0ff", soft: "#1a2340", fuerte: "#3562f5" } },   // oscuro premium (10-dic-2026)
     { id: "vibrante", name: "Vibrante", premium: false,
       light: { bg: "#f6f4fa", surface: "#ffffff", ink: "#14121f", muted: "#5b576b", line: "#e4e0ee", accent: "#6a4af0", soft: "#eeeaff" },
       dark:  { bg: "#0f0f14", surface: "#1d1b27", ink: "#f4f2ff", muted: "#a9a6bd", line: "#2a2735", accent: "#a08cff", soft: "#2a2445" } },
@@ -134,7 +134,7 @@
   THEMES.forEach(function (t) { THEME_BY_ID[t.id] = t; });
   var SEM = {
     light: { good: "#1d7a4e", goodSoft: "#e1f2e9", warn: "#a0640a", warnSoft: "#fbefd9", bad: "#b8322a", badSoft: "#fbe3e1" },
-    dark:  { good: "#5fcf98", goodSoft: "#17302a", warn: "#f0b45a", warnSoft: "#362b17", bad: "#ff8a80", badSoft: "#3a1f1f" }
+    dark:  { good: "#2ee6a8", goodSoft: "#0f2a22", warn: "#f0b45a", warnSoft: "#2e2614", bad: "#ff7a6e", badSoft: "#33191a" }
   };
 
   // ===================== Categorías =====================
@@ -576,7 +576,7 @@
     // Barra del sistema (estado del celular) del mismo color del fondo
     temaBg = c.bg; colorSistema();
   }
-  var temaBg = "#09090b";
+  var temaBg = "#0b0d12";
   // Barra del sistema: del azul de la banda mientras se ve la banda de Inicio; si no, del color del fondo
   function colorSistema() {
     var mt = document.querySelector('meta[name="theme-color"]'); if (!mt) return;
@@ -864,8 +864,8 @@
         (nueva && pc > 0 ? '<circle class="jar-moneda" cx="28" cy="0" r="4.5"/>' : "") +
         "</svg>";
       return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta">' + delBtn(g.nombre) + "</div>" +
-        '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="number" inputmode="numeric" step="10000" min="0" value="' + g.objetivo + '"></label>' +
-        '<label>Ahorrado<input class="field" data-f="ahorrado" type="number" inputmode="numeric" step="10000" min="0" value="' + g.ahorrado + '"></label>' +
+        '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
+        '<label>Ahorrado<input class="field" data-f="ahorrado" type="text" inputmode="numeric" autocomplete="off" value="' + (g.ahorrado ? "$ " + fmtMiles(g.ahorrado) : "") + '" placeholder="$ 0"></label>' +
         '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label></div>' +
         '<div class="bar" role="img" aria-label="' + pctf(Math.min(ratio, 1)) + ' completado"><div class="fill' + (done ? " done" : "") + '" style="width:' + (Math.min(ratio, 1) * 100).toFixed(1) + '%"></div></div>' +
         '<div class="goal-note">' + pctf(Math.min(ratio, 1)) + " · " + note + "</div></div>";
@@ -881,7 +881,7 @@
     var f = t.dataset.f, antesCumplida = g.objetivo > 0 && g.ahorrado >= g.objetivo;
     if (f === "nombre") { g.nombre = t.value.slice(0, 60); changed(); return; }
     if (f === "fecha") g.fecha = validKey(t.value) ? t.value : "";
-    else g[f] = Math.max(0, num(t.value));
+    else g[f] = Math.max(0, parseMonto(t.value));   // los montos se ven con puntos ($ 6.000.000), 10-dic-2026
     changed(); renderMetas();
     if (!antesCumplida && g.objetivo > 0 && g.ahorrado >= g.objetivo) { celebrar(); toast("¡Meta cumplida: <b>" + esc(g.nombre || "tu meta") + "</b>!"); }
     var again = $("metas-body").querySelector('.goal[data-id="' + g.id + '"] [data-f="' + f + '"]'); if (again) again.focus();

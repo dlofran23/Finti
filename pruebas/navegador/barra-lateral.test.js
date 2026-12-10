@@ -21,7 +21,7 @@ let ok=0,fail=0; const c=(n,v)=>{ if(v){ok++;} else {fail++; console.log('FALLA'
   // Desde el 19-nov-2026 la luz es el punto azul de Finti, que viaja y se estira de una pestaña a otra
   await esp(700);
   const luz = await m.$eval('#barra-luz', e => { const a = e.getBoundingClientRect(), b = document.querySelector('#barra [data-ir="movimientos"]').getBoundingClientRect(); return { d: Math.abs((a.left + a.width / 2) - (b.left + b.width / 2)), w: a.width }; });
-  c('cel: el punto azul queda bajo la pestaña elegida (' + luz.d.toFixed(1) + ' px)', luz.d < 3 && luz.w <= 8);
+  c('cel: la burbuja azul queda sobre la pestaña elegida (' + luz.d.toFixed(1) + ' px)', luz.d < 3 && luz.w <= 56);
   await m.click('#barra-mas'); await esp(500);
   c('cel: Más abre el menú', await m.$eval('#lateral',e=>e.classList.contains('abierta')));
   c('cel: fondo visible', await m.isVisible('#lat-fondo'));

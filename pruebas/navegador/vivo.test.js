@@ -32,7 +32,7 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.evaluate(() => window.scrollTo(0, 500)); await esp(120); await p.evaluate(() => window.scrollTo(0, 900)); await esp(450);
     ok(await p.evaluate(() => document.body.classList.contains('va-bajando') && getComputedStyle(document.getElementById('hist-play')).opacity < 0.2), 'al bajar, la tarjeta flotante se aparta');
     await p.evaluate(() => window.scrollTo(0, 600)); await esp(450);
-    ok(await p.evaluate(() => !document.body.classList.contains('va-bajando') && getComputedStyle(document.getElementById('hist-play')).position === 'fixed'), 'al subir, vuelve');
+    ok(await p.evaluate(() => !document.body.classList.contains('va-bajando') && getComputedStyle(document.getElementById('hist-play')).opacity > 0.8), 'al subir, vuelve');
     await p.evaluate(() => window.scrollTo(0, 0)); await esp(300);
   } else ok(true, 'sin tarjeta flotante en esta pantalla');
 

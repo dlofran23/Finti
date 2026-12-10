@@ -1377,3 +1377,23 @@ Prima, renta y 4x1000, Lista de mercado, Elegir banco, Dividir y PQR no se cerra
 lista de `fuente/logica/11-dialogos.js`. Ahora toda `.dlg-backdrop` que no esté en esa lista se cierra sola con la ×,
 tocando afuera o con Escape (`dlgAuto`), salvo las que exigen respuesta (`DLG_OBLIGADAS`: aceptar los términos y la
 mudanza). Prueba: `pruebas/navegador/ventanas-cierran.test.js` abre cada ventana y la cierra de las tres formas.
+
+## Oscuro premium (10 de diciembre de 2026)
+
+Rediseño que el dueño aprobó en la maqueta "Finti: rediseño oscuro premium" (artefacto, inspirado en sus referencias de
+Instagram de Code & Chill). Vive en `fuente/estilos/130-oscuro-premium.css`, que se carga al final y deja sin efecto los
+brillos de la Noche (126) en modo oscuro, que es el modo por defecto:
+- Colores del tema Finti oscuro (`fuente/logica/05-temas.js` y `01-layout…css`): fondo `#0b0d12`, tarjetas `#12151c`,
+  línea `#222836`, acento `#8fb0ff`, azul de botones `#3562f5` (blanco encima 4,9 a 1). Verde `#2ee6a8` solo para lo que
+  va bien, coral `#ff7a6e` para lo que se pasó.
+- Sin aurora ni estrellas (queda un halo azul arriba); tarjetas con borde fino y filo de luz; cifras blancas con números
+  parejos; botones planos; íconos de categoría en un cuadro teñido de su color; ventanas sobrias.
+- "Hoy puedes gastar", "Así va tu mes" (Análisis) y la Lista de mercado en el mismo panel azul profundo. En modo oscuro no
+  se dibuja la banda azul ni el sol en 3D (siguen en modo claro; `pruebas/navegador/sol3d.test.js` los prueba ahí).
+- "Tu mes contado" va en su lugar, ya no flota encima de "Hoy puedes gastar".
+- Barra de abajo: `#barra-luz` es ahora una burbuja azul de 50 px que se desliza a la pestaña activa y se estira al viajar;
+  el ícono activo sube dentro de ella. El botón de registrar queda gris grafito con el punto dorado.
+- Arreglos de la revisión: montos de las metas con puntos (`$ 6.000.000`, se leen con `parseMonto`), la × en Registrar
+  en lugar de "Cerrar", el ejemplo de la caja más corto, sin la bola amarilla en la Lista de mercado y textos de pagos
+  que ya no se cortan.
+- Pruebas: `noche.test.js` ahora prueba el oscuro premium; ajustadas `identidad`, `finti-diseno`, `vivo` y `barra-lateral`.

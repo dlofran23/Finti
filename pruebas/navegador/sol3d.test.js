@@ -6,10 +6,13 @@ const BASE = process.env.BASE;
 let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m); if (!c) fallas++; };
 const esp = (ms) => new Promise((r) => setTimeout(r, ms));
 async function abrir(b, hora, extra) {
-  const c = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, extra || {}));
+  const c = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, Object.fromEntries(Object.entries(extra || {}).filter(([k]) => k !== 'oscuro'))));
   await c.addInitScript((h) => { const D = Date, f = new D(2026, 10, 28, h, 0).getTime(); Date = class extends D { constructor(...a) { super(...(a.length ? a : [f])); } static now() { return f; } }; }, hora);
   const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(BASE + '/#inicio', { waitUntil: 'networkidle' }); await esp(2500);
+  await p.goto(BASE + '/#inicio', { waitUntil: 'networkidle' }); await esp(600);
+  // Desde el oscuro premium (10-dic-2026) la banda y el sol solo se ven en modo claro: se elige Claro y se recarga
+  if (!(extra && extra.oscuro)) { await p.evaluate(() => document.querySelector('[data-modo="claro"]').click()); await esp(300); await p.reload({ waitUntil: 'networkidle' }); }
+  await esp(2500);
   return { c, p, errs };
 }
 (async () => {
@@ -29,6 +32,10 @@ async function abrir(b, hora, extra) {
   ({ c, p, errs } = await abrir(b, 21));
   if (gl) ok(await p.evaluate(() => document.getElementById('banda').classList.contains('noche') && /170,\s*190,\s*255/.test(document.querySelector('#banda canvas.astro3d').style.filter)), 'de noche es la luna, con brillo azul');
   ok(!errs.length, 'sin errores de noche' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await c.close();
+  // En modo oscuro (el de siempre) no hay banda ni sol: el diseño oscuro premium
+  ({ c, p, errs } = await abrir(b, 10, { oscuro: true }));
+  ok(await p.evaluate(() => !document.querySelector('#banda canvas.astro3d') && getComputedStyle(document.getElementById('banda')).display === 'none'), 'en modo oscuro no hay banda azul ni sol (oscuro premium)');
   await c.close();
   // En el computador no se carga (la banda no se ve)
   ({ c, p, errs } = await abrir(b, 10, { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false }));

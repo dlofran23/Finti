@@ -58,7 +58,7 @@
     // Barra del sistema (estado del celular) del mismo color del fondo
     temaBg = c.bg; colorSistema();
   }
-  var temaBg = "#09090b";
+  var temaBg = "#0b0d12";
   // Barra del sistema: del azul de la banda mientras se ve la banda de Inicio; si no, del color del fondo
   function colorSistema() {
     var mt = document.querySelector('meta[name="theme-color"]'); if (!mt) return;

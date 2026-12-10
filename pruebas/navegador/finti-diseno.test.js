@@ -69,7 +69,7 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   const orden = await p.evaluate(() => ['#hoy-card', '#hoy-registrar', '#h-donut', '#h-pagos', '#cat-tarjetas', '#hist-play'].map((q) => { const e = document.querySelector(q); return e && e.offsetParent !== null || (e && getComputedStyle(e).position === 'fixed') ? e.getBoundingClientRect().top + scrollY : -1; }));
   ok(orden.slice(0, 5).every((y, i, a) => y >= 0 && (i === 0 || y > a[i - 1])), 'Inicio en el orden del prototipo: hoy, cuéntame, en qué se va, próximos pagos y categorías (' + orden.map(Math.round) + ')');
   ok(await p.evaluate(() => !document.querySelector('[data-view="inicio"] #pron, [data-view="inicio"] #tu-dia, [data-view="inicio"] .score-card, [data-view="inicio"] .notas-panel') && !!document.querySelector('[data-view="analisis"] #pron') && !!document.querySelector('[data-view="analisis"] .notas-panel')), 'lo demás de Inicio pasó a Análisis');
-  ok(await p.$eval('#hist-play', (e) => !e.hidden && getComputedStyle(e).position === 'fixed'), 'Tu mes contado flota sobre la barra de abajo, como un reproductor');
+  ok(await p.$eval('#hist-play', (e) => !e.hidden && getComputedStyle(e).position !== 'fixed'), 'Tu mes contado va en su lugar, sin tapar "Hoy puedes gastar" (oscuro premium, 10-dic-2026)');
   ok(/^Cuéntame un gasto/.test(await p.textContent('#hoy-registrar')), 'Cuéntame un gasto está en Inicio, como una caja para escribir');
   ok(!(await p.isVisible('.title-row')), 'sin "Presupuesto de" arriba');
   await p.click('#barra [data-ir="movimientos"]'); await p.waitForTimeout(700);

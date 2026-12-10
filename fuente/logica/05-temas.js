@@ -3,7 +3,7 @@
     // Identidad Finti (17 de noviembre de 2026): azul eléctrico que actúa y moneda amarilla que crece; el resto, blanco y negro.
     { id: "finti", name: "Finti", premium: false,
       light: { bg: "#f3f4f7", surface: "#ffffff", ink: "#0b0c10", muted: "#565b67", line: "#e3e5eb", accent: "#2e5bff", soft: "#e8edff", fuerte: "#2e5bff" },
-      dark:  { bg: "#09090b", surface: "#141417", ink: "#f6f7f9", muted: "#9c9fab", line: "#24242b", accent: "#7d97ff", soft: "#18203f", fuerte: "#2e5bff" } },
+      dark:  { bg: "#0b0d12", surface: "#12151c", ink: "#f2f4f8", muted: "#9aa3b2", line: "#222836", accent: "#8fb0ff", soft: "#1a2340", fuerte: "#3562f5" } },   // oscuro premium (10-dic-2026)
     { id: "vibrante", name: "Vibrante", premium: false,
       light: { bg: "#f6f4fa", surface: "#ffffff", ink: "#14121f", muted: "#5b576b", line: "#e4e0ee", accent: "#6a4af0", soft: "#eeeaff" },
       dark:  { bg: "#0f0f14", surface: "#1d1b27", ink: "#f4f2ff", muted: "#a9a6bd", line: "#2a2735", accent: "#a08cff", soft: "#2a2445" } },
@@ -42,6 +42,6 @@
   THEMES.forEach(function (t) { THEME_BY_ID[t.id] = t; });
   var SEM = {
     light: { good: "#1d7a4e", goodSoft: "#e1f2e9", warn: "#a0640a", warnSoft: "#fbefd9", bad: "#b8322a", badSoft: "#fbe3e1" },
-    dark:  { good: "#5fcf98", goodSoft: "#17302a", warn: "#f0b45a", warnSoft: "#362b17", bad: "#ff8a80", badSoft: "#3a1f1f" }
+    dark:  { good: "#2ee6a8", goodSoft: "#0f2a22", warn: "#f0b45a", warnSoft: "#2e2614", bad: "#ff7a6e", badSoft: "#33191a" }
   };
 
