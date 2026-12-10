@@ -1397,3 +1397,16 @@ brillos de la Noche (126) en modo oscuro, que es el modo por defecto:
   en lugar de "Cerrar", el ejemplo de la caja más corto, sin la bola amarilla en la Lista de mercado y textos de pagos
   que ya no se cortan.
 - Pruebas: `noche.test.js` ahora prueba el oscuro premium; ajustadas `identidad`, `finti-diseno`, `vivo` y `barra-lateral`.
+
+## La app se pone al día sola, y diciembre (10 de diciembre de 2026)
+
+`fuente/logica/67-al-dia-y-diciembre.js` y `fuente/estilos/131-diciembre.css`.
+- **Al día**: el dueño dejó la app abierta en el computador de la noche a la mañana y seguía con "Buenas noches" y el
+  "Hoy puedes gastar" de ayer (todo se calcula al pintar). `ponerseAlDia` corre cada minuto y al volver a la app: si cambió
+  el día o la parte del día, vuelve a pintar todo y pide al service worker buscar una versión nueva; si cambió el mes y se
+  miraba el mes en curso, recarga la página, salvo que haya una ventana abierta o un campo a medio escribir.
+- **Diciembre** (del 1 de diciembre al 6 de enero, la temporada que ya existía en `esTemporada` y que se apaga en Colores):
+  una pastilla dorada sobre el saludo con lo que toca hoy (`fechaDecembrina`: alumbrados, velitas, Inmaculada, novena de
+  aguinaldos día a día, Nochebuena, Navidad, fin de año, año nuevo, Reyes), una tira de 11 luces de colores que titilan
+  sobre "Hoy puedes gastar" y destellos dorados que bajan despacio en el fondo oscuro. El saludo viejo de temporada (fondo
+  rojo y verde, gorro y nieve) ya no se ve. `window.__diciembre` es para las pruebas (`pruebas/navegador/diciembre.test.js`).

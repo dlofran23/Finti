@@ -1,0 +1,37 @@
+/* Diciembre en Finti (10 de diciembre de 2026): del 1 de diciembre al 6 de enero (:root.navidad, se apaga en Colores).
+   Una pastilla dorada con la fecha que toca, una tira de luces de colores que titilan sobre "Hoy puedes gastar" (como los
+   alumbrados) y destellos dorados que bajan despacio en el fondo. Con "reducir movimiento", quietos. */
+.temporada-chip { display: none; }
+:root.navidad .temporada-chip:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 5px 12px 5px 9px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; color: #7a4d00; background: #fff1cc; border: 1px solid #f3d27a; }
+:root.navidad .temporada-chip .ic { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+:root[data-modo-oscuro].navidad .temporada-chip:not([hidden]) { color: #ffd77a; background: rgba(255,197,61,.10); border-color: rgba(255,197,61,.28); }
+
+/* El saludo viejo de temporada (fondo rojo y verde, gorro y nieve) ya no va */
+:root.navidad .saludo { background: none; border-color: transparent; }
+:root.navidad .nieve, :root.navidad .ms-gorro { display: none; }
+
+/* La tira de luces sobre "Hoy puedes gastar" */
+.luces { display: none; }
+:root.navidad .hoy-card { position: relative; }
+:root.navidad .hoy-card .luces { display: block; position: absolute; left: 10px; right: 10px; top: 0; height: 22px; pointer-events: none;
+  background: radial-gradient(120% 34px at 50% -16px, transparent 96%, rgba(255,255,255,.28) 97%, transparent 100%) 0 0 / 9.09% 22px repeat-x; }
+:root.navidad .hoy-card .luces b { position: absolute; top: 12px; left: calc(var(--i) * 9.09% + 4.1%); width: 7px; height: 10px; border-radius: 50% 50% 46% 46%;
+  --l: #ff5a5a; background: var(--l); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--l) 70%, transparent);
+  animation: lucesTitilan 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); }
+:root.navidad .hoy-card .luces b:nth-child(4n+2) { --l: #3ee08f; }
+:root.navidad .hoy-card .luces b:nth-child(4n+3) { --l: #ffc53d; }
+:root.navidad .hoy-card .luces b:nth-child(4n+4) { --l: #6fa2ff; }
+@keyframes lucesTitilan { 0%, 100% { opacity: 1; } 50% { opacity: .35; box-shadow: none; } }
+:root.navidad .hoy-card .hoy-top { padding-top: 20px; }
+
+/* Destellos dorados que bajan despacio (solo en oscuro, en el fondo) */
+:root[data-modo-oscuro].navidad body::after { display: block; content: ""; position: fixed; inset: -60px 0 0; pointer-events: none; z-index: -1; opacity: .5;
+  background-image: radial-gradient(1.6px 1.6px at 30px 40px, #ffd77a, transparent), radial-gradient(1.2px 1.2px at 150px 120px, #fff3cf, transparent),
+    radial-gradient(1.4px 1.4px at 260px 60px, #ffd77a, transparent), radial-gradient(1px 1px at 340px 190px, #fff, transparent), radial-gradient(1.3px 1.3px at 90px 230px, #ffe6a8, transparent);
+  background-size: 380px 280px; transform: none; animation: destellosBajan 24s linear infinite; }
+@keyframes destellosBajan { from { background-position: 0 0; } to { background-position: 40px 280px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root.navidad .hoy-card .luces b, :root[data-modo-oscuro].navidad body::after { animation: none; }
+}
