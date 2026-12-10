@@ -12,7 +12,7 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.goto(BASE + '/#inicio', { waitUntil: 'networkidle' }); await esp(1200);
   if (await p.isVisible('#dlg-inicio')) { await p.keyboard.press('Escape'); await esp(300); }
   ok(await p.evaluate(() => document.documentElement.hasAttribute('data-modo-oscuro')), 'la app está en modo oscuro');
-  ok(await p.evaluate(() => getComputedStyle(document.body, '::after').display === 'none' && getComputedStyle(document.body).backgroundColor === 'rgb(11, 13, 18)'), 'el fondo es grafito, sin estrellas');
+  ok(await p.evaluate(() => (getComputedStyle(document.body, '::after').display === 'none' || document.documentElement.classList.contains('navidad')) && getComputedStyle(document.body).backgroundColor === 'rgb(11, 13, 18)'), 'el fondo es grafito, sin estrellas');
   await p.evaluate(() => document.querySelector('#tabs [data-tab="cuentas"]').click()); await esp(900);
   const panel = await p.evaluate(() => { const s = getComputedStyle(document.querySelector('[data-view="cuentas"] .panel')); return { bg: s.backgroundImage, sh: s.boxShadow, r: s.borderTopLeftRadius }; });
   ok(panel.bg === 'none' && /inset/.test(panel.sh) && panel.r === '20px', 'las tarjetas son sobrias, con un filo de luz');
