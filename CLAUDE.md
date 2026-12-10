@@ -113,6 +113,11 @@ GitHub Actions (`.github/workflows/pruebas.yml`) corre en cada push: `construir.
 
 - Cloudflare publica solo y gratis cada push a `main` (Workers Builds: carpeta `cloudflare`, `npm ci && node
   construir.mjs`, `npx wrangler deploy`).
-- Trabaja en la rama `desarrollo`. **No hagas push a `main`** salvo que el dueño pida publicar.
-- Al publicar: pruebas en verde, unir `desarrollo` en `main`, y revisar después que `/api/salud` responda.
+- `main` es producción. Trabaja en una rama corta y abre un PR contra `main`: GitHub Actions corre las pruebas en el PR.
+  **No hagas push a `main` ni unas un PR** salvo que el dueño pida publicar, porque unir es publicar. (La rama
+  `desarrollo` quedó atrás de `main` el 10 de diciembre de 2026 y ya no se usa.)
+- Al publicar: pruebas en verde, unir el PR en `main`, y revisar después que `/api/salud` responda.
+- Las compilaciones de vista previa de Cloudflare (Settings → Build → Previews Base) están apagadas a propósito: una
+  versión de vista previa usa la misma base D1 y las mismas llaves, y como no tiene `ENTORNO`, `worker.mjs` la trata como
+  producción (`netlify/lib/almacen.mjs` no le pone el prefijo `pruebas-`). Tocaría datos reales.
 - El nombre del trabajador (`finti`) debe ser igual al de `cloudflare/wrangler.jsonc`, o la publicación falla.

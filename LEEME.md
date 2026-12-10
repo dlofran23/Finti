@@ -218,11 +218,9 @@ Cómo funciona por dentro:
 
 1. **Alertas por correo:** en Netlify agrega la variable `ALERTAS_CORREO` con tu correo. Si fallan los pagos, las cuentas, los datos o el respaldo diario, te llega un correo (necesita el correo configurado: `SMTP_USER` y `SMTP_PASS`).
 2. **Monitor externo (gratis):** crea una cuenta en uptimerobot.com y agrega un monitor HTTP a `https://fintelligentx.netlify.app/api/salud`. Te avisa si el sitio entero se cae.
-3. **Sitio de pruebas:**
-   - En GitHub crea una rama llamada `pruebas`.
-   - En Netlify ve a **Project configuration > Build & deploy > Branches and deploy contexts**, elige **Let me add individual branches** y escribe `pruebas`.
-   - Lo que subas a esa rama queda en `https://pruebas--fintelligentx.netlify.app`, con sus propios datos, separados de los reales.
-   - Cuando funcione bien, pasa el cambio a `main`.
+3. **Cambios y pruebas:** cada cambio llega como un PR contra `main` en GitHub, que corre todas las pruebas solo. Cuando
+   las pruebas estén en verde, únelo: eso publica la app. En Cloudflare, **Settings > Build > Previews Base > Builds for
+   Preview branches** debe quedar apagado, porque una vista previa usaría tus datos reales.
 4. **Llaves:** guarda en un gestor de contraseñas (con copia) `LICENSE_SECRET`, la llave de firma `fintelligente.jks` con su contraseña, y las llaves de Wompi. Sin `LICENSE_SECRET` no se pueden abrir los datos ni los respaldos. Sin la llave de firma no se puede actualizar la app en Play Store.
 
 ### 11. Cuando tengas dominio propio: mudanza automática
