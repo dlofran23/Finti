@@ -39,6 +39,26 @@
     return filas;
   }
 
+  // Mes a mes de una deuda con una cuota que tú eliges (la mínima de la tarjeta, por ejemplo). Se detiene al pagarla,
+  // a los `max` meses o en el primer mes si la cuota no alcanza ni para los intereses (`nunca`).
+  function tablaPorCuota(saldo, ea, cuota, max) {
+    var s = Math.max(0, n(saldo)), r = mensualDeEA(ea), c = Math.max(0, n(cuota)), filas = [], interes = 0;
+    max = max || 600;
+    if (s > 0 && c <= s * r) return { filas: [], meses: 0, interes: 0, pagado: 0, nunca: true };
+    for (var m = 1; m <= max && s > 0.5; m++) {
+      var i = s * r, final = s + i <= c + 0.5, pago = final ? s + i : c, abono = pago - i;   // la última salda exacto
+      s = final ? 0 : s - abono; interes += i;
+      filas.push({ mes: m, cuota: pago, interes: i, abono: abono, saldo: s });
+    }
+    return { filas: filas, meses: s > 0.5 ? 0 : filas.length, interes: interes, pagado: filas.reduce(function (a, f) { return a + f.cuota; }, 0), nunca: false };
+  }
+  // Una tasa en cualquiera de las tres formas → las tres. tipo: "ea" (efectiva anual %), "nmv" (nominal mes vencido %)
+  // o "mv" (mensual vencida %).
+  function convertirTasa(valor, tipo) {
+    var v = n(valor), m = tipo === "mv" ? v / 100 : tipo === "nmv" ? v / 100 / 12 : mensualDeEA(v);
+    return { ea: eaDeMensual(m), nmv: m * 12 * 100, mv: m * 100 };
+  }
+
   // ---------- Plan para salir de deudas (avalancha o bola de nieve) ----------
   // deudas: [{ id, nombre, saldo, tasa (E. A. %), cuota }]. Cada mes: se suman los intereses, se paga la cuota de
   // cada deuda y lo que sobra (el pago extra y, con `rollover`, las cuotas de las deudas ya pagadas) va a la deuda
@@ -168,7 +188,7 @@
 
   root.FinCalc = {
     mensualDeEA: mensualDeEA, eaDeMensual: eaDeMensual, eaDeNominalMV: eaDeNominalMV,
-    cuotaFija: cuotaFija, tablaAmortizacion: tablaAmortizacion, simularDeudas: simularDeudas,
+    cuotaFija: cuotaFija, tablaAmortizacion: tablaAmortizacion, tablaPorCuota: tablaPorCuota, convertirTasa: convertirTasa, simularDeudas: simularDeudas,
     dias360: dias360, semestre: semestre, prima: prima,
     tasaSolidaridad: tasaSolidaridad, seguridadIndependiente: seguridadIndependiente,
     topesRenta: topesRenta, renta: renta, gmf: gmf, dividir: dividir, variacion: variacion, enLetras: enLetras

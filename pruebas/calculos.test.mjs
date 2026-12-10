@@ -37,6 +37,32 @@ ok(F.cuotaFija(0, 0.02, 12) === 0 && F.cuotaFija(1000, 0.02, 0) === 0, "sin sald
   ok(t.every((f, i) => i === 0 || f.saldo < t[i - 1].saldo), "el saldo siempre baja");
 }
 
+// ---------- Mes a mes con una cuota elegida ----------
+{
+  const c = F.cuotaFija(1_000_000, 0.02, 12);
+  const t = F.tablaPorCuota(1_000_000, EA2, c);
+  ok(t.meses === 12 && !t.nunca, "con la cuota de la tabla francesa, 12 meses (dio " + t.meses + ")");
+  cerca(t.interes, 12 * c - 1_000_000, 1e-3, "mismos intereses que la tabla francesa");
+  cerca(t.pagado, 1_000_000 + t.interes, 1e-6, "lo pagado = préstamo + intereses");
+  ok(t.filas[t.filas.length - 1].saldo === 0, "termina en cero");
+  const a = F.tablaAmortizacion(1_000_000, 0.02, 12);
+  ok(t.filas.every((f, i) => Math.abs(f.saldo - a[i].saldo) < 1e-6), "mes a mes igual a la tabla de amortización");
+  const sin = F.tablaPorCuota(1_000_000, 0, 300_000);
+  ok(sin.meses === 4 && sin.filas[3].cuota === 100_000, "sin intereses: 3 de 300.000 y la última de 100.000");
+  ok(F.tablaPorCuota(1_000_000, EA2, 20_000).nunca, "cuota igual a los intereses: nunca termina");
+  const corta = F.tablaPorCuota(1_000_000, EA2, 20_001, 24);
+  ok(corta.meses === 0 && corta.filas.length === 24, "si no termina dentro del máximo, meses = 0");
+}
+{
+  const t = F.convertirTasa(24, "nmv");
+  cerca(t.ea, EA2, 1e-9, "24 % N. M. V. → 26,82 % E. A."); cerca(t.mv, 2, 1e-12, "→ 2 % mensual");
+  const e = F.convertirTasa(EA2, "ea");
+  cerca(e.nmv, 24, 1e-9, "26,82 % E. A. → 24 % N. M. V."); cerca(e.mv, 2, 1e-9, "→ 2 % mensual");
+  const m = F.convertirTasa(2, "mv");
+  cerca(m.ea, EA2, 1e-9, "2 % mensual → E. A."); cerca(m.nmv, 24, 1e-12, "2 % mensual → 24 % N. M. V.");
+  cerca(F.convertirTasa(0, "ea").ea, 0, 0, "tasa cero en las tres formas");
+}
+
 // ---------- Plan de deudas ----------
 {
   const c = F.cuotaFija(1_000_000, 0.02, 12);

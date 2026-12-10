@@ -1447,10 +1447,14 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   como parámetro.
 - **Convenciones:** pesos sin centavos, se redondea solo el resultado final; tasas en porcentaje, las deudas en E. A.
   con mensual (1 + EA)^(1/12) - 1; meses de 30 días para prestaciones.
-- **Pruebas:** `pruebas/calculos.test.mjs` (85 verificaciones contra fórmulas cerradas, cifras escritas a mano y
+- **Pruebas:** `pruebas/calculos.test.mjs` (100 verificaciones contra fórmulas cerradas, cifras escritas a mano y
   propiedades: la división suma el total, el saldo termina en cero, avalancha no cobra más que bola de nieve) y
   `pruebas/navegador/deudas-plan.test.js`.
 - **Arreglos:** el plan de deudas leía "1.500.000" como 1,5 (ahora usa `parseMonto` y vuelve a poner los puntos al
   salir del campo); el fondo de solidaridad pensional sube de 1 % a 2 % desde 16 SMMLV (Ley 797 de 2003; la reforma de
   la Ley 2381 de 2024 está suspendida); Dividir nunca deja tu parte en negativo.
+- **Deudas, fase 4b:** cada deuda tiene "Mes a mes … con su cuota" (`mesAMes`, con `FinCalc.tablaPorCuota`: cuota,
+  intereses, abono y saldo, la última cuota salda exacto; si la tabla pasa de 13 meses muestra los 12 primeros y el
+  último) y la sección tiene "Convertir una tasa" (`FinCalc.convertirTasa`: mensual, N. M. V. y E. A.). Los `<details>`
+  abiertos siguen abiertos al recalcular. No incluye la tasa de usura: cambia cada mes y habría que actualizarla a mano.
 - Auditoría completa y plan por fases: `docs/auditoria/2026-12-10-diagnostico-y-plan.md`.

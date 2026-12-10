@@ -18,7 +18,7 @@ financieros, educación financiera estructurada ni conexión bancaria por API.
   en esta rama, con una prueba que falla en `main` y pasa con el arreglo.
 - **Exactitud financiera:** las fórmulas estaban bien salvo el fondo de solidaridad pensional, que cobraba 1 % fijo
   aunque desde 16 salarios mínimos la tarifa sube hasta 2 %. Corregido. Ninguna fórmula tenía pruebas propias; ahora
-  hay 85 verificaciones contra valores calculados aparte.
+  hay 100 verificaciones contra valores calculados aparte.
 - **Seguridad:** sin vulnerabilidades críticas ni altas conocidas en producción. La revisión del 8 de diciembre ya
   cerró las importantes. Quedan mejoras de defensa en profundidad (sección 6).
 - **Diseño:** la app se ve bien y tiene identidad propia, pero el CSS creció por capas (132 archivos, 140 colores,
@@ -48,7 +48,7 @@ plantilla de Excel en base64 y 51 KB el modelo de Pregúntale).
 | Módulo del pedido | Estado | Qué hay |
 |---|---|---|
 | Finanzas personales | Existe, maduro | Plan contra real, categorías, movimientos, cuentas, 50/30/20, pronóstico, quincena, búsqueda |
-| Deudas | Existe, parcial | Plan avalancha o bola de nieve, deudas con amigos, cuentas por pagar. Falta tabla de amortización por crédito y conversión de tasas visible |
+| Deudas | Existe | Plan avalancha o bola de nieve, deudas con amigos, cuentas por pagar; desde esta rama, mes a mes por deuda y conversor de tasas |
 | Inversiones | No existe | Nada de acciones, ETF, cripto ni portafolios |
 | IA | Existe, en el dispositivo | Pregúntale (clasificador propio de 1.349 rasgos), asesor predictivo, alertas, lector de avisos de 58 formatos. Sin modelo de lenguaje externo, por regla del dueño |
 | Educación financiera | Mínima | Solo guías de uso de la app |
@@ -154,8 +154,8 @@ Estas partes del pedido van en contra de `CLAUDE.md`. No las hice; necesitan una
 
 | Fase | Qué | Prueba de aceptación | Depende de |
 |---|---|---|---|
-| 4a (hecha) | Cálculos puros en `FinCalc`, H1–H4, 85 verificaciones, prueba del plan de deudas | `pruebas/calculos.test.mjs` y `deudas-plan.test.js` en verde; esta última falla en `main` | — |
-| 4b | Tabla de amortización por crédito y conversor de tasas (E. A., N. M. V., mensual) en Deudas, con tope de usura | Pruebas contra la tabla francesa y contra la tasa de usura vigente | — |
+| 4a (hecha) | Cálculos puros en `FinCalc`, H1–H4, 85 verificaciones (100 con la fase 4b), prueba del plan de deudas | `pruebas/calculos.test.mjs` y `deudas-plan.test.js` en verde; esta última falla en `main` | — |
+| 4b (hecha) | Mes a mes de cada deuda con su cuota y conversor de tasas (E. A., N. M. V., mensual) en Deudas. La tasa de usura queda fuera: cambia cada mes | 15 verificaciones más en `calculos.test.mjs` (100 en total) y 9 más en `deudas-plan.test.js` | — |
 | 5a | Tokens de diseño: una sola paleta, escala de letra, espacios, radios, sombras y elevaciones en `estilos/00-tokens.css`; las capas viejas pasan a usarlos | Menos de 30 colores, 8 tamaños de letra, 6 radios, 6 sombras; capturas iguales o mejores | Visto bueno visual del dueño |
 | 5b | Inicio: un solo aviso a la vez, "Hoy puedes gastar" arriba del pliegue en 390 × 844; Próximos pagos sin cortes | Prueba de navegador que mide la posición de la cifra | 5a |
 | 5c | Revisión de todas las pantallas con el sistema nuevo, en celular, tableta y computador | Capturas por pantalla y `accesibilidad.test.js` (axe) sin fallas | 5a |
@@ -173,7 +173,7 @@ Los módulos nuevos (inversiones, productos financieros, educación) van despué
 | Ortografía | `python3 herramientas/ortografia.py` | 0 errores, 9 avisos |
 | Servidor (25) | `npm test` | Todas bien |
 | Cloudflare (workerd + D1 local) | `npm test` | Bien |
-| Cálculos financieros (nueva) | `node pruebas/calculos.test.mjs` | 85 verificaciones bien |
+| Cálculos financieros (nueva) | `node pruebas/calculos.test.mjs` | 100 verificaciones bien |
 | Plan de deudas (nueva) | prueba de navegador `deudas-plan.test.js` | Bien con el arreglo; 4 fallas en `main` (dice "1 mes") |
 | Navegador (72) | `npm test` | Ver el PR: el resultado completo se anota allí |
 | Android (Robolectric) | `./gradlew -Psim :app:testReleaseUnitTest` | No corrida: este cambio no toca Android |

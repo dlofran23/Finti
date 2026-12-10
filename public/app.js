@@ -39,6 +39,26 @@
     return filas;
   }
 
+  // Mes a mes de una deuda con una cuota que tú eliges (la mínima de la tarjeta, por ejemplo). Se detiene al pagarla,
+  // a los `max` meses o en el primer mes si la cuota no alcanza ni para los intereses (`nunca`).
+  function tablaPorCuota(saldo, ea, cuota, max) {
+    var s = Math.max(0, n(saldo)), r = mensualDeEA(ea), c = Math.max(0, n(cuota)), filas = [], interes = 0;
+    max = max || 600;
+    if (s > 0 && c <= s * r) return { filas: [], meses: 0, interes: 0, pagado: 0, nunca: true };
+    for (var m = 1; m <= max && s > 0.5; m++) {
+      var i = s * r, final = s + i <= c + 0.5, pago = final ? s + i : c, abono = pago - i;   // la última salda exacto
+      s = final ? 0 : s - abono; interes += i;
+      filas.push({ mes: m, cuota: pago, interes: i, abono: abono, saldo: s });
+    }
+    return { filas: filas, meses: s > 0.5 ? 0 : filas.length, interes: interes, pagado: filas.reduce(function (a, f) { return a + f.cuota; }, 0), nunca: false };
+  }
+  // Una tasa en cualquiera de las tres formas → las tres. tipo: "ea" (efectiva anual %), "nmv" (nominal mes vencido %)
+  // o "mv" (mensual vencida %).
+  function convertirTasa(valor, tipo) {
+    var v = n(valor), m = tipo === "mv" ? v / 100 : tipo === "nmv" ? v / 100 / 12 : mensualDeEA(v);
+    return { ea: eaDeMensual(m), nmv: m * 12 * 100, mv: m * 100 };
+  }
+
   // ---------- Plan para salir de deudas (avalancha o bola de nieve) ----------
   // deudas: [{ id, nombre, saldo, tasa (E. A. %), cuota }]. Cada mes: se suman los intereses, se paga la cuota de
   // cada deuda y lo que sobra (el pago extra y, con `rollover`, las cuotas de las deudas ya pagadas) va a la deuda
@@ -168,7 +188,7 @@
 
   root.FinCalc = {
     mensualDeEA: mensualDeEA, eaDeMensual: eaDeMensual, eaDeNominalMV: eaDeNominalMV,
-    cuotaFija: cuotaFija, tablaAmortizacion: tablaAmortizacion, simularDeudas: simularDeudas,
+    cuotaFija: cuotaFija, tablaAmortizacion: tablaAmortizacion, tablaPorCuota: tablaPorCuota, convertirTasa: convertirTasa, simularDeudas: simularDeudas,
     dias360: dias360, semestre: semestre, prima: prima,
     tasaSolidaridad: tasaSolidaridad, seguridadIndependiente: seguridadIndependiente,
     topesRenta: topesRenta, renta: renta, gmf: gmf, dividir: dividir, variacion: variacion, enLetras: enLetras
@@ -1098,7 +1118,12 @@
       '<div class="seg" role="group" aria-label="Método"><button type="button" data-metodo="avalancha" aria-pressed="' + (state.deudaMetodo === "avalancha") + '">Avalancha</button><button type="button" data-metodo="bola" aria-pressed="' + (state.deudaMetodo === "bola") + '">Bola de nieve</button></div></div>' +
       '<p class="hint">' + (state.deudaMetodo === "avalancha" ? "Avalancha: Primero la deuda con la tasa más alta. Es la que menos intereses te cobra en total." : "Bola de nieve: Primero la deuda más pequeña. Te da victorias rápidas que motivan a seguir.") +
       " Cuando terminas una deuda, su cuota pasa a la siguiente.</p>" +
-      '<div id="deu-res"></div>';
+      '<div id="deu-res"></div>' +
+      '<details class="deu-conv"><summary>Convertir una tasa</summary>' +
+      '<p class="hint">Los bancos dan la tasa de distintas formas. Escríbela como te la dieron y mira las tres equivalentes; en el plan va la efectiva anual (E. A.).</p>' +
+      '<div class="debt-extra"><label>Tasa %<input class="field" id="conv-v" type="number" inputmode="decimal" step="0.01" min="0" placeholder="2,1"></label>' +
+      '<label>Como te la dieron<select class="field" id="conv-t"><option value="mv">Mensual (M. V.)</option><option value="nmv">Nominal anual (N. M. V.)</option><option value="ea">Efectiva anual (E. A.)</option></select></label></div>' +
+      '<div id="conv-res" aria-live="polite"></div></details>';
     renderDebtResults();
   }
   function renderDebtResults() {
@@ -1118,9 +1143,33 @@
       '<div class="result"><span class="label">Frente a pagar solo mínimos</span><span class="value">' + (minOnly.ok ? money(Math.max(ahorroInt, 0)) : "—") + '</span><span class="sub">' +
       (minOnly.ok ? "menos intereses y " + Math.max(minOnly.months - plan.months, 0) + " meses antes" : "solo con mínimos no terminarías") + "</span></div></div>" +
       '<ol class="order">' + plan.order.map(function (d) { return "<li>" + esc(d.nombre || "Deuda") + " <span>· pagada en " + esc(monthLabel(addMonths(nowKey(), d.paid)).toLowerCase()) + "</span></li>"; }).join("") + "</ol>";
+    var abiertos = {}; [].forEach.call(box.querySelectorAll("details[data-mes][open]"), function (x) { abiertos[x.dataset.mes] = 1; });
+    html += valid.map(function (d) { return mesAMes(d, abiertos[d.id]); }).join("");
     box.innerHTML = html;
   }
+  // Mes a mes de una deuda pagando solo su cuota (sin el extra ni el plan): Cuánto va a intereses y cuánto baja el saldo.
+  function mesAMes(d, abierto) {
+    var t = FinCalc.tablaPorCuota(d.saldo, d.tasa, d.cuota, 600), nombre = esc(d.nombre || "Deuda");
+    var h = '<details class="deu-mes" data-mes="' + esc(d.id) + '"' + (abierto ? " open" : "") + "><summary>Mes a mes de " + nombre + " con su cuota</summary>";
+    if (t.nunca) return h + '<p class="hint">Con una cuota de ' + money(d.cuota) + " la deuda no baja: Los intereses del mes son de " + money(d.saldo * FinCalc.mensualDeEA(d.tasa)) + ".</p></details>";
+    if (!t.meses) return h + '<p class="hint">Con una cuota de ' + money(d.cuota) + " la deuda tardaría más de 50 años.</p></details>";
+    var filas = t.filas.length > 13 ? t.filas.slice(0, 12).concat([null, t.filas[t.filas.length - 1]]) : t.filas;
+    h += '<p class="hint">Con ' + money(d.cuota) + " al mes terminas en " + t.meses + (t.meses === 1 ? " mes" : " meses") + " y pagas " + money(t.interes) + " de intereses (" + money(t.pagado) + " en total).</p>" +
+      '<div class="table-scroll"><table class="ind-tabla deu-tabla"><thead><tr><th>Mes</th><th>Cuota</th><th>Intereses</th><th>Abono</th><th>Queda</th></tr></thead><tbody>' +
+      filas.map(function (f) {
+        if (!f) return '<tr><td colspan="5" class="deu-salto">…</td></tr>';
+        return "<tr><td>" + f.mes + "</td><td>" + money(f.cuota) + "</td><td>" + money(f.interes) + "</td><td>" + money(f.abono) + "</td><td>" + money(f.saldo) + "</td></tr>";
+      }).join("") + "</tbody></table></div></details>";
+    return h;
+  }
+  function pintarConversor() {
+    var v = $("conv-v"), out = $("conv-res"); if (!v || !out) return;
+    if (v.value === "" || !(+v.value >= 0)) { out.innerHTML = ""; return; }
+    var r = FinCalc.convertirTasa(+v.value, $("conv-t").value), f = function (x) { return x.toLocaleString("es-CO", { maximumFractionDigits: 2 }) + "\u00a0%"; };
+    out.innerHTML = '<table class="ind-tabla"><tr><td>Efectiva anual (E. A.)</td><td>' + f(r.ea) + "</td></tr><tr><td>Nominal anual mes vencido (N. M. V.)</td><td>" + f(r.nmv) + "</td></tr><tr><td>Mensual</td><td>" + f(r.mv) + "</td></tr></table>";
+  }
   $("deudas-body").addEventListener("input", function (e) {
+    if (e.target.id === "conv-v" || e.target.id === "conv-t") { pintarConversor(); return; }
     var t = e.target;
     if (t.id === "f-extra") { state.deudaExtra = Math.max(0, num(t.value)); changed(); renderDebtResults(); return; }
     var tr = t.closest("tr[data-id]"); if (!tr || !t.dataset.f) return;

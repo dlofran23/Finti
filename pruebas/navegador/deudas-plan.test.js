@@ -44,7 +44,27 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   await p.fill(fila + ' [data-f="tasa"]', '26.8242');
   await p.fill(fila + ' [data-f="cuota"]', '94.560'); await p.waitForTimeout(200);
   ok(/12 meses/.test(await res()), 'con intereses, la cuota de la tabla termina en 12 meses');
-  ok(/134\.7\d\d/.test(await res()), 'intereses totales cerca de $ 134.715: ' + ((await res()).match(/\$\s?[\d.]+/g) || []).join(' '));
+  const resumen = await p.textContent('#deu-res .results');
+  ok(/134\.7\d\d/.test(resumen), 'intereses totales cerca de $ 134.715: ' + (resumen.match(/\$\s?[\d.]+/g) || []).join(' '));
+
+  // Mes a mes: 12 filas y la última deja el saldo en cero
+  await p.click('#deu-res details.deu-mes summary'); await p.waitForTimeout(150);
+  const filas = await p.$$eval('#deu-res details.deu-mes[open] tbody tr', (l) => l.map((r) => r.textContent));
+  ok(filas.length === 12, 'el mes a mes muestra 12 meses (' + filas.length + ')');
+  ok(/\$\s?0$/.test((filas[filas.length - 1] || '').replace(/\u00a0/g, ' ').trim()), 'el último mes queda en $ 0: ' + filas[filas.length - 1]);
+  ok(/terminas en 12 meses/.test(await p.textContent('#deu-res details.deu-mes')), 'dice en cuántos meses terminas');
+  await p.fill(fila + ' [data-f="cuota"]', '94.561'); await p.waitForTimeout(200);
+  ok(await p.$('#deu-res details.deu-mes[open]'), 'el mes a mes sigue abierto al cambiar la cuota');
+  await p.fill(fila + ' [data-f="cuota"]', '15.000'); await p.waitForTimeout(200);
+  ok(/no baja/.test(await p.textContent('#deu-res')), 'si la cuota no cubre los intereses, lo dice');
+
+  // Conversor de tasas: 2 % mensual = 24 % N. M. V. = 26,82 % E. A.
+  await p.click('.deu-conv summary'); await p.waitForTimeout(150);
+  await p.selectOption('#conv-t', 'mv'); await p.fill('#conv-v', '2'); await p.waitForTimeout(150);
+  const conv = (await p.textContent('#conv-res')).replace(/\u00a0/g, ' ');
+  ok(/26,82 %/.test(conv) && /24 %/.test(conv), 'convierte 2 % mensual: ' + conv);
+  await p.selectOption('#conv-t', 'ea'); await p.waitForTimeout(150);
+  ok(/0,17 %/.test((await p.textContent('#conv-res')).replace(/\u00a0/g, ' ')), 'al cambiar el tipo recalcula (2 % E. A. = 0,17 % mensual)');
 
   ok(errs.length === 0, 'sin errores en la página: ' + errs.join(' | '));
   await b.close();
