@@ -1438,3 +1438,5 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   la pantalla vieja se aleja inclinándose y la nueva llega un poco desde adelante.
 
 - Cuadritos de categoría sobrios (`132-identidad-sello.css`): fondo grafito teñido del color de la categoría, borde fino e ícono de línea, sin degradado ni relieve. Los amarillos sueltos del diseño anterior (estrella de Premium, punto del botón +, contador de la barra, avatar de Pregúntale) pasan al azul del sello; el frasco de metas ya no deja caer una moneda.
+- Entrada y credenciales (`09-bienvenida-b.html`, `133-entrada-y-credenciales-sello.css`): siempre en grafito, con el sello grande, "Tu plata, en orden." y dos botones (Google y correo). La fecha de cumpleaños y la aceptación ya no están en la entrada: si faltan, tocar Google o el correo abre el paso "¿Cuándo naciste?" (`#bv-dos`, con `#bienv-acepto`); "Seguir" vuelve con Google libre o sigue a la hoja del correo. La hoja de la cuenta (`#dlg-cuenta`) usa preguntas grandes, campos altos con foco azul, botón marfil y un ojo para ver la clave de cifrado; si ya aceptó, en la hoja solo queda la fecha (`.ya-acepto`).
+

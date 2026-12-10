@@ -1,29 +1,37 @@
-<!-- Bienvenida (B) -->
-<div id="dlg-bienvenida" class="bienv" role="dialog" aria-modal="true" aria-labelledby="bienv-t" hidden>
+<!-- Bienvenida: la entrada al estilo del sello (10-dic-2026). Paso 1: el sello y las dos formas de entrar.
+     Paso 2 ("Antes de entrar"): la fecha de cumpleaños y la aceptación, en su propia pantalla. -->
+<div id="dlg-bienvenida" class="bienv bienv-sello" role="dialog" aria-modal="true" aria-labelledby="bienv-t" hidden>
   <div class="bienv-in">
-    <div class="bienv-top">
-      <i class="bienv-sol" aria-hidden="true"></i><i class="bienv-estrellas" aria-hidden="true"></i>
-      <div class="bienv-brand"><svg class="logo-vivo lv-sello" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="#F4F4F2"/><path d="M8 20.7 16 12l8 8.7" fill="none" stroke="#0B0D12" stroke-width="3.7" stroke-linecap="square"/><rect x="14.3" y="22.7" width="3.4" height="3.4" fill="#3562F5"/></svg><span>Finti</span></div>
-      <h1 id="bienv-t">Tu plata, siempre <span class="bienv-oro">contigo</span></h1>
-      <p>Entra con tu cuenta y tu presupuesto queda guardado, aunque cambies de celular.</p>
-    </div>
-    <ul class="bienv-list">
-      <li><span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-devices"/></svg></span><span><b>En tu celular y en el computador</b><span>Los mismos números en todas partes.</span></span></li>
-      <li><span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-sync"/></svg></span><span><b>Copia automática</b><span>Se guarda sola cada vez que registras algo.</span></span></li>
-      <li><span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-shield"/></svg></span><span><b>Privada de verdad</b><span>Cifrada. Sin claves del banco.</span></span></li>
-    </ul>
-    <div class="bienv-acc">
-      <p class="bienv-cierre" id="bienv-cierre" role="status" hidden></p>
-      <p class="bienv-paso" id="bienv-paso">Antes de entrar</p>
+    <section class="bv-paso" id="bv-uno">
+      <div class="bv-arriba"><button class="bv-sin" type="button" id="bienv-sin">Probar sin cuenta</button></div>
+      <i class="bv-halo" aria-hidden="true"></i>
+      <div class="bv-marca">
+        <svg class="logo-vivo lv-sello" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#F4F4F2"/><path d="M24 62 48 36l24 26" fill="none" stroke="#0B0D12" stroke-width="11" stroke-linecap="square"/><rect x="43" y="68" width="10" height="10" fill="#3562F5"/></svg>
+        <h1 id="bienv-t">Finti</h1>
+        <p class="bv-lema">Tu plata, en orden.</p>
+      </div>
+      <ul class="bienv-list bv-tres">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-devices"/></svg><span>Celular y computador</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg><span>Copia sola, siempre</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>Cifrada, sin claves del banco</span></li>
+      </ul>
+      <div class="bienv-acc">
+        <p class="bienv-cierre" id="bienv-cierre" role="status" hidden></p>
+        <p class="bv-listo" id="bv-listo" role="status" hidden></p>
+        <div class="g-wrap" id="bienv-google"><div class="g-btn" id="bienv-google-btn"></div><button class="g-bloqueo" type="button" aria-label="Primero confirma tu edad y acepta los términos"></button></div>
+        <button class="btn full bv-correo" type="button" id="bienv-correo"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Continuar con mi correo</button>
+        <p class="bienv-espera" id="bienv-espera">Cargando opciones para entrar…</p>
+        <p class="hint center" id="bienv-ios" hidden>En iPhone, Safari puede borrar los datos de una página que no abres en 7 días. Con tu cuenta no se pierden.</p>
+        <p class="bv-legal">Antes de crear tu cuenta te pedimos tu edad y tu aceptación de los <a href="/legal/terminos.html" target="_blank" rel="noopener">términos</a> y la <a href="/legal/privacidad.html" target="_blank" rel="noopener">política de datos</a>.</p>
+      </div>
+    </section>
+    <section class="bv-paso" id="bv-dos" hidden>
+      <button class="bv-atras" type="button" id="bv-atras" aria-label="Volver"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h2 id="bienv-paso" tabindex="-1">¿Cuándo naciste?</h2>
       <div class="acepto" id="bienv-acepto"></div>
-      <div class="g-wrap" id="bienv-google"><div class="g-btn" id="bienv-google-btn"></div><button class="g-bloqueo" type="button" aria-label="Primero confirma tu edad y acepta los términos"></button></div>
-      <button class="btn full" type="button" id="bienv-correo"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Continuar con mi correo</button>
-      <p class="bienv-espera" id="bienv-espera">Cargando opciones para entrar…</p>
-      <button class="link-btn" type="button" id="bienv-sin">Probar sin cuenta (tus datos quedan solo en este dispositivo)</button>
-      <p class="hint center" id="bienv-ios" hidden>En iPhone, Safari puede borrar los datos de una página que no abres en 7 días. Con tu cuenta no se pierden.</p>
       <p class="msg center" id="bienv-msg" aria-live="polite"></p>
-      <p class="hint center legal-links"><a href="/legal/privacidad.html" target="_blank" rel="noopener">Política de datos</a> · <a href="/legal/terminos.html" target="_blank" rel="noopener">Términos</a></p>
-    </div>
+      <button class="btn full bv-seguir" type="button" id="bv-seguir">Seguir</button>
+    </section>
   </div>
 </div>
 
