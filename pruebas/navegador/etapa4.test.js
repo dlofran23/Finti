@@ -54,7 +54,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const q = await c2.newPage(); q.on('pageerror', (e) => errs.push(e.message));
   await q.goto(BASE, { waitUntil: 'networkidle' }); await q.waitForTimeout(1800);
   ok(await q.isVisible('#dlg-inicio .ini-logo'), 'el inicio guiado saluda con el logo animado');
-  ok(await q.$eval('#dlg-inicio .ini-logo-m', (x) => getComputedStyle(x).animationName) === 'iniMoneda', 'la moneda cae');
+  ok(await q.$eval('#dlg-inicio .ini-sello', (x) => getComputedStyle(x).animationName) === 'iniLogo', 'el sello entra con resorte (ya no hay moneda: identidad del sello, 10-dic-2026)');
   await q.click('#inicio-empecemos'); await q.waitForTimeout(100);
   await q.fill('#inicio-ingreso', '3000000'); await q.click('#inicio-sig1'); await q.waitForTimeout(150);
   ok(await q.$eval('#dlg-inicio .inicio-sec[data-paso="2"]', (x) => x.classList.contains('va')), 'el paso siguiente entra deslizándose');
