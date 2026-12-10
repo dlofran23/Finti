@@ -61,8 +61,8 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   ok((await p.$$eval('#metas-body .goal-jar', (l) => l.length)) >= 1 && await p.$eval('#metas-body .goal-jar .jar-ola', (x) => getComputedStyle(x).animationName === 'jarOla'), 'cada meta es una alcancía que se llena con una ola');
   await p.screenshot({ path: path.join(CAPTURAS, 'finti-metas.png') });
 
-  // Íconos a dos tonos
-  ok(await p.$eval('#c-vivienda', (s) => !!s.querySelector('[fill-opacity]')) && await p.$eval('#i-home', (s) => !!s.querySelector('[fill-opacity]')), 'los íconos son a dos tonos (trazo y relleno suave)');
+  // Íconos de línea premium (identidad del sello, 10-dic-2026): solo trazo, sin relleno
+  ok(await p.$eval('#c-vivienda', (s) => !s.querySelector('[fill-opacity]') && s.querySelectorAll('path').length >= 3) && await p.$eval('#i-f-inicio', (s) => !s.querySelector('[fill-opacity]')), 'los íconos son de línea, sin relleno');
 
   // Como el prototipo: Inicio corto, Movimientos con filtros, Metas con resumen y el presupuesto aparte
   await p.click('#barra [data-ir="inicio"]'); await p.waitForTimeout(700);
