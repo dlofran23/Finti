@@ -8,8 +8,8 @@ android {
         applicationId 'co.fintelligente.app'
         minSdk 24
         targetSdk project.hasProperty('sim') ? 34 : 36
-        versionCode 12
-        versionName '1.11'
+        versionCode 13
+        versionName '1.12'
     }
 
     // La llave de firma NO va en el repositorio: se pasa por variables de entorno al compilar.
