@@ -41,7 +41,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(todas.t === 'Tus categorías' && todas.n > ojo.n && todas.b === 'Ver menos', '"Ver todas" muestra todas las categorías');
   await p.evaluate(() => document.getElementById('ct-todas').click()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !document.querySelector('img[src*="/3d/"]')), 'no quedan objetos 3D genéricos');
-  ok(await p.$eval('#ct-grid .cat-ic.ficha', (x) => getComputedStyle(x).boxShadow !== 'none'), 'las fichas tienen grosor');
+  ok(await p.$eval('#ct-grid .cat-ic.ficha', (x) => getComputedStyle(x).borderTopWidth === '1px' && !/gradient/.test(getComputedStyle(x).backgroundImage)), 'las fichas van sobrias, con borde fino y sin degradado (identidad del sello)');
   // La dona: con grosor, esta semana o este mes
   ok(await p.isVisible('#donut-modo'), 'en la dona se elige semana o mes');
   await p.evaluate(() => document.querySelector('#donut-modo [data-dm="mes"]').click()); await p.waitForTimeout(400);

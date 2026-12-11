@@ -162,7 +162,8 @@
   function decirBienv(m) { $("bienv-msg").textContent = m; $("bienv-msg").className = "msg center err"; }
   document.addEventListener("click", function (e) {
     var b = e.target.closest(".g-bloqueo"); if (!b) return;
-    faltaAcepto(b.closest("#dlg-bienvenida") ? decirBienv : function (m) { ctaMsg("cta-msg", m, "err"); });
+    if (b.closest("#dlg-bienvenida")) { bvIntento = "google"; bvPaso(2); return; }  // la entrada pasa a "¿Cuándo naciste?"
+    faltaAcepto(function (m) { ctaMsg("cta-msg", m, "err"); });
   });
   // Quien ya tenía cuenta, o si se publica una versión nueva de los documentos, acepta una vez desde la app.
   function revisarAcepto(u) {
@@ -254,6 +255,7 @@
     if (cuenta && paso !== "clave") { abrirPerfil(); return; }
     $("cta-msg").textContent = ""; $("cta-msg").className = "msg";
     ctaPaso(paso || "inicio");
+    $("cta-acepto").classList.toggle("ya-acepto", aceptoValido());
     openDlg("dlg-cuenta", paso === "clave" ? "#cta-clave-in" : null);
     if (!paso || paso === "inicio") pintarGoogle("cta-google", "cta-google-btn");
     var sinCorreo = !ctaCfg.correo;
@@ -549,6 +551,7 @@
     $("bienv-cierre").hidden = !cierre;
     $("bienv-cierre").textContent = cierre === "limpio" ? "Cerraste sesión. Tu presupuesto quedó guardado en tu cuenta: Entra de nuevo para verlo."
       : cierre ? "Tu sesión terminó. Tus cambios sin copiar siguen en este dispositivo." : "";
+    bvPaso(1); $("bv-listo").hidden = true;
     $("dlg-bienvenida").hidden = false;
     quizaHistoria(cierre);
   }
@@ -574,8 +577,34 @@
   }
   function cerrarBienvenida() { try { sessionStorage.setItem(SIN_CTA_KEY, "1"); localStorage.setItem(SIN_CTA_KEY, String(Date.now())); } catch (e) {} $("dlg-bienvenida").hidden = true; }
   $("bienv-sin").addEventListener("click", cerrarBienvenida);
-  $("bienv-correo").addEventListener("click", function () { cerrarBienvenida(); abrirCuenta(); setTimeout(function () { $("cta-correo").focus(); }, 50); });
-  $("dlg-bienvenida").addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarBienvenida(); });
+  // La entrada tiene dos pasos: el sello con las formas de entrar y, si falta, "¿Cuándo naciste?" con la aceptación.
+  var bvIntento = "";
+  function bvPaso(n) {
+    $("bv-uno").hidden = n !== 1; $("bv-dos").hidden = n !== 2;
+    if (n === 2) { $("bienv-msg").textContent = ""; setTimeout(function () { $("bienv-paso").focus(); }, 30); }
+  }
+  function irAlCorreo() { cerrarBienvenida(); abrirCuenta(); setTimeout(function () { $("cta-correo").focus(); }, 50); }
+  $("bienv-correo").addEventListener("click", function () {
+    if (!aceptoValido()) { bvIntento = "correo"; bvPaso(2); return; }
+    irAlCorreo();
+  });
+  $("bv-atras").addEventListener("click", function () { bvPaso(1); });
+  // El ojo de la clave de cifrado: deja ver lo que se escribe
+  $("cta-clave-ver").addEventListener("click", function () {
+    var i = $("cta-clave-in"), ver = i.type === "password";
+    i.type = ver ? "text" : "password"; this.setAttribute("aria-pressed", String(ver)); this.setAttribute("aria-label", ver ? "Ocultar la clave" : "Mostrar la clave");
+  });
+  $("bv-seguir").addEventListener("click", function () {
+    if (faltaAcepto(decirBienv)) return;
+    if (bvIntento === "correo") { bvPaso(1); irAlCorreo(); return; }
+    bvPaso(1);
+    $("bv-listo").textContent = "Listo: Ahora toca Continuar con Google."; $("bv-listo").hidden = false;
+  });
+  $("dlg-bienvenida").addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (!$("bv-dos").hidden) { bvPaso(1); return; }
+    cerrarBienvenida();
+  });
 
   function initCuenta() {
     pintarAcepto("bienv-acepto"); pintarAcepto("cta-acepto"); pintarAcepto("dlg-acepto-bloque");

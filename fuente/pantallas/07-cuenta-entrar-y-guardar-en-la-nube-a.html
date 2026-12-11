@@ -24,7 +24,7 @@
       <button class="icon-round" type="button" id="cta-volver" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button>
       <span class="cta-ic" aria-hidden="true"><svg class="ic"><use href="#i-mail"/></svg></span>
       <h2>Revisa tu correo</h2>
-      <p class="lead">Te enviamos un código de 6 números a <b id="cta-correo-txt"></b>. Escríbelo aquí para terminar.</p>
+      <p class="lead">Escribe los 6 números que enviamos a <b id="cta-correo-txt"></b>.</p>
       <fieldset class="cta-field code-field"><legend>Código</legend>
         <div class="code-row" id="cta-code">
           <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Dígito 1"><input inputmode="numeric" maxlength="1" aria-label="Dígito 2"><input inputmode="numeric" maxlength="1" aria-label="Dígito 3"><input inputmode="numeric" maxlength="1" aria-label="Dígito 4"><input inputmode="numeric" maxlength="1" aria-label="Dígito 5"><input inputmode="numeric" maxlength="1" aria-label="Dígito 6">
@@ -48,9 +48,9 @@
     <!-- Paso: clave de cifrado propia en un dispositivo nuevo -->
     <section class="cta" id="cta-clave" hidden>
       <span class="cta-ic" aria-hidden="true"><svg class="ic"><use href="#i-lock"/></svg></span>
-      <h2>Escribe tu clave de cifrado</h2>
+      <h2>Abre tus datos</h2>
       <p class="lead">Tus datos en la nube están cifrados con tu clave propia. Sin ella nadie puede abrirlos, ni siquiera Finti.</p>
-      <div class="cta-field"><label for="cta-clave-in">Clave de cifrado</label><input id="cta-clave-in" type="password" autocomplete="current-password"></div>
+      <div class="cta-field clave-caja"><label for="cta-clave-in">Clave de cifrado</label><input id="cta-clave-in" type="password" autocomplete="current-password"><button class="clave-ver" type="button" id="cta-clave-ver" aria-label="Mostrar la clave" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
       <button class="btn primary full" type="button" id="cta-clave-ok">Abrir mis datos</button>
       <p class="msg" id="cta-msg4" aria-live="polite"></p>
       <button class="link-btn cta-ahora" type="button" data-close>Ahora no</button>

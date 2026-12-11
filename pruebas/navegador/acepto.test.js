@@ -44,11 +44,13 @@ const correos = async (p) => (await (await p.request.get(BASE + '/__correos')).j
   // ---------- 2. Bienvenida: sin aceptar no se puede entrar con Google ----------
   const A = await ctx(b, devices['Pixel 7']); const a = await A.newPage(); a.on('pageerror', e => errs.push('A ' + e.message));
   await a.goto(BASE, { waitUntil: 'networkidle' }); await espera(600);
-  ok(await a.isVisible('#bienv-acepto .nac-btn') && await a.isVisible('#bienv-google .g-bloqueo'), 'la bienvenida pide la fecha de cumpleaños y bloquea Google hasta aceptar');
+  ok(await a.isVisible('#bienv-google .g-bloqueo') && !(await a.isVisible('#bienv-acepto')), 'la entrada bloquea Google hasta aceptar');
+  await a.click('#bienv-google .g-bloqueo'); await espera(300);
+  ok(await a.isVisible('#bienv-acepto .nac-btn') && await a.isVisible('#bv-dos'), 'tocar Google sin aceptar lleva a "¿Cuándo naciste?"');
   ok(/Desde 14 años/.test(await a.textContent('#bienv-acepto .nac-min')) && /no se muestra a nadie/.test(await a.textContent('#bienv-acepto .nac-nota')) && /14 años/.test(await a.textContent('#bienv-acepto .nac-nota')), 'muestra la edad mínima (14) y que la fecha no se muestra a nadie');
   ok(!(await a.isVisible('#bienv-acepto .nac-panel')), 'las ruedas empiezan cerradas');
-  await a.click('#bienv-google .g-bloqueo'); await espera(200);
-  ok(/fecha de cumpleaños/.test(await a.textContent('#bienv-msg')), 'tocar Google sin aceptar: pide la fecha (' + (await a.textContent('#bienv-msg')) + ')');
+  await a.click('#bv-seguir'); await espera(200);
+  ok(/fecha de cumpleaños/.test(await a.textContent('#bienv-msg')), 'Seguir sin fecha: la pide (' + (await a.textContent('#bienv-msg')) + ')');
   await a.click('#bienv-acepto .nac-btn'); await espera(300);
   ok(await a.isVisible('#bienv-acepto .nac-panel') && (await a.getAttribute('#bienv-acepto .nac-btn', 'aria-expanded')) === 'true', 'al tocarla se abren las ruedas');
   ok((await a.$$eval('#bienv-acepto .nac-rueda', (l) => l.map((x) => x.getAttribute('aria-label')))).join(',') === 'Día,Mes,Año', 'tres ruedas: día, mes y año');
@@ -64,7 +66,7 @@ const correos = async (p) => (await (await p.request.get(BASE + '/__correos')).j
   await a.keyboard.press('Enter'); await espera(250);
   ok(/^\d+ feb\. \d{4} · (9|10) años$/.test(await a.textContent('#bienv-acepto .edad-txt b')) && !(await a.isVisible('#bienv-acepto .nac-panel')), 'Enter confirma la fecha y cierra las ruedas');
   await a.check('#bienv-acepto [data-k="ok"]');
-  await a.click('#bienv-google .g-bloqueo'); await espera(200);
+  await a.click('#bv-seguir'); await espera(200);
   ok(/menos de 14 años no se puede crear/.test(await a.textContent('#bienv-msg')) && await a.$eval('#bienv-acepto .acepto-menor', (e) => e.classList.contains('destacado')), 'menos de 14: no deja crear la cuenta y ofrece usar la app sin cuenta');
   await a.uncheck('#bienv-acepto [data-k="ok"]');
 
@@ -72,11 +74,12 @@ const correos = async (p) => (await (await p.request.get(BASE + '/__correos')).j
   ok(/16 años$/.test(await a.textContent('#bienv-acepto .edad-txt b')), 'la fecha elegida queda en el campo con la edad: ' + (await a.textContent('#bienv-acepto .edad-txt b')));
   ok(await a.isVisible('#bienv-acepto [data-rep]'), 'entre 14 y 17: aparece la autorización del representante');
   await a.check('#bienv-acepto [data-k="ok"]');
-  ok(await a.isVisible('#bienv-google .g-bloqueo'), 'sin la autorización del representante sigue bloqueado');
-  await a.click('#bienv-google .g-bloqueo'); await espera(200);
+  ok(await a.evaluate(() => !document.querySelector('#bienv-google .g-bloqueo').hidden), 'sin la autorización del representante sigue bloqueado');
+  await a.click('#bv-seguir'); await espera(200);
   ok(/representante/.test(await a.textContent('#bienv-msg')), 'explica que falta la autorización del representante');
   await a.check('#bienv-acepto [data-rep] input');
-  ok(!(await a.isVisible('#bienv-google .g-bloqueo')), 'con todo marcado se libera el botón de Google');
+  await a.click('#bv-seguir'); await espera(300);
+  ok(await a.isVisible('#bv-uno') && !(await a.isVisible('#bienv-google .g-bloqueo')) && /Continuar con Google/.test(await a.textContent('#bv-listo')), 'con todo marcado, Seguir vuelve a la entrada con Google libre');
   ok(await a.evaluate(() => /ft_acepto=1\.4~14~1/.test(document.cookie)), 'deja la aceptación lista para Google por redirección');
   // La misma elección aparece en la hoja de la cuenta
   await a.click('#bienv-correo'); await espera(300);
@@ -99,6 +102,10 @@ const correos = async (p) => (await (await p.request.get(BASE + '/__correos')).j
   const Bx = await ctx(b, devices['Desktop Chrome']); const p2 = await Bx.newPage(); p2.on('pageerror', e => errs.push('B ' + e.message));
   await p2.goto(BASE, { waitUntil: 'networkidle' }); await espera(400);
   await p2.click('#bienv-correo'); await espera(300);
+  ok(await p2.isVisible('#bv-dos'), 'el correo sin aceptar también pasa por "¿Cuándo naciste?"');
+  // La hoja de la cuenta (que también se abre desde la app) se protege sola
+  await p2.click('#bv-atras'); await p2.click('#bienv-sin'); await espera(300);
+  await p2.evaluate(() => document.getElementById('btn-cuenta').click()); await espera(400);
   const antes = (await correos(p2)).length;
   await p2.fill('#cta-correo', 'nadie@correo.com'); await p2.click('#cta-enviar'); await espera(500);
   ok((await correos(p2)).length === antes && /fecha de cumpleaños/.test(await p2.textContent('#cta-msg')), 'sin aceptar no se envía el código');

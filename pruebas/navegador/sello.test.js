@@ -27,6 +27,9 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
     await esp(2600);
     ok(await p.evaluate(() => !document.querySelector('.fiesta3d')), 'y se va solo');
   }
+  // Cuadritos de categoría sobrios y sin amarillos del diseño anterior
+  ok(await p.evaluate(() => { const e = document.querySelector('.cat-ic'); if (!e) return true; const c = getComputedStyle(e); return !/gradient/.test(c.backgroundImage) && c.boxShadow === 'none'; }), 'los cuadritos de categoría van sin degradado ni relieve');
+  ok(await p.evaluate(() => { const s = document.querySelector('.star'); return !s || getComputedStyle(s).color === 'rgb(143, 176, 255)'; }), 'la estrella de Premium es azul, no dorada');
   // Los íconos de la app son del sello: fondo grafito en las esquinas del ícono maskable
   const png = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'icon-maskable-512.png'));
   ok(png.length > 2000, 'el ícono de la app existe');

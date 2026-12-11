@@ -38,7 +38,7 @@ module.exports.PREGUNTAS = [
   // Pagos y deudas
   ["que tengo que pagar esta semana", "pagos"], ["que pagos tengo pendientes", "pagos"], ["cuando vence la tarjeta", "pagos"], ["que debo pagar mañana", "pagos"],
   ["tengo algo por pagar", "pagos"], ["cuando pago la luz", "pagos"], ["que se me vence", "pagos"],
-  ["cuanto debo", "deudas"], ["cuanto debo en total", "deudas"], ["que deuda pago primero", "deudas"], ["cuanto me falta para pagar el credito", "deudas"], ["como salgo de deudas", ["deudas", "consejo"]],
+  ["cuanto debo", "deudas"], ["cuanto debo en total", "deudas"], ["que deuda pago primero", "deudas"], ["cuanto me falta para pagar el credito", ["deudas", "deudasPlazo"]], ["como salgo de deudas", ["deudas", "consejo"]],
   ["cuanto me deben", "medeben"], ["quien me debe plata", "medeben"], ["cuanto me falta por cobrar", "medeben"],
   // Consejos y productos
   ["que me recomiendas", "consejo"], ["como puedo ahorrar mas", ["consejo", "ahorro"]], ["dame un consejo", "consejo"], ["en que puedo recortar", "consejo"],
