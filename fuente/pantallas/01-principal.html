@@ -541,12 +541,22 @@
       <section class="an-simple" id="an-simple" aria-labelledby="an-k">
         <article class="an-estado" id="an-estado">
           <svg class="marca-agua" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.3a14.7 14.7 0 1 0 0 29.4 14.7 14.7 0 1 0 0-29.4z"/><path d="M8 20.7 16 12l8 8.7"/></svg>
-          <span class="an-k" id="an-k">Así va tu mes</span>
+          <div class="an-top"><span class="an-k" id="an-k">Así va tu mes</span><span class="an-dia" id="an-dia"></span></div>
           <b class="an-v" id="an-v">Vas bien</b>
           <p class="an-frase" id="an-frase"></p>
+          <dl class="an-cifras" id="an-cifras">
+            <div><dt>Entra</dt><dd id="an-entra">$ 0</dd></div>
+            <div><dt>Llevas gastado</dt><dd id="an-gasto">$ 0</dd></div>
+            <div><dt>Planeaste gastar</dt><dd id="an-plan">$ 0</dd></div>
+          </dl>
+          <div class="an-ritmo" id="an-ritmo" hidden>
+            <div class="an-ritmo-barra" role="img" id="an-ritmo-barra" aria-label=""><i id="an-ritmo-fill"></i><span class="an-ritmo-hoy" id="an-ritmo-hoy" title="Hoy"></span></div>
+            <p class="an-ritmo-t" id="an-ritmo-t"></p>
+          </div>
         </article>
         <h2 class="an-t">¿Cómo va cada cosa?</h2>
         <ul class="an-lista" id="an-lista"></ul>
+        <p class="an-nota" id="an-nota" hidden>Lo que te pasaste en una categoría lo puedes compensar con lo que te sobra en otra.</p>
         <button class="btn an-mas" type="button" id="an-detalle" aria-expanded="false" aria-controls="an-detalle-zona">Ver el detalle con gráficas</button>
       </section>
       <div id="an-detalle-zona">

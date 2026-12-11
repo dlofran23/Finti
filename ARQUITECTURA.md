@@ -1509,6 +1509,11 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 - **"Ojo con estas" en Inicio** (`renderTarjetasCat`, en `29-sonidos-y-vibracion-por-momento.js`): Muestra solo las
   categorías con presupuesto que se pasaron o van del 85 % al 99 %, más el gasto sin presupuesto. "Ver todas" abre la
   lista completa con el título "Tus categorías"; si ninguna pide atención, sale "Todas van bien".
+- **Análisis (11 de diciembre de 2026):** La tarjeta "Así va tu mes" (`renderAnSimple`) muestra el día del mes, lo
+  que entra, lo gastado y lo planeado, y una barra de ritmo (porcentaje del plan gastado, con una marca en el día de
+  hoy; amarilla si va más de 10 puntos adelante del mes, con rayas si se pasó). Cada categoría lleva su barra y dice
+  "de $ X" planeados; la nota de compensar sale una sola vez, debajo, si alguna se pasó. Desde 1024 px, la tarjeta va
+  fija a la izquierda y las categorías en dos columnas.
 - **Sombras y colores de estado con tokens:** paneles `--elev-1`, tarjeta al pasar el mouse `--elev-2`, avisos
   `--elev-3`, ventanas `--elev-4` y la hoja de la noche `--elev-hoja`. Los colores de las notas por tipo y de las
   alertas usan `--good`, `--bad` y `--warn` del tema.

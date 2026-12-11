@@ -17,3 +17,34 @@
 .view[data-view="analisis"]:not(.con-detalle) #an-detalle-zona :is(#t-hero, .summary, #pron, #tu-dia, .score-card, #rachas, #watch-list, .ana-cat, #rule, #hist-body, #sec-ia, [aria-labelledby="h-rachas"], [aria-labelledby="h-watch"], [aria-labelledby="h-rule"], [aria-labelledby="h-hist"]) { display: none !important; }
 .metas-mas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-xl); border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); margin: 10px 0; }
 .metas-mas p { flex: 1 1 180px; margin: 0; font-size: var(--t-md); color: var(--muted); }
+
+/* Rediseño de Análisis (diciembre de 2026): las tres cifras del mes y el ritmo a la vista, sin abrir el detalle */
+.an-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.an-dia { font-size: var(--t-sm); font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; }
+.an-v { font-size: var(--t-4xl); padding-right: 0; }
+.an-cifras { display: grid; margin: 10px 0 0; padding: 4px 14px; border-radius: var(--r-md); background: rgba(255, 255, 255, .10); }
+.an-cifras div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.an-cifras div + div { border-top: 1px solid rgba(255, 255, 255, .12); }
+.an-cifras dt { font-size: var(--t-md); font-weight: 600; opacity: .85; }
+.an-cifras dd { margin: 0; font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-ritmo { display: grid; gap: 6px; margin-top: 6px; }
+.an-ritmo-barra { position: relative; height: 10px; border-radius: var(--r-full); background: rgba(255, 255, 255, .18); }
+.an-ritmo-barra i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #fff; transition: width var(--mov-medio, .26s) ease; }
+.an-ritmo-barra i.rapido { background: var(--warn); }
+.an-ritmo-barra i.pasado { background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, color-mix(in srgb, var(--bad) 70%, #fff) 6px 10px); }
+.an-ritmo-hoy { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: var(--r-full); background: #fff; box-shadow: 0 0 0 2px rgba(10, 14, 30, .45); }
+.an-ritmo-t { margin: 0; font-size: var(--t-sm); opacity: .9; }
+.an-txt { gap: 4px; }
+.an-barra { display: block; height: 6px; margin-top: 4px; border-radius: var(--r-full); background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.an-barra i { display: block; height: 100%; border-radius: inherit; background: var(--c, var(--accent)); }
+.an-fila[data-pasada] .an-barra i { background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, color-mix(in srgb, var(--bad) 65%, transparent) 6px 10px); }
+.an-nota { margin: 0 2px; font-size: var(--t-sm); color: var(--muted); }
+
+/* En el computador: el estado del mes a la izquierda (fijo al bajar) y las categorías en dos columnas a la derecha */
+@media (min-width: 1024px) {
+  .an-simple { grid-template-columns: minmax(300px, 4fr) minmax(0, 7fr); column-gap: 20px; align-items: start; }
+  .an-simple > .an-estado { grid-column: 1; grid-row: 1 / span 5; position: sticky; top: 76px; }
+  .an-simple > :not(.an-estado) { grid-column: 2; }
+  .an-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .an-t { margin-top: 0; }
+}

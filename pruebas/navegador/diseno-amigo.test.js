@@ -92,6 +92,12 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(/Vas bien|Vas justo|Ojo|Empecemos/.test(await p.textContent('#an-v')) && (await p.textContent('#an-frase')).length > 20, 'Análisis empieza con cómo va el mes en una frase');
   ok(await p.$$eval('#an-lista .an-fila .an-est', (l) => l.length > 0 && l.every((x) => x.querySelector('svg') && /Bien|Ojo|Listo|Te pasaste|Sin plan/.test(x.textContent))), 'cada categoría con ícono y palabra (no solo color)');
   ok(!(await p.isVisible('#t-hero')) && !(await p.isVisible('.score-card')), 'las gráficas esperan detrás de un toque');
+  const anM = await p.evaluate(() => ({ cifras: ['an-entra', 'an-gasto', 'an-plan'].every((id) => /^\$\s\d/.test(document.getElementById(id).textContent.replace(/\u00a0/g, ' '))),
+    ritmo: !document.getElementById('an-ritmo').hidden && /% de lo planeado/.test(document.getElementById('an-ritmo-barra').getAttribute('aria-label')),
+    barras: [...document.querySelectorAll('#an-lista .an-fila:not([data-est="nada"])')].every((f) => f.querySelector('.an-barra i')),
+    nota: document.querySelectorAll('#an-lista .an-fila[data-pasada]').length > 0 === !document.getElementById('an-nota').hidden }));
+  ok(anM.cifras && anM.ritmo, 'Análisis muestra lo que entra, lo gastado, lo planeado y el ritmo del mes sin abrir el detalle');
+  ok(anM.barras && anM.nota, 'cada categoría con plan lleva su barra, y la nota de compensar sale solo si alguna se pasó');
   await p.click('#an-detalle'); await p.waitForTimeout(400);
   ok(await p.isVisible('#t-hero') && await p.getAttribute('#an-detalle', 'aria-expanded') === 'true', '"Ver el detalle con gráficas" las muestra');
   await p.click('#an-detalle'); await p.waitForTimeout(300);
