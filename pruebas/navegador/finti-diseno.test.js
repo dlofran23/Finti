@@ -79,6 +79,18 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   ok(await p.evaluate(() => { const v = document.querySelector('[data-view="metas"]'); const y = (q) => v.querySelector(q).getBoundingClientRect().top; return y('#h-metas') < y('#h-alcancia') && y('#h-metas') < y('#h-retos-a'); }), 'las metas van primero; el redondeo y los retos, después');
   await p.evaluate(() => document.querySelector('#tabs [data-tab="presupuesto"]').click()); await p.waitForTimeout(700);
   ok(await p.isVisible('#h-ing') && await p.isVisible('#h-gas') && await p.isVisible('.title-row') && (await p.getAttribute('#barra-mas', 'aria-current')) === 'page', 'Tu presupuesto tiene ingresos, gastos y el título; en la barra queda marcado Más');
+  // Arriba, cuánto de lo que entra tiene destino: lo libre (o lo que falta) sale de lo planeado y cambia al editar
+  const pp = () => p.evaluate(() => ({ k: document.getElementById('pp-k').textContent, v: document.getElementById('pp-v').textContent.replace(/\u00a0/g, ' '),
+    seg: document.querySelectorAll('#pp-reparto i').length, ley: document.getElementById('pp-ley').textContent, ent: document.getElementById('pp-entra').textContent.replace(/\u00a0/g, ' ') }));
+  const pp0 = await pp();
+  ok(await p.isVisible('#pp-resumen') && /\$ \d/.test(pp0.ent) && pp0.seg >= 2 && /Necesidades \d+ %/.test(pp0.ley), 'Tu presupuesto empieza con lo que entra, lo planeado y el reparto: ' + pp0.k + ' ' + pp0.v);
+  const ingPlan = await p.$('#tb-ing tr:first-child input[data-f="plan"]'), antes = await ingPlan.inputValue();
+  await ingPlan.fill('99999999'); await p.waitForTimeout(300);
+  const pp1 = await pp();
+  ok(pp1.k === 'Sin asignar' && pp1.v !== pp0.v, 'al subir lo que entra, crece lo sin asignar: ' + pp1.v);
+  await ingPlan.fill('1'); await p.waitForTimeout(300);
+  ok((await pp()).k === 'Falta por cubrir', 'si lo planeado pasa de lo que entra, dice cuánto falta por cubrir');
+  await ingPlan.fill(antes); await p.waitForTimeout(300);
   await p.click('#barra [data-ir="inicio"]'); await p.waitForTimeout(500);
 
   // Letras dentro de la app: nada se pide a Google y Plus Jakarta Sans está cargada

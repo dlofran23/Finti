@@ -1514,6 +1514,11 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   hoy; amarilla si va más de 10 puntos adelante del mes, con rayas si se pasó). Cada categoría lleva su barra y dice
   "de $ X" planeados; la nota de compensar sale una sola vez, debajo, si alguna se pasó. Desde 1024 px, la tarjeta va
   fija a la izquierda y las categorías en dos columnas.
+- **Tu presupuesto (11 de diciembre de 2026):** Arriba va `#pp-resumen` (`renderPpResumen`, en `13-calculos.js`,
+  llamado desde `recompute`): Lo sin asignar (ingresos planeados menos gastos planeados), o lo que falta por cubrir;
+  una barra con el reparto de lo planeado en necesidades, gustos y ahorro (los colores del inicio guiado) y lo sin
+  asignar; y entra, planeas gastar y llevas gastado. En el celular (`134-tu-presupuesto.css`) cada concepto es una
+  tarjeta de tres columnas: nombre como título, categoría y día, planeado, real y diferencia, y la barra.
 - **Sombras y colores de estado con tokens:** paneles `--elev-1`, tarjeta al pasar el mouse `--elev-2`, avisos
   `--elev-3`, ventanas `--elev-4` y la hoja de la noche `--elev-hoja`. Los colores de las notas por tipo y de las
   alertas usan `--good`, `--bad` y `--warn` del tema.

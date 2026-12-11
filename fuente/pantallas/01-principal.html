@@ -408,6 +408,18 @@
     <!-- ============ PRESUPUESTO (lo planeado: ingresos y gastos del mes) ============ -->
     <section class="view" data-view="presupuesto" aria-label="Tu presupuesto" hidden>
       <p class="hint pp-intro">Lo que planeas recibir y gastar este mes. Lo real se llena solo con lo que anotas.</p>
+      <section class="pp-resumen" id="pp-resumen" aria-labelledby="pp-k">
+        <span class="pp-k" id="pp-k">Sin asignar</span>
+        <b class="pp-v" id="pp-v">$ 0</b>
+        <p class="pp-frase" id="pp-frase"></p>
+        <div class="pp-reparto" id="pp-reparto" role="img" aria-label=""></div>
+        <ul class="pp-ley" id="pp-ley" aria-hidden="true"></ul>
+        <dl class="pp-cifras">
+          <div><dt>Entra</dt><dd id="pp-entra">$ 0</dd></div>
+          <div><dt>Planeas gastar</dt><dd id="pp-plan">$ 0</dd></div>
+          <div><dt>Llevas gastado</dt><dd id="pp-real">$ 0</dd></div>
+        </dl>
+      </section>
       <section class="panel" aria-labelledby="h-ing">
         <div class="panel-head">
           <h2 id="h-ing">Ingresos</h2>
