@@ -80,6 +80,10 @@
       reto: { base: 0, inicio: "", hechas: [] },
       alcancia: (function (a) { var out = {}; a = a && typeof a === "object" ? a : {}; Object.keys(a).filter(function (k) { return /^\d{4}-\d{2}$/.test(k); }).sort().slice(-24).forEach(function (k) {
         out[k] = { j: Math.max(0, Math.round(num(a[k] && a[k].j))), p: Math.max(0, Math.round(num(a[k] && a[k].p))) }; }); return out; })(s.alcancia),
+      // Lo de cada año (72-lo-de-cada-ano.js): por cuenta por pagar anual, cuánto lleva apartado para el pago de la fecha v
+      cadaAno: (function (o) { var out = {}; o = o && typeof o === "object" ? o : {}; Object.keys(o).slice(0, 60).forEach(function (k) { var r = o[k];
+        if (!r || k.length > 40 || !/^\d{4}-\d{2}-\d{2}$/.test(r.v || "")) return;
+        out[k] = { a: Math.max(0, Math.round(num(r.a))), v: r.v, m: /^\d{4}-\d{2}$/.test(r.m || "") ? r.m : "", c: Math.max(0, Math.round(num(r.c))) }; }); return out; })(s.cadaAno),
       invita: (function (i) { i = i && typeof i === "object" ? i : {}; var ok = /^AMIGO-[A-HJ-NP-Z2-9]{6}$/.test(i.codigo || "") && /^[\w-]{20,80}$/.test(i.llave || "");
         return ok ? { codigo: i.codigo, llave: i.llave } : { codigo: "", llave: "" }; })(s.invita),
       // Cuentas del negocio, aparte de las personales.
