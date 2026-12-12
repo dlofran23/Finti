@@ -11,8 +11,13 @@
       if (r && r.id) out.ingresos.push({ id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), plan: num(r.plan), real: num(r.real) });
     });
     (Array.isArray(m && m.gastos) ? m.gastos : []).forEach(function (r) {
-      if (r && r.id) out.gastos.push({ id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), cat: catIds[r.cat] ? r.cat : "otros",
-        dia: clamp(Math.round(num(r.dia)), 0, 31), plan: num(r.plan), real: num(r.real) });
+      if (!r || !r.id) return;
+      var g = { id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), cat: catIds[r.cat] ? r.cat : "otros",
+        dia: clamp(Math.round(num(r.dia)), 0, 31), plan: num(r.plan), real: num(r.real) };
+      // Gasto fijo automático: el día de pago, lo planeado pasa solo a Real (hecho = cuándo se aplicó ese mes)
+      if (r.auto === true) g.auto = true;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(r.hecho || "")) g.hecho = r.hecho;
+      out.gastos.push(g);
     });
     return out;
   }
@@ -93,7 +98,7 @@
       // Historial de movimientos con fecha (solo en el dispositivo y en la copia cifrada): el asesor aprende de él.
       movs: (Array.isArray(s.movs) ? s.movs : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.f) && num(x.m) > 0; }).slice(-1500).map(function (x) {
         var mv = { id: String(x.id || "").slice(0, 20), f: x.f, h: x.h >= 0 && x.h < 24 ? Math.floor(x.h) : -1, t: x.t === "i" ? "i" : "g", cat: String(x.cat || "").slice(0, 40), c: String(x.c || "").slice(0, 80), m: Math.round(num(x.m)), com: String(x.com || "").slice(0, 60), rd: Math.max(0, Math.round(num(x.rd))) };
-        if (x.o === "ch" || x.o === "aviso") mv.o = x.o;
+        if (x.o === "ch" || x.o === "aviso" || x.o === "auto") mv.o = x.o;
         if (x.cu) mv.cu = String(x.cu).slice(0, 30);
         if (x.banco) mv.banco = String(x.banco).slice(0, 30);
         if (Array.isArray(x.det) && x.det.length) mv.det = x.det.slice(0, 25).map(function (d) { return { n: String(d && d.n || "").slice(0, 40), q: String(d && d.q || "").slice(0, 12), m: Math.max(0, Math.round(num(d && d.m))) }; });
