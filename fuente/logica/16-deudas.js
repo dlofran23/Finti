@@ -70,7 +70,7 @@
     var f = t.dataset.f;
     if (f === "nombre") d.nombre = t.value.slice(0, 60);
     else if (f === "tasa") d.tasa = clamp(num(t.value), 0, 400);
-    else d[f] = Math.max(0, num(t.value));
+    else d[f] = parseMonto(t.value);   // saldo y cuota se ven con puntos (3.200.000): num() los leería como 3,2
     changed(); renderDebtResults();
   });
   $("deudas-body").addEventListener("click", function (e) {

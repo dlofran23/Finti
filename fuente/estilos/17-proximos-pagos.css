@@ -8,3 +8,13 @@
 .pay-name span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 td input.day-input { width: 56px; min-width: 56px; text-align: center; }
 
+/* Gasto fijo automático: "Auto" al lado del día de pago (12-dic-2026) */
+.dia-auto { display: inline-flex; align-items: center; gap: 6px; }
+.auto-btn { font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.auto-btn:hover { color: var(--text, inherit); border-color: var(--accent); }
+.auto-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+@media (max-width: 760px) {
+  table.rows .dia-auto { display: flex; }
+  table.rows .dia-auto .day-input { flex: 1; }
+  .auto-btn { padding: 8px 12px; font-size: 13px; }
+}
