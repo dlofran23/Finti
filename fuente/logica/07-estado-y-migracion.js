@@ -11,8 +11,13 @@
       if (r && r.id) out.ingresos.push({ id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), plan: num(r.plan), real: num(r.real) });
     });
     (Array.isArray(m && m.gastos) ? m.gastos : []).forEach(function (r) {
-      if (r && r.id) out.gastos.push({ id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), cat: catIds[r.cat] ? r.cat : "otros",
-        dia: clamp(Math.round(num(r.dia)), 0, 31), plan: num(r.plan), real: num(r.real) });
+      if (!r || !r.id) return;
+      var g = { id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), cat: catIds[r.cat] ? r.cat : "otros",
+        dia: clamp(Math.round(num(r.dia)), 0, 31), plan: num(r.plan), real: num(r.real) };
+      // Gasto fijo automático: el día de pago, lo planeado pasa solo a Real (hecho = cuándo se aplicó ese mes)
+      if (r.auto === true) g.auto = true;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(r.hecho || "")) g.hecho = r.hecho;
+      out.gastos.push(g);
     });
     return out;
   }
@@ -80,6 +85,10 @@
       reto: { base: 0, inicio: "", hechas: [] },
       alcancia: (function (a) { var out = {}; a = a && typeof a === "object" ? a : {}; Object.keys(a).filter(function (k) { return /^\d{4}-\d{2}$/.test(k); }).sort().slice(-24).forEach(function (k) {
         out[k] = { j: Math.max(0, Math.round(num(a[k] && a[k].j))), p: Math.max(0, Math.round(num(a[k] && a[k].p))) }; }); return out; })(s.alcancia),
+      // Lo de cada año (72-lo-de-cada-ano.js): por cuenta por pagar anual, cuánto lleva apartado para el pago de la fecha v
+      cadaAno: (function (o) { var out = {}; o = o && typeof o === "object" ? o : {}; Object.keys(o).slice(0, 60).forEach(function (k) { var r = o[k];
+        if (!r || k.length > 40 || !/^\d{4}-\d{2}-\d{2}$/.test(r.v || "")) return;
+        out[k] = { a: Math.max(0, Math.round(num(r.a))), v: r.v, m: /^\d{4}-\d{2}$/.test(r.m || "") ? r.m : "", c: Math.max(0, Math.round(num(r.c))) }; }); return out; })(s.cadaAno),
       invita: (function (i) { i = i && typeof i === "object" ? i : {}; var ok = /^AMIGO-[A-HJ-NP-Z2-9]{6}$/.test(i.codigo || "") && /^[\w-]{20,80}$/.test(i.llave || "");
         return ok ? { codigo: i.codigo, llave: i.llave } : { codigo: "", llave: "" }; })(s.invita),
       // Cuentas del negocio, aparte de las personales.
@@ -89,7 +98,7 @@
       // Historial de movimientos con fecha (solo en el dispositivo y en la copia cifrada): el asesor aprende de él.
       movs: (Array.isArray(s.movs) ? s.movs : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.f) && num(x.m) > 0; }).slice(-1500).map(function (x) {
         var mv = { id: String(x.id || "").slice(0, 20), f: x.f, h: x.h >= 0 && x.h < 24 ? Math.floor(x.h) : -1, t: x.t === "i" ? "i" : "g", cat: String(x.cat || "").slice(0, 40), c: String(x.c || "").slice(0, 80), m: Math.round(num(x.m)), com: String(x.com || "").slice(0, 60), rd: Math.max(0, Math.round(num(x.rd))) };
-        if (x.o === "ch" || x.o === "aviso") mv.o = x.o;
+        if (x.o === "ch" || x.o === "aviso" || x.o === "auto") mv.o = x.o;
         if (x.cu) mv.cu = String(x.cu).slice(0, 30);
         if (x.banco) mv.banco = String(x.banco).slice(0, 30);
         if (Array.isArray(x.det) && x.det.length) mv.det = x.det.slice(0, 25).map(function (d) { return { n: String(d && d.n || "").slice(0, 40), q: String(d && d.q || "").slice(0, 12), m: Math.max(0, Math.round(num(d && d.m))) }; });
@@ -104,6 +113,10 @@
       if (c && c.id) out.cuentas.push({ id: String(c.id).slice(0, 40), nombre: String(c.nombre || "").slice(0, 40), tipo: TIPO_IDS[c.tipo] ? c.tipo : "otra",
         saldo: Math.round(num(c.saldo)), cupo: Math.max(0, Math.round(num(c.cupo))), ini: c.ini === undefined ? Math.round(num(c.saldo)) !== 0 : !!c.ini });
       if (c.banco && /^[a-z0-9]{1,20}$/.test(c.banco)) out.cuentas[out.cuentas.length - 1].banco = c.banco;
+      if (c && c.id && c.tipo === "tarjeta") {   // día de corte, día de pago y tasa E. A. de la tarjeta (71-tarjetas-de-credito.js)
+        var tj = out.cuentas[out.cuentas.length - 1], tc = clamp(Math.round(num(c.corte)), 0, 31), tp = clamp(Math.round(num(c.pagoDia)), 0, 31), tt = clamp(Math.round(num(c.tasa) * 100) / 100, 0, 200);
+        if (tc) tj.corte = tc; if (tp) tj.pagoDia = tp; if (tt) tj.tasa = tt;
+      }
     });
     ["reglas", "reglasCuenta"].forEach(function (k) {
       var o = s[k] && typeof s[k] === "object" ? s[k] : {};

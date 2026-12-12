@@ -173,8 +173,13 @@
       if (r && r.id) out.ingresos.push({ id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), plan: num(r.plan), real: num(r.real) });
     });
     (Array.isArray(m && m.gastos) ? m.gastos : []).forEach(function (r) {
-      if (r && r.id) out.gastos.push({ id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), cat: catIds[r.cat] ? r.cat : "otros",
-        dia: clamp(Math.round(num(r.dia)), 0, 31), plan: num(r.plan), real: num(r.real) });
+      if (!r || !r.id) return;
+      var g = { id: String(r.id).slice(0, 40), concepto: String(r.concepto || "").slice(0, 80), cat: catIds[r.cat] ? r.cat : "otros",
+        dia: clamp(Math.round(num(r.dia)), 0, 31), plan: num(r.plan), real: num(r.real) };
+      // Gasto fijo automático: el día de pago, lo planeado pasa solo a Real (hecho = cuándo se aplicó ese mes)
+      if (r.auto === true) g.auto = true;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(r.hecho || "")) g.hecho = r.hecho;
+      out.gastos.push(g);
     });
     return out;
   }
@@ -242,6 +247,10 @@
       reto: { base: 0, inicio: "", hechas: [] },
       alcancia: (function (a) { var out = {}; a = a && typeof a === "object" ? a : {}; Object.keys(a).filter(function (k) { return /^\d{4}-\d{2}$/.test(k); }).sort().slice(-24).forEach(function (k) {
         out[k] = { j: Math.max(0, Math.round(num(a[k] && a[k].j))), p: Math.max(0, Math.round(num(a[k] && a[k].p))) }; }); return out; })(s.alcancia),
+      // Lo de cada año (72-lo-de-cada-ano.js): por cuenta por pagar anual, cuánto lleva apartado para el pago de la fecha v
+      cadaAno: (function (o) { var out = {}; o = o && typeof o === "object" ? o : {}; Object.keys(o).slice(0, 60).forEach(function (k) { var r = o[k];
+        if (!r || k.length > 40 || !/^\d{4}-\d{2}-\d{2}$/.test(r.v || "")) return;
+        out[k] = { a: Math.max(0, Math.round(num(r.a))), v: r.v, m: /^\d{4}-\d{2}$/.test(r.m || "") ? r.m : "", c: Math.max(0, Math.round(num(r.c))) }; }); return out; })(s.cadaAno),
       invita: (function (i) { i = i && typeof i === "object" ? i : {}; var ok = /^AMIGO-[A-HJ-NP-Z2-9]{6}$/.test(i.codigo || "") && /^[\w-]{20,80}$/.test(i.llave || "");
         return ok ? { codigo: i.codigo, llave: i.llave } : { codigo: "", llave: "" }; })(s.invita),
       // Cuentas del negocio, aparte de las personales.
@@ -251,7 +260,7 @@
       // Historial de movimientos con fecha (solo en el dispositivo y en la copia cifrada): el asesor aprende de él.
       movs: (Array.isArray(s.movs) ? s.movs : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.f) && num(x.m) > 0; }).slice(-1500).map(function (x) {
         var mv = { id: String(x.id || "").slice(0, 20), f: x.f, h: x.h >= 0 && x.h < 24 ? Math.floor(x.h) : -1, t: x.t === "i" ? "i" : "g", cat: String(x.cat || "").slice(0, 40), c: String(x.c || "").slice(0, 80), m: Math.round(num(x.m)), com: String(x.com || "").slice(0, 60), rd: Math.max(0, Math.round(num(x.rd))) };
-        if (x.o === "ch" || x.o === "aviso") mv.o = x.o;
+        if (x.o === "ch" || x.o === "aviso" || x.o === "auto") mv.o = x.o;
         if (x.cu) mv.cu = String(x.cu).slice(0, 30);
         if (x.banco) mv.banco = String(x.banco).slice(0, 30);
         if (Array.isArray(x.det) && x.det.length) mv.det = x.det.slice(0, 25).map(function (d) { return { n: String(d && d.n || "").slice(0, 40), q: String(d && d.q || "").slice(0, 12), m: Math.max(0, Math.round(num(d && d.m))) }; });
@@ -266,6 +275,10 @@
       if (c && c.id) out.cuentas.push({ id: String(c.id).slice(0, 40), nombre: String(c.nombre || "").slice(0, 40), tipo: TIPO_IDS[c.tipo] ? c.tipo : "otra",
         saldo: Math.round(num(c.saldo)), cupo: Math.max(0, Math.round(num(c.cupo))), ini: c.ini === undefined ? Math.round(num(c.saldo)) !== 0 : !!c.ini });
       if (c.banco && /^[a-z0-9]{1,20}$/.test(c.banco)) out.cuentas[out.cuentas.length - 1].banco = c.banco;
+      if (c && c.id && c.tipo === "tarjeta") {   // día de corte, día de pago y tasa E. A. de la tarjeta (71-tarjetas-de-credito.js)
+        var tj = out.cuentas[out.cuentas.length - 1], tc = clamp(Math.round(num(c.corte)), 0, 31), tp = clamp(Math.round(num(c.pagoDia)), 0, 31), tt = clamp(Math.round(num(c.tasa) * 100) / 100, 0, 200);
+        if (tc) tj.corte = tc; if (tp) tj.pagoDia = tp; if (tt) tj.tasa = tt;
+      }
     });
     ["reglas", "reglasCuenta"].forEach(function (k) {
       var o = s[k] && typeof s[k] === "object" ? s[k] : {};
@@ -648,6 +661,20 @@
   }
   function miles(v) { v = Math.max(0, Math.round(+v || 0)); return v ? new Intl.NumberFormat("es-CO").format(v) : "0";
   }
+  // Mientras se escribe un monto, los puntos de miles aparecen solos (1.000.000) y el cursor se queda después del mismo
+  // dígito, así se puede corregir en la mitad. Vale para todo input.money (ingresos, gastos, deudas, pagos, cuentas).
+  function montoEnVivo(t) {
+    var v = t.value, pos = t.selectionStart == null ? v.length : t.selectionStart;
+    var antes = v.slice(0, pos).replace(/\D/g, "").replace(/^0+(?=\d)/, "").length;
+    var dig = v.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 13);
+    var nuevo = dig ? new Intl.NumberFormat("es-CO").format(+dig) : "";
+    if (nuevo === v) return;
+    t.value = nuevo;
+    var i = 0, vistos = 0;
+    while (i < nuevo.length && vistos < antes) { if (/\d/.test(nuevo[i])) vistos++; i++; }
+    try { if (document.activeElement === t) t.setSelectionRange(i, i); } catch (e) {}
+  }
+  document.addEventListener("input", function (e) { var t = e.target; if (t.classList && t.classList.contains("money")) montoEnVivo(t); }, true);
   function delBtn(name) { return '<button class="icon-btn" type="button" data-del="1" aria-label="Eliminar ' + esc(name) + '" title="Eliminar">×</button>'; }
 
   function renderIngresos() {
@@ -664,7 +691,8 @@
       return '<tr data-id="' + esc(r.id) + '" style="--c:' + catColor(r.cat) + '">' +
         '<td class="c-concept" data-label="Concepto"><input class="concept" id="gas-c-' + esc(r.id) + '" data-f="concepto" value="' + esc(r.concepto) + '" aria-label="Concepto"></td>' +
         '<td class="c-cat" data-label="Categoría"><select id="gas-k-' + esc(r.id) + '" data-f="cat" aria-label="Categoría">' + catOptions(r.cat) + "</select></td>" +
-        '<td class="num c-day" data-label="Día"><input class="day-input" id="gas-d-' + esc(r.id) + '" data-f="dia" type="number" inputmode="numeric" min="1" max="31" value="' + (r.dia || "") + '" placeholder="–" aria-label="Día de pago"></td>' +
+        '<td class="num c-day" data-label="Día"><span class="dia-auto"><input class="day-input" id="gas-d-' + esc(r.id) + '" data-f="dia" type="number" inputmode="numeric" min="1" max="31" value="' + (r.dia || "") + '" placeholder="–" aria-label="Día de pago">' +
+          '<button class="auto-btn" type="button" data-auto="1" aria-pressed="' + !!r.auto + '" title="' + esc(autoTitulo(r)) + '" aria-label="' + esc(autoTitulo(r)) + '">Auto</button></span></td>' +
         '<td class="num" data-label="Planeado">' + moneyInput("gas-p-" + esc(r.id), "plan", r.plan, "Planeado") + "</td>" +
         '<td class="num" data-label="Real">' + moneyInput("gas-r-" + esc(r.id), "real", r.real, "Real") + "</td>" +
         '<td class="num diff" data-label="Diferencia">' + diffUso(r, true) + '</td><td class="c-del">' + delBtn(r.concepto) + "</td></tr>";
@@ -678,7 +706,10 @@
       var row = rowOf(tr); if (!row) return;
       var f = t.dataset.f;
       if (f === "plan" || f === "real") row[f] = parseMonto(t.value);
-      else if (f === "dia") row.dia = clamp(Math.round(num(t.value)), 0, 31);
+      else if (f === "dia") {
+        row.dia = clamp(Math.round(num(t.value)), 0, 31);
+        var ab = tr.querySelector("[data-auto]"); if (ab) { ab.title = autoTitulo(row); ab.setAttribute("aria-label", ab.title); }
+      }
       else if (f === "concepto") row.concepto = t.value.slice(0, 80);
       if (f === "plan" || f === "real") tr.querySelector(".diff").innerHTML = diffUso(row, isGasto);
       changed(); recompute();
@@ -692,7 +723,14 @@
       var row = rowOf(e.target.closest("tr")); if (!row) return;
       row.cat = e.target.value; e.target.closest("tr").style.setProperty("--c", catColor(row.cat)); changed(); recompute();
     });
+    tb.addEventListener("focusout", function (e) {
+      // Al dejar el día de un pago automático que ya se cumplió, se aplica de una vez.
+      if (!isGasto || e.target.dataset.f !== "dia") return;
+      var row = rowOf(e.target.closest("tr")); if (row && row.auto) aplicarAutomaticos();
+    });
     tb.addEventListener("click", function (e) {
+      var au = isGasto && e.target.closest("[data-auto]");
+      if (au) { alternarAuto(rowOf(au.closest("tr")), au); return; }
       var b = e.target.closest("[data-del]"); if (!b) return;
       var arr = cur()[listName], id = b.closest("tr").dataset.id;
       var i = arr.findIndex(function (r) { return r.id === id; });
@@ -712,6 +750,73 @@
     var el = $("gas-c-" + r.id); if (el) { el.focus(); el.select(); }
   });
 
+
+  // ===================== Gastos fijos automáticos (12 de diciembre de 2026) =====================
+  // Con "Auto" encendido en un gasto con día de pago, al llegar ese día Finti pasa lo planeado a Real y lo anota en los
+  // movimientos con la fecha del pago, sin que la persona tenga que hacer nada: para lo que se paga igual cada mes
+  // (seguridad social, arriendo, suscripciones). Se aplica una sola vez por mes (row.hecho guarda cuándo) y solo si Real
+  // sigue en 0: si la persona ya anotó algo, Finti no lo toca. Se revisa en cada renderAll, que corre al abrir la app y al
+  // cambiar el día (67-al-dia-y-diciembre.js), así que también funciona con la app abierta de un día para otro.
+  function autoTitulo(r) {
+    return r.dia > 0 ? "Pasar lo planeado a Real solo, el día " + r.dia : "Pasar lo planeado a Real solo, el día de pago";
+  }
+  function fechaDelPago(k, dia) {
+    var y = +k.slice(0, 4), m = +k.slice(5, 7) - 1, ult = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(dia, ult));
+  }
+  // Los gastos automáticos que ya llegaron a su día y siguen sin aplicar, en todos los meses.
+  function autosPendientes() {
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var out = [];
+    Object.keys(state.meses || {}).forEach(function (k) {
+      if (!validKey(k)) return;
+      (state.meses[k].gastos || []).forEach(function (r) {
+        if (!r.auto || r.hecho || !(r.dia > 0) || !(r.plan > 0)) return;
+        var f = fechaDelPago(k, r.dia);
+        if (f <= hoy) out.push({ k: k, r: r, f: f });
+      });
+    });
+    return out;
+  }
+  var aplicandoAutos = false;
+  function aplicarAutomaticos() {
+    if (aplicandoAutos || state.ejemplo) return 0;
+    var lista = autosPendientes(); if (!lista.length) return 0;
+    aplicandoAutos = true;
+    var hechos = [];
+    lista.forEach(function (x) {
+      x.r.hecho = hoyStr();
+      if (x.r.real > 0) return;            // ya anotó algo este mes: no se toca
+      x.r.real = x.r.plan;
+      hechos.push({ r: x.r, mov: anotarMov({ t: "g", cat: x.r.cat, c: x.r.concepto, m: x.r.plan, f: hoyStr(x.f), o: "auto", mudo: true }) });
+    });
+    changed();
+    if (hechos.length) {
+      renderGastos(); recompute();
+      var uno = hechos[0].r, total = hechos.reduce(function (a, h) { return a + h.r.plan; }, 0);
+      toast(hechos.length === 1 ? "Llegó el día: <b>" + esc(uno.concepto) + "</b> pasó a Real con " + money(uno.plan) + "."
+        : "Llegó el día de " + hechos.length + " gastos fijos: Pasaron a Real " + money(total) + ".", { action: "Deshacer", ms: 6500, onAction: function () {
+        hechos.forEach(function (h) { h.r.real = 0; quitarMov(h.mov); });   // queda "hecho": no se vuelve a aplicar este mes
+        changed(); renderGastos(); recompute();
+      } });
+    }
+    aplicandoAutos = false;
+    return hechos.length;
+  }
+  function alternarAuto(row, btn) {
+    if (!row) return;
+    row.auto = !row.auto;
+    if (!row.auto) delete row.auto;
+    btn.setAttribute("aria-pressed", String(!!row.auto));
+    changed();
+    if (!row.auto) return;
+    if (!(row.dia > 0)) {
+      toast("Ponle el día de pago: Ese día Finti pasa lo planeado a Real.");
+      var d = btn.closest("tr").querySelector('[data-f="dia"]'); if (d) d.focus();
+      return;
+    }
+    if (!aplicarAutomaticos()) toast("Listo: El " + row.dia + " de cada mes, " + esc(row.concepto) + " pasa solo a Real.");
+  }
   // ===================== Cálculos =====================
   function totalsOf(m) {
     var t = { ingPlan: 0, ingReal: 0, gasPlan: 0, gasReal: 0, byCat: {}, byGroup: { nec: 0, gus: 0, aho: 0 } };
@@ -973,7 +1078,7 @@
     var f = t.dataset.f;
     if (f === "nombre") d.nombre = t.value.slice(0, 60);
     else if (f === "tasa") d.tasa = clamp(num(t.value), 0, 400);
-    else d[f] = Math.max(0, num(t.value));
+    else d[f] = parseMonto(t.value);   // saldo y cuota se ven con puntos (3.200.000): num() los leería como 3,2
     changed(); renderDebtResults();
   });
   $("deudas-body").addEventListener("click", function (e) {
@@ -1535,7 +1640,7 @@
     var src = cur(), m = { ingresos: [], gastos: [] };
     if ($("f-copiar").checked) {
       m.ingresos = src.ingresos.map(function (r) { return { id: rid("i"), concepto: r.concepto, plan: r.plan, real: 0 }; });
-      m.gastos = src.gastos.map(function (r) { return { id: rid("g"), concepto: r.concepto, cat: r.cat, dia: r.dia, plan: r.plan, real: 0 }; });
+      m.gastos = src.gastos.map(function (r) { var g = { id: rid("g"), concepto: r.concepto, cat: r.cat, dia: r.dia, plan: r.plan, real: 0 }; if (r.auto) g.auto = true; return g; });
     }
     state.meses[k] = m; state.mes = k;
     if (!hasPremium()) {   // la versión gratis conserva los últimos meses
@@ -3860,7 +3965,7 @@
   // --- Rachas ---
   // Anota un movimiento con su fecha y hora para que el asesor aprenda los patrones de gasto.
   function anotarMov(o) {
-    metrica("registro", "una");
+    if (!o.mudo) metrica("registro", "una");   // mudo: lo anotó Finti solo (gasto fijo automático), sin sonido ni métrica
     var d = new Date(), h = o.hora && /^\d{1,2}:/.test(o.hora) ? parseInt(o.hora, 10) : (o.f && o.f !== hoyStr() ? -1 : d.getHours());
     var x = { id: rid("v"), f: o.f || hoyStr(), h: h, t: o.t === "i" ? "i" : "g", cat: o.cat || "", c: String(o.c || "").slice(0, 80), m: Math.round(o.m), com: String(o.com || "").slice(0, 60) };
     if (o.o) x.o = o.o;
@@ -3872,7 +3977,7 @@
       if (rd > 0) { x.rd = rd; var ka = x.f.slice(0, 7), al = state.alcancia[ka] || (state.alcancia[ka] = { j: 0, p: 0 }); al.j += rd; }
     }
     state.movs.push(x); if (state.movs.length > 1500) state.movs = state.movs.slice(-1500);
-    setTimeout(function () { if (x.t === "g") sonarGasto(x.cat); else sonar("monedas"); }, 0);
+    if (!o.mudo) setTimeout(function () { if (x.t === "g") sonarGasto(x.cat); else sonar("monedas"); }, 0);
     return x;
   }
   function quitarMov(x) {
@@ -6408,6 +6513,7 @@
 
   // ===================== Render general e inicio =====================
   function renderAll() {
+    if (loaded) aplicarAutomaticos();   // gastos fijos automáticos que ya llegaron a su día
     applyTheme(); renderPremiumButton(); renderHeader(); renderMonthNav(); renderIngresos(); renderGastos(); recompute();
     renderMetas(); renderDeudas(); renderNotas(); renderReto(); renderAlertas(); renderTrabajo();
     renderPorPagar(); renderCuentas(); renderBandeja(); renderDudas();
@@ -11628,7 +11734,8 @@
     if (!q.monto) { PR.espera = { tipo: "monto", intent: "diferir" }; PR.difTexto = t; return { html: "<p>Te muestro cuánto pagarías en cada plazo. ¿De cuánto es la compra?</p>", chips: ["$ 300.000", "$ 1.000.000", "$ 3.000.000"] }; }
     if (PR.difTexto) { t = PR.difTexto + " " + t; PR.difTexto = ""; }
     PR.ctx = { intent: "diferir", monto: q.monto };
-    var tj = state.deudas.filter(function (d) { return d.saldo > 0 && /tarjeta/i.test(d.nombre || "") && d.tasa > 0; })[0];
+    var tj = state.deudas.filter(function (d) { return d.saldo > 0 && /tarjeta/i.test(d.nombre || "") && d.tasa > 0; })[0] ||
+      state.cuentas.filter(function (c) { return c.tipo === "tarjeta" && c.tasa > 0; })[0];   // la tasa guardada en la tarjeta (Cuentas)
     var ea = tj ? tj.tasa / 100 : SUPUESTOS.usura, r = Math.pow(1 + ea, 1 / 12) - 1, P = q.monto;
     var filas = [1, 3, 6, 12, 24, 36].map(function (n) { var c = n === 1 ? P : P * r / (1 - Math.pow(1 + r, -n)); return { n: n, c: c, i: n === 1 ? 0 : c * n - P }; });
     var h = "<p>A <b>una cuota</b> no pagas intereses en la mayoría de tarjetas: " + cap(money(P)) + " y listo. Desde dos cuotas empiezan a correr.</p><ul class=\"pr-lista\">" +
@@ -11636,7 +11743,7 @@
     var t0 = totalsOf(cur()), libre = prCierreUno();
     h += libre.centro >= P ? "<p>Según tu cierre del mes, puedes pagarla a una cuota sin descuadrarte.</p>"
       : "<p>Si no te alcanza a una cuota, el plazo más corto que puedas pagar es el que menos te cuesta.</p>";
-    var calc = ["Tasa: " + String(Math.round(ea * 1000) / 10).replace(".", ",") + " % E. A. " + (tj ? "(la de " + esc(tj.nombre) + " en tus deudas)" : "(supuse la " + esc(SUPUESTOS.usuraFuente) + "; la tuya está en el extracto)") + ", que es " + String(Math.round(r * 10000) / 100).replace(".", ",") + " % al mes.", "Cuota fija sobre el saldo (sistema francés). Algunas tarjetas suman cuota de manejo o seguros."];
+    var calc = ["Tasa: " + String(Math.round(ea * 1000) / 10).replace(".", ",") + " % E. A. " + (tj ? "(la de " + esc(tj.nombre) + (tj.tipo === "tarjeta" ? ")" : " en tus deudas)") : "(supuse la " + esc(SUPUESTOS.usuraFuente) + "; la tuya está en el extracto)") + ", que es " + String(Math.round(r * 10000) / 100).replace(".", ",") + " % al mes.", "Cuota fija sobre el saldo (sistema francés). Algunas tarjetas suman cuota de manejo o seguros."];
     if (t0.ingReal) calc.push("Te entran " + money(t0.ingReal) + " al mes.");
     return { html: h + prCalc(calc) + PR_NO_PROF, chips: ["¿Cuánto debo?", "¿Me alcanza para algo de " + money(P) + "?"] };
   };
@@ -11913,6 +12020,225 @@
     return _prEntender1(texto);
   };
   PR_EJ.push("¿Cuánto me ahorro si dejo de pedir domicilios?", "¿En cuánto tiempo pago mis deudas?", "¿Me conviene diferir a cuotas?", "¿Qué es un CDT?", "¿Debería invertir?", "¿Tengo fondo de emergencia?", "Resúmeme el mes", "¿Por qué gasté tanto?", "¿Qué categoría subió más?", "Compara comida y transporte");
+  // ===================== Tarjetas de crédito: corte, pago y lo que cuesta diferir (12 de diciembre de 2026) =====================
+  // Cada cuenta de tipo "tarjeta" puede guardar su día de corte (corte), el día límite de pago (pagoDia) y su tasa
+  // efectiva anual (tasa, en %). Todo vive en el dispositivo y en la copia cifrada, sin IA ni red. Con eso la cuenta dice
+  // a qué corte entra una compra de hoy, hasta cuándo se paga, cuál es el mejor día para comprar, y "¿A cuántas cuotas?"
+  // muestra lo que cuesta de verdad pasar una compra a 2, 3, 6, 12, 24 o 36 cuotas (cuota fija, sistema francés).
+  var TJ_CUOTAS = [1, 2, 3, 6, 12, 24, 36];
+  function tjFecha(y, m, dia) { return new Date(y, m, Math.min(dia, dim(y, m + 1))); }
+  // El corte que le toca a una compra hecha el día "compra" (el mismo día del corte entra en ese corte) y el pago de ese corte
+  function tjCiclo(c, compra) {
+    if (!c || !(c.corte > 0)) return null;
+    compra = d0(compra);
+    var y = compra.getFullYear(), m = compra.getMonth(), corte = tjFecha(y, m, c.corte);
+    if (corte < compra) corte = tjFecha(y, m + 1, c.corte);
+    var pago = null;
+    if (c.pagoDia > 0) {
+      pago = tjFecha(corte.getFullYear(), corte.getMonth(), c.pagoDia);
+      if (pago <= corte) pago = tjFecha(corte.getFullYear(), corte.getMonth() + 1, c.pagoDia);
+    }
+    return { corte: corte, pago: pago };
+  }
+  // El mejor día para comprar es el siguiente al corte: Esa compra es la que más tiempo tiene hasta el pago
+  function tjMejorDia(c) {
+    var ci = tjCiclo(c, d0()); if (!ci) return null;
+    var d = new Date(ci.corte.getTime()); d.setDate(d.getDate() + 1);
+    var c2 = tjCiclo(c, d);
+    return { dia: d, pago: c2.pago, dias: c2.pago ? diasEntre(d, c2.pago) : null };
+  }
+  // Cuota fija (sistema francés) con la tasa mensual equivalente a la efectiva anual. A una cuota no hay intereses.
+  function tjCuotas(P, ea) {
+    var r = Math.pow(1 + ea, 1 / 12) - 1;
+    return TJ_CUOTAS.map(function (n) {
+      var cuota = n === 1 || !(r > 0) ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+      return { n: n, cuota: cuota, total: cuota * n, interes: n === 1 ? 0 : Math.max(0, cuota * n - P) };
+    });
+  }
+  function tjPct(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+  function tjEnDias(n) { return n === 0 ? "hoy" : n === 1 ? "mañana" : "en " + n + " días"; }
+  function tjTextoCiclo(c) {
+    if (!(c.corte > 0)) return '<p class="tj-ciclo">Pon el día de corte y el de pago (están en tu extracto) y te digo hasta cuándo pagas lo que compres.</p>';
+    var ci = tjCiclo(c, d0()), h = "Lo que compres hoy entra al corte del <b>" + fechaLarga(ci.corte) + "</b>";
+    h += ci.pago ? " y lo pagas hasta el <b>" + fechaLarga(ci.pago) + "</b> (" + tjEnDias(diasEntre(d0(), ci.pago)) + ")." : ".";
+    var out = '<p class="tj-ciclo">' + h + "</p>", mj = tjMejorDia(c);
+    if (mj && mj.pago) out += '<p class="tj-mejor">Mejor día para comprar: El ' + fechaLarga(mj.dia) + ", justo después del corte. Esa compra la pagas hasta el " + fechaLarga(mj.pago) + ": " + mj.dias + " días después.</p>";
+    return out;
+  }
+  function tjBloque(c) {
+    var v = function (x) { return x > 0 ? String(x) : ""; };
+    return '<div class="tj-datos" data-tj-id="' + esc(c.id) + '">' +
+      '<div class="tj-tres">' +
+      '<label>Día de corte<input class="field" data-tj="corte" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="Ej.: 15" value="' + v(c.corte) + '"></label>' +
+      '<label>Pagas hasta el día<input class="field" data-tj="pagoDia" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="Ej.: 2" value="' + v(c.pagoDia) + '"></label>' +
+      '<label>Tasa E. A. %<input class="field" data-tj="tasa" type="text" inputmode="decimal" maxlength="6" placeholder="Ej.: 26,5" value="' + (c.tasa > 0 ? tjPct(c.tasa) : "") + '"></label>' +
+      "</div>" + tjTextoCiclo(c) +
+      '<div class="tj-acc"><button class="btn sm" type="button" data-tj-cuotas="' + esc(c.id) + '">¿A cuántas cuotas?</button></div>' +
+      "</div>";
+  }
+  var _renderCuentasTj0 = renderCuentas;
+  renderCuentas = function () {
+    _renderCuentasTj0.apply(this, arguments);
+    var body = $("cuentas-body"); if (!body) return;
+    state.cuentas.forEach(function (c) {
+      if (c.tipo !== "tarjeta") return;
+      var card = body.querySelector('.acct[data-id="' + c.id + '"]'); if (card) card.insertAdjacentHTML("beforeend", tjBloque(c));
+    });
+  };
+  function tjNumero(s) { var x = parseFloat(String(s || "").replace(/\s|%/g, "").replace(",", ".")); return isFinite(x) ? x : 0; }
+  $("cuentas-body").addEventListener("change", function (e) {
+    var t = e.target, f = t.dataset && t.dataset.tj, box = t.closest && t.closest("[data-tj-id]"); if (!f || !box) return;
+    var c = cuentaById(box.dataset.tjId); if (!c) return;
+    if (f === "tasa") { var ta = clamp(Math.round(tjNumero(t.value) * 100) / 100, 0, 200); if (ta > 0) c.tasa = ta; else delete c.tasa; }
+    else { var d = clamp(Math.round(tjNumero(t.value)), 0, 31); if (d > 0) c[f] = d; else delete c[f]; }
+    changed(); renderCuentas();
+    var again = $("cuentas-body").querySelector('[data-tj-id="' + c.id + '"] [data-tj="' + f + '"]'); if (again) again.focus();
+  });
+  $("cuentas-body").addEventListener("click", function (e) { var b = e.target.closest("[data-tj-cuotas]"); if (b) abrirCuotas(b.dataset.tjCuotas); });
+
+  // --- ¿A cuántas cuotas? ---
+  var cuTasaSupuesta = false;
+  function cuMonto() { var raw = $("cu-monto").value; return prMonto(nrm(raw)) || +String(raw).replace(/\D/g, "") || 0; }
+  function abrirCuotas(id) {
+    var c = id ? cuentaById(id) : null;
+    if (!c || !(c.tasa > 0)) c = state.cuentas.filter(function (x) { return x.tipo === "tarjeta" && x.tasa > 0; })[0] || c;
+    cuTasaSupuesta = !(c && c.tasa > 0);
+    $("cu-tasa").value = tjPct(cuTasaSupuesta ? SUPUESTOS.usura * 100 : c.tasa);
+    $("cu-tasa-nota").textContent = cuTasaSupuesta ? "Puse la " + SUPUESTOS.usuraFuente + ", el máximo que la ley deja cobrar. La de tu tarjeta está en el extracto." :
+      "Es la tasa que guardaste en " + c.nombre + ".";
+    cuVista(); openDlg("dlg-cuotas", "#cu-monto");
+  }
+  function cuVista() {
+    var P = Math.round(cuMonto()), ea = tjNumero($("cu-tasa").value) / 100, box = $("cu-res");
+    if (!(P > 0)) { box.innerHTML = '<p class="hint">Escribe el valor de la compra y te muestro lo que pagas en cada plazo.</p>'; return; }
+    if (!(ea > 0)) { box.innerHTML = '<p class="hint">Escribe la tasa efectiva anual de tu tarjeta (está en el extracto).</p>'; return; }
+    var filas = tjCuotas(P, ea), ult = filas[filas.length - 1], r = Math.pow(1 + ea, 1 / 12) - 1;
+    var h = "<p>A <b>una cuota</b> pagas " + money(P) + " y en la mayoría de tarjetas no hay intereses. A <b>36 cuotas</b> pagas " + money(Math.round(ult.total)) +
+      ": " + money(Math.round(ult.interes)) + " más, " + pctf(ult.interes / P) + " de la compra.</p>";
+    h += '<table class="cu-tabla"><thead><tr><th scope="col">Cuotas</th><th scope="col">Cada mes</th><th scope="col">En total</th><th scope="col">Intereses</th></tr></thead><tbody>' +
+      filas.map(function (f) {
+        return '<tr' + (f.n === 1 ? ' class="sin-int"' : "") + '><td>' + f.n + '</td><td class="cifra">' + money(Math.round(f.cuota)) + '</td><td class="cifra">' + money(Math.round(f.total)) +
+          '</td><td class="cifra' + (f.interes > 0 ? " int" : "") + '">' + (f.interes > 0 ? money(Math.round(f.interes)) : "Sin intereses") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    h += "<p>Si te cabe en el mes, el plazo más corto es el que menos te cuesta. Una tasa de " + tjPct(ea * 100) + " % E. A. es " + tjPct(r * 100) + " % al mes.</p>" +
+      '<p class="hint">Cuota fija sobre el saldo (sistema francés). Algunas tarjetas suman cuota de manejo o seguros.</p>';
+    box.innerHTML = h;
+  }
+  ["cu-monto", "cu-tasa"].forEach(function (id) { $(id).addEventListener("input", function () { if (id === "cu-tasa") { cuTasaSupuesta = false; $("cu-tasa-nota").textContent = ""; } cuVista(); }); });
+  $("cu-form").addEventListener("submit", function (e) { e.preventDefault(); cuVista(); });
+  window.__tarjetas = { ciclo: tjCiclo, mejor: tjMejorDia, cuotas: tjCuotas };
+  // ===================== Lo de cada año: apartar mes a mes lo que se paga una vez al año (12 de diciembre de 2026) =====================
+  // Las cuentas por pagar "Cada año" (SOAT, predial, impuesto del carro, matrícula, regalos de diciembre…) se reparten en
+  // los meses que faltan hasta su fecha. Lo de este mes sale primero de lo que el presupuesto deja libre (ingresos
+  // planeados menos gastos planeados) y el resto, del día a día: "Hoy puedes gastar" ya lo descuenta, repartido en el mes.
+  // "Ya lo aparté" guarda cuánto lleva cada una en state.cadaAno[id] = { a: apartado, v: fecha del pago, m: mes, c: cuota }.
+  // Todo en el dispositivo y en la copia cifrada, sin IA ni red.
+  var CA_SUGERIDAS = [
+    { n: "SOAT", cat: "transporte" }, { n: "Impuesto del carro", cat: "transporte" }, { n: "Predial", cat: "vivienda" },
+    { n: "Matrícula", cat: "educacion", mes: 1 }, { n: "Útiles escolares", cat: "educacion", mes: 1 }, { n: "Seguro", cat: "salud" },
+    { n: "Regalos de diciembre", cat: "compras", mes: 12, dia: 1 }
+  ];
+  function caReg() { return state.cadaAno || (state.cadaAno = {}); }
+  function caMesNum(d) { return d.getFullYear() * 12 + d.getMonth(); }
+  function caProximo(b) {
+    var f = subsProximo(b); if (!f) return null;
+    if (b.pagos && b.pagos[String(f.getFullYear())]) f.setFullYear(f.getFullYear() + 1);   // la de este año ya se pagó
+    return f;
+  }
+  // Cuánto apartar este mes para cada cuenta de cada año, y el total
+  function caPlan() {
+    var hoy = d0(), nk = hoyStr(hoy).slice(0, 7), items = [], total = 0;
+    state.porPagar.forEach(function (b) {
+      if (b.f !== "anual" || !(b.monto > 0)) return;
+      var due = caProximo(b); if (!due) return;
+      var r = caReg()[b.id], v = hoyStr(due), a = r && r.v === v ? r.a : 0, meses = caMesNum(due) - caMesNum(hoy);
+      var listo = !!(r && r.v === v && r.m === nk), falta = Math.max(0, b.monto - a), cuota = 0;
+      if (meses > 0) cuota = listo ? r.c : Math.min(falta, Math.ceil(falta / meses / 1000) * 1000);
+      items.push({ b: b, due: due, v: v, a: a, meses: meses, cuota: cuota, listo: listo, falta: falta });
+      total += cuota;
+    });
+    items.sort(function (x, y) { return x.due - y.due; });
+    return { items: items, total: total };
+  }
+  // Lo de este mes que no cabe en lo libre del presupuesto sale del día a día
+  function caDelDiaADia(t) {
+    var p = caPlan(); if (!p.total) return { total: 0, libre: 0, flex: 0 };
+    t = t || totalsOf(cur());
+    var libre = Math.max(0, (t.ingPlan || 0) - (t.gasPlan || 0));
+    return { total: p.total, libre: Math.min(libre, p.total), flex: Math.max(0, p.total - libre) };
+  }
+  var _hoyPuedesCa0 = hoyPuedes;
+  hoyPuedes = function (t) {
+    var h = _hoyPuedesCa0.apply(this, arguments);
+    if (!h || !h.plan) return h;
+    var ca = caDelDiaADia(t); if (!(ca.flex > 0)) return h;
+    var hoy = new Date(), dias = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), pend = ca.flex * h.quedan / dias;   // lo que falta del mes
+    h.base = Math.max(0, h.base - pend / h.quedan); h.puede = h.base - h.hoyGasto; h.resto -= pend; h.anual = pend;
+    return h;
+  };
+  var _renderHoyCa0 = renderHoy;
+  renderHoy = function (t) {
+    var h = _renderHoyCa0.apply(this, arguments);
+    if (h && h.plan && h.anual > 0) $("hoy-s").textContent += " Ya aparté " + money(Math.round(h.anual / 1000) * 1000) + " para lo de cada año.";
+    return h;
+  };
+
+  function renderCadaAno() {
+    var body = $("cadaano-body"); if (!body) return;
+    var p = caPlan(), ca = caDelDiaADia(), html = "";
+    $("cadaano-chip").hidden = !p.total; $("cadaano-chip").textContent = money(p.total) + " este mes";
+    if (p.items.length) {
+      html += p.total ? '<p class="ca-lead">Este mes aparta <b class="cifra">' + money(p.total) + "</b> para lo de cada año." +
+        (ca.flex > 0 ? (ca.libre > 0 ? " Sale " + money(ca.libre) + " de lo que tu presupuesto deja libre y " + money(ca.flex) + " del día a día: " : " Tu presupuesto no deja plata libre, así que sale del día a día: ") + "\"Hoy puedes gastar\" ya lo descuenta." :
+          " Cabe en lo que tu presupuesto deja libre, así que no toca tu día a día.") + "</p>" : "";
+      html += '<div class="ca-lista">' + p.items.map(function (x) {
+        var b = x.b, pct = b.monto > 0 ? Math.min(1, x.a / b.monto) : 0;
+        var estado = x.meses <= 0 ? "Se paga este mes" + (x.a > 0 ? ": Ya tienes " + money(x.a) + " apartado." : ".") :
+          x.listo ? "Listo este mes: Apartaste " + money(x.cuota) + "." : "Aparta " + money(x.cuota) + " este mes" + (x.meses > 1 ? " (" + x.meses + " meses hasta el pago)" : "") + ".";
+        return '<div class="ca-fila" data-ca="' + esc(b.id) + '" style="--c:' + catColor(b.cat || "otros") + '">' +
+          '<div class="ca-top"><span class="ca-txt"><b>' + esc(b.nombre || "Sin nombre") + "</b><small>" + fechaLarga(x.due, true) + " · " + money(b.monto) + "</small></span>" +
+          '<button class="icon-btn" type="button" data-ca-editar="' + esc(b.id) + '" aria-label="Editar ' + esc(b.nombre) + '" title="Editar"><svg class="ic" style="width:16px;height:16px"><use href="#i-edit"/></svg></button></div>' +
+          '<div class="ca-barra" role="img" aria-label="Llevas ' + money(x.a) + " de " + money(b.monto) + '"><i style="width:' + (pct * 100).toFixed(1) + '%"></i></div>' +
+          '<div class="ca-pie"><span>' + estado + (x.a > 0 && x.meses > 0 ? " Llevas " + money(x.a) + "." : "") + "</span>" +
+          (x.meses > 0 && x.cuota > 0 ? (x.listo ? '<button class="link-btn" type="button" data-ca-deshacer="' + esc(b.id) + '">Deshacer</button>' : '<button class="btn sm" type="button" data-ca-listo="' + esc(b.id) + '">Ya lo aparté</button>') : "") +
+          "</div></div>";
+      }).join("") + "</div>";
+    } else {
+      html += '<p class="empty">Agrega lo que pagas una vez al año y te digo cuánto apartar cada mes para que no te coja de sorpresa.</p>';
+    }
+    var nombres = state.porPagar.map(function (b) { return nrm(b.nombre || ""); });
+    html += '<div class="sub-agregar" role="group" aria-label="Agregar algo de cada año"><span>Agregar:</span>' + CA_SUGERIDAS.filter(function (s) { return nombres.indexOf(nrm(s.n)) < 0; }).map(function (s) {
+      return '<button type="button" class="chip-btn" data-ca-nueva="' + esc(s.n) + '">' + esc(s.n) + "</button>";
+    }).join("") + '<button type="button" class="chip-btn" data-ca-nueva="">Otro</button></div>';
+    body.innerHTML = html;
+  }
+  function caFechaSugerida(s) {
+    var hoy = d0(), f;
+    if (s && s.mes) { f = new Date(hoy.getFullYear(), s.mes - 1, s.dia || 15); if (f <= hoy) f.setFullYear(f.getFullYear() + 1); }
+    else { f = new Date(hoy.getFullYear() + 1, hoy.getMonth(), Math.min(hoy.getDate(), 28)); }
+    return hoyStr(f);
+  }
+  document.addEventListener("click", function (e) {
+    var n = e.target.closest("[data-ca-nueva]"), ed = e.target.closest("[data-ca-editar]"), li = e.target.closest("[data-ca-listo]"), de = e.target.closest("[data-ca-deshacer]");
+    if (n) {
+      var s = CA_SUGERIDAS.filter(function (x) { return x.n === n.dataset.caNueva; })[0];
+      var b = { id: rid("p"), nombre: s ? s.n : "Nuevo pago de cada año", monto: 0, f: "anual", dia: 1, fecha: caFechaSugerida(s), cat: s ? s.cat : "otros", cuenta: "", aviso: 7, creado: hoyStr(), pagos: {} };
+      state.porPagar.push(b); changed(); renderCadaAno(); subsEditar(b, s ? "monto" : "nombre");
+      toast("Pon el valor y la fecha en que se paga " + esc(b.nombre) + ".");
+      return;
+    }
+    if (ed) { var be = state.porPagar.find(function (x) { return x.id === ed.dataset.caEditar; }); if (be) subsEditar(be, "monto"); return; }
+    if (li || de) {
+      var id = (li || de).dataset[li ? "caListo" : "caDeshacer"], x = caPlan().items.filter(function (y) { return y.b.id === id; })[0]; if (!x) return;
+      var nk = hoyStr().slice(0, 7);
+      if (li) { caReg()[id] = { a: x.a + x.cuota, v: x.v, m: nk, c: x.cuota }; celebrar(); toast("Listo: Apartaste " + money(x.cuota) + " para " + esc(x.b.nombre) + "."); }
+      else { var r = caReg()[id]; if (r && r.m === nk) caReg()[id] = { a: Math.max(0, r.a - r.c), v: r.v, m: "", c: 0 }; }
+      changed(); renderCadaAno(); recompute();
+    }
+  });
+  var _renderPorPagarCa0 = renderPorPagar;
+  renderPorPagar = function () { _renderPorPagarCa0.apply(this, arguments); renderCadaAno(); };
+  window.__cadaAno = { plan: caPlan, delDiaADia: caDelDiaADia };
   // ===================== Volver sin culpa: ponerse al día en un minuto (12 de diciembre de 2026) =====================
   // Si pasan 3 días o más desde el último día con actividad (algo anotado, "Hoy no gasté" o cualquier cambio), Inicio
   // recibe a la persona sin regaños y le ofrece pasos cortos: Lo que llegó del banco a la bandeja, los pagos que se

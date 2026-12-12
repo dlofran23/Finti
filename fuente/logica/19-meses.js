@@ -33,7 +33,7 @@
     var src = cur(), m = { ingresos: [], gastos: [] };
     if ($("f-copiar").checked) {
       m.ingresos = src.ingresos.map(function (r) { return { id: rid("i"), concepto: r.concepto, plan: r.plan, real: 0 }; });
-      m.gastos = src.gastos.map(function (r) { return { id: rid("g"), concepto: r.concepto, cat: r.cat, dia: r.dia, plan: r.plan, real: 0 }; });
+      m.gastos = src.gastos.map(function (r) { var g = { id: rid("g"), concepto: r.concepto, cat: r.cat, dia: r.dia, plan: r.plan, real: 0 }; if (r.auto) g.auto = true; return g; });
     }
     state.meses[k] = m; state.mes = k;
     if (!hasPremium()) {   // la versión gratis conserva los últimos meses

@@ -1472,6 +1472,60 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 
 - La imagen para compartir de "Tu mes contado" (`compartirHistoria` en el archivo 51) va al estilo del sello: grafito, el sello en marfil arriba y de marca de agua, barras sobrias y sin montos. Se dibuja en el dispositivo.
 
+## Tarjetas de crédito: corte, pago y lo que cuesta diferir (12 de diciembre de 2026)
+
+`fuente/logica/71-tarjetas-de-credito.js`, `fuente/pantallas/18-cuotas-de-la-tarjeta.html` y
+`fuente/estilos/134-tarjetas-de-credito.css`. Prueba: `pruebas/navegador/tarjetas.test.js`. Gratis y sin IA ni red.
+- Las cuentas de tipo `tarjeta` guardan además `corte` (día de corte), `pagoDia` (día límite de pago) y `tasa` (E. A. en %).
+  Solo existen si tienen valor; `07-estado-y-migracion.js` los limpia (días de 1 a 31, tasa de 0 a 200) y no los pone en
+  otros tipos de cuenta. Viajan en la copia cifrada como el resto de `state.cuentas`.
+- El archivo envuelve `renderCuentas`: debajo de cada tarjeta van las tres casillas (`data-tj`, para que `onCuentaInput`
+  no las tome), a qué corte entra una compra de hoy y hasta cuándo se paga (`tjCiclo`: la compra del mismo día del corte
+  entra en ese corte; un día 31 cae el último día de un mes corto; el pago es el primer día de pago después del corte) y
+  el mejor día para comprar (`tjMejorDia`: el siguiente al corte).
+- "¿A cuántas cuotas?" (`#dlg-cuotas`): valor de la compra (entiende "1 millón") y tasa. Muestra 1, 2, 3, 6, 12, 24 y 36
+  cuotas con cuota fija (sistema francés, tasa mensual `(1 + E. A.)^(1/12) - 1`), el total y los intereses; a una cuota no
+  hay intereses. Toma la tasa de la tarjeta; si ninguna la tiene, supone la de usura de `SUPUESTOS` (archivo 18) y lo dice.
+- Pregúntale ("¿me conviene diferir…?") también usa la tasa guardada en la tarjeta cuando no hay una tarjeta en Deudas.
+- Pendiente: un aviso antes del día de pago. Hoy pagar una cuenta por pagar la suma a los gastos, y pagar la tarjeta no
+  debe contarse como gasto (las compras ya contaron), así que necesita su propio flujo.
+
+
+## Gastos fijos automáticos y montos con puntos mientras se escriben (12 de diciembre de 2026)
+
+`fuente/logica/12-tablas-de-ingresos-y-gastos.js` y `fuente/estilos/17-proximos-pagos.css`. Prueba:
+`pruebas/navegador/gastos-automaticos.test.js`.
+- Cada gasto de la tabla lleva un botón "Auto" junto al día de pago. Encendido guarda `auto: true` en la fila. Cuando
+  llega el día (`dia`; un 31 cae el último día de un mes corto), `aplicarAutomaticos()` pone Real igual a Planeado y anota
+  el movimiento con la fecha del pago y `o: "auto"` (sin sonido ni métrica: `anotarMov({ mudo: true })`). Guarda `hecho`
+  (la fecha en que lo revisó) para no aplicarlo dos veces en el mes; si Real ya tenía algo, solo marca `hecho` y no lo
+  toca. El aviso trae "Deshacer" (Real vuelve a 0, se quita el movimiento y `hecho` se queda).
+- Se revisa al principio de `renderAll` (después de cargar), que corre al abrir la app y al cambiar el día con la app
+  abierta (`67-al-dia-y-diciembre.js`); también al encender "Auto" y al cambiar el día de un gasto automático. Revisa
+  todos los meses, así que un pago de un mes que pasó con la app cerrada se aplica al volver. Sin día de pago, "Auto"
+  pide el día y no aplica nada. Un mes nuevo copiado conserva `auto`, no `hecho`. `07-estado-y-migracion.js` guarda
+  `auto` y `hecho` solo si tienen valor, y acepta `o: "auto"` en los movimientos.
+- Montos con puntos: un escuchador en captura sobre `input.money` (Planeado, Real, Saldo y Cuota de deudas) pone los
+  puntos de miles mientras se escribe y deja el cursor después del mismo dígito (`montoEnVivo`). Deudas leía esos campos
+  con `num()`, que toma "3.200.000" como 3,2 al editar: ahora usa `parseMonto`.
+
+## Lo de cada año (12 de diciembre de 2026)
+
+`fuente/logica/72-lo-de-cada-ano.js` y `fuente/estilos/135-lo-de-cada-ano.css`; sección `#cadaano-panel` en Cuentas, después
+de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin IA ni red.
+- Toma las cuentas por pagar con `f: "anual"` y valor. `caProximo` es la próxima fecha (`subsProximo`), o la del año
+  siguiente si la de este año ya está pagada (`pagos["AAAA"]`). Cuota del mes = lo que falta / meses hasta el mes del
+  pago, redondeada a miles hacia arriba. Lo que se paga este mes no se aparta: Se muestra "Se paga este mes".
+- `state.cadaAno[id] = { a, v, m, c }`: lo apartado, la fecha del pago a la que corresponde (si cambia, empieza de cero),
+  el mes en que se marcó "Ya lo aparté" y la cuota marcada. `07-estado-y-migracion.js` lo limpia.
+- `caDelDiaADia`: el total del mes sale primero de lo libre del presupuesto (ingresos planeados menos gastos planeados) y
+  el resto (`flex`) del día a día. `hoyPuedes` se envuelve: descuenta `flex × días que quedan / días del mes`, repartido
+  en los días que quedan, y deja `h.anual`; `renderHoy` agrega "Ya aparté $ … para lo de cada año.".
+- Botones para agregar SOAT, impuesto del carro, predial, matrícula, útiles, seguro y regalos de diciembre (crean la
+  cuenta por pagar anual con una fecha sugerida y abren su edición en el valor). "Ya lo aparté" no mueve plata: La mueve
+  la persona.
+
+
 
 ## Volver sin culpa (12 de diciembre de 2026)
 

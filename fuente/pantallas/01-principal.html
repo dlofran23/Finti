@@ -434,7 +434,7 @@
           <h2 id="h-gas">Gastos</h2>
           <button class="link-btn" type="button" id="btn-cats">Categorías propias</button>
         </div>
-        <p class="hint">Diferencia positiva: Gastaste menos de lo planeado. En la columna Día va el día del mes en que vence el pago (opcional).</p>
+        <p class="hint">Diferencia positiva: Gastaste menos de lo planeado. En la columna Día va el día del mes en que vence el pago (opcional). Con "Auto", ese día lo planeado pasa solo a Real.</p>
         <div class="table-scroll">
           <table class="rows">
             <thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Día</th><th class="num">Planeado</th><th class="num">Real</th><th class="num">Diferencia</th><th aria-label="Eliminar"></th></tr></thead>
@@ -528,6 +528,11 @@
         <div class="panel-head"><h2 id="h-subs">Tus suscripciones</h2><span class="chip" id="subs-anual" hidden></span></div>
         <p class="hint">Netflix, Spotify, el gimnasio… Te aviso antes de que te cobren y ves cuánto suman al año.</p>
         <div id="subs-body"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-cadaano" id="cadaano-panel">
+        <div class="panel-head"><h2 id="h-cadaano">Lo de cada año</h2><span class="chip" id="cadaano-chip" hidden></span></div>
+        <p class="hint">SOAT, predial, matrícula, regalos de diciembre… Lo reparto en los meses que faltan para que no te coja de sorpresa.</p>
+        <div id="cadaano-body"></div>
       </section>
       <section class="panel" aria-labelledby="h-tedeben" id="tedeben-panel">
         <div class="panel-head"><h2 id="h-tedeben">Te deben</h2><span class="chip" id="tedeben-total"></span></div>
