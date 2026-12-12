@@ -104,6 +104,10 @@
       if (c && c.id) out.cuentas.push({ id: String(c.id).slice(0, 40), nombre: String(c.nombre || "").slice(0, 40), tipo: TIPO_IDS[c.tipo] ? c.tipo : "otra",
         saldo: Math.round(num(c.saldo)), cupo: Math.max(0, Math.round(num(c.cupo))), ini: c.ini === undefined ? Math.round(num(c.saldo)) !== 0 : !!c.ini });
       if (c.banco && /^[a-z0-9]{1,20}$/.test(c.banco)) out.cuentas[out.cuentas.length - 1].banco = c.banco;
+      if (c && c.id && c.tipo === "tarjeta") {   // día de corte, día de pago y tasa E. A. de la tarjeta (71-tarjetas-de-credito.js)
+        var tj = out.cuentas[out.cuentas.length - 1], tc = clamp(Math.round(num(c.corte)), 0, 31), tp = clamp(Math.round(num(c.pagoDia)), 0, 31), tt = clamp(Math.round(num(c.tasa) * 100) / 100, 0, 200);
+        if (tc) tj.corte = tc; if (tp) tj.pagoDia = tp; if (tt) tj.tasa = tt;
+      }
     });
     ["reglas", "reglasCuenta"].forEach(function (k) {
       var o = s[k] && typeof s[k] === "object" ? s[k] : {};
