@@ -139,7 +139,7 @@
   // "¿Y si la compro?" después de leer una oferta abre ¿Y si…? con el precio puesto
   $("pr-chips").addEventListener("click", function (e) {
     var b = e.target.closest(".pr-chip"); if (!b || b.textContent !== "¿Y si la compro?" || !ofUltimo) return;
-    e.stopImmediatePropagation(); closeDlg("dlg-preguntas"); abrirYsi("c"); $("ysi-monto").value = String(ofUltimo); ysiCompra();
+    e.stopImmediatePropagation(); abrirYsi("c"); $("ysi-monto").value = String(ofUltimo); ysiCompra();
   }, true);
 
   // --- ¿Y si…?: "Leer una oferta con foto" en la pestaña de compra ---

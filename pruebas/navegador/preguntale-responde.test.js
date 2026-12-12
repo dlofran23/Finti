@@ -36,6 +36,17 @@ const cifra = (s) => { const m = /\$\s?([\d.]+)/.exec(s || ''); return m ? +m[1]
   };
   const intent = (q) => p.evaluate((q) => window.FinPreguntas.entender(q).intent, q);
 
+  // 0. Pregúntale es una pantalla debajo de Análisis y abre con el panorama: Saludo según la hora, lo pendiente, las
+  // cifras del mes, cómo vas, un consejo y "¿En qué te puedo ayudar hoy?"
+  ok(await p.isVisible('#vista-preguntale') && await p.evaluate(() => document.body.dataset.vista === 'preguntale' && !document.querySelector('.dlg-backdrop:not([hidden])')), 'Pregúntale abre como pantalla, no como ventana');
+  const pano = await p.evaluate(() => { const m = document.querySelector('#pr-log .pr-panorama'); return m ? { t: m.textContent.replace(/\s+/g, ' '), datos: m.querySelectorAll('.pr-dato').length } : null; });
+  ok(pano && /^ ?Buenas tardes\. Así va tu plata este mes: Salud financiera de \d+ de 100/.test(pano.t), 'saluda según la hora y dice cómo va: ' + (pano && pano.t.slice(0, 90)));
+  ok(pano && pano.datos === 4 && /Entró/.test(pano.t) && /Cierre estimado/.test(pano.t) && /Ahorro/.test(pano.t), 'muestra las cifras del mes en cuatro datos');
+  ok(pano && /Lo pendiente/.test(pano.t) && /(Va bien|Ojo con esto)/.test(pano.t) && /Mi consejo:/.test(pano.t), 'dice lo pendiente, cómo vas y un consejo');
+  ok(pano && /¿En qué te puedo ayudar hoy\?$/.test(pano.t.trim()), 'termina preguntando en qué te ayuda');
+  ok((await p.$$('#pr-chips .pr-tarjeta .cat-ic')).length === 4, 'con cuatro sugerencias según tus números');
+  let r0 = await preg('explícame'); ok(/Te explico cómo llegué/.test(r0) && /Salud financiera: Hasta 35 puntos/.test(r0), 'el panorama se puede explicar: ' + r0.slice(0, 60));
+
   // 1. ¿Y si…? con lo que encuentra en los movimientos, y el seguimiento
   let r = await preg('¿Cuánto me ahorro si dejo de pedir domicilios?');
   const dom = cifra(/te quedan (\$\s[\d.]+) al mes/.exec(r) && /te quedan (\$\s[\d.]+) al mes/.exec(r)[1]);
@@ -87,12 +98,37 @@ const cifra = (s) => { const m = /\$\s?([\d.]+)/.exec(s || ''); return m ? +m[1]
   r = await preg('¿Cuánto gasto en promedio en mercado cada mes?'); ok(/al mes<?\/?b?>? ?en alimentación|al mes en alimentación/.test(r), 'el promedio por mes de una categoría');
   r = await preg('¿Cuánto gasto al día?'); ok(/En promedio gastas \$\s[\d.]+ al día en mercado/.test(r) && /Contando el arriendo/.test(r), 'el promedio diario separa el día a día de los pagos fijos');
 
+  // 9. Sigue la conversación (12-dic-2026): "los compré" después de "¿me alcanza?" anota la compra
+  const cerrarCharla = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(250); };
+  await preg('¿Me alcanza para algo de $ 200.000?');
+  r = await preg('LOS COMPRE'); await p.waitForTimeout(300);
+  ok(/Lo anoto: gasté 200\.000/.test(r) && await p.isVisible('#dlg-charla'), '"los compré" anota la compra de $ 200.000 en Cuéntame un gasto: ' + r.slice(0, 70));
+  await cerrarCharla(); ok(await p.isVisible('#vista-preguntale'), 'al cerrar Cuéntame, sigues en Pregúntale');
+  await preg('¿Me alcanza para unos tenis de $ 400.000?');
+  r = await preg('mejor no los compro'); ok(/Bien pensado/.test(r), '"mejor no los compro" lo toma bien: ' + r.slice(0, 50));
+  r = await preg('gasté 20 mil en almuerzo'); await p.waitForTimeout(300);
+  ok(/Lo anoto: gasté 20 mil en almuerzo/.test(r) && await p.isVisible('#dlg-charla'), 'contarle un gasto lo anota');
+  await cerrarCharla();
+  await preg('¿Qué tengo que pagar?');
+  r = await preg('ya lo pagué'); ok(/(¿Cuál pagaste\?|Te abro)/.test(r), '"ya lo pagué" pregunta cuál o abre el pago: ' + r.slice(0, 50));
+  if (await p.isVisible('#dlg-pagar')) await cerrarCharla();
+  await preg('¿Cómo cierro el mes?');
+  r = await preg('explícame'); ok(/Te explico cómo llegué/.test(r), '"explícame" explica el cálculo anterior');
+
   // 8. Un solo cierre: "¿cómo voy?", "¿cómo cierro el mes?" y Análisis dicen la misma cifra
   const voy = cifra(await preg('¿Cómo voy?')), cierro = cifra(await preg('¿Cómo cierro el mes?'));
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
   await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
   const an = cifra(await p.textContent('#an-frase'));
   ok(voy > 0 && voy === cierro && cierro === an, 'el cierre es el mismo en ¿cómo voy?, ¿cómo cierro el mes? y Análisis (' + [voy, cierro, an].join(', ') + ')');
+
+  // 10. De madrugada saluda distinto y va al grano
+  await c.clock.setFixedTime(new Date('2026-12-11T02:30:00'));
+  await p.evaluate(() => document.querySelector('#tabs [data-tab="preguntale"]').click()); await p.waitForTimeout(400);
+  await p.click('#pr-limpiar'); await p.waitForTimeout(300);
+  ok(/^ ?Buena madrugada\. Es tarde, así que voy al grano\./.test(await p.textContent('#pr-log .pr-panorama')), 'de madrugada: "Buena madrugada"');
+  await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
+  ok(!(await p.isVisible('#vista-preguntale')), 'al ir a Análisis, Pregúntale se va');
 
   ok(errs.length === 0, 'sin errores: ' + errs.join(' | '));
   await b.close(); process.exit(fallas ? 1 : 0);

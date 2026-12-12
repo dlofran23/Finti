@@ -24,7 +24,7 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await p.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--tx')) > .5), 'al inclinar el teléfono, el fondo se mueve');
   ok(await p.evaluate(() => { const l = document.getElementById('barra-luz'), r = l.getBoundingClientRect(); return r.width === 50 && getComputedStyle(l).borderRadius === '50%'; }), 'la pestaña activa va en una burbuja azul');
   await p.evaluate(() => document.getElementById('btn-preguntas-menu').click()); await esp(500);
-  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#dlg-preguntas .dlg')).backgroundImage === 'none'), 'las ventanas son sobrias');
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#pr-log .pr-msg.app')).backgroundImage === 'none'), 'Pregúntale es sobrio');
   ok((await p.getAttribute('#pr-input', 'placeholder')) === 'Dime tu pregunta…', 'la caja de Pregúntale no se corta');
   await c.close();
   // En modo claro no cambia nada

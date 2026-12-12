@@ -196,6 +196,7 @@
       <button type="button" data-tab="metas"><svg class="ic"><use href="#i-f-metas"/></svg><span>Metas</span></button>
       <button type="button" data-tab="cuentas"><svg class="ic"><use href="#i-f-cuentas"/></svg><span>Cuentas</span></button>
       <button type="button" data-tab="analisis"><svg class="ic"><use href="#i-f-analisis"/></svg><span>Análisis</span></button>
+      <button type="button" data-tab="preguntale"><svg class="ic"><use href="#i-chispa"/></svg><span>Pregúntale a Finti</span></button>
       <button type="button" data-tab="presupuesto"><svg class="ic"><use href="#i-f-presupuesto"/></svg><span>Tu presupuesto</span></button>
     </nav>
     <div class="lat-sep" role="presentation"></div>
@@ -203,7 +204,6 @@
       <button type="button" data-clic="btn-bandeja-menu"><svg class="ic"><use href="#i-inbox"/></svg><span>Por confirmar</span><span class="lat-n" id="lat-n" hidden></span></button>
       <button type="button" data-clic="btn-fuentes-menu"><svg class="ic"><use href="#i-wallet"/></svg><span>Conectar bancos</span></button>
       <button type="button" data-clic="btn-avisos-menu"><svg class="ic"><use href="#i-bell"/></svg><span>Avisos y recordatorios</span></button>
-      <button type="button" data-clic="btn-preguntas-menu"><svg class="ic"><use href="#i-chispa"/></svg><span>Pregúntale a Finti</span></button>
       <button type="button" data-clic="btn-lista-menu"><svg class="ic"><use href="#i-check-circle"/></svg><span>Lista de mercado</span></button>
       <button type="button" data-clic="btn-donde-menu"><svg class="ic"><use href="#i-cart"/></svg><span>¿Dónde compro?</span></button>
     </div>
@@ -702,6 +702,29 @@
             <div id="ia-body"></div>
           </section>
       </div>
+      </div>
+    </section>
+
+    <!-- Pregúntale a Finti: Una pantalla propia (antes era una ventana). Al entrar muestra el panorama de tus números. -->
+    <section class="view vista-pr" data-view="preguntale" id="vista-preguntale" aria-labelledby="pr-t" hidden>
+      <div class="vista-cab pr-cab">
+        <span class="pr-avatar grande" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10 23V9h11M10 16h8"/><circle cx="23" cy="21" r="2.6"/></svg></span>
+        <div class="pr-titulo"><h2 class="vista-titulo" id="pr-t">Pregúntale a Finti</h2><p class="vista-sub pr-priv"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Con tus números. Nada sale de aquí.</p></div>
+        <button class="icon-btn pr-ico" type="button" id="pr-limpiar" aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg></button>
+      </div>
+      <div class="pr-conversa">
+        <div class="pr-log" id="pr-log" role="log" aria-live="polite"></div>
+        <div class="pr-abajo">
+          <div class="pr-chips" id="pr-chips"></div>
+          <form class="pr-form" id="pr-form">
+            <label for="pr-input" class="sr-only">Tu pregunta</label>
+            <button class="ch-voz pr-voz" type="button" id="pr-voz" aria-label="Preguntar con la voz" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+            <button class="ch-voz pr-cam" type="button" id="pr-cam" aria-label="Leer la foto de una oferta" hidden><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg></button>
+            <input type="file" id="pr-foto" accept="image/*" capture="environment" hidden>
+            <input id="pr-input" class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Dime tu pregunta…">
+            <button class="btn primary pr-enviar" type="submit" aria-label="Preguntar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+          </form>
+        </div>
       </div>
     </section>
 

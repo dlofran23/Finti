@@ -613,7 +613,7 @@
     if (onCloseHooks[id]) onCloseHooks[id]();
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
-  ["dlg-colores", "dlg-premium", "dlg-mes", "dlg-cats", "dlg-add", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-fuentes", "dlg-cuenta", "dlg-perfil", "dlg-inicio", "dlg-extracto", "dlg-preguntas", "dlg-guias", "dlg-privado", "dlg-indep", "dlg-negocio", "dlg-invita", "dlg-charla", "dlg-aprendidas", "dlg-cat", "dlg-ysi", "dlg-recibo", "dlg-reto", "dlg-buscar", "dlg-donde", "dlg-deuda"].forEach(function (id) {
+  ["dlg-colores", "dlg-premium", "dlg-mes", "dlg-cats", "dlg-add", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-fuentes", "dlg-cuenta", "dlg-perfil", "dlg-inicio", "dlg-extracto", "dlg-guias", "dlg-privado", "dlg-indep", "dlg-negocio", "dlg-invita", "dlg-charla", "dlg-aprendidas", "dlg-cat", "dlg-ysi", "dlg-recibo", "dlg-reto", "dlg-buscar", "dlg-donde", "dlg-deuda"].forEach(function (id) {
     var d = $(id); d._cierra = true;
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) closeDlg(id); });
   });
@@ -632,7 +632,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    ["dlg-donde", "dlg-deuda", "dlg-buscar", "dlg-reto", "dlg-recibo", "dlg-ysi", "dlg-cat", "dlg-aprendidas", "dlg-charla", "dlg-invita", "dlg-negocio", "dlg-indep", "dlg-privado", "dlg-guias", "dlg-preguntas", "dlg-extracto", "dlg-inicio", "dlg-perfil", "dlg-cuenta", "dlg-fuentes", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-add", "dlg-cats", "dlg-mes", "dlg-premium", "dlg-colores"].some(function (id) { if (!$(id).hidden) { closeDlg(id); return true; } return false; });
+    ["dlg-donde", "dlg-deuda", "dlg-buscar", "dlg-reto", "dlg-recibo", "dlg-ysi", "dlg-cat", "dlg-aprendidas", "dlg-charla", "dlg-invita", "dlg-negocio", "dlg-indep", "dlg-privado", "dlg-guias", "dlg-extracto", "dlg-inicio", "dlg-perfil", "dlg-cuenta", "dlg-fuentes", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-add", "dlg-cats", "dlg-mes", "dlg-premium", "dlg-colores"].some(function (id) { if (!$(id).hidden) { closeDlg(id); return true; } return false; });
   });
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-open-premium]")) {
@@ -3180,7 +3180,7 @@
     });
   })();
   // --- Pestañas ---
-  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "presupuesto"];
+  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "preguntale", "presupuesto"];
   var vistaActual = "";
   // ===================== Banda azul de Inicio con el sol y la luna =====================
   // La banda va detrás de todo (z-index -1) y llega hasta el final de "Cuéntame un gasto". Su alto y la altura de la
@@ -3334,6 +3334,9 @@
 
   function irA(v, noHash, enVT, sinAnim) {
     if (VIEWS.indexOf(v) < 0) v = "inicio";
+    // Al salir de Pregúntale se apaga el micrófono; al entrar, Finti abre con el panorama de tus números
+    if (vistaActual === "preguntale" && v !== "preguntale") vozCancelar();
+    if (v === "preguntale") setTimeout(prEntrar, 0);
     var dir = vistaActual && vistaActual !== v ? (VIEWS.indexOf(v) > VIEWS.indexOf(vistaActual) ? "entra-der" : "entra-izq") : "";
     vistaActual = v; document.body.setAttribute("data-vista", v);
     Array.prototype.forEach.call(document.querySelectorAll(".view"), function (s) {
@@ -3350,7 +3353,7 @@
   function pintarBarra(v) {
     var activo = null;
     [].forEach.call(document.querySelectorAll("#barra [data-ir]"), function (b) {
-      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "presupuesto"));
+      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "preguntale" || v === "presupuesto"));
       if (es) { b.setAttribute("aria-current", "page"); activo = b; } else b.removeAttribute("aria-current");
     });
     var luz = $("barra-luz"); if (!luz || !activo) return;
@@ -5197,7 +5200,7 @@
       if (accion === "preste" || accion === "mepagaron") { irA("cuentas", true); return abrirDeuda(accion === "preste" ? "preste" : "pago"); }
       if (accion !== "charla") return abrirEfectivo(accion);
       var para = ""; try { para = sessionStorage.getItem("fintelligente-voz-para") || ""; sessionStorage.removeItem("fintelligente-voz-para"); } catch (e) {}
-      if (dicho && (para === "preguntas" || !$("dlg-preguntas").hidden)) return $("dlg-preguntas").hidden ? abrirPreguntas(dicho) : prPreguntar(dicho);   // el micrófono de Pregúntale
+      if (dicho && (para === "preguntas" || vistaActual === "preguntale")) return vistaActual !== "preguntale" ? abrirPreguntas(dicho) : prPreguntar(dicho);   // el micrófono de Pregúntale
       if (!$("dlg-charla").hidden && dicho) return chUsuario(dicho);   // volvió del micrófono de la app con la charla abierta
       if (esPreguntaDicha(dicho)) return abrirPreguntas(dicho);        // "¿cuánto me debe Juan?" va a Pregúntale; "le presté..." a Cuéntame
       abrirCharla(dicho);
@@ -8069,7 +8072,7 @@
     // "¿Dónde compro papa?" (el botón de la respuesta) abre la pantalla ¿Dónde compro? con ese producto
     if (/^donde (compro|consigo|puedo comprar)\b/.test(t) && !/barat/.test(t)) {
       var dq = t.replace(/^donde (compro|consigo|puedo comprar)\s*/, "").replace(/^(el|la|los|las|un|una) /, "").trim();
-      return { fn: function () { setTimeout(function () { closeDlg("dlg-preguntas"); abrirDonde(dq ? canNombre(dq) : ""); }, 450); return { html: "<p>Te abro <b>¿Dónde compro?</b>" + (dq ? " con " + esc(dq) : "") + ": Ahí ves lo que has pagado tú y cómo va el precio en el país.</p>" }; } };
+      return { fn: function () { setTimeout(function () { abrirDonde(dq ? canNombre(dq) : ""); }, 450); return { html: "<p>Te abro <b>¿Dónde compro?</b>" + (dq ? " con " + esc(dq) : "") + ": Ahí ves lo que has pagado tú y cómo va el precio en el país.</p>" }; } };
     }
     // 2. Un producto: "¿cuánto gasté en leche?", "¿dónde compro más barato el arroz?"
     if (/(?:^| )(cuanto|cuantos|sale|salen|cuesta|cuestan|vale|valen|precio|barat|caro|cara|a como|donde|gaste|gasto|gastado|compro|compre|llevo|como esta|como estan|subiendo|bajando|subio|bajo el|bajo la)/.test(t) && !/consejo|recomiend|ahorrar en/.test(t)) {
@@ -8145,9 +8148,9 @@
   }
   // Primeras sugerencias como tarjetas con su ficha; después de la primera pregunta vuelven a ser botones pequeños
   var PR_INICIO = [["¿Cuánto puedo gastar hoy?", "cafe", "#2E5BFF"], ["¿En qué gasto más?", "compras", "#8a5cf6"], ["¿Qué tengo que pagar?", "servicios", "#e08a00"], ["¿Cuánta plata tengo?", "ahorro", "#1f9d6a"]];
-  function prBienvenida() {
+  function prBienvenida(lista) {
     var box = $("pr-chips"); box.classList.add("bienvenida");
-    box.innerHTML = PR_INICIO.map(function (x) { return '<button type="button" class="pr-chip pr-tarjeta">' + ficha(x[1], x[2]) + "<span>" + esc(x[0]) + "</span></button>"; }).join("");
+    box.innerHTML = (lista || PR_INICIO).map(function (x) { return '<button type="button" class="pr-chip pr-tarjeta">' + ficha(x[1], x[2]) + "<span>" + esc(x[0]) + "</span></button>"; }).join("");
   }
   // La primera frase de la respuesta va arriba, grande, con sus cifras resaltadas. El resto queda en frases completas.
   function prConCifra(html) {
@@ -8162,7 +8165,14 @@
     box.innerHTML = (guia ? '<button type="button" class="pr-chip guia" data-guia="' + esc(guia) + '">Ver la guía paso a paso</button>' : "") +
       (lista || []).slice(0, 4).map(function (c) { return '<button type="button" class="pr-chip">' + esc(c) + "</button>"; }).join("");
   }
-  function prDesplazar() { var l = $("pr-log"); l.scrollTop = l.scrollHeight; }
+  // Pregúntale es una pantalla: Se desplaza la página para que la respuesta nueva quede a la vista, encima de lo que escribes
+  function prDesplazar() {
+    var l = $("pr-log"), u = l.lastElementChild; if (!u || vistaActual !== "preguntale") return;
+    var r = u.getBoundingClientRect(), barra = document.querySelector(".topbar");
+    var arriba = (barra ? barra.getBoundingClientRect().bottom : 0) + 8, abajo = document.querySelector(".pr-abajo").getBoundingClientRect().top - 8;
+    var dy = r.height > abajo - arriba ? r.top - arriba : r.bottom - abajo;
+    if (Math.abs(dy) > 2) { try { window.scrollBy({ top: dy, behavior: reduceMotion ? "instant" : "smooth" }); } catch (e) { window.scrollBy(0, dy); } }
+  }
   function prPreguntar(texto) {
     texto = String(texto || "").trim().slice(0, 200);
     if (!texto || PR.ocupado) return;
@@ -8179,25 +8189,34 @@
       metrica("pregunta", "dia");
     }, reduceMotion ? 0 : 450);
   }
+  // Al entrar a la pantalla, Finti abre con el panorama de tus números. Si aún no has preguntado nada, se rehace cada vez
+  // para que salga con lo de ahora.
+  function prEntrar() {
+    var log = $("pr-log"), solo = log.children.length === 1 && log.querySelector(".pr-panorama");
+    if (!log.children.length || solo) {
+      log.innerHTML = "";
+      var r = prPanorama(), b = prBurbuja(prConCifra(r.html), "app");
+      b.classList.add("pr-panorama"); PR.ultima = { html: r.html, intent: "panorama" };
+      prBienvenida(r.chips.map(function (x) { var f = PR_FICHAS[x] || ["otros", "#2E5BFF"]; return [x, f[0], f[1]]; }));
+    }
+    sipsaCargar(); genteCargar();   // precios públicos del DANE y de la gente para responder "¿cómo está la papa?" (no envía nada tuyo)
+  }
   function abrirPreguntas(texto) {
     $("menu-mas").hidden = true;
-    if (!$("pr-log").children.length) {
-      prBurbuja("<p>¡Hola! Soy Finti. Pregúntame lo que quieras de tu plata y te respondo con tus números, sin rodeos.</p>", "app");
-      prBienvenida();
-    }
-    openDlg("dlg-preguntas", "#pr-input");
-    sipsaCargar(); genteCargar();   // precios públicos del DANE y de la gente para responder "¿cómo está la papa?" (no envía nada tuyo)
+    prEntrar();
+    if (vistaActual !== "preguntale") irAConTransicion("preguntale");
     if (texto) prPreguntar(texto);
+    else if (window.matchMedia && matchMedia("(pointer: fine)").matches) setTimeout(function () { try { $("pr-input").focus({ preventScroll: true }); } catch (e) {} }, 350);
   }
   $("pr-form").addEventListener("submit", function (e) { e.preventDefault(); prPreguntar($("pr-input").value); });
   $("pr-chips").addEventListener("click", function (e) {
     var b = e.target.closest(".pr-chip"); if (!b) return;
     if (b.classList.contains("pr-tarjeta")) { prPreguntar(b.querySelector("span:last-child").textContent); return; }
     if (b.hasAttribute("data-no-entendi")) { noEntendiGuardar(PR.noEntendi, "pregunta"); b.remove(); prBurbuja("<p>Listo, la guardé en tu teléfono para aprender a responderla. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); return; }
-    if (b.dataset.guia) { closeDlg("dlg-preguntas"); iniciarGuia(b.dataset.guia); return; }
+    if (b.dataset.guia) { iniciarGuia(b.dataset.guia); return; }
     prPreguntar(b.textContent);
   });
-  $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; abrirPreguntas(); });
+  $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; PR.ultima = null; prEntrar(); try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) {} });
   $("preg-ini-form").addEventListener("submit", function (e) { e.preventDefault(); var v = $("preg-ini").value; $("preg-ini").value = ""; abrirPreguntas(v.trim()); });
   $("preg-ej").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) abrirPreguntas(b.textContent); });
   $("btn-preguntas-menu").addEventListener("click", function () { abrirPreguntas(); });
@@ -10528,7 +10547,6 @@
       if (ok) { chIdioma.st = "available"; prVozDecir("Listo. Toca el micrófono y pregúntame."); } else prVozDecir("No se pudo descargar ahora. Escríbeme tu pregunta.");
     }, function () { prVozDecir("No se pudo descargar ahora. Escríbeme tu pregunta."); });
   });
-  onCloseHooks["dlg-preguntas"] = (function (antes) { return function () { vozCancelar(); if (antes) antes(); }; })(onCloseHooks["dlg-preguntas"]);
   window.FinCharla = { entender: function (t) { return chEntender(t); }, todo: function (t) { return chEntenderTodo(t); }, numeros: chNumeros, palabras: function () { return chLista().length; }, tirilla: leerTirilla };
 
   window.FinPreguntas = { entender: function (t) { var r = prEntender(t); PR.espera = null; return { intent: r.intent || (r.fn ? "accion" : ""), cat: r.q && r.q.cat, monto: r.q && r.q.monto, per: r.q && r.q.per && (r.q.per.k || r.q.per.nombre), com: r.q && r.q.com && r.q.com.nombre }; } };
@@ -10674,7 +10692,7 @@
   // "¿Y si la compro?" después de leer una oferta abre ¿Y si…? con el precio puesto
   $("pr-chips").addEventListener("click", function (e) {
     var b = e.target.closest(".pr-chip"); if (!b || b.textContent !== "¿Y si la compro?" || !ofUltimo) return;
-    e.stopImmediatePropagation(); closeDlg("dlg-preguntas"); abrirYsi("c"); $("ysi-monto").value = String(ofUltimo); ysiCompra();
+    e.stopImmediatePropagation(); abrirYsi("c"); $("ysi-monto").value = String(ofUltimo); ysiCompra();
   }, true);
 
   // --- ¿Y si…?: "Leer una oferta con foto" en la pestaña de compra ---
@@ -11991,6 +12009,69 @@
     ["detalle", /^(y )?(en que|que) (gaste|compre|pague|se me fue la plata|he gastado|he comprado)\b.*\b(hoy|ayer|semana|ultimos \d+ dias)|(que|cuales) (gastos|compras|movimientos) (tuve|hice|tengo) (hoy|ayer|esta semana|la semana pasada)|(cuanto gaste|gastos de) (hoy|ayer)( y)? en que|muestrame (mis )?(gastos|movimientos|compras) de (hoy|ayer|esta semana|la semana pasada)/],
     ["promedio", /(en promedio|normalmente|usualmente|por lo general|promedio).{0,30}(al mes|cada mes|mensual|por mes)|(al mes|cada mes|por mes|mensual).{0,30}(en promedio|normalmente|usualmente|por lo general|promedio)/]
   ];
+  // ---------- Contar un gasto en Pregúntale (12 de diciembre de 2026) ----------
+  // "Gasté 20 mil en almuerzo" no es una pregunta: se anota. Y después de "¿me alcanza para unos tenis de 200 mil?",
+  // "los compré" anota esa compra. Pregúntale no anota por su cuenta: abre Cuéntame un gasto con la frase, que pregunta
+  // con qué se pagó y deja confirmar o corregir, como siempre.
+  var _prAlcanza0 = PR_R.alcanza;
+  PR_R.alcanza = function (q) {
+    var r = _prAlcanza0(q);
+    if (q && q.monto) {
+      var m = /(?:para|comprar(?:me)?|darme|pagar|gastarme)\s+(?:algo de |algo por )?((?:un|una|unos|unas|el|la|los|las|mi|mis) [a-zñ ]{2,30}?)\s+(?:de|por|que (?:cuesta|cuestan|vale|valen)|en)\s/.exec(q.texto || "");
+      PR.compra = { monto: q.monto, que: m ? m[1].trim() : "" };
+    }
+    return r;
+  };
+  function prMontoTxt(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function prEsPregunta(texto, t) {
+    return /[¿?]/.test(texto) || /^(y )?(cuanto|cuanta|cuantos|cuantas|que|como|donde|cual|cuales|cuando|quien|puedo|me alcanza|alcanza|tengo|hay|voy|estoy|deberia|debo|en que|por que|porque|sera|es|me conviene|vale la pena)\b/.test(t);
+  }
+  var PR_YA_COMPRE = /^(si |ya |listo |bueno |ok |pues |de una |al final )*(me )?(lo|la|los|las)? ?(compre|compramos|pague|pagamos|adquiri|saque)\b|^(si |ya |listo |bueno |ok )*(anotalo|anotala|anotalos|registralo|registrala|agregalo|apuntalo|anota (eso|esa compra|ese gasto)|registra (eso|esa compra|ese gasto))\b/;
+  var PR_VOY_A_COMPRAR = /^(si |bueno |listo |ok )*(me )?(lo|la|los|las)? ?(voy a comprar|compro|voy a pagar|lo voy a hacer|me (lo|la|los|las) (voy a )?compr)/;
+  var PR_CUENTO = /^(hoy |ayer |anoche |ya |esta manana |esta tarde |acabo de |acabe de |el (lunes|martes|miercoles|jueves|viernes|sabado|domingo) )*(gaste|pague|compre|me compre|le preste|preste|me pagaron|me pago|me pagó|recibi|me entro|me entraron|me consignaron|me llego|me llegaron|me devolvieron|ahorre|invite|almorce|desayune|cene|tanquie|eche gasolina|di|le di|le pague|le devolvi|me prestaron|vendi|cobre|gano|gane)\b/;
+  PR_R.anotar = function (q) {
+    PR.ctx = null; PR.compra = null;
+    setTimeout(function () { abrirCharla(q.dicho); }, reduceMotion ? 0 : 900);
+    return { html: "<p>¡Listo! Lo anoto: <b>" + esc(q.dicho) + "</b>. Te abro <b>Cuéntame un gasto</b> para que lo confirmes.</p>", chips: [] };
+  };
+  PR_R.luegoCompro = function () {
+    return { html: "<p>¡Que lo disfrutes! Cuando lo compres, dime <b>lo compré</b> y lo anoto.</p>", chips: ["Lo compré", "¿Cuánto puedo gastar hoy?"] };
+  };
+
+  // "Ya lo pagué" después de ver los pagos: abre Pagar de esa cuenta (monto y cuenta para confirmar)
+  function prPendientesB() { var lim = new Date(d0()); lim.setDate(lim.getDate() + 31); return state.porPagar.filter(function (b) { var e = estadoPago(b); return !e.pagado && e.due <= lim; }); }
+  var _prPagos0 = PR_R.pagos;
+  PR_R.pagos = function (q) { var r = _prPagos0(q); PR.pagosVistos = prPendientesB().map(function (b) { return b.id; }); return r; };
+  var PR_YA_PAGUE = /^(si |ya |listo |bueno |ok )*(lo |la |los |las )?(pague|pagamos|cancele)\b/;
+  function prPagoNombrado(t, lista) {
+    var w = t.replace(PR_YA_PAGUE, "").split(" ").filter(function (x) { return x.length > 2 && !/^(el|la|los|las|de|del|con|por|ya|hoy|ayer|mes|cuota|todo|todos)$/.test(x); });
+    if (!w.length) return lista;
+    return lista.filter(function (b) { var n = nrm(b.nombre || ""); return w.some(function (x) { return n.indexOf(x) > -1 || (x.length > 4 && n.indexOf(x.slice(0, 5)) > -1); }); });
+  }
+  PR_R.pagarUno = function (q) {
+    var b = q.pago; PR.ctx = null; PR.pagosVistos = null;
+    setTimeout(function () { abrirPagar(b.id); }, reduceMotion ? 0 : 900);
+    return { html: "<p>¡Bien! Te abro el pago de <b>" + esc(b.nombre) + "</b> para que confirmes el monto y con qué cuenta lo pagaste.</p>", chips: [] };
+  };
+  PR_R.cualPago = function (q) {
+    PR.pagosVistos = q.lista.map(function (b) { return b.id; });
+    return { html: "<p>¿Cuál pagaste?</p>", chips: q.lista.slice(0, 4).map(function (b) { return "Pagué " + b.nombre; }) };
+  };
+  // "Mejor no lo compro"
+  PR_R.noCompro = function () {
+    var c = PR.compra; PR.compra = null; PR.ctx = null;
+    if (c && c.monto) PR.espera = { tipo: "si", accion: function () { return prPlanCompra(c.monto, 0); } };
+    return { html: "<p>Bien pensado. " + (c && c.monto ? "¿Quieres que te diga cuánto apartar para comprarlo más adelante sin descuadrarte?" : "Esa plata sigue trabajando para ti.") + "</p>", chips: c && c.monto ? ["Sí, calcúlalo", "No, gracias"] : ["¿Cuánto puedo gastar hoy?"] };
+  };
+  // "Explícame", "¿por qué?", "¿qué hago?" sobre la respuesta anterior
+  var _prResponder0 = prResponder;
+  prResponder = function (texto) { var r = _prResponder0(texto); if (r && r.html && !r.noEntendi) PR.ultima = { html: r.html, intent: PR.ultIntent }; return r; };
+  PR_R.explicar = function () {
+    var u = PR.ultima, m = u && /<details class="pr-calc"><summary>[^<]*<\/summary><ul>([\s\S]*?)<\/ul><\/details>/.exec(u.html);
+    if (m) return { html: "<p>Te explico cómo llegué a esa cifra:</p><ul class=\"pr-lista\">" + m[1] + "</ul>", chips: ["¿Qué me recomiendas?", "¿En qué gasto más?"] };
+    return { html: "<p>Te lo digo más fácil: Esa respuesta sale de lo que tienes anotado en tu presupuesto y en tus movimientos de este mes. Si una cifra no te cuadra, revísala en Movimientos o pregúntame por una categoría en particular.</p>", chips: ["¿En qué gasto más?", "¿Cuánto me queda este mes?"] };
+  };
+
   var _prEntender1 = prEntender;
   prEntender = function (texto) {
     var t = prArreglarPregunta(prNorm(chPrevio(texto)));
@@ -12004,6 +12085,35 @@
       PR.espera = null; var mt = prMonto(nrm(texto)), pc = /(\d{1,3})\s?(%|por ?ciento)/.exec(t);
       PR.sim = { que: PR.ctx.que, cat: PR.ctx.cat, pct: /mitad/.test(t) ? 0.5 : /todo/.test(t) ? 1 : pc ? +pc[1] / 100 : 0, monto: !pc && !/mitad|todo/.test(t) ? 0 : PR.ctx.gasta };
       return { intent: "simular", q: { texto: (PR.ctx.que ? "si recorto " + PR.ctx.que : "si recorto") + (mt && !pc ? " " + mt : ""), monto: pc ? 0 : mt, cat: PR.ctx.cat, per: null } };
+    }
+    var corto = t.split(" ").length <= 5;
+    // Sobre la respuesta anterior: "explícame", "¿por qué?", "¿qué hago?"
+    if (PR.ultima && corto && /^(y )?(explicame|explicamelo|explica|no entiendo|no entendi|como (lo|la) (calculaste|sacaste)|como (calculaste|sacaste) (eso|esa cifra)|de donde (sale|salio|sacaste) (eso|esa cifra)?|como asi)\b/.test(t)) { PR.espera = null; return { intent: "explicar", q: { texto: t } }; }
+    if (PR.ultima && corto && /^(y )?(por que|porque|y eso por que|por que sera)$/.test(t)) { PR.espera = null; return { intent: "porque", q: { texto: t, per: null, cat: "", com: null, monto: 0 } }; }
+    if (PR.ultima && corto && /^(y )?(entonces )?(que hago|que puedo hacer|que me recomiendas|como lo (arreglo|soluciono|mejoro)|como mejoro|como (bajo|reduzco) eso|y ahora que|ayudame|que hago entonces)$/.test(t)) { PR.espera = null; return { intent: "consejo", q: { texto: t, per: null, cat: "", com: null, monto: 0 } }; }
+    // "Ya lo pagué", "pagué la luz": un pago pendiente
+    if (!prEsPregunta(texto, t) && PR_YA_PAGUE.test(t) && state.porPagar.length) {
+      var vistos = (PR.pagosVistos || []).map(function (id) { return state.porPagar.filter(function (b) { return b.id === id; })[0]; }).filter(Boolean), todos = prPendientesB();
+      var cand = prPagoNombrado(t, vistos.length ? vistos : todos);
+      if (cand.length !== 1 && vistos.length) { var c2 = prPagoNombrado(t, todos); if (c2.length === 1) cand = c2; }
+      var nombra = t.replace(PR_YA_PAGUE, "").trim().length > 0;
+      if (cand.length === 1 && (vistos.length || nombra)) { PR.espera = null; return { intent: "pagarUno", q: { pago: cand[0], texto: t } }; }
+      if (cand.length > 1 && !nombra && vistos.length) { PR.espera = null; return { intent: "cualPago", q: { lista: cand, texto: t } }; }
+    }
+    if (PR.compra && /^(mejor )?no (lo|la|los|las|me lo|me la|me los|me las) (compro|voy a comprar|compre)|^mejor (no|espero|lo dejo|la dejo|los dejo)\b|^(lo|la|los) (dejo|pienso) (para despues|mejor)?/.test(t)) { PR.espera = null; return { intent: "noCompro", q: { texto: t } }; }
+    // "Los compré", "anótalo": la compra de la que veníamos hablando
+    if (PR.compra && PR.compra.monto && !prEsPregunta(texto, t)) {
+      if (PR_YA_COMPRE.test(t)) {
+        var resto = t.replace(PR_YA_COMPRE, "").replace(/^\s*(ya|hoy|ayer)\b/, "").trim(), cq = PR.compra, que = cq.que && !/^(un|una) (cosa|algo)$/.test(cq.que) ? cq.que : "";
+        PR.espera = null;
+        return { intent: "anotar", q: { dicho: (que ? "compré " + que + " de " : "gasté ") + prMontoTxt(cq.monto) + (resto && !/\d/.test(resto) ? " " + resto : ""), texto: t } };
+      }
+      if (PR_VOY_A_COMPRAR.test(t)) { PR.espera = null; return { intent: "luegoCompro", q: { texto: t } }; }
+    }
+    // Un gasto o un ingreso contado: se anota con Cuéntame un gasto
+    if (!prEsPregunta(texto, t) && PR_CUENTO.test(t)) {
+      var it = (window.FinCharla && window.FinCharla.todo(texto)) || [];
+      if (it.length && it[0].m > 0 || /\b(arriendo|quincena|sueldo|salario|servicios|la luz|el agua|el gas|internet|la cuota|la tarjeta)\b/.test(t)) { PR.espera = null; return { intent: "anotar", q: { dicho: String(texto).trim(), texto: t } }; }
     }
     if (!PR.espera || PR.espera.tipo !== "si" || !/^(si|sii|claro|dale|de una|hagale|ok|bueno|por favor|calculalo|no|nop|nel|despues|ahora no)\b/.test(t)) {
       for (var i = 0; i < PR_FORMAS.length; i++) {
@@ -12020,6 +12130,110 @@
     return _prEntender1(texto);
   };
   PR_EJ.push("¿Cuánto me ahorro si dejo de pedir domicilios?", "¿En cuánto tiempo pago mis deudas?", "¿Me conviene diferir a cuotas?", "¿Qué es un CDT?", "¿Debería invertir?", "¿Tengo fondo de emergencia?", "Resúmeme el mes", "¿Por qué gasté tanto?", "¿Qué categoría subió más?", "Compara comida y transporte");
+
+  // ---------- 12. Al entrar: El panorama de tus números ----------
+  // Pregúntale ya no espera a que preguntes: Saluda según la hora, dice lo pendiente, muestra cómo va el mes (con cifras,
+  // al estilo de una pantalla de finanzas) y pregunta en qué te ayuda. Tono de amigo adulto: Suave, pero claro.
+  function prSaludoHora() {
+    var hr = new Date().getHours(), n = "";
+    try { n = cuenta && cuenta.usuario ? primerNombre(cuenta.usuario) : ""; } catch (e) {}
+    var s = hr < 5 ? "Buena madrugada" : hr < 12 ? "Buenos días" : hr < 18 ? "Buenas tardes" : "Buenas noches";
+    return { hola: s + (n ? ", " + esc(n) : ""), madrugada: hr < 5 };
+  }
+  function prMovsHasta(k, dia) {   // gastos del mes k hasta el día dado (para comparar "a esta altura")
+    var lim = k + "-" + ("0" + dia).slice(-2);
+    return state.movs.reduce(function (a, x) { return x.t === "g" && (x.f || "") >= k + "-01" && x.f <= lim ? a + x.m : a; }, 0);
+  }
+  var PR_FICHAS = { "¿Cuánto puedo gastar hoy?": ["cafe", "#2E5BFF"], "¿En qué gasto más?": ["compras", "#8a5cf6"], "¿Qué tengo que pagar?": ["servicios", "#e08a00"],
+    "¿Cuánta plata tengo?": ["ahorro", "#1f9d6a"], "¿Cómo cierro el mes?": ["ahorro", "#2E5BFF"], "¿Por qué gasté tanto?": ["compras", "#d9534f"],
+    "¿Qué me recomiendas?": ["trabajo", "#1f9d6a"], "¿Tengo fondo de emergencia?": ["seguros", "#0f8b8d"], "¿En cuánto tiempo pago mis deudas?": ["deudas", "#c2410c"], "¿Hay algo raro en mis gastos?": ["otros", "#e08a00"] };
+  function prPanorama() {
+    var sal = prSaludoHora(), m = cur(), t = totalsOf(m), ing = t.ingReal || t.ingPlan, hoy = new Date(), k = prHoyK(), actual = state.mes === k;
+    var sinDatos = !state.ejemplo && !t.ingPlan && !t.ingReal && !t.gasPlan && !t.gasReal && !state.movs.length;
+    if (sinDatos) return { html: "<p>" + sal.hola + ". Soy Finti.</p><p>Todavía no tengo tus números. Cuéntame cuánto te entra al mes y en qué se te va la plata, y desde ahí te digo cómo vas, qué tienes pendiente y qué te conviene.</p><p>¿En qué te puedo ayudar hoy?</p>",
+      chips: ["¿Cuánto puedo gastar hoy?", "¿En qué gasto más?", "¿Qué tengo que pagar?", "¿Cuánta plata tengo?"] };
+    PR.ctx = { intent: "resumen", per: prPeriodoBase() };
+    var p = puntaje(t), u = actual ? prCierreUno() : { actual: false, centro: t.saldo }, dv = prDesvios(t), c = prColchon(), colMeses = c.nec ? c.tiene / c.nec : 0;
+    var pend = [], bien = [], ojo = [], calc = [], chips = [];
+    // 1. Lo pendiente: Lo que pide hacer algo hoy
+    var pagos = actual ? prPagosPendientes(7) : [];
+    pagos.slice(0, 3).forEach(function (x) {
+      pend.push(x.dias < 0 ? "<b>" + esc(x.nombre) + "</b> (" + money(x.monto) + ") venció hace " + prDiasTxt(-x.dias) + ". Págalo hoy para no sumar intereses ni recargos."
+        : x.dias === 0 ? "<b>" + esc(x.nombre) + "</b> (" + money(x.monto) + ") vence hoy."
+        : "<b>" + esc(x.nombre) + "</b> (" + money(x.monto) + ") vence " + (x.dias === 1 ? "mañana" : "en " + x.dias + " días") + ".");
+    });
+    if (pagos.length > 3) pend.push("Y " + (pagos.length - 3) + " pago" + (pagos.length - 3 === 1 ? "" : "s") + " más esta semana.");
+    var nb = 0; try { nb = visibles().length; } catch (e) {}
+    if (nb) pend.push("Tienes <b>" + nb + (nb === 1 ? " movimiento" : " movimientos") + " por confirmar</b> de tus bancos. Revísalos para que tus cifras cuadren.");
+    var al = []; try { al = calcularAlertas(); } catch (e) {}
+    al.slice(0, 2).forEach(function (x) { pend.push(x.t); });
+    // 2. Cómo vas: Lo que va bien y lo que hay que vigilar, sin rodeos
+    var tasa = ing > 0 ? t.ahorro / ing : 0;
+    if (ing > 0) {
+      if (tasa >= 0.2) bien.push("Ahorras el <b>" + prPct(tasa) + "</b> de lo que entra. Estás por encima del 20 % que se recomienda.");
+      else if (tasa >= 0.1) bien.push("Ahorras el <b>" + prPct(tasa) + "</b> de lo que entra. Vas bien; el siguiente escalón es el 20 %.");
+      else if (tasa >= 0) ojo.push("Estás ahorrando el <b>" + prPct(Math.max(0, tasa)) + "</b> de lo que entra. Lo sano es al menos el 10 %: Empecemos por ahí.");
+    }
+    if (u.actual && u.centro < 0) {
+      var quedan = Math.max(1, dim(hoy.getFullYear(), hoy.getMonth() + 1) - hoy.getDate());
+      ojo.unshift("A este ritmo te faltarían unos <b>" + prMil(u.centro) + "</b> al cierre del mes. Todavía estás a tiempo, pero hay que ajustar desde hoy: Unos " + money(Math.ceil(-u.centro / quedan / 1000) * 1000) + " menos al día.");
+    } else if (u.actual) {
+      (u.rojo >= 0.15 ? ojo : bien).push(u.rojo >= 0.15 ? "Cierras con unos " + prMil(u.centro) + " a favor, pero hay un " + Math.round(u.rojo * 100) + " % de riesgo de terminar en rojo. Un ajuste pequeño en gustos lo evita."
+        : "Si sigues así, cierras el mes con unos <b>" + prMil(u.centro) + "</b> a favor.");
+    }
+    dv.slice(0, 2).forEach(function (x) { ojo.push("<b>" + esc(cap(prCatNombre(x.id))) + "</b> va " + money(x.ex) + " por encima de lo planeado. Vale la pena frenar ahí este mes."); });
+    if (!dv.length && Object.keys(t.byCat).some(function (id) { return t.byCat[id].plan > 0; })) bien.push("Todas tus categorías van dentro de lo planeado.");
+    if (actual && hoy.getDate() >= 5) {
+      var ya = prMovsHasta(k, hoy.getDate()), antes = prMovsHasta(addMonths(k, -1), hoy.getDate());
+      if (antes > 0 && ya > 0) {
+        var dif = ya / antes - 1;
+        if (dif <= -0.05) bien.push("Llevas " + money(antes - ya) + " menos en gastos que el mes pasado a esta altura.");
+        else if (dif >= 0.15) ojo.push("Llevas " + money(ya - antes) + " más en gastos que el mes pasado a esta altura (" + prPct(dif) + ").");
+      }
+    }
+    if (c.nec > 0) {
+      if (colMeses >= 3) bien.push("Tu colchón para imprevistos cubre unos " + (Math.round(colMeses * 10) / 10 + "").replace(".", ",") + " meses de gastos necesarios.");
+      else if (colMeses < 1) ojo.push("Tu colchón para imprevistos no alcanza a cubrir un mes de gastos necesarios. Es lo primero que conviene armar.");
+    }
+    var caras = state.deudas.filter(function (d) { return d.saldo > 0 && d.tasa >= 25; }).sort(function (a, b) { return b.tasa - a.tasa; });
+    if (caras.length) ojo.push("<b>" + esc(caras[0].nombre || "Una deuda") + "</b> te cobra " + String(caras[0].tasa).replace(".", ",") + " % E. A. Abonarle es la inversión que más te rinde.");
+    var cuotas = t.byCat.deudas ? t.byCat.deudas.real : 0;
+    if (ing > 0 && cuotas > 0) (cuotas / ing <= 0.2 ? bien : ojo).push("Tus cuotas de deudas son el " + prPct(cuotas / ing) + " de lo que entra" + (cuotas / ing <= 0.2 ? ", un nivel sano." : ". Lo sano es no pasar del 20 %."));
+    // 3. Un solo consejo, el que más mueve la aguja
+    var consejo = u.actual && u.centro < 0 ? "Esta semana deja los gustos en pausa y revisa " + (dv.length ? esc(prCatNombre(dv[0].id)) : "los gastos pequeños") + ". Con eso cierras sin deudas nuevas."
+      : pagos.some(function (x) { return x.dias < 0; }) ? "Antes que cualquier otra cosa, ponte al día con lo vencido. Lo demás puede esperar."
+      : dv.length ? "Lo que más mueve la aguja es " + esc(prCatNombre(dv[0].id)) + ". Si es algo que valoras, súbele el plan; si no, ahí está el ajuste."
+      : caras.length ? "Cada peso extra que tengas, abónalo a " + esc(caras[0].nombre || "esa deuda") + ". Ninguna inversión segura te rinde tanto."
+      : c.nec > 0 && colMeses < 3 ? "Aparta " + money(Math.max(10000, redondeoMil(Math.max(0, c.nec * 3 - c.tiene) / 6))) + " al mes para tu colchón y en seis meses tienes tres meses cubiertos."
+      : tasa >= 0.2 ? "Vas muy bien. El siguiente paso es poner a rendir lo que ahorras; pregúntame si te conviene invertir."
+      : "Sigue anotando lo que gastas. Entre más anotes, mejor te puedo orientar.";
+    // Las cifras de arriba, como en una pantalla de finanzas
+    var dato = function (nom, val, sub, tono) { return '<div class="pr-dato' + (tono ? " " + tono : "") + '"><small>' + nom + "</small><b>" + val + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>"; };
+    var datos = dato("Entró", money(t.ingReal), t.ingPlan > t.ingReal ? "de " + money(t.ingPlan) : "") + dato("Gastaste", money(t.gasReal), t.gasPlan ? "de " + money(t.gasPlan) : "")
+      + (u.actual ? dato("Cierre estimado", (u.centro < 0 ? "−" : "+") + prMil(u.centro), u.centro < 0 ? "Por debajo" : "A favor", u.centro < 0 ? "baja" : "sube") : dato("Saldo del mes", money(t.saldo), "", t.saldo < 0 ? "baja" : "sube"))
+      + dato("Ahorro", ing > 0 ? prPct(Math.max(0, tasa)) : "Sin datos", ing > 0 ? money(Math.max(0, t.ahorro)) : "", tasa >= 0.1 ? "sube" : ing > 0 ? "baja" : "");
+    var lista = function (tit, cls, l) { return l.length ? '<p class="pr-pano-t">' + tit + '</p><ul class="pr-lista pr-pano-l ' + cls + '">' + l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : ""; };
+    var apertura = sal.madrugada ? " Es tarde, así que voy al grano." : "";
+    var mes = state.mes === nowKey() ? "este mes" : "en " + esc(monthLabel(state.mes).toLowerCase()), estado = u.actual && u.centro < 0 ? "por ahora, pero el cierre del mes pide atención" : "(" + esc(p.label.toLowerCase()) + ")";
+    var h = "<p>" + sal.hola + "." + apertura + " Así va tu plata " + mes + ": Salud financiera de <b>" + p.score + " de 100</b> " + estado + ".</p>"
+      + lista("Lo pendiente", "pend", pend)
+      + '<div class="pr-pano" role="group" aria-label="Tus cifras del mes">' + datos + "</div>"
+      + lista("Va bien", "bien", bien.slice(0, 3)) + lista("Ojo con esto", "ojo", ojo.slice(0, 3))
+      + '<p class="pr-consejo"><b>Mi consejo:</b> ' + consejo + "</p>";
+    calc.push("Salud financiera: Hasta 35 puntos por tu tasa de ahorro (el máximo, desde el 20 %), 30 por las categorías que van dentro del plan, 15 si el mes va con saldo a favor y 20 si tus cuotas de deudas no pasan del 20 % de lo que entra.");
+    if (u.actual) calc.push("El cierre estimado proyecta tu ritmo de gasto a los días que faltan, más los pagos fijos y el ahorro que aún no salen. Es la misma cifra de Análisis.");
+    calc.push("Lo pendiente sale de tus cuentas por pagar de los próximos 7 días, lo que llegó de tus bancos sin confirmar y las alertas de gastos raros. Todo se calcula en tu teléfono.");
+    h += prCalc(calc) + prAviso() + '<p class="pr-ayuda">¿En qué te puedo ayudar hoy?</p>';
+    if (u.actual && u.centro < 0) chips.push("¿Cómo cierro el mes?");
+    if (dv.length) chips.push("¿Por qué gasté tanto?");
+    if (pagos.length) chips.push("¿Qué tengo que pagar?");
+    if (al.length) chips.push("¿Hay algo raro en mis gastos?");
+    if (caras.length) chips.push("¿En cuánto tiempo pago mis deudas?");
+    if (c.nec > 0 && colMeses < 3) chips.push("¿Tengo fondo de emergencia?");
+    ["¿Cuánto puedo gastar hoy?", "¿Qué me recomiendas?", "¿En qué gasto más?", "¿Cuánta plata tengo?"].forEach(function (x) { if (chips.indexOf(x) < 0) chips.push(x); });
+    return { html: h, chips: chips.slice(0, 4) };
+  }
+  function prDiasTxt(n) { return n === 1 ? "1 día" : n + " días"; }
   // ===================== Tarjetas de crédito: corte, pago y lo que cuesta diferir (12 de diciembre de 2026) =====================
   // Cada cuenta de tipo "tarjeta" puede guardar su día de corte (corte), el día límite de pago (pagoDia) y su tasa
   // efectiva anual (tasa, en %). Todo vive en el dispositivo y en la copia cifrada, sin IA ni red. Con eso la cuenta dice
@@ -12295,9 +12509,9 @@
       { sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
       { sel: ["#sec-ia", "#h-hist"], panel: true, t: "Historial y asesor", x: "Con Premium ves tus meses anteriores y un asesor que simula tu futuro y te da ideas con tus números." }
     ] },
-    { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", cierra: ["dlg-preguntas"], pasos: [
+    { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
       { vista: "analisis", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
-      { antes: function () { abrirPreguntas(); }, sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
+      { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },
     { id: "excel", t: "Tu Excel y tu respaldo", d: "Lleva tus números a donde quieras.", ic: "i-down", pasos: [

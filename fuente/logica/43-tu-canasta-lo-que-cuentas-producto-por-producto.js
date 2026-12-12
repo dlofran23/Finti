@@ -687,7 +687,7 @@
     // "¿Dónde compro papa?" (el botón de la respuesta) abre la pantalla ¿Dónde compro? con ese producto
     if (/^donde (compro|consigo|puedo comprar)\b/.test(t) && !/barat/.test(t)) {
       var dq = t.replace(/^donde (compro|consigo|puedo comprar)\s*/, "").replace(/^(el|la|los|las|un|una) /, "").trim();
-      return { fn: function () { setTimeout(function () { closeDlg("dlg-preguntas"); abrirDonde(dq ? canNombre(dq) : ""); }, 450); return { html: "<p>Te abro <b>¿Dónde compro?</b>" + (dq ? " con " + esc(dq) : "") + ": Ahí ves lo que has pagado tú y cómo va el precio en el país.</p>" }; } };
+      return { fn: function () { setTimeout(function () { abrirDonde(dq ? canNombre(dq) : ""); }, 450); return { html: "<p>Te abro <b>¿Dónde compro?</b>" + (dq ? " con " + esc(dq) : "") + ": Ahí ves lo que has pagado tú y cómo va el precio en el país.</p>" }; } };
     }
     // 2. Un producto: "¿cuánto gasté en leche?", "¿dónde compro más barato el arroz?"
     if (/(?:^| )(cuanto|cuantos|sale|salen|cuesta|cuestan|vale|valen|precio|barat|caro|cara|a como|donde|gaste|gasto|gastado|compro|compre|llevo|como esta|como estan|subiendo|bajando|subio|bajo el|bajo la)/.test(t) && !/consejo|recomiend|ahorrar en/.test(t)) {
@@ -763,9 +763,9 @@
   }
   // Primeras sugerencias como tarjetas con su ficha; después de la primera pregunta vuelven a ser botones pequeños
   var PR_INICIO = [["¿Cuánto puedo gastar hoy?", "cafe", "#2E5BFF"], ["¿En qué gasto más?", "compras", "#8a5cf6"], ["¿Qué tengo que pagar?", "servicios", "#e08a00"], ["¿Cuánta plata tengo?", "ahorro", "#1f9d6a"]];
-  function prBienvenida() {
+  function prBienvenida(lista) {
     var box = $("pr-chips"); box.classList.add("bienvenida");
-    box.innerHTML = PR_INICIO.map(function (x) { return '<button type="button" class="pr-chip pr-tarjeta">' + ficha(x[1], x[2]) + "<span>" + esc(x[0]) + "</span></button>"; }).join("");
+    box.innerHTML = (lista || PR_INICIO).map(function (x) { return '<button type="button" class="pr-chip pr-tarjeta">' + ficha(x[1], x[2]) + "<span>" + esc(x[0]) + "</span></button>"; }).join("");
   }
   // La primera frase de la respuesta va arriba, grande, con sus cifras resaltadas. El resto queda en frases completas.
   function prConCifra(html) {
@@ -780,7 +780,14 @@
     box.innerHTML = (guia ? '<button type="button" class="pr-chip guia" data-guia="' + esc(guia) + '">Ver la guía paso a paso</button>' : "") +
       (lista || []).slice(0, 4).map(function (c) { return '<button type="button" class="pr-chip">' + esc(c) + "</button>"; }).join("");
   }
-  function prDesplazar() { var l = $("pr-log"); l.scrollTop = l.scrollHeight; }
+  // Pregúntale es una pantalla: Se desplaza la página para que la respuesta nueva quede a la vista, encima de lo que escribes
+  function prDesplazar() {
+    var l = $("pr-log"), u = l.lastElementChild; if (!u || vistaActual !== "preguntale") return;
+    var r = u.getBoundingClientRect(), barra = document.querySelector(".topbar");
+    var arriba = (barra ? barra.getBoundingClientRect().bottom : 0) + 8, abajo = document.querySelector(".pr-abajo").getBoundingClientRect().top - 8;
+    var dy = r.height > abajo - arriba ? r.top - arriba : r.bottom - abajo;
+    if (Math.abs(dy) > 2) { try { window.scrollBy({ top: dy, behavior: reduceMotion ? "instant" : "smooth" }); } catch (e) { window.scrollBy(0, dy); } }
+  }
   function prPreguntar(texto) {
     texto = String(texto || "").trim().slice(0, 200);
     if (!texto || PR.ocupado) return;
@@ -797,25 +804,34 @@
       metrica("pregunta", "dia");
     }, reduceMotion ? 0 : 450);
   }
+  // Al entrar a la pantalla, Finti abre con el panorama de tus números. Si aún no has preguntado nada, se rehace cada vez
+  // para que salga con lo de ahora.
+  function prEntrar() {
+    var log = $("pr-log"), solo = log.children.length === 1 && log.querySelector(".pr-panorama");
+    if (!log.children.length || solo) {
+      log.innerHTML = "";
+      var r = prPanorama(), b = prBurbuja(prConCifra(r.html), "app");
+      b.classList.add("pr-panorama"); PR.ultima = { html: r.html, intent: "panorama" };
+      prBienvenida(r.chips.map(function (x) { var f = PR_FICHAS[x] || ["otros", "#2E5BFF"]; return [x, f[0], f[1]]; }));
+    }
+    sipsaCargar(); genteCargar();   // precios públicos del DANE y de la gente para responder "¿cómo está la papa?" (no envía nada tuyo)
+  }
   function abrirPreguntas(texto) {
     $("menu-mas").hidden = true;
-    if (!$("pr-log").children.length) {
-      prBurbuja("<p>¡Hola! Soy Finti. Pregúntame lo que quieras de tu plata y te respondo con tus números, sin rodeos.</p>", "app");
-      prBienvenida();
-    }
-    openDlg("dlg-preguntas", "#pr-input");
-    sipsaCargar(); genteCargar();   // precios públicos del DANE y de la gente para responder "¿cómo está la papa?" (no envía nada tuyo)
+    prEntrar();
+    if (vistaActual !== "preguntale") irAConTransicion("preguntale");
     if (texto) prPreguntar(texto);
+    else if (window.matchMedia && matchMedia("(pointer: fine)").matches) setTimeout(function () { try { $("pr-input").focus({ preventScroll: true }); } catch (e) {} }, 350);
   }
   $("pr-form").addEventListener("submit", function (e) { e.preventDefault(); prPreguntar($("pr-input").value); });
   $("pr-chips").addEventListener("click", function (e) {
     var b = e.target.closest(".pr-chip"); if (!b) return;
     if (b.classList.contains("pr-tarjeta")) { prPreguntar(b.querySelector("span:last-child").textContent); return; }
     if (b.hasAttribute("data-no-entendi")) { noEntendiGuardar(PR.noEntendi, "pregunta"); b.remove(); prBurbuja("<p>Listo, la guardé en tu teléfono para aprender a responderla. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); return; }
-    if (b.dataset.guia) { closeDlg("dlg-preguntas"); iniciarGuia(b.dataset.guia); return; }
+    if (b.dataset.guia) { iniciarGuia(b.dataset.guia); return; }
     prPreguntar(b.textContent);
   });
-  $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; abrirPreguntas(); });
+  $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; PR.ultima = null; prEntrar(); try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) {} });
   $("preg-ini-form").addEventListener("submit", function (e) { e.preventDefault(); var v = $("preg-ini").value; $("preg-ini").value = ""; abrirPreguntas(v.trim()); });
   $("preg-ej").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) abrirPreguntas(b.textContent); });
   $("btn-preguntas-menu").addEventListener("click", function () { abrirPreguntas(); });

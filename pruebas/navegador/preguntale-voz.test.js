@@ -66,7 +66,7 @@ async function abrir(p) { await p.goto(BASE, { waitUntil: 'networkidle' }); awai
   const s = await c4.newPage(); s.on('pageerror', (e) => errs.push(e.message));
   const dicho = Buffer.from('cuánto debo', 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   await s.goto(BASE + '/#accion=charla&dicho=' + dicho, { waitUntil: 'networkidle' }); await esp(1500);
-  ok(await s.isVisible('#dlg-preguntas') && !(await s.isVisible('#dlg-charla')), 'lo dicho con la app de Android abre Pregúntale, no Cuéntame un gasto');
+  ok(await s.isVisible('#vista-preguntale') && !(await s.isVisible('#dlg-charla')), 'lo dicho con la app de Android abre Pregúntale, no Cuéntame un gasto');
   ok(/debes|deuda|No tienes deudas|Debes/i.test(await ultima(s)), 'y responde la pregunta dicha: ' + (await ultima(s)).slice(0, 80));
   ok(await s.evaluate(() => !sessionStorage.getItem('fintelligente-voz-para')), 'la marca se borra después de usarla');
   await c4.close();
@@ -76,8 +76,8 @@ async function abrir(p) { await p.goto(BASE, { waitUntil: 'networkidle' }); awai
   await c5.addInitScript(() => { class SR { static available() { return Promise.resolve('available'); } start() {} stop() {} abort() { window.__abortado = true; } } window.SpeechRecognition = SR; });
   const t = await c5.newPage(); t.on('pageerror', (e) => errs.push(e.message));
   await abrir(t); await t.click('#pr-voz'); await esp(200);
-  await t.click('#dlg-preguntas [data-close]'); await esp(400);
-  ok(await t.evaluate(() => window.__abortado === true), 'al cerrar Pregúntale, deja de escuchar');
+  await t.click('#barra [data-ir="inicio"]'); await esp(600);
+  ok(await t.evaluate(() => window.__abortado === true), 'al salir de Pregúntale, deja de escuchar');
   await c5.close();
 
   ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.join(' | ') : ''));

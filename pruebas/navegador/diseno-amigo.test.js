@@ -90,7 +90,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
 
   // Pregúntale
   await p.evaluate(() => { const b = [...document.querySelectorAll('#preg-ej button')].find((x) => /alcanza/.test(x.textContent)); b.click(); }); await p.waitForTimeout(1200);
-  ok(await p.isVisible('#pr-log .pr-fila .pr-avatar') && /\$/.test(await p.textContent('#pr-log .pr-voz')), 'Pregúntale responde con la marca de Finti y la frase principal en grande');
+  ok(await p.isVisible('#pr-log .pr-fila .pr-avatar') && /\$/.test(await p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-voz')].pop().textContent)), 'Pregúntale responde con la marca de Finti y la frase principal en grande');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 
   // Metas: gratis, 1 meta

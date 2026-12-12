@@ -12,7 +12,7 @@
     if (onCloseHooks[id]) onCloseHooks[id]();
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
-  ["dlg-colores", "dlg-premium", "dlg-mes", "dlg-cats", "dlg-add", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-fuentes", "dlg-cuenta", "dlg-perfil", "dlg-inicio", "dlg-extracto", "dlg-preguntas", "dlg-guias", "dlg-privado", "dlg-indep", "dlg-negocio", "dlg-invita", "dlg-charla", "dlg-aprendidas", "dlg-cat", "dlg-ysi", "dlg-recibo", "dlg-reto", "dlg-buscar", "dlg-donde", "dlg-deuda"].forEach(function (id) {
+  ["dlg-colores", "dlg-premium", "dlg-mes", "dlg-cats", "dlg-add", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-fuentes", "dlg-cuenta", "dlg-perfil", "dlg-inicio", "dlg-extracto", "dlg-guias", "dlg-privado", "dlg-indep", "dlg-negocio", "dlg-invita", "dlg-charla", "dlg-aprendidas", "dlg-cat", "dlg-ysi", "dlg-recibo", "dlg-reto", "dlg-buscar", "dlg-donde", "dlg-deuda"].forEach(function (id) {
     var d = $(id); d._cierra = true;
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) closeDlg(id); });
   });
@@ -31,7 +31,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    ["dlg-donde", "dlg-deuda", "dlg-buscar", "dlg-reto", "dlg-recibo", "dlg-ysi", "dlg-cat", "dlg-aprendidas", "dlg-charla", "dlg-invita", "dlg-negocio", "dlg-indep", "dlg-privado", "dlg-guias", "dlg-preguntas", "dlg-extracto", "dlg-inicio", "dlg-perfil", "dlg-cuenta", "dlg-fuentes", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-add", "dlg-cats", "dlg-mes", "dlg-premium", "dlg-colores"].some(function (id) { if (!$(id).hidden) { closeDlg(id); return true; } return false; });
+    ["dlg-donde", "dlg-deuda", "dlg-buscar", "dlg-reto", "dlg-recibo", "dlg-ysi", "dlg-cat", "dlg-aprendidas", "dlg-charla", "dlg-invita", "dlg-negocio", "dlg-indep", "dlg-privado", "dlg-guias", "dlg-extracto", "dlg-inicio", "dlg-perfil", "dlg-cuenta", "dlg-fuentes", "dlg-pagar", "dlg-avisos", "dlg-bandeja", "dlg-add", "dlg-cats", "dlg-mes", "dlg-premium", "dlg-colores"].some(function (id) { if (!$(id).hidden) { closeDlg(id); return true; } return false; });
   });
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-open-premium]")) {

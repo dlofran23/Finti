@@ -534,7 +534,6 @@
       if (ok) { chIdioma.st = "available"; prVozDecir("Listo. Toca el micrófono y pregúntame."); } else prVozDecir("No se pudo descargar ahora. Escríbeme tu pregunta.");
     }, function () { prVozDecir("No se pudo descargar ahora. Escríbeme tu pregunta."); });
   });
-  onCloseHooks["dlg-preguntas"] = (function (antes) { return function () { vozCancelar(); if (antes) antes(); }; })(onCloseHooks["dlg-preguntas"]);
   window.FinCharla = { entender: function (t) { return chEntender(t); }, todo: function (t) { return chEntenderTodo(t); }, numeros: chNumeros, palabras: function () { return chLista().length; }, tirilla: leerTirilla };
 
   window.FinPreguntas = { entender: function (t) { var r = prEntender(t); PR.espera = null; return { intent: r.intent || (r.fn ? "accion" : ""), cat: r.q && r.q.cat, monto: r.q && r.q.monto, per: r.q && r.q.per && (r.q.per.k || r.q.per.nombre), com: r.q && r.q.com && r.q.com.nombre }; } };
