@@ -1490,3 +1490,21 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 - Pendiente: un aviso antes del día de pago. Hoy pagar una cuenta por pagar la suma a los gastos, y pagar la tarjeta no
   debe contarse como gasto (las compras ya contaron), así que necesita su propio flujo.
 
+
+## Gastos fijos automáticos y montos con puntos mientras se escriben (12 de diciembre de 2026)
+
+`fuente/logica/12-tablas-de-ingresos-y-gastos.js` y `fuente/estilos/17-proximos-pagos.css`. Prueba:
+`pruebas/navegador/gastos-automaticos.test.js`.
+- Cada gasto de la tabla lleva un botón "Auto" junto al día de pago. Encendido guarda `auto: true` en la fila. Cuando
+  llega el día (`dia`; un 31 cae el último día de un mes corto), `aplicarAutomaticos()` pone Real igual a Planeado y anota
+  el movimiento con la fecha del pago y `o: "auto"` (sin sonido ni métrica: `anotarMov({ mudo: true })`). Guarda `hecho`
+  (la fecha en que lo revisó) para no aplicarlo dos veces en el mes; si Real ya tenía algo, solo marca `hecho` y no lo
+  toca. El aviso trae "Deshacer" (Real vuelve a 0, se quita el movimiento y `hecho` se queda).
+- Se revisa al principio de `renderAll` (después de cargar), que corre al abrir la app y al cambiar el día con la app
+  abierta (`67-al-dia-y-diciembre.js`); también al encender "Auto" y al cambiar el día de un gasto automático. Revisa
+  todos los meses, así que un pago de un mes que pasó con la app cerrada se aplica al volver. Sin día de pago, "Auto"
+  pide el día y no aplica nada. Un mes nuevo copiado conserva `auto`, no `hecho`. `07-estado-y-migracion.js` guarda
+  `auto` y `hecho` solo si tienen valor, y acepta `o: "auto"` en los movimientos.
+- Montos con puntos: un escuchador en captura sobre `input.money` (Planeado, Real, Saldo y Cuota de deudas) pone los
+  puntos de miles mientras se escribe y deja el cursor después del mismo dígito (`montoEnVivo`). Deudas leía esos campos
+  con `num()`, que toma "3.200.000" como 3,2 al editar: ahora usa `parseMonto`.
