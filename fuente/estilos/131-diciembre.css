@@ -2,8 +2,8 @@
    Una pastilla dorada con la fecha que toca, una tira de luces de colores que titilan sobre "Hoy puedes gastar" (como los
    alumbrados) y destellos dorados que bajan despacio en el fondo. Con "reducir movimiento", quietos. */
 .temporada-chip { display: none; }
-:root.navidad .temporada-chip:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 5px 12px 5px 9px; border-radius: 999px;
-  font-size: 12.5px; font-weight: 700; color: #7a4d00; background: #fff1cc; border: 1px solid #f3d27a; }
+:root.navidad .temporada-chip:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 5px 12px 5px 9px; border-radius: var(--r-full);
+  font-size: var(--t-sm); font-weight: 700; color: #7a4d00; background: #fff1cc; border: 1px solid #f3d27a; }
 :root.navidad .temporada-chip .ic { width: 14px; height: 14px; fill: currentColor; stroke: none; }
 :root[data-modo-oscuro].navidad .temporada-chip:not([hidden]) { color: #ffd77a; background: rgba(255,197,61,.10); border-color: rgba(255,197,61,.28); }
 

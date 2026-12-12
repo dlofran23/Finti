@@ -31,7 +31,7 @@
 :root[data-modo-oscuro] .panel, :root[data-modo-oscuro] .tile, :root[data-modo-oscuro] .acct, :root[data-modo-oscuro] .bill, :root[data-modo-oscuro] .goal,
 :root[data-modo-oscuro] .rm-card, :root[data-modo-oscuro] .rm-nuevo, :root[data-modo-oscuro] .calpag, :root[data-modo-oscuro] .ct-carta.ct-fila, :root[data-modo-oscuro] .an-cat {
   background: var(--noche-vidrio), rgba(14,18,38,.62); border-color: transparent; box-shadow: var(--noche-filo), var(--noche-sombra); }
-:root[data-modo-oscuro] .panel { border-radius: 24px; }
+:root[data-modo-oscuro] .panel { border-radius: var(--r-xl); }
 /* El título de cada panel con un brillo suave */
 :root[data-modo-oscuro] .panel-head h2 { text-shadow: 0 0 18px rgba(120,150,255,.25); }
 

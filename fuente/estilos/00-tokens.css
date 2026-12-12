@@ -1,0 +1,60 @@
+/* Sistema de diseño de Finti (10 de diciembre de 2026): las escalas que usa toda la app.
+   Va primero en la hoja; las capas que siguen usan var(--…) en vez de números sueltos. herramientas/diseno.py
+   pasa a estos tokens los tamaños de letra y los radios, y en npm test falla si aparece uno suelto.
+   Los colores (--bg, --surface, --ink, --muted, --line, --accent, --good, --warn, --bad y sus -soft) los pone el tema
+   en tiempo de ejecución (fuente/logica/10-tema.js); el movimiento (--mov-*, --curva-*) está en 121-todo-se-siente-vivo.css.
+   Guía completa: docs/diseno/sistema.md. */
+:root {
+  /* Letra: 13 tamaños. 15 es el cuerpo; de 20 para arriba, títulos y cifras. */
+  --t-3xs: 10px;   /* etiquetas de gráficos y de la barra de abajo */
+  --t-2xs: 11px;   /* insignias, fechas en mayúscula */
+  --t-xs: 12px;    /* notas, ayudas, etiquetas de campos */
+  --t-sm: 13px;    /* texto secundario de tarjetas y listas */
+  --t-md: 14px;    /* texto de controles y tablas */
+  --t-base: 15px;  /* cuerpo */
+  --t-lg: 16px;    /* campos de formulario (en iPhone, 16 evita el acercamiento al tocar) */
+  --t-xl: 18px;    /* títulos de tarjeta */
+  --t-2xl: 20px;   /* títulos de sección */
+  --t-3xl: 24px;   /* títulos de pantalla */
+  --t-4xl: 28px;   /* cifras medianas */
+  --t-5xl: 36px;   /* cifras grandes */
+  --t-6xl: 40px;   /* la cifra principal */
+
+  /* Espacios: múltiplos de 4 */
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 20px; --e-6: 24px; --e-8: 32px; --e-10: 40px; --e-12: 48px;
+
+  /* Radios: de 4 en 4 desde 6, la escala que más usaba la app */
+  --r-2xs: 4px;    /* barras finas y marcas */
+  --r-xs: 6px;     /* insignias */
+  --r-sm: 10px;    /* campos, botones pequeños */
+  --r-md: 14px;    /* botones, filas, tarjetas internas */
+  --r-lg: 18px;    /* tarjetas */
+  --r-xl: 22px;    /* paneles y ventanas */
+  --r-2xl: 28px;   /* hojas que suben desde abajo */
+  --r-3xl: 32px;   /* islas flotantes (la barra de abajo) */
+  --r-full: 999px; /* píldoras y círculos con texto */
+
+  /* Elevación: 0 plano, 1 tarjeta, 2 tarjeta que se levanta, 3 menú o barra flotante, 4 ventana */
+  --elev-0: none;
+  --elev-1: 0 1px 0 rgba(0, 0, 0, .02), 0 10px 30px -22px rgba(0, 0, 0, .35);
+  --elev-2: 0 12px 26px -18px rgba(0, 0, 0, .35);
+  --elev-3: 0 16px 36px -14px rgba(0, 0, 0, .5);
+  --elev-4: 0 24px 70px rgba(0, 0, 0, .35);
+  /* Hoja que sube desde abajo: la sombra va hacia arriba */
+  --elev-hoja: 0 -20px 60px rgba(0, 0, 0, .6);
+  --anillo-foco: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+
+  /* Capas (z-index) */
+  --z-contenido: 1; --z-barra: 50; --z-menu: 80; --z-ventana: 100; --z-aviso: 120;
+
+  /* Ancho máximo de lectura */
+  --ancho-texto: 68ch;
+}
+:root[data-modo-oscuro] {
+  /* En la noche, las sombras casi no se ven: la elevación se marca con un filo de luz arriba */
+  --elev-1: inset 0 1px 0 rgba(255, 255, 255, .05);
+  --elev-2: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 24px -14px rgba(0, 0, 0, .7);
+  --elev-3: inset 0 1px 0 rgba(255, 255, 255, .07), 0 18px 40px -16px rgba(0, 0, 0, .8);
+  --elev-4: inset 0 1px 0 rgba(255, 255, 255, .08), 0 32px 72px -20px rgba(0, 0, 0, .9);
+  --elev-hoja: inset 0 1px 0 rgba(255, 255, 255, .08), 0 -20px 60px rgba(0, 0, 0, .6);
+}

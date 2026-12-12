@@ -8,10 +8,10 @@
 .ini-atras[hidden] { display: none; }
 .ini-atras .ic { width: 20px; height: 20px; }
 .inicio-puntos { display: flex; gap: 6px; flex: 1; align-items: center; }
-.inicio-puntos i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width .4s cubic-bezier(.34,1.56,.64,1), background-color .3s; }
+.inicio-puntos i { width: 8px; height: 8px; border-radius: var(--r-2xs); background: var(--line); transition: width .4s cubic-bezier(.34,1.56,.64,1), background-color .3s; }
 .inicio-puntos i.on { background: color-mix(in srgb, var(--fuerte, #2e5bff) 55%, var(--line)); }
 .inicio-puntos i.ahora { width: 26px; background: var(--fuerte, #2e5bff); }
-.ini-saltar { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: transparent; color: var(--muted); font: 700 14px var(--font-body); cursor: pointer; }
+.ini-saltar { min-height: 40px; padding: 0 14px; border-radius: var(--r-xl); border: 0; background: transparent; color: var(--muted); font: 700 14px var(--font-body); cursor: pointer; }
 .inicio-sec { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .inicio-sec[hidden] { display: none; }
 .ini-cuerpo { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; padding: 8px 2px; scrollbar-width: none; }
@@ -19,8 +19,8 @@
 .ini-in { margin: auto 0; display: grid; gap: 18px; }
 .ini-centro { justify-items: center; text-align: center; gap: 22px; }
 .inicio-sec h2 { margin: 0; font: 700 26px/1.15 var(--font-display); letter-spacing: -.02em; }
-.ini-sub { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
-.ini-et { margin: 6px 0 -6px; font-weight: 700; font-size: 14px; }
-.ini-cta { flex: none; height: 58px; margin-top: 14px; border: 0; border-radius: 29px; background: var(--fuerte, #2e5bff); color: #fff; font: 700 16px var(--font-display); cursor: pointer;
+.ini-sub { margin: 0; font-size: var(--t-base); line-height: 1.45; color: var(--muted); }
+.ini-et { margin: 6px 0 -6px; font-weight: 700; font-size: var(--t-md); }
+.ini-cta { flex: none; height: 58px; margin-top: 14px; border: 0; border-radius: var(--r-2xl); background: var(--fuerte, #2e5bff); color: #fff; font: 700 16px var(--font-display); cursor: pointer;
   box-shadow: 0 14px 30px -18px var(--fuerte, #2e5bff); }
 .ini-cta:focus-visible { outline: 2px solid color-mix(in srgb, var(--fuerte, #2e5bff) 55%, transparent); outline-offset: 3px; }

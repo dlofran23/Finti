@@ -40,6 +40,7 @@ try {
   ok(r.status === 200 && /Content-Security-Policy/i.test([...r.headers.keys()].join(" ")) || r.headers.get("content-security-policy"), "la página sale con la CSP de seguridad");
   ok((r.headers.get("content-security-policy") || "").includes("frame-ancestors 'none'") && r.headers.get("x-frame-options") === "DENY", "mismos encabezados que en Netlify");
   ({ r } = await api("/app.js")); ok(r.status === 200 && /immutable/.test(r.headers.get("cache-control") || ""), "app.js con caché de un año");
+  { const t = await r.text(), m = await api("/app.js.map"); ok(t.length < fs.statSync(path.join(AQUI, "..", "public", "app.js")).size * 0.8 && /sourceMappingURL=\/app\.js\.map/.test(t) && m.r.status === 200, "app.js sale minificado, con su mapa de fuente"); }
   ({ r } = await api("/privacidad")); ok(r.status === 301 && /\/legal\/privacidad$/.test(r.headers.get("location") || ""), "/privacidad lleva a la política");
   ({ r } = await api("/.well-known/assetlinks.json")); ok(r.status === 200 && /co\.fintelligente\.app/.test(await r.text()), "assetlinks para la app de Android");
   ({ r } = await api("/panel")); ok(r.status === 200 && /noindex/.test(r.headers.get("x-robots-tag") || ""), "el panel abre, sin indexar: " + r.status);

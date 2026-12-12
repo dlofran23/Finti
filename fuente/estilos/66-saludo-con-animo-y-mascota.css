@@ -1,5 +1,5 @@
 /* Saludo con ánimo y mascota */
-.saludo { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; margin: 0;
+.saludo { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-xl); margin: 0;
   background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); overflow: hidden; transition: background .5s; }
 .saludo[data-animo="bien"] { background: color-mix(in srgb, var(--good) 10%, var(--surface)); border-color: color-mix(in srgb, var(--good) 22%, transparent); }
 .saludo[data-animo="rapido"] { background: color-mix(in srgb, var(--warn) 10%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 22%, transparent); }

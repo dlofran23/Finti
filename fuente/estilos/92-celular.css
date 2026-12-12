@@ -1,34 +1,34 @@
 /* =================== Celular =================== */
 @media (max-width: 760px) {
   .topbar { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "month month"; padding: 8px 14px 10px; row-gap: 8px; }
-  .brand { grid-area: brand; font-size: 17px; }
+  .brand { grid-area: brand; font-size: var(--t-xl); }
   .logo { width: 28px; height: 28px; }
   .topbar .actions { grid-area: actions; gap: 6px; }
   .month-nav { grid-area: month; justify-self: stretch; justify-content: space-between; }
   .month-select { flex: 1; text-align: center; }
   .save-status { display: none; }
   .month-nav .link-btn .lbl, #btn-premium .lbl { display: none; }
-  .month-nav .link-btn { font-size: 22px; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); padding: 0; }
+  .month-nav .link-btn { font-size: var(--t-3xl); line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); padding: 0; }
   #btn-premium { width: 38px; height: 38px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; }
   .summary .tile .sub { display: none; }
-  #btn-premium { padding: 7px 12px; font-size: 13px; }
+  #btn-premium { padding: 7px 12px; font-size: var(--t-sm); }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; max-width: none; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; gap: 0;
     background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-  .tabs button { flex-direction: column; gap: 3px; padding: 6px 10px; font-size: 11px; border-radius: 12px; min-width: 64px; }
+  .tabs button { flex-direction: column; gap: 3px; padding: 6px 10px; font-size: var(--t-2xs); border-radius: var(--r-md); min-width: 64px; }
   .tabs button[aria-current="page"] { background: var(--accent-soft); border-color: transparent; box-shadow: none; }
   .tabs .ic { width: 22px; height: 22px; }
   .wrap { padding: 12px 14px 150px; gap: 16px; }
-  .title-input { font-size: 20px; }
+  .title-input { font-size: var(--t-2xl); }
   .fab { right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); padding: 16px; }
   .fab span { display: none; }
   .fab .ic { width: 26px; height: 26px; }
   .toasts { bottom: calc(150px + env(safe-area-inset-bottom)); }
   .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .tile { padding: 10px 9px; gap: 2px; }
-  .tile .label { font-size: 11.5px; line-height: 1.25; }
+  .tile .label { font-size: var(--t-xs); line-height: 1.25; }
   .tile .value { font-size: clamp(13px, 3.9vw, 17px); letter-spacing: -0.02em; white-space: nowrap; }
-  .tile .sub { font-size: 11px; }
-  .hero { padding: 18px; border-radius: 20px; }
+  .tile .sub { font-size: var(--t-2xs); }
+  .hero { padding: 18px; border-radius: var(--r-xl); }
   .score-row { gap: 12px; }
   .ring { width: 104px; height: 104px; }
   .donut-legend { gap: 8px; }
@@ -40,20 +40,20 @@
   .table-scroll { overflow: visible; }
   table.rows thead { display: none; }
   table.rows, table.rows tbody, table.rows tfoot { display: block; }
-  table.rows tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 14px 12px 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); position: relative; }
+  table.rows tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 14px 12px 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); position: relative; }
   table.rows tbody tr[style*="--c"] { border-color: color-mix(in srgb, var(--c) 28%, var(--line)); background: linear-gradient(165deg, color-mix(in srgb, var(--c) 10%, var(--surface)), var(--surface) 58%); }
   table.rows tbody tr[style*="--c"]::before { content: ""; position: absolute; left: 14px; top: 0; width: 40px; height: 4px; border-radius: 0 0 4px 4px; background: var(--c); }
   table.rows td.diff { grid-column: 1 / -1; }
   table.rows td.diff .uso { max-width: none; margin-left: 0; }
   table.rows tbody tr:hover td { background: transparent; }
   table.rows tbody td { display: block; border: 0; padding: 0; min-width: 0; text-align: left; }
-  table.rows td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  table.rows td[data-label]::before { content: attr(data-label); display: block; font-size: var(--t-2xs); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
   table.rows td.c-concept { grid-column: 1 / -1; padding-right: 34px; }
-  table.rows td.c-concept input { font-weight: 600; font-size: 16px; }
+  table.rows td.c-concept input { font-weight: 600; font-size: var(--t-lg); }
   table.rows td.c-del { position: absolute; top: 8px; right: 8px; }
   table.rows td.diff { align-self: end; }
-  table.rows input, table.rows select { min-width: 0 !important; max-width: none !important; width: 100%; border-color: var(--line); background: var(--bg); text-align: left !important; font-size: 16px; }
-  table.rows tfoot tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--accent-soft); }
+  table.rows input, table.rows select { min-width: 0 !important; max-width: none !important; width: 100%; border-color: var(--line); background: var(--bg); text-align: left !important; font-size: var(--t-lg); }
+  table.rows tfoot tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 12px; border-radius: var(--r-md); background: var(--accent-soft); }
   table.rows tfoot td { display: block; border: 0; padding: 0; text-align: left; }
   table.rows tfoot td:first-child { grid-column: 1 / -1; font-family: var(--font-display); }
   table.rows tfoot td:empty { display: none; }

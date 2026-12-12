@@ -16,20 +16,20 @@
   animation: bvSello .9s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes bvSello { from { transform: perspective(600px) translateZ(-140px) rotateX(24deg); opacity: 0; } }
 .bienv-sello #bienv-t { margin: 20px 0 0; font: 800 42px/1 var(--font-display); letter-spacing: -.03em; color: #f2f4f8; }
-.bienv-sello .bv-lema { margin: 8px 0 0; font-size: 17px; color: #a0a6b4; }
+.bienv-sello .bv-lema { margin: 8px 0 0; font-size: var(--t-xl); color: #a0a6b4; }
 .bienv-sello .bv-tres { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: clamp(22px, 5vh, 40px) 0 0; padding: 0;
   background: none; border: 0; box-shadow: none; position: relative; }
-.bienv-sello .bv-tres li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12.5px; line-height: 1.35; color: #a0a6b4; }
+.bienv-sello .bv-tres li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: var(--t-sm); line-height: 1.35; color: #a0a6b4; }
 .bienv-sello .bv-tres .ic { width: 24px; height: 24px; color: #f4f4f2; stroke-width: 1.6; }
 .bienv-sello .bienv-acc { margin-top: auto; padding: 24px 0 0; display: flex; flex-direction: column; gap: 12px; position: relative; background: none; border: 0; box-shadow: none; }
 .bienv-sello .bienv-acc .g-wrap { min-height: 54px; }
-.bienv-sello .bv-correo { height: 54px; border-radius: 16px; background: transparent; border: 1px solid rgba(255,255,255,.18); color: #f2f4f8; font-size: 16px; font-weight: 700; box-shadow: none; }
+.bienv-sello .bv-correo { height: 54px; border-radius: var(--r-lg); background: transparent; border: 1px solid rgba(255,255,255,.18); color: #f2f4f8; font-size: var(--t-lg); font-weight: 700; box-shadow: none; }
 .bienv-sello .bv-correo:hover { background: rgba(255,255,255,.05); }
 .bienv-sello .bv-correo .ic { width: 20px; height: 20px; }
-.bienv-sello .bv-legal { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #6e7484; text-align: center; }
+.bienv-sello .bv-legal { margin: 4px 0 0; font-size: var(--t-xs); line-height: 1.5; color: #6e7484; text-align: center; }
 .bienv-sello .bv-legal a { color: #a0a6b4; }
-.bienv-sello .bv-listo { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(53,98,245,.14); color: #c9d6ff; font-size: 14px; text-align: center; }
-.bienv-sello .bienv-cierre { margin: 0; color: #c9d6ff; text-align: center; font-size: 14px; }
+.bienv-sello .bv-listo { margin: 0; padding: 10px 14px; border-radius: var(--r-md); background: rgba(53,98,245,.14); color: #c9d6ff; font-size: var(--t-md); text-align: center; }
+.bienv-sello .bienv-cierre { margin: 0; color: #c9d6ff; text-align: center; font-size: var(--t-md); }
 .bienv-sello .bienv-espera { color: #6e7484; text-align: center; }
 
 /* Paso 2: ¿Cuándo naciste? */
@@ -38,39 +38,39 @@
 .bienv-sello .bv-atras .ic { width: 20px; height: 20px; }
 .bienv-sello #bienv-paso { margin: 28px 0 18px; font: 800 30px/1.15 var(--font-display); letter-spacing: -.02em; color: #f2f4f8; text-transform: none; }
 .bienv-sello #bv-dos #bienv-acepto { background: none; border: 0; box-shadow: none; padding: 0; display: grid; gap: 14px; }
-.bienv-sello #bienv-acepto .nac-btn { min-height: 58px; border-radius: 16px; background: #12151c; border: 1.5px solid rgba(255,255,255,.10); color: #f2f4f8; }
+.bienv-sello #bienv-acepto .nac-btn { min-height: 58px; border-radius: var(--r-lg); background: #12151c; border: 1.5px solid rgba(255,255,255,.10); color: #f2f4f8; }
 .bienv-sello #bienv-acepto .nac.con-valor .nac-btn { border-color: rgba(53,98,245,.55); }
-.bienv-sello #bienv-acepto .acepto-chk { padding: 16px; border-radius: 16px; background: #12151c; border: 1px solid rgba(255,255,255,.08); color: #d4d8e0; }
-.bienv-sello #bienv-acepto .acepto-chk input { border-radius: 8px; }
+.bienv-sello #bienv-acepto .acepto-chk { padding: 16px; border-radius: var(--r-lg); background: #12151c; border: 1px solid rgba(255,255,255,.08); color: #d4d8e0; }
+.bienv-sello #bienv-acepto .acepto-chk input { border-radius: var(--r-sm); }
 .bienv-sello #bienv-acepto .acepto-chk input:checked { background: #3562f5; border-color: #3562f5; }
 .bienv-sello #bienv-acepto a { color: #8fb0ff; }
 .bienv-sello #bienv-acepto .nac-nota, .bienv-sello #bienv-acepto .acepto-menor { color: #8a90a0; }
 .bienv-sello #bienv-msg { margin: 10px 0 0; }
-html:not(#_) #dlg-bienvenida .bv-seguir, html:not(#_) #dlg-cuenta .cta .btn.primary { min-height: 54px; border-radius: 16px; background: #f4f4f2; background-image: none; color: #0b0d12;
-  border: 0; font-size: 16px; font-weight: 700; box-shadow: none; text-shadow: none; opacity: 1; }
+html:not(#_) #dlg-bienvenida .bv-seguir, html:not(#_) #dlg-cuenta .cta .btn.primary { min-height: 54px; border-radius: var(--r-lg); background: #f4f4f2; background-image: none; color: #0b0d12;
+  border: 0; font-size: var(--t-lg); font-weight: 700; box-shadow: none; text-shadow: none; opacity: 1; }
 html:not(#_) #dlg-bienvenida .bv-seguir { margin-top: auto; }
 html:not(#_) #dlg-bienvenida .bv-seguir:hover, html:not(#_) #dlg-cuenta .cta .btn.primary:hover { background: #fff; }
 html:not(#_) #dlg-cuenta .cta .btn.primary:disabled { opacity: .55; }
-html:not(#_) #dlg-bienvenida .bv-correo { min-height: 54px; border-radius: 16px; background: transparent; background-image: none; border: 1px solid rgba(255,255,255,.18); color: #f2f4f8; box-shadow: none; }
+html:not(#_) #dlg-bienvenida .bv-correo { min-height: 54px; border-radius: var(--r-lg); background: transparent; background-image: none; border: 1px solid rgba(255,255,255,.18); color: #f2f4f8; box-shadow: none; }
 html:not(#_) #dlg-cuenta .cta-ahora, html:not(#_) #dlg-cuenta .cta .link-btn { background: none; box-shadow: none; color: #a0a6b4; }
 
 /* Las credenciales (hoja de la cuenta): grafito, una pregunta grande, campos altos con foco azul y botón marfil */
 #dlg-cuenta .cta-panel { background: #0b0d12; color: #f2f4f8; color-scheme: dark; border-top: 1px solid rgba(255,255,255,.08); }
 #dlg-cuenta .cta h2 { font: 800 28px/1.15 var(--font-display); letter-spacing: -.02em; color: #f2f4f8; margin: 18px 0 6px; }
-#dlg-cuenta .cta .lead { color: #a0a6b4; font-size: 15px; line-height: 1.5; }
+#dlg-cuenta .cta .lead { color: #a0a6b4; font-size: var(--t-base); line-height: 1.5; }
 #dlg-cuenta .cta-ic { width: 56px; height: 56px; border-radius: 50%; background: #f4f4f2; color: #0b0d12; display: grid; place-items: center; box-shadow: none; }
 #dlg-cuenta .cta-ic .ic { width: 26px; height: 26px; stroke-width: 2; }
-#dlg-cuenta .cta-field label, #dlg-cuenta .cta-field legend { font-size: 15px; font-weight: 700; color: #f2f4f8; }
-#dlg-cuenta .cta-field input, #dlg-cuenta #cta-clave-in { height: 58px; border-radius: 16px; background: #12151c; border: 1.5px solid rgba(255,255,255,.10); color: #f2f4f8;
-  font-size: 17px; padding: 0 16px; box-sizing: border-box; width: 100%; }
+#dlg-cuenta .cta-field label, #dlg-cuenta .cta-field legend { font-size: var(--t-base); font-weight: 700; color: #f2f4f8; }
+#dlg-cuenta .cta-field input, #dlg-cuenta #cta-clave-in { height: 58px; border-radius: var(--r-lg); background: #12151c; border: 1.5px solid rgba(255,255,255,.10); color: #f2f4f8;
+  font-size: var(--t-xl); padding: 0 16px; box-sizing: border-box; width: 100%; }
 #dlg-cuenta .cta-field input:focus, #dlg-cuenta #cta-clave-in:focus { outline: none; border-color: #3562f5; box-shadow: 0 0 0 4px rgba(53,98,245,.2); }
 #dlg-cuenta .code-row { display: flex; justify-content: space-between; gap: 8px; }
 #dlg-cuenta .code-row input { width: 100%; max-width: 52px; height: 60px; padding: 0; text-align: center; font: 800 24px var(--font-display); }
 #dlg-cuenta .cta-o { color: #6e7484; }
-#dlg-cuenta .cta-priv, #dlg-cuenta .cta-info { background: transparent; border: 1px solid rgba(255,255,255,.08); color: #8a90a0; border-radius: 14px; }
+#dlg-cuenta .cta-priv, #dlg-cuenta .cta-info { background: transparent; border: 1px solid rgba(255,255,255,.08); color: #8a90a0; border-radius: var(--r-md); }
 #dlg-cuenta .hint { color: #a0a6b4; }
 #dlg-cuenta .cta-ahora, #dlg-cuenta .link-btn { color: #a0a6b4; }
-#dlg-cuenta .btn:not(.primary) { border-radius: 16px; }
+#dlg-cuenta .btn:not(.primary) { border-radius: var(--r-lg); }
 /* Si ya confirmó la edad y aceptó en la entrada, en la hoja solo queda la fecha, pequeña */
 #cta-acepto.ya-acepto .acepto-chk, #cta-acepto.ya-acepto .acepto-menor, #cta-acepto.ya-acepto .nac-nota { display: none; }
 #dlg-cuenta .clave-ver { position: absolute; right: 8px; bottom: 8px; width: 42px; height: 42px; border: 0; background: none; color: #a0a6b4; display: grid; place-items: center; cursor: pointer; }

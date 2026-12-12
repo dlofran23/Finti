@@ -285,52 +285,6 @@
         </div>
         <span class="nieve" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </section>
-      <article class="carta" id="carta" aria-labelledby="carta-t" hidden>
-        <div class="carta-sello" aria-hidden="true"><svg class="ic"><use href="#i-mail"/></svg></div>
-        <p class="carta-k" id="carta-k">Carta del domingo</p>
-        <h2 id="carta-t">Hola, así fue tu semana</h2>
-        <div class="carta-cuerpo" id="carta-cuerpo"></div>
-        <p class="carta-firma">Con cariño,<br><b>Finti</b></p>
-        <div class="carta-acc"><button class="btn primary" type="button" id="carta-ok">Gracias</button></div>
-      </article>
-      <div class="nudge" id="nudge-prima" role="status" hidden>
-        <span class="nudge-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span>
-        <div class="nudge-t"><b id="nudge-prima-t">Se viene la prima de diciembre</b><span id="nudge-prima-s">Calcula cuánto te llega y piensa desde ya qué harás con ella.</span></div>
-        <div class="nudge-a">
-          <button class="btn primary" type="button" id="nudge-prima-si">Calcular mi prima</button>
-          <button class="icon-btn" type="button" id="nudge-prima-x" aria-label="Cerrar el aviso de la prima" title="No mostrar más">×</button>
-        </div>
-      </div>
-      <div class="nudge" id="nudge" role="status" hidden>
-        <span class="nudge-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
-        <div class="nudge-t"><b>¿Gastaste algo hoy que no hayas anotado?</b><span>Anotarlo toma 5 segundos y mantiene viva tu racha.</span></div>
-        <div class="nudge-a">
-          <button class="btn primary" type="button" id="nudge-reg">Registrar</button>
-          <button class="btn" type="button" id="nudge-no">Hoy no gasté</button>
-          <button class="icon-btn" type="button" id="nudge-x" aria-label="Cerrar el recordatorio de hoy" title="No mostrar más hoy">×</button>
-        </div>
-      </div>
-      <section class="cta-nudge" id="nudge-lectura" aria-labelledby="nudge-lectura-t" hidden>
-        <div class="cta-nudge-top">
-          <span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
-          <div class="cta-nudge-t"><h2 id="nudge-lectura-t">Activa la lectura automática</h2><p>Así cada pago o transferencia de Nequi, Bancolombia, Daviplata o tu banco se registra solo.</p></div>
-        </div>
-        <div class="cta-nudge-a"><a class="btn primary" id="nudge-lectura-si" href="#">Activar ahora</a></div>
-      </section>
-      <section class="cta-nudge" id="nudge-cuenta" aria-labelledby="nudge-cuenta-t" hidden>
-        <div class="cta-nudge-top">
-          <span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-shield-alert"/></svg></span>
-          <div class="cta-nudge-t"><h2 id="nudge-cuenta-t">Tu presupuesto solo vive en este dispositivo</h2><p id="nudge-cuenta-p">Protégelo con tu cuenta en 30 segundos.</p></div>
-          <button class="icon-btn" type="button" id="nudge-cuenta-x" aria-label="Cerrar este aviso">×</button>
-        </div>
-        <div class="cta-nudge-a"><button class="btn primary" type="button" id="nudge-cuenta-si">Proteger mis datos</button><button class="btn" type="button" id="nudge-ios-btn" hidden>Agregarla al inicio</button><button class="btn" type="button" id="nudge-cuenta-luego">Más tarde</button></div>
-        <ol class="nudge-ios-pasos" id="nudge-ios-pasos" hidden>
-          <li>Abajo en Safari, toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li>
-          <li>Baja y elige <b>Agregar a inicio</b>. Luego toca <b>Agregar</b>.</li>
-          <li>Abre Finti desde el ícono nuevo y usa la app desde ahí.</li>
-          <li class="nota">El ícono empieza vacío: Lo que tienes aquí no pasa solo. Para llevar tus datos, crea tu cuenta primero y entra con ella en el ícono.</li>
-        </ol>
-      </section>
       <!-- Como el prototipo: lo de hoy, cuéntame, en qué se va, próximos pagos, por confirmar, categorías y tu mes contado. Lo demás está en Análisis. -->
       <div class="home-grid">
         <div class="col">
@@ -345,6 +299,54 @@
             <button class="ini-cuentame" type="button" id="hoy-registrar"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Cuéntame un gasto<span class="ini-ej">: $ 18.000 en almuerzo</span></span></button>
             <button class="ini-pregunta" type="button" id="hoy-preguntar" aria-label="Pregúntale a Finti"><svg class="ic" aria-hidden="true"><use href="#i-chispa"/></svg><span>Pregúntale</span></button>
           </div>
+          <!-- Avisos de Inicio: después de "Hoy puedes gastar", para que la cifra quede arriba del pliegue en el celular.
+               Solo se ve uno a la vez (unAviso en logica/31). -->
+          <article class="carta" id="carta" aria-labelledby="carta-t" hidden>
+            <div class="carta-sello" aria-hidden="true"><svg class="ic"><use href="#i-mail"/></svg></div>
+            <p class="carta-k" id="carta-k">Carta del domingo</p>
+            <h2 id="carta-t">Hola, así fue tu semana</h2>
+            <div class="carta-cuerpo" id="carta-cuerpo"></div>
+            <p class="carta-firma">Con cariño,<br><b>Finti</b></p>
+            <div class="carta-acc"><button class="btn primary" type="button" id="carta-ok">Gracias</button></div>
+          </article>
+          <div class="nudge" id="nudge-prima" role="status" hidden>
+            <span class="nudge-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span>
+            <div class="nudge-t"><b id="nudge-prima-t">Se viene la prima de diciembre</b><span id="nudge-prima-s">Calcula cuánto te llega y piensa desde ya qué harás con ella.</span></div>
+            <div class="nudge-a">
+              <button class="btn primary" type="button" id="nudge-prima-si">Calcular mi prima</button>
+              <button class="icon-btn" type="button" id="nudge-prima-x" aria-label="Cerrar el aviso de la prima" title="No mostrar más">×</button>
+            </div>
+          </div>
+          <div class="nudge" id="nudge" role="status" hidden>
+            <span class="nudge-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
+            <div class="nudge-t"><b>¿Gastaste algo hoy que no hayas anotado?</b><span>Anotarlo toma 5 segundos y mantiene viva tu racha.</span></div>
+            <div class="nudge-a">
+              <button class="btn primary" type="button" id="nudge-reg">Registrar</button>
+              <button class="btn" type="button" id="nudge-no">Hoy no gasté</button>
+              <button class="icon-btn" type="button" id="nudge-x" aria-label="Cerrar el recordatorio de hoy" title="No mostrar más hoy">×</button>
+            </div>
+          </div>
+          <section class="cta-nudge" id="nudge-lectura" aria-labelledby="nudge-lectura-t" hidden>
+            <div class="cta-nudge-top">
+              <span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
+              <div class="cta-nudge-t"><h2 id="nudge-lectura-t">Activa la lectura automática</h2><p>Así cada pago o transferencia de Nequi, Bancolombia, Daviplata o tu banco se registra solo.</p></div>
+            </div>
+            <div class="cta-nudge-a"><a class="btn primary" id="nudge-lectura-si" href="#">Activar ahora</a></div>
+          </section>
+          <section class="cta-nudge" id="nudge-cuenta" aria-labelledby="nudge-cuenta-t" hidden>
+            <div class="cta-nudge-top">
+              <span class="cta-ic sm" aria-hidden="true"><svg class="ic"><use href="#i-shield-alert"/></svg></span>
+              <div class="cta-nudge-t"><h2 id="nudge-cuenta-t">Tu presupuesto solo vive en este dispositivo</h2><p id="nudge-cuenta-p">Protégelo con tu cuenta en 30 segundos.</p></div>
+              <button class="icon-btn" type="button" id="nudge-cuenta-x" aria-label="Cerrar este aviso">×</button>
+            </div>
+            <div class="cta-nudge-a"><button class="btn primary" type="button" id="nudge-cuenta-si">Proteger mis datos</button><button class="btn" type="button" id="nudge-ios-btn" hidden>Agregarla al inicio</button><button class="btn" type="button" id="nudge-cuenta-luego">Más tarde</button></div>
+            <ol class="nudge-ios-pasos" id="nudge-ios-pasos" hidden>
+              <li>Abajo en Safari, toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li>
+              <li>Baja y elige <b>Agregar a inicio</b>. Luego toca <b>Agregar</b>.</li>
+              <li>Abre Finti desde el ícono nuevo y usa la app desde ahí.</li>
+              <li class="nota">El ícono empieza vacío: Lo que tienes aquí no pasa solo. Para llevar tus datos, crea tu cuenta primero y entra con ella en el ícono.</li>
+            </ol>
+          </section>
           <section class="panel" aria-labelledby="h-donut">
             <div class="panel-head"><h2 id="h-donut">¿En qué se va tu plata?</h2><span class="hint" id="donut-hint">Toca una categoría</span></div>
             <div class="seg donut-modo" id="donut-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="true">Esta semana</button><button type="button" data-dm="mes" aria-pressed="false">Este mes</button></div>
@@ -406,6 +408,18 @@
     <!-- ============ PRESUPUESTO (lo planeado: ingresos y gastos del mes) ============ -->
     <section class="view" data-view="presupuesto" aria-label="Tu presupuesto" hidden>
       <p class="hint pp-intro">Lo que planeas recibir y gastar este mes. Lo real se llena solo con lo que anotas.</p>
+      <section class="pp-resumen" id="pp-resumen" aria-labelledby="pp-k">
+        <span class="pp-k" id="pp-k">Sin asignar</span>
+        <b class="pp-v" id="pp-v">$ 0</b>
+        <p class="pp-frase" id="pp-frase"></p>
+        <div class="pp-reparto" id="pp-reparto" role="img" aria-label=""></div>
+        <ul class="pp-ley" id="pp-ley" aria-hidden="true"></ul>
+        <dl class="pp-cifras">
+          <div><dt>Entra</dt><dd id="pp-entra">$ 0</dd></div>
+          <div><dt>Planeas gastar</dt><dd id="pp-plan">$ 0</dd></div>
+          <div><dt>Llevas gastado</dt><dd id="pp-real">$ 0</dd></div>
+        </dl>
+      </section>
       <section class="panel" aria-labelledby="h-ing">
         <div class="panel-head">
           <h2 id="h-ing">Ingresos</h2>
@@ -539,12 +553,22 @@
       <section class="an-simple" id="an-simple" aria-labelledby="an-k">
         <article class="an-estado" id="an-estado">
           <svg class="marca-agua" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.3a14.7 14.7 0 1 0 0 29.4 14.7 14.7 0 1 0 0-29.4z"/><path d="M8 20.7 16 12l8 8.7"/></svg>
-          <span class="an-k" id="an-k">Así va tu mes</span>
+          <div class="an-top"><span class="an-k" id="an-k">Así va tu mes</span><span class="an-dia" id="an-dia"></span></div>
           <b class="an-v" id="an-v">Vas bien</b>
           <p class="an-frase" id="an-frase"></p>
+          <dl class="an-cifras" id="an-cifras">
+            <div><dt>Entra</dt><dd id="an-entra">$ 0</dd></div>
+            <div><dt>Llevas gastado</dt><dd id="an-gasto">$ 0</dd></div>
+            <div><dt>Planeaste gastar</dt><dd id="an-plan">$ 0</dd></div>
+          </dl>
+          <div class="an-ritmo" id="an-ritmo" hidden>
+            <div class="an-ritmo-barra" role="img" id="an-ritmo-barra" aria-label=""><i id="an-ritmo-fill"></i><span class="an-ritmo-hoy" id="an-ritmo-hoy" title="Hoy"></span></div>
+            <p class="an-ritmo-t" id="an-ritmo-t"></p>
+          </div>
         </article>
         <h2 class="an-t">¿Cómo va cada cosa?</h2>
         <ul class="an-lista" id="an-lista"></ul>
+        <p class="an-nota" id="an-nota" hidden>Lo que te pasaste en una categoría lo puedes compensar con lo que te sobra en otra.</p>
         <button class="btn an-mas" type="button" id="an-detalle" aria-expanded="false" aria-controls="an-detalle-zona">Ver el detalle con gráficas</button>
       </section>
       <div id="an-detalle-zona">

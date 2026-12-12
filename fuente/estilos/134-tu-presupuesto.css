@@ -1,0 +1,51 @@
+/* Tu presupuesto (rediseño de diciembre de 2026): arriba, cuánto de lo que entra ya tiene destino y cómo se reparte;
+   en el celular, cada concepto en una tarjeta corta (nombre, categoría y día, planeado, real y diferencia, barra). */
+.pp-resumen { display: grid; gap: 6px; margin: 0 0 16px; padding: 20px; border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--elev-1); }
+.pp-k { font-size: var(--t-md); font-weight: 600; color: var(--muted); }
+.pp-v { font-size: var(--t-4xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pp-resumen[data-estado="libre"] .pp-v { color: var(--good); }
+.pp-resumen[data-estado="falta"] .pp-v { color: var(--warn); }
+.pp-frase { margin: 0; font-size: var(--t-base); color: var(--muted); max-width: 60ch; }
+.pp-reparto { display: flex; gap: 3px; height: 12px; margin-top: 10px; border-radius: var(--r-full); overflow: hidden; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.pp-reparto i { display: block; height: 100%; background: var(--c); min-width: 4px; }
+.pp-reparto i.libre { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--good) 70%, transparent) 0 5px, color-mix(in srgb, var(--good) 35%, transparent) 5px 9px); }
+.pp-ley { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; padding: 0; font-size: var(--t-sm); color: var(--muted); }
+.pp-ley li { display: inline-flex; align-items: center; gap: 6px; }
+.pp-ley i { width: 10px; height: 10px; border-radius: var(--r-full); background: var(--c); }
+.pp-ley li.libre i { background: var(--good); }
+.pp-ley b { color: var(--ink); font-weight: 700; }
+.pp-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.pp-cifras div { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 5%, transparent); min-width: 0; }
+.pp-cifras dt { font-size: var(--t-xs); color: var(--muted); font-weight: 600; }
+.pp-cifras dd { margin: 0; font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 760px) {
+  .pp-resumen { padding: 16px; }
+  .pp-cifras { grid-template-columns: 1fr; gap: 0; padding: 2px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .pp-cifras div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; background: none; border-radius: 0; }
+  .pp-cifras div + div { border-top: 1px solid var(--line); }
+  .pp-cifras dt { font-size: var(--t-md); }
+  /* Tarjetas cortas: tres columnas */
+  [data-view="presupuesto"] table.rows tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; padding: 12px 12px 12px; }
+  [data-view="presupuesto"] table.rows td.c-concept input { border-color: transparent; background: transparent; padding-left: 0; font-size: var(--t-lg); font-weight: 700; height: 36px; }
+  [data-view="presupuesto"] table.rows td.c-concept input:focus { border-color: var(--line); background: var(--bg); padding-left: 10px; }
+  [data-view="presupuesto"] table.rows td.c-concept[data-label]::before { content: none; }
+  [data-view="presupuesto"] table.rows td.c-cat { grid-column: span 2; }
+  [data-view="presupuesto"] table.rows td.diff { display: contents; }
+  [data-view="presupuesto"] table.rows td.diff[data-label]::before { content: none; }
+  [data-view="presupuesto"] table.rows td.diff > span:first-child { display: block; align-self: end; padding: 0 0 10px 2px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-view="presupuesto"] table.rows td.diff > span:first-child::before { content: "Diferencia"; display: block; font-size: var(--t-2xs); font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  [data-view="presupuesto"] table.rows td.diff .uso { grid-column: 1 / -1; display: block; height: 5px; max-width: none; margin: 2px 0 0; }
+  [data-view="presupuesto"] table.rows input, [data-view="presupuesto"] table.rows select { height: 44px; }
+  [data-view="presupuesto"] table.rows tbody tr[style*="--c"]::before { left: 12px; }
+}
+
+/* En el computador: el reparto a la izquierda y las tres cifras en columna a la derecha */
+@media (min-width: 1024px) {
+  .pp-resumen { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); column-gap: 28px; align-items: start; }
+  .pp-resumen > :not(.pp-cifras) { grid-column: 1; }
+  .pp-cifras { grid-column: 2; grid-row: 1 / span 5; grid-template-columns: 1fr; gap: 0; margin: 0; padding: 4px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .pp-cifras div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; background: none; border-radius: 0; }
+  .pp-cifras div + div { border-top: 1px solid var(--line); }
+  .pp-cifras dt { font-size: var(--t-md); }
+}

@@ -35,10 +35,25 @@ export function firmarCSP(headers, huellas) {
   return headers.replace(/(Content-Security-Policy: [^\n]*script-src )([^;]*)/g, (t, pre, src) => pre + src.split(/\s+/).filter((x) => x && x !== "'unsafe-inline'").concat(huellas).join(" "));
 }
 
+// app.js se publica minificado (esbuild): pesa cerca de un 20 % menos comprimido y el teléfono lo lee más rápido. El
+// código del repositorio queda legible; los nombres de nivel superior no cambian (el index.html los usa) y app.js.map
+// traduce los errores a las líneas de fuente/. El servidor de pruebas sirve public/ sin minificar, y
+// pruebas/navegador/minificado.test.js recorre la app con esta misma salida.
+export async function minificar(codigo, esbuild) {
+  const { transform } = esbuild || (await import("esbuild"));
+  const r = await transform(codigo, { minify: true, sourcemap: "external", sourcefile: "app.js", charset: "utf8", legalComments: "none" });
+  return { codigo: r.code + "//# sourceMappingURL=/app.js.map\n", mapa: r.map };
+}
+
 if (import.meta.url === "file://" + process.argv[1]) {
   fs.rmSync(DESTINO, { recursive: true, force: true });
   fs.cpSync(ORIGEN, DESTINO, { recursive: true });
   for (const f of ["_headers", "_redirects"]) fs.rmSync(path.join(DESTINO, f), { force: true });
+  if (!process.env.SIN_MINIFICAR) {
+    const js = path.join(DESTINO, "app.js"), antes = fs.statSync(js).size, m = await minificar(fs.readFileSync(js, "utf8"));
+    fs.writeFileSync(js, m.codigo); fs.writeFileSync(js + ".map", m.mapa);
+    console.log("app.js minificado: " + Math.round(antes / 1024) + " KB a " + Math.round(m.codigo.length / 1024) + " KB.");
+  }
   const paginas = ["index.html", "panel.html"].filter((f) => fs.existsSync(path.join(DESTINO, f))).map((f) => fs.readFileSync(path.join(DESTINO, f), "utf8"));
   fs.writeFileSync(path.join(DESTINO, "_headers"), firmarCSP(encabezados(fs.readFileSync(path.join(RAIZ, "netlify.toml"), "utf8")), huellasScripts(paginas)));
   // Los archivos que Cloudflare no debe servir

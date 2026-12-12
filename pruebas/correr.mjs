@@ -37,6 +37,7 @@ const informe = (nombre, r) => {
 if (solo !== "navegador") {
   console.log("— Textos —");
   informe("ortografia.py", await correr("python3", [path.join(DIR, "..", "herramientas", "ortografia.py")]));
+  informe("diseno.py (tokens)", await correr("python3", [path.join(DIR, "..", "herramientas", "diseno.py"), "--revisar"]));
   console.log("— Servidor —");
   for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith(".test.mjs")).sort()) informe(f, await correr(process.execPath, [f]));
 }
