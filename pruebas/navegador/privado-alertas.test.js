@@ -91,7 +91,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(/Gasto grande: \$ 480\.000 en Almacén/.test(a), 'detecta el gasto fuera de lo normal');
   a = await preg('¿Qué suscripciones tengo?');
   ok(/Netflix/.test(a) && /Spotify/.test(a) && /al año/.test(a), 'lista los cobros mensuales con el total al año');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.evaluate(() => document.querySelector('#tabs [data-tab="inicio"]').click()); await p.waitForTimeout(500);
   await p.screenshot({ path: path.join(CAPTURAS, 'alertas.png') });
   const antes = (await p.$$('#alertas-lista li')).length;
   await p.click('#alertas-lista [data-alerta]'); await p.waitForTimeout(200);

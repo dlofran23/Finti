@@ -10,7 +10,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
   await p.evaluate(() => document.getElementById('btn-preguntas-menu').click()); await p.waitForTimeout(400);
   ok((await p.$$('#pr-chips .pr-tarjeta .cat-ic.ficha')).length === 4, 'abre con cuatro sugerencias en tarjetas con su ficha');
-  ok(await p.isVisible('.pr-head .pr-avatar') && /Nada sale de aquí/.test(await p.textContent('.pr-head')), 'la cabecera lleva la marca y la promesa de privacidad');
+  ok(await p.isVisible('.pr-cab .pr-avatar') && /Nada sale de aquí/.test(await p.textContent('.pr-cab')), 'la cabecera lleva la marca y la promesa de privacidad');
   const preg = async (q) => {
     await p.fill('#pr-input', q); await p.press('#pr-input', 'Enter'); await p.waitForTimeout(650);
     return p.evaluate(() => ({ t: [...document.querySelectorAll('#pr-log .pr-msg.app')].pop().textContent, no: !!document.querySelector('#pr-chips [data-no-entendi]') }));

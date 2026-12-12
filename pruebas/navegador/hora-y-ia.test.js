@@ -12,10 +12,9 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
     ok(t.startsWith(saludo) && a.includes(astro), `a las ${hora}: "${saludo}" y ${astro === 'dia' ? 'sol' : 'luna'} (${t.slice(0, 20)} · ${a})`);
     if (hora === '15:00') {
       ok(await p.isVisible('#hoy-preguntar'), 'Pregúntale está a la vista en Inicio');
-      await p.click('#hoy-preguntar'); await p.waitForTimeout(500); ok(await p.isVisible('#dlg-preguntas'), 'y abre la IA de Finti');
-      await p.evaluate(() => document.querySelector('[data-close]') && document.querySelector('#dlg-preguntas [data-close]').click());
+      await p.click('#hoy-preguntar'); await p.waitForTimeout(800); ok(await p.isVisible('#vista-preguntale'), 'y abre la IA de Finti');
       await p.evaluate(() => document.getElementById('btn-menu').click()); await p.waitForTimeout(500);
-      ok(await p.isVisible('#lateral [data-clic="btn-donde-menu"]') && await p.isVisible('#lateral [data-clic="btn-preguntas-menu"]'), 'el menú tiene Pregúntale a Finti y ¿Dónde compro?');
+      ok(await p.isVisible('#lateral [data-clic="btn-donde-menu"]') && await p.isVisible('#lateral [data-tab="preguntale"]'), 'el menú tiene Pregúntale a Finti y ¿Dónde compro?');
     }
     await c.close();
   }

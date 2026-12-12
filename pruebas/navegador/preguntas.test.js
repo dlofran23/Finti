@@ -32,9 +32,10 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
   r = await E('cuanto gaste en octubre de 2026'); ok(r.intent === 'gasto' && r.per === '2026-10' && !r.monto, 'octubre de 2026 es un periodo, no un monto: ' + JSON.stringify(r));
 
   // ---------- La conversación ----------
-  await p.click('#lateral [data-clic="btn-preguntas-menu"]'); await p.waitForTimeout(300);
-  ok(await p.isVisible('#dlg-preguntas') && (await p.$$('#pr-chips .pr-chip')).length >= 3, 'se abre con un saludo y sugerencias');
-  ok(/nada sale de aquí/i.test(await p.textContent('#dlg-preguntas')), 'dice que todo se calcula en el dispositivo');
+  await p.click('#tabs [data-tab="preguntale"]'); await p.waitForTimeout(600);
+  ok(await p.isVisible('#vista-preguntale') && (await p.$$('#pr-chips .pr-chip')).length >= 3, 'Pregúntale es una pantalla del menú y abre con un saludo y sugerencias');
+  ok(await p.evaluate(() => { const t = [...document.querySelectorAll('#tabs [data-tab]')].map((x) => x.dataset.tab); return t.indexOf('preguntale') === t.indexOf('analisis') + 1; }), 'en el menú va justo debajo de Análisis');
+  ok(/nada sale de aquí/i.test(await p.textContent('#vista-preguntale')), 'dice que todo se calcula en el dispositivo');
   const preguntar = async (q) => { await p.fill('#pr-input', q); await p.press('#pr-input', 'Enter'); await p.waitForTimeout(650); return p.evaluate(() => { const l = [...document.querySelectorAll('#pr-log .pr-msg.app')]; return l[l.length - 1].textContent.replace(/\s+/g, ' '); }); };
   const chips = () => p.$$eval('#pr-chips .pr-chip', (l) => l.map((x) => x.textContent));
   let a = await preguntar('¿Cuánto gasté en comida?');
@@ -72,19 +73,19 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
   const hayEstado = await p.evaluate(() => Object.keys(localStorage).some((k) => { try { return JSON.parse(localStorage.getItem(k)).meses; } catch (e) { return false; } }));
   if (hayEstado) {
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1000);
-    await p.click('#lateral [data-clic="btn-preguntas-menu"]'); await p.waitForTimeout(300);
+    await p.click('#tabs [data-tab="preguntale"]'); await p.waitForTimeout(600);
     a = await preguntar('¿cuánto llevo en Rappi en los últimos 10 días?');
     ok(/En los últimos 10 días llevas \$ 101\.000 en Rappi, en 3 movimientos \(unos \$ 33\.700 cada vez\)/.test(a), 'gasto en un comercio con el historial: ' + a.slice(0, 90));
     a = await preguntar('gastos hormiga'); ok(/3 gastos pequeños/.test(a) && /Juan Valdez/.test(a), 'gastos hormiga con proyección al año: ' + a.slice(0, 90));
     a = await preguntar('¿cuánto gasté hoy?'); ok(/Hoy llevas \$ 36\.000/.test(a), 'gasto de hoy desde el historial: ' + a.slice(0, 60));
   } else console.log('(sin estado guardado: se omiten las pruebas con historial)');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  ok(!(await p.isVisible('#dlg-preguntas')), 'Escape cierra');
+  await p.click('#tabs [data-tab="analisis"]'); await p.waitForTimeout(600);
+  ok(!(await p.isVisible('#vista-preguntale')) && await p.isVisible('#preg-card'), 'al tocar Análisis se sale de Pregúntale');
 
   // Desde la tarjeta de Inicio
   await p.fill('#preg-ini', '¿Cuánto me queda este mes?'); await p.press('#preg-ini', 'Enter'); await p.waitForTimeout(800);
-  ok(await p.isVisible('#dlg-preguntas') && /Te quedan \$/.test(await p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-msg.app')].pop().textContent)), 'la tarjeta de Inicio abre la conversación con la pregunta');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok(await p.isVisible('#vista-preguntale') && /Te quedan \$/.test(await p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-msg.app')].pop().textContent)), 'la tarjeta de Inicio abre la conversación con la pregunta');
+  await p.click('#tabs [data-tab="analisis"]'); await p.waitForTimeout(600);
 
   // ---------- Mini guías ----------
   await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-guias-menu"]'); await p.waitForTimeout(300);

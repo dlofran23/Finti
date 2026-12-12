@@ -559,5 +559,5 @@
     });
   })();
   // --- Pestañas ---
-  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "presupuesto"];
+  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "preguntale", "presupuesto"];
   var vistaActual = "";

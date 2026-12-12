@@ -347,7 +347,9 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 
 ## Pregúntale a Finti
 
-- Conversación local, sin IA externa ni red (`dlg-preguntas`, tarjeta `#preg-card` en Inicio y menú lateral). Gratis.
+- Conversación local, sin IA externa ni red. Desde el 12 de diciembre de 2026 es una pantalla propia
+  (`data-view="preguntale"`, `#vista-preguntale`), justo debajo de Análisis en el menú; la tarjeta `#preg-card` de
+  Análisis y el botón de Inicio la abren con `abrirPreguntas`. Gratis.
 - `prEntender`: normaliza la frase y saca intención (lista `PR_INT`: gasto, top, disponible, alcanza, cierre, comparar,
   ahorro, metas, deudas, pagos, hormiga, hábitos, salud, ingresos, ayuda, saludo), categoría (`PR_SIN`: sinónimos como
   comida, uber, luz, rappi…; nombres de categorías y conceptos del mes), comercio (de `movs`), periodo (`prPeriodo`: hoy,
@@ -1490,3 +1492,23 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 - Pendiente: un aviso antes del día de pago. Hoy pagar una cuenta por pagar la suma a los gastos, y pagar la tarjeta no
   debe contarse como gasto (las compras ya contaron), así que necesita su propio flujo.
 
+
+## Pregúntale: pantalla propia, panorama al entrar y la conversación sigue (12 de diciembre de 2026)
+
+- **Pantalla, no ventana.** `#vista-preguntale` es una vista más (`VIEWS` la pone después de `analisis`; en el celular se
+  llega por Más y la barra de abajo marca Más). `abrirPreguntas(texto)` llama a `prEntrar()` y navega con
+  `irAConTransicion("preguntale")`. Lo que escribes (`.pr-abajo`: sugerencias y `#pr-form`) queda pegado abajo, sobre la
+  barra del celular; `prDesplazar` mueve la página para que la respuesta nueva quede a la vista. Ya no hay `dlg-preguntas`:
+  Cuéntame un gasto, Pagar, ¿Dónde compro?, ¿Y si…? y las guías se abren encima de la pantalla y al cerrarlos sigues en
+  Pregúntale. Al salir de la pantalla, `irA` apaga el micrófono (`vozCancelar`). Estilos en `135-preguntale-pantalla-propia.css`.
+- **Panorama al entrar** (`prPanorama` en `70-…js`): saludo según la hora (buena madrugada antes de las 5, buenos días,
+  buenas tardes desde las 12 y buenas noches desde las 18, con el primer nombre si hay cuenta), salud financiera del mes,
+  lo pendiente (cuentas por pagar de 7 días con lo vencido primero, movimientos por confirmar y alertas de gastos raros),
+  cuatro cifras (entró, gastaste, cierre estimado con `prCierreUno` y ahorro), "Va bien" y "Ojo con esto", un solo consejo y
+  "¿En qué te puedo ayudar hoy?". Las sugerencias salen de lo que encontró. Mientras no hayas preguntado nada, se rehace
+  cada vez que entras; "Empezar de nuevo" lo vuelve a armar. "Explícame" cuenta cómo se calcula.
+- **La conversación sigue** (antes de `_prEntender1`): después de "¿Me alcanza…?" (`PR.compra`), "los compré" abre Cuéntame
+  un gasto con la compra (`PR_R.anotar`); "voy a comprarlo" y "mejor no" tienen respuesta. Un gasto, ingreso o préstamo
+  contado ("gasté 20 mil en almuerzo", "me pagaron la quincena") va a Cuéntame. "Ya lo pagué" o "pagué el internet" abre
+  Pagar con la cuenta (`PR_R.pagarUno`) o pregunta cuál (`PR_R.cualPago`). "Explícame", "¿por qué?" y "¿qué hago?" siguen
+  la respuesta anterior (`PR.ultima`). Pruebas en `preguntale-responde.test.js`.
