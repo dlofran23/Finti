@@ -1,0 +1,16 @@
+/* Tarjetas de crédito: corte, pago y lo que cuesta diferir (12 de diciembre de 2026) */
+.tj-datos { display: grid; gap: 8px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--c, var(--accent)) 30%, var(--line)); }
+.tj-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.tj-tres label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.tj-tres .field { min-width: 0; width: 100%; }
+.tj-ciclo { margin: 0; font-size: 14px; line-height: 1.45; }
+.tj-mejor { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.tj-acc { display: flex; flex-wrap: wrap; gap: 8px; }
+.cu-res { margin-top: 10px; display: grid; gap: 10px; }
+.cu-res p { margin: 0; line-height: 1.45; }
+.cu-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.cu-tabla th, .cu-tabla td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.cu-tabla th:first-child, .cu-tabla td:first-child { text-align: left; }
+.cu-tabla th { font-size: 12px; font-weight: 600; color: var(--muted); }
+.cu-tabla tr.sin-int td { color: var(--good); font-weight: 600; }
+.cu-tabla td.int { color: var(--bad); }

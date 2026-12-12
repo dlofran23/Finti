@@ -1,0 +1,18 @@
+<!-- ¿A cuántas cuotas? Lo que cuesta de verdad pasar una compra con tarjeta de crédito a cuotas -->
+<div id="dlg-cuotas" class="dlg-backdrop sheet" hidden>
+  <div class="dlg sheet-panel" role="dialog" aria-modal="true" aria-labelledby="dlg-cuotas-title">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="dlg-head">
+      <h2 id="dlg-cuotas-title">¿A cuántas cuotas?</h2>
+      <button class="btn" type="button" data-close>Cerrar</button>
+    </div>
+    <form id="cu-form" class="dv-form">
+      <label for="cu-monto">¿De cuánto es la compra?</label>
+      <input id="cu-monto" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 1.000.000 o 1 millón">
+      <label for="cu-tasa">Tasa efectiva anual de tu tarjeta (%)</label>
+      <input id="cu-tasa" class="field" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="Ej.: 26,5">
+      <p id="cu-tasa-nota" class="hint"></p>
+      <div id="cu-res" class="cu-res" aria-live="polite"></div>
+    </form>
+  </div>
+</div>

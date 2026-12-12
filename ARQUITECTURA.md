@@ -1472,3 +1472,21 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 
 - La imagen para compartir de "Tu mes contado" (`compartirHistoria` en el archivo 51) va al estilo del sello: grafito, el sello en marfil arriba y de marca de agua, barras sobrias y sin montos. Se dibuja en el dispositivo.
 
+## Tarjetas de crédito: corte, pago y lo que cuesta diferir (12 de diciembre de 2026)
+
+`fuente/logica/71-tarjetas-de-credito.js`, `fuente/pantallas/18-cuotas-de-la-tarjeta.html` y
+`fuente/estilos/134-tarjetas-de-credito.css`. Prueba: `pruebas/navegador/tarjetas.test.js`. Gratis y sin IA ni red.
+- Las cuentas de tipo `tarjeta` guardan además `corte` (día de corte), `pagoDia` (día límite de pago) y `tasa` (E. A. en %).
+  Solo existen si tienen valor; `07-estado-y-migracion.js` los limpia (días de 1 a 31, tasa de 0 a 200) y no los pone en
+  otros tipos de cuenta. Viajan en la copia cifrada como el resto de `state.cuentas`.
+- El archivo envuelve `renderCuentas`: debajo de cada tarjeta van las tres casillas (`data-tj`, para que `onCuentaInput`
+  no las tome), a qué corte entra una compra de hoy y hasta cuándo se paga (`tjCiclo`: la compra del mismo día del corte
+  entra en ese corte; un día 31 cae el último día de un mes corto; el pago es el primer día de pago después del corte) y
+  el mejor día para comprar (`tjMejorDia`: el siguiente al corte).
+- "¿A cuántas cuotas?" (`#dlg-cuotas`): valor de la compra (entiende "1 millón") y tasa. Muestra 1, 2, 3, 6, 12, 24 y 36
+  cuotas con cuota fija (sistema francés, tasa mensual `(1 + E. A.)^(1/12) - 1`), el total y los intereses; a una cuota no
+  hay intereses. Toma la tasa de la tarjeta; si ninguna la tiene, supone la de usura de `SUPUESTOS` (archivo 18) y lo dice.
+- Pregúntale ("¿me conviene diferir…?") también usa la tasa guardada en la tarjeta cuando no hay una tarjeta en Deudas.
+- Pendiente: un aviso antes del día de pago. Hoy pagar una cuenta por pagar la suma a los gastos, y pagar la tarjeta no
+  debe contarse como gasto (las compras ya contaron), así que necesita su propio flujo.
+

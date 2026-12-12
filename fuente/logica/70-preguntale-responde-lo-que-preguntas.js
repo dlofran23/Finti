@@ -181,7 +181,8 @@
     if (!q.monto) { PR.espera = { tipo: "monto", intent: "diferir" }; PR.difTexto = t; return { html: "<p>Te muestro cuánto pagarías en cada plazo. ¿De cuánto es la compra?</p>", chips: ["$ 300.000", "$ 1.000.000", "$ 3.000.000"] }; }
     if (PR.difTexto) { t = PR.difTexto + " " + t; PR.difTexto = ""; }
     PR.ctx = { intent: "diferir", monto: q.monto };
-    var tj = state.deudas.filter(function (d) { return d.saldo > 0 && /tarjeta/i.test(d.nombre || "") && d.tasa > 0; })[0];
+    var tj = state.deudas.filter(function (d) { return d.saldo > 0 && /tarjeta/i.test(d.nombre || "") && d.tasa > 0; })[0] ||
+      state.cuentas.filter(function (c) { return c.tipo === "tarjeta" && c.tasa > 0; })[0];   // la tasa guardada en la tarjeta (Cuentas)
     var ea = tj ? tj.tasa / 100 : SUPUESTOS.usura, r = Math.pow(1 + ea, 1 / 12) - 1, P = q.monto;
     var filas = [1, 3, 6, 12, 24, 36].map(function (n) { var c = n === 1 ? P : P * r / (1 - Math.pow(1 + r, -n)); return { n: n, c: c, i: n === 1 ? 0 : c * n - P }; });
     var h = "<p>A <b>una cuota</b> no pagas intereses en la mayoría de tarjetas: " + cap(money(P)) + " y listo. Desde dos cuotas empiezan a correr.</p><ul class=\"pr-lista\">" +
@@ -189,7 +190,7 @@
     var t0 = totalsOf(cur()), libre = prCierreUno();
     h += libre.centro >= P ? "<p>Según tu cierre del mes, puedes pagarla a una cuota sin descuadrarte.</p>"
       : "<p>Si no te alcanza a una cuota, el plazo más corto que puedas pagar es el que menos te cuesta.</p>";
-    var calc = ["Tasa: " + String(Math.round(ea * 1000) / 10).replace(".", ",") + " % E. A. " + (tj ? "(la de " + esc(tj.nombre) + " en tus deudas)" : "(supuse la " + esc(SUPUESTOS.usuraFuente) + "; la tuya está en el extracto)") + ", que es " + String(Math.round(r * 10000) / 100).replace(".", ",") + " % al mes.", "Cuota fija sobre el saldo (sistema francés). Algunas tarjetas suman cuota de manejo o seguros."];
+    var calc = ["Tasa: " + String(Math.round(ea * 1000) / 10).replace(".", ",") + " % E. A. " + (tj ? "(la de " + esc(tj.nombre) + (tj.tipo === "tarjeta" ? ")" : " en tus deudas)") : "(supuse la " + esc(SUPUESTOS.usuraFuente) + "; la tuya está en el extracto)") + ", que es " + String(Math.round(r * 10000) / 100).replace(".", ",") + " % al mes.", "Cuota fija sobre el saldo (sistema francés). Algunas tarjetas suman cuota de manejo o seguros."];
     if (t0.ingReal) calc.push("Te entran " + money(t0.ingReal) + " al mes.");
     return { html: h + prCalc(calc) + PR_NO_PROF, chips: ["¿Cuánto debo?", "¿Me alcanza para algo de " + money(P) + "?"] };
   };
