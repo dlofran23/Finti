@@ -40,3 +40,44 @@
 .goal .bar .fill { background: var(--c); border-radius: var(--r-xs); }
 .goal .bar .fill.done { background: var(--good); }
 
+
+/* Rediseño de Metas (diciembre de 2026): la meta se lee como una tarjeta (nombre, cuánto llevas de cuánto, barra y
+   cuánto ahorrar al mes) y los campos para editar van abajo, más discretos. */
+.goal { padding: 18px; gap: 14px; }
+.goal-top { align-items: start; gap: 14px; }
+.goal-top .goal-jar { width: 64px; height: 74px; }
+.goal-cab { display: grid; gap: 2px; min-width: 0; }
+.goal-cab .name { font-size: var(--t-xl); height: 38px; }
+.goal-cifra { font-size: var(--t-base); color: var(--muted); font-variant-numeric: tabular-nums; padding-left: 4px; }
+.goal-cifra b { font-size: var(--t-3xl); font-weight: 700; color: var(--ink); letter-spacing: -0.02em; margin-right: 2px; }
+.goal-avance { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.goal .goal-avance .bar { height: 14px; border-radius: var(--r-full); }
+.goal .goal-avance .bar .fill { border-radius: var(--r-full); }
+.goal-pc { font-size: var(--t-md); font-weight: 700; font-variant-numeric: tabular-nums; }
+.goal .goal-note { padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--c) 10%, transparent); font-size: var(--t-md); color: var(--ink); }
+.goal .goal-fields { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.goal .goal-fields .field { height: 40px; }
+@media (max-width: 760px) {
+  .goal .goal-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .goal .goal-fields label:last-child { grid-column: 1 / -1; }
+}
+/* En el computador: metas arriba a lo ancho, el reto de las 52 semanas y la alcancía lado a lado, y el plan de deudas
+   (que con Premium trae tablas) a lo ancho */
+@media (min-width: 1024px) {
+  .view[data-view="metas"]:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; }
+  .view[data-view="metas"] > * { grid-column: 1 / -1; }
+  .view[data-view="metas"] > :is(.reto, .alcancia) { grid-column: auto; align-self: stretch; }
+  .goals { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+}
+:root .goal .goal-cab .field.name:not(:focus):not(:hover) { background: transparent; border-color: transparent; padding-left: 4px; box-shadow: none; }
+.goal .goal-cab .field.name:hover, .goal .goal-cab .field.name:focus { background: var(--bg); border-color: var(--line); padding-left: 8px; }
+@media (max-width: 760px) {
+  .goal-cifra b { font-size: var(--t-2xl); }
+  .goal .goal-cab .name { font-size: var(--t-lg); }
+  /* El nombre necesita todo el ancho: la alcancía un poco más chica y la equis en la esquina */
+  .goal { position: relative; }
+  .goal-top { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+  .goal-top .goal-jar { width: 54px; height: 62px; }
+  .goal-top > .icon-btn { position: absolute; top: 8px; right: 8px; }
+  .goal-cab { padding-right: 26px; }
+}

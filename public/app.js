@@ -1084,12 +1084,14 @@
         '<path class="jar-borde" d="M14 16h28a5 5 0 0 1 5 5v31a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8V21a5 5 0 0 1 5-5z"/><rect class="jar-tapa" x="16" y="7" width="24" height="7" rx="2.5"/>' +
         (nueva && pc > 0 ? '<circle class="jar-moneda" cx="28" cy="0" r="4.5"/>' : "") +
         "</svg>";
-      return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta">' + delBtn(g.nombre) + "</div>" +
+      // Arriba lo que importa: el nombre, cuánto llevas de cuánto, la barra y cuánto ahorrar al mes; abajo, los campos para editar.
+      var cifra = g.objetivo > 0 ? '<b>' + money(g.ahorrado) + "</b> de " + money(g.objetivo) : g.ahorrado > 0 ? "<b>" + money(g.ahorrado) + "</b> ahorrados" : "Sin objetivo todavía";
+      return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<div class="goal-cab"><input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta"><span class="goal-cifra">' + cifra + "</span></div>" + delBtn(g.nombre) + "</div>" +
+        '<div class="goal-avance"><div class="bar" role="img" aria-label="' + pctf(Math.min(ratio, 1)) + ' completado"><div class="fill' + (done ? " done" : "") + '" style="width:' + (Math.min(ratio, 1) * 100).toFixed(1) + '%"></div></div><span class="goal-pc">' + pctf(Math.min(ratio, 1)) + "</span></div>" +
+        '<div class="goal-note">' + note + "</div>" +
         '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
         '<label>Ahorrado<input class="field" data-f="ahorrado" type="text" inputmode="numeric" autocomplete="off" value="' + (g.ahorrado ? "$ " + fmtMiles(g.ahorrado) : "") + '" placeholder="$ 0"></label>' +
-        '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label></div>' +
-        '<div class="bar" role="img" aria-label="' + pctf(Math.min(ratio, 1)) + ' completado"><div class="fill' + (done ? " done" : "") + '" style="width:' + (Math.min(ratio, 1) * 100).toFixed(1) + '%"></div></div>' +
-        '<div class="goal-note">' + pctf(Math.min(ratio, 1)) + " · " + note + "</div></div>";
+        '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label></div></div>';
     }).join("") : '<p class="empty">Aún no tienes metas.</p>') + '</div>' +
       (ocultas > 0 ? '<div class="metas-mas">' + "" + "<p>" + (ocultas === 1 ? "Tu otra meta sigue guardada." : "Tus otras " + ocultas + " metas siguen guardadas.") + ' Con Premium las ves y las sigues.</p><button class="btn premium-btn" type="button" data-premium-metas>Ver Premium</button></div>' : "") +
       '<button class="add-btn" type="button" id="add-meta">+ Agregar meta</button>';

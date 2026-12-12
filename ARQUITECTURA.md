@@ -1519,6 +1519,10 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   una barra con el reparto de lo planeado en necesidades, gustos y ahorro (los colores del inicio guiado) y lo sin
   asignar; y entra, planeas gastar y llevas gastado. En el celular (`134-tu-presupuesto.css`) cada concepto es una
   tarjeta de tres columnas: nombre como título, categoría y día, planeado, real y diferencia, y la barra.
+- **Metas (12 de diciembre de 2026):** Cada meta (`renderMetas`) muestra arriba el nombre, "$ X de $ Y" en grande, la
+  barra con su porcentaje y el plan ("Ahorra $ … al mes") en una franja; los campos Objetivo, Ahorrado y Fecha límite
+  quedan abajo. En el celular la alcancía es más chica y la equis va en la esquina para que el nombre quepa. Desde
+  1024 px el reto de las 52 semanas y la alcancía van lado a lado; el plan de deudas sigue a lo ancho.
 - **Sombras y colores de estado con tokens:** paneles `--elev-1`, tarjeta al pasar el mouse `--elev-2`, avisos
   `--elev-3`, ventanas `--elev-4` y la hoja de la noche `--elev-hoja`. Los colores de las notas por tipo y de las
   alertas usan `--good`, `--bad` y `--warn` del tema.

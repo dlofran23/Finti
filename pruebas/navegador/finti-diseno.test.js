@@ -59,6 +59,12 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   // Metas como alcancías
   await p.click('#barra [data-ir="metas"]'); await p.waitForTimeout(900);
   ok((await p.$$eval('#metas-body .goal-jar', (l) => l.length)) >= 1 && await p.$eval('#metas-body .goal-jar .jar-ola', (x) => getComputedStyle(x).animationName === 'jarOla'), 'cada meta es una alcancía que se llena con una ola');
+  // La meta se lee de un vistazo: cuánto llevas de cuánto, la barra con su porcentaje y cuánto ahorrar al mes, antes de los campos
+  const meta = await p.evaluate(() => { const g = document.querySelector('#metas-body .goal'); if (!g) return null; const y = (q) => { const e = g.querySelector(q); return e ? e.getBoundingClientRect().top : -1; };
+    return { cifra: (g.querySelector('.goal-cifra') || {}).textContent || '', pc: (g.querySelector('.goal-pc') || {}).textContent || '', orden: y('.goal-cifra') < y('.goal-avance') && y('.goal-avance') < y('.goal-note') && y('.goal-note') < y('.goal-fields'),
+      nombre: (() => { const n = g.querySelector('.name'); return n.scrollWidth <= n.clientWidth + 1; })() }; });
+  ok(meta && /\$\s?[\d.]+ de \$\s?[\d.]+/.test(meta.cifra.replace(/\u00a0/g, ' ')) && /%/.test(meta.pc) && meta.orden, 'la meta muestra cuánto llevas de cuánto, el porcentaje y el plan antes de los campos: ' + (meta && meta.cifra));
+  ok(meta && meta.nombre, 'el nombre de la meta cabe completo');
   await p.screenshot({ path: path.join(CAPTURAS, 'finti-metas.png') });
 
   // Íconos de línea premium (identidad del sello, 10-dic-2026): solo trazo, sin relleno
