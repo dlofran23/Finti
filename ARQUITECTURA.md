@@ -40,7 +40,7 @@ correo-worker/     Trabajador de correo entrante (Cloudflare)
 1. Edita los archivos de `fuente/` (o de `netlify/`).
 2. `npm run construir`: une `fuente/` en `public/index.html` y saca el script principal a `public/app.js?v=<huella>`.
 3. `npm test`: corre todas las pruebas (servidor y navegador).
-4. Sube a GitHub en la rama `pruebas`, revisa el sitio de pruebas y luego pasa el cambio a `main`.
+4. Sube el cambio a una rama propia y abre un PR contra `main`. Al unirlo, Cloudflare publica (no hay sitio de pruebas).
 
 GitHub Actions corre lo mismo en cada cambio y además comprueba que `public/index.html` y `public/app.js` correspondan a `fuente/`.
 
@@ -86,7 +86,7 @@ Todos se abren con `netlify/lib/almacen.mjs`. La lista `ALMACENES` es la única 
 | `cuentas-codigos`, `cuentas-limites`, `bandeja`, `mudanzas` | Códigos temporales, límites de uso (y el cupo diario de correos), avisos cifrados aún no entregados y paquetes de mudanza | No (son temporales) |
 | `respaldos` | Un archivo cifrado por día, últimos 30 días | Es el respaldo |
 
-**Sitio de pruebas:** cualquier publicación que no sea la de producción (rama `pruebas`, vistas previas) usa los mismos nombres con el prefijo `pruebas-`. Nunca toca datos reales.
+**Sitio de pruebas:** en Netlify, cualquier publicación que no fuera la de producción usaba los mismos nombres con el prefijo `pruebas-`. En Cloudflare eso solo pasa si el trabajador tiene la variable `ENTORNO` con otro valor que `production`; sin ella todo es producción. Por eso las vistas previas de Cloudflare están apagadas y no hay sitio de pruebas.
 
 ## Escrituras seguras (varios dispositivos al mismo tiempo)
 
