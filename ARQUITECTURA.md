@@ -1472,3 +1472,19 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 
 - La imagen para compartir de "Tu mes contado" (`compartirHistoria` en el archivo 51) va al estilo del sello: grafito, el sello en marfil arriba y de marca de agua, barras sobrias y sin montos. Se dibuja en el dispositivo.
 
+## Lo de cada año (12 de diciembre de 2026)
+
+`fuente/logica/72-lo-de-cada-ano.js` y `fuente/estilos/135-lo-de-cada-ano.css`; sección `#cadaano-panel` en Cuentas, después
+de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin IA ni red.
+- Toma las cuentas por pagar con `f: "anual"` y valor. `caProximo` es la próxima fecha (`subsProximo`), o la del año
+  siguiente si la de este año ya está pagada (`pagos["AAAA"]`). Cuota del mes = lo que falta / meses hasta el mes del
+  pago, redondeada a miles hacia arriba. Lo que se paga este mes no se aparta: Se muestra "Se paga este mes".
+- `state.cadaAno[id] = { a, v, m, c }`: lo apartado, la fecha del pago a la que corresponde (si cambia, empieza de cero),
+  el mes en que se marcó "Ya lo aparté" y la cuota marcada. `07-estado-y-migracion.js` lo limpia.
+- `caDelDiaADia`: el total del mes sale primero de lo libre del presupuesto (ingresos planeados menos gastos planeados) y
+  el resto (`flex`) del día a día. `hoyPuedes` se envuelve: descuenta `flex × días que quedan / días del mes`, repartido
+  en los días que quedan, y deja `h.anual`; `renderHoy` agrega "Ya aparté $ … para lo de cada año.".
+- Botones para agregar SOAT, impuesto del carro, predial, matrícula, útiles, seguro y regalos de diciembre (crean la
+  cuenta por pagar anual con una fecha sugerida y abren su edición en el valor). "Ya lo aparté" no mueve plata: La mueve
+  la persona.
+
