@@ -1472,3 +1472,12 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 
 - La imagen para compartir de "Tu mes contado" (`compartirHistoria` en el archivo 51) va al estilo del sello: grafito, el sello en marfil arriba y de marca de agua, barras sobrias y sin montos. Se dibuja en el dispositivo.
 
+
+## Volver sin culpa (12 de diciembre de 2026)
+
+- `fuente/logica/73-volver-sin-culpa.js`: si pasaron 3 días o más (`VOLVER_DIAS`) desde lo último que se anotó
+  (actividad, registros o días sin gasto), Inicio muestra la tarjeta `#volver` ("¡Qué bueno verte!") en lugar de
+  `#nudge`, con hasta cuatro pasos: revisar la bandeja (si hay pendientes), los pagos vencidos, lo que se pagó en
+  efectivo (abre Pregúntale) y cuadrar la billetera. Cada paso se tacha al tocarlo; "Listo, estoy al día" o la × la
+  cierran por hoy (`localStorage` `fintelligente-volver`, solo la fecha). No sale con los datos de ejemplo ni sin
+  historia. Todo pasa en el dispositivo. Prueba: `pruebas/navegador/volver.test.js`.
