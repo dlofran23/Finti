@@ -426,7 +426,7 @@
   // --- Rachas ---
   // Anota un movimiento con su fecha y hora para que el asesor aprenda los patrones de gasto.
   function anotarMov(o) {
-    metrica("registro", "una");
+    if (!o.mudo) metrica("registro", "una");   // mudo: lo anotó Finti solo (gasto fijo automático), sin sonido ni métrica
     var d = new Date(), h = o.hora && /^\d{1,2}:/.test(o.hora) ? parseInt(o.hora, 10) : (o.f && o.f !== hoyStr() ? -1 : d.getHours());
     var x = { id: rid("v"), f: o.f || hoyStr(), h: h, t: o.t === "i" ? "i" : "g", cat: o.cat || "", c: String(o.c || "").slice(0, 80), m: Math.round(o.m), com: String(o.com || "").slice(0, 60) };
     if (o.o) x.o = o.o;
@@ -438,7 +438,7 @@
       if (rd > 0) { x.rd = rd; var ka = x.f.slice(0, 7), al = state.alcancia[ka] || (state.alcancia[ka] = { j: 0, p: 0 }); al.j += rd; }
     }
     state.movs.push(x); if (state.movs.length > 1500) state.movs = state.movs.slice(-1500);
-    setTimeout(function () { if (x.t === "g") sonarGasto(x.cat); else sonar("monedas"); }, 0);
+    if (!o.mudo) setTimeout(function () { if (x.t === "g") sonarGasto(x.cat); else sonar("monedas"); }, 0);
     return x;
   }
   function quitarMov(x) {

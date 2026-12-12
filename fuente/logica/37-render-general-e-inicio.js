@@ -1,5 +1,6 @@
   // ===================== Render general e inicio =====================
   function renderAll() {
+    if (loaded) aplicarAutomaticos();   // gastos fijos automáticos que ya llegaron a su día
     applyTheme(); renderPremiumButton(); renderHeader(); renderMonthNav(); renderIngresos(); renderGastos(); recompute();
     renderMetas(); renderDeudas(); renderNotas(); renderReto(); renderAlertas(); renderTrabajo();
     renderPorPagar(); renderCuentas(); renderBandeja(); renderDudas();
