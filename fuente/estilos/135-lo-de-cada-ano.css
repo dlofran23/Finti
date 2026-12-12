@@ -1,0 +1,11 @@
+/* Lo de cada año: lo que se paga una vez al año, apartado mes a mes (12 de diciembre de 2026) */
+.ca-lead { margin: 0 2px 12px; line-height: 1.45; }
+.ca-lista { display: grid; gap: 8px; }
+.ca-fila { display: grid; gap: 8px; padding: 12px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--c) 20%, var(--line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 9%, var(--surface)), var(--surface) 70%); animation: vivoSube .4s var(--curva-salida) both; }
+.ca-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ca-txt { display: grid; min-width: 0; } .ca-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ca-txt small { color: var(--muted); font-size: 12px; }
+.ca-barra { height: 8px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--c) 14%, transparent); }
+.ca-barra i { display: block; height: 100%; border-radius: 8px; background: var(--c); transform-origin: left; animation: vivoLlena .9s var(--curva-salida) both; }
+.ca-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; line-height: 1.4; }
+.ca-pie .btn { white-space: nowrap; flex: none; }
