@@ -1,6 +1,6 @@
 # Kit del cambio a Finti
 
-Íconos nuevos (la F blanca sobre azul eléctrico #2E5BFF, en degradado, con la moneda #FFC53D; el dueño aprobó el azul el 17 de noviembre de 2026). Se regeneran con `node herramientas/iconos-finti.cjs` y la herramienta que cambia el nombre visible.
+Íconos con el sello (círculo marfil, flecha calada y cuadrito azul #3562F5 sobre grafito; identidad elegida por el dueño el 10 de diciembre de 2026). La F de antes ya no se usa en ninguna parte (13 de diciembre de 2026). Se regeneran con `node herramientas/iconos-sello.cjs`; `node herramientas/iconos-sello.cjs siluetas` rehace solo badge-96 e ic_notif.
 No se aplica hasta que la consulta en la SIC salga bien. Probado en una copia: con todo aplicado, la app se construye y
 las pruebas pasan.
 

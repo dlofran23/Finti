@@ -1525,6 +1525,9 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   barra con su porcentaje y el plan ("Ahorra $ … al mes") en una franja; los campos Objetivo, Ahorrado y Fecha límite
   quedan abajo. En el celular la alcancía es más chica y la equis va en la esquina para que el nombre quepa. Desde
   1024 px el reto de las 52 semanas y la alcancía van lado a lado; el plan de deudas sigue a lo ancho.
+- **Sin la F (13 de diciembre de 2026):** El sello reemplaza a la F en las pantallas vacías, el avatar de Pregúntale, la
+  insignia de los avisos (`badge-96.png`), los `ic_notif` y el botón de notificaciones de Android
+  (`ic_finti_boton.xml`). `herramientas/iconos-sello.cjs siluetas` genera las siluetas y las copia a `marca-finti/`.
 - **Sombras y colores de estado con tokens:** paneles `--elev-1`, tarjeta al pasar el mouse `--elev-2`, avisos
   `--elev-3`, ventanas `--elev-4` y la hoja de la noche `--elev-hoja`. Los colores de las notas por tipo y de las
   alertas usan `--good`, `--bad` y `--warn` del tema.
