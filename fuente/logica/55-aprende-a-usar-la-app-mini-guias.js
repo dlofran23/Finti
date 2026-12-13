@@ -54,9 +54,9 @@
       { sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
       { sel: ["#sec-ia", "#h-hist"], panel: true, t: "Historial y asesor", x: "Con Premium ves tus meses anteriores y un asesor que simula tu futuro y te da ideas con tus números." }
     ] },
-    { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", cierra: ["dlg-preguntas"], pasos: [
+    { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
       { vista: "analisis", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
-      { antes: function () { abrirPreguntas(); }, sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
+      { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },
     { id: "excel", t: "Tu Excel y tu respaldo", d: "Lleva tus números a donde quieras.", ic: "i-down", pasos: [

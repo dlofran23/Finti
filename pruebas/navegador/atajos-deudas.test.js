@@ -58,11 +58,11 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   // ---------- Botón Finti de la barra de notificaciones: lo dicho va a Cuéntame o a Pregúntale ----------
   const b64 = (t) => Buffer.from(t, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   await p.goto('about:blank'); await p.goto(BASE + '/#accion=charla&dicho=' + b64('¿cuánto puedo gastar hoy?'), { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
-  ok(await p.isVisible('#dlg-preguntas') && !(await p.isVisible('#dlg-charla')), 'una pregunta dicha al botón abre Pregúntale');
+  ok(await p.isVisible('#vista-preguntale') && !(await p.isVisible('#dlg-charla')), 'una pregunta dicha al botón abre Pregúntale');
   await p.goto('about:blank'); await p.goto(BASE + '/#accion=charla&dicho=' + b64('le presté 20 mil a Caro'), { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
   ok(await p.isVisible('#dlg-charla') && /Caro/.test(await ultimo()), 'un préstamo dicho al botón va a Cuéntame');
   await p.goto('about:blank'); await p.goto(BASE + '/#accion=charla&dicho=' + b64('¿quién me debe plata?'), { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
-  ok(await p.isVisible('#dlg-preguntas'), 'preguntar quién te debe va a Pregúntale');
+  ok(await p.isVisible('#vista-preguntale'), 'preguntar quién te debe va a Pregúntale');
 
   // ---------- Atajos declarados ----------
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/manifest.webmanifest'), 'utf8'));

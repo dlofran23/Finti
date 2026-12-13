@@ -40,7 +40,7 @@ correo-worker/     Trabajador de correo entrante (Cloudflare)
 1. Edita los archivos de `fuente/` (o de `netlify/`).
 2. `npm run construir`: une `fuente/` en `public/index.html` y saca el script principal a `public/app.js?v=<huella>`.
 3. `npm test`: corre todas las pruebas (servidor y navegador).
-4. Sube a GitHub en la rama `pruebas`, revisa el sitio de pruebas y luego pasa el cambio a `main`.
+4. Sube el cambio a una rama propia y abre un PR contra `main`. Al unirlo, Cloudflare publica (no hay sitio de pruebas).
 
 GitHub Actions corre lo mismo en cada cambio y además comprueba que `public/index.html` y `public/app.js` correspondan a `fuente/`.
 
@@ -86,7 +86,7 @@ Todos se abren con `netlify/lib/almacen.mjs`. La lista `ALMACENES` es la única 
 | `cuentas-codigos`, `cuentas-limites`, `bandeja`, `mudanzas` | Códigos temporales, límites de uso (y el cupo diario de correos), avisos cifrados aún no entregados y paquetes de mudanza | No (son temporales) |
 | `respaldos` | Un archivo cifrado por día, últimos 30 días | Es el respaldo |
 
-**Sitio de pruebas:** cualquier publicación que no sea la de producción (rama `pruebas`, vistas previas) usa los mismos nombres con el prefijo `pruebas-`. Nunca toca datos reales.
+**Sitio de pruebas:** en Netlify, cualquier publicación que no fuera la de producción usaba los mismos nombres con el prefijo `pruebas-`. En Cloudflare eso solo pasa si el trabajador tiene la variable `ENTORNO` con otro valor que `production`; sin ella todo es producción. Por eso las vistas previas de Cloudflare están apagadas y no hay sitio de pruebas.
 
 ## Escrituras seguras (varios dispositivos al mismo tiempo)
 
@@ -347,7 +347,9 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 
 ## Pregúntale a Finti
 
-- Conversación local, sin IA externa ni red (`dlg-preguntas`, tarjeta `#preg-card` en Inicio y menú lateral). Gratis.
+- Conversación local, sin IA externa ni red. Desde el 12 de diciembre de 2026 es una pantalla propia
+  (`data-view="preguntale"`, `#vista-preguntale`), justo debajo de Análisis en el menú; la tarjeta `#preg-card` de
+  Análisis y el botón de Inicio la abren con `abrirPreguntas`. Gratis.
 - `prEntender`: normaliza la frase y saca intención (lista `PR_INT`: gasto, top, disponible, alcanza, cierre, comparar,
   ahorro, metas, deudas, pagos, hormiga, hábitos, salud, ingresos, ayuda, saludo), categoría (`PR_SIN`: sinónimos como
   comida, uber, luz, rappi…; nombres de categorías y conceptos del mes), comercio (de `movs`), periodo (`prPeriodo`: hoy,
@@ -1517,7 +1519,7 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 - **Tu presupuesto (11 de diciembre de 2026):** Arriba va `#pp-resumen` (`renderPpResumen`, en `13-calculos.js`,
   llamado desde `recompute`): Lo sin asignar (ingresos planeados menos gastos planeados), o lo que falta por cubrir;
   una barra con el reparto de lo planeado en necesidades, gustos y ahorro (los colores del inicio guiado) y lo sin
-  asignar; y entra, planeas gastar y llevas gastado. En el celular (`134-tu-presupuesto.css`) cada concepto es una
+  asignar; y entra, planeas gastar y llevas gastado. En el celular (`137-tu-presupuesto.css`) cada concepto es una
   tarjeta de tres columnas: nombre como título, categoría y día, planeado, real y diferencia, y la barra.
 - **Metas (12 de diciembre de 2026):** Cada meta (`renderMetas`) muestra arriba el nombre, "$ X de $ Y" en grande, la
   barra con su porcentaje y el plan ("Ahorra $ … al mes") en una franja; los campos Objetivo, Ahorrado y Fecha límite
@@ -1544,3 +1546,110 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 
 - La imagen para compartir de "Tu mes contado" (`compartirHistoria` en el archivo 51) va al estilo del sello: grafito, el sello en marfil arriba y de marca de agua, barras sobrias y sin montos. Se dibuja en el dispositivo.
 
+## Tarjetas de crédito: corte, pago y lo que cuesta diferir (12 de diciembre de 2026)
+
+`fuente/logica/71-tarjetas-de-credito.js`, `fuente/pantallas/18-cuotas-de-la-tarjeta.html` y
+`fuente/estilos/134-tarjetas-de-credito.css`. Prueba: `pruebas/navegador/tarjetas.test.js`. Gratis y sin IA ni red.
+- Las cuentas de tipo `tarjeta` guardan además `corte` (día de corte), `pagoDia` (día límite de pago) y `tasa` (E. A. en %).
+  Solo existen si tienen valor; `07-estado-y-migracion.js` los limpia (días de 1 a 31, tasa de 0 a 200) y no los pone en
+  otros tipos de cuenta. Viajan en la copia cifrada como el resto de `state.cuentas`.
+- El archivo envuelve `renderCuentas`: debajo de cada tarjeta van las tres casillas (`data-tj`, para que `onCuentaInput`
+  no las tome), a qué corte entra una compra de hoy y hasta cuándo se paga (`tjCiclo`: la compra del mismo día del corte
+  entra en ese corte; un día 31 cae el último día de un mes corto; el pago es el primer día de pago después del corte) y
+  el mejor día para comprar (`tjMejorDia`: el siguiente al corte).
+- "¿A cuántas cuotas?" (`#dlg-cuotas`): valor de la compra (entiende "1 millón") y tasa. Muestra 1, 2, 3, 6, 12, 24 y 36
+  cuotas con cuota fija (sistema francés, tasa mensual `(1 + E. A.)^(1/12) - 1`), el total y los intereses; a una cuota no
+  hay intereses. Toma la tasa de la tarjeta; si ninguna la tiene, supone la de usura de `SUPUESTOS` (archivo 18) y lo dice.
+- Pregúntale ("¿me conviene diferir…?") también usa la tasa guardada en la tarjeta cuando no hay una tarjeta en Deudas.
+- Pendiente: un aviso antes del día de pago. Hoy pagar una cuenta por pagar la suma a los gastos, y pagar la tarjeta no
+  debe contarse como gasto (las compras ya contaron), así que necesita su propio flujo.
+
+
+## Gastos fijos automáticos y montos con puntos mientras se escriben (12 de diciembre de 2026)
+
+`fuente/logica/12-tablas-de-ingresos-y-gastos.js` y `fuente/estilos/17-proximos-pagos.css`. Prueba:
+`pruebas/navegador/gastos-automaticos.test.js`.
+- Cada gasto de la tabla lleva un botón "Auto" junto al día de pago. Encendido guarda `auto: true` en la fila. Cuando
+  llega el día (`dia`; un 31 cae el último día de un mes corto), `aplicarAutomaticos()` pone Real igual a Planeado y anota
+  el movimiento con la fecha del pago y `o: "auto"` (sin sonido ni métrica: `anotarMov({ mudo: true })`). Guarda `hecho`
+  (la fecha en que lo revisó) para no aplicarlo dos veces en el mes; si Real ya tenía algo, solo marca `hecho` y no lo
+  toca. El aviso trae "Deshacer" (Real vuelve a 0, se quita el movimiento y `hecho` se queda).
+- Se revisa al principio de `renderAll` (después de cargar), que corre al abrir la app y al cambiar el día con la app
+  abierta (`67-al-dia-y-diciembre.js`); también al encender "Auto" y al cambiar el día de un gasto automático. Revisa
+  todos los meses, así que un pago de un mes que pasó con la app cerrada se aplica al volver. Sin día de pago, "Auto"
+  pide el día y no aplica nada. Un mes nuevo copiado conserva `auto`, no `hecho`. `07-estado-y-migracion.js` guarda
+  `auto` y `hecho` solo si tienen valor, y acepta `o: "auto"` en los movimientos.
+- Montos con puntos: un escuchador en captura sobre `input.money` (Planeado, Real, Saldo y Cuota de deudas) pone los
+  puntos de miles mientras se escribe y deja el cursor después del mismo dígito (`montoEnVivo`). Deudas leía esos campos
+  con `num()`, que toma "3.200.000" como 3,2 al editar: ahora usa `parseMonto`.
+
+## Lo de cada año (12 de diciembre de 2026)
+
+`fuente/logica/72-lo-de-cada-ano.js` y `fuente/estilos/135-lo-de-cada-ano.css`; sección `#cadaano-panel` en Cuentas, después
+de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin IA ni red.
+- Toma las cuentas por pagar con `f: "anual"` y valor. `caProximo` es la próxima fecha (`subsProximo`), o la del año
+  siguiente si la de este año ya está pagada (`pagos["AAAA"]`). Cuota del mes = lo que falta / meses hasta el mes del
+  pago, redondeada a miles hacia arriba. Lo que se paga este mes no se aparta: Se muestra "Se paga este mes".
+- `state.cadaAno[id] = { a, v, m, c }`: lo apartado, la fecha del pago a la que corresponde (si cambia, empieza de cero),
+  el mes en que se marcó "Ya lo aparté" y la cuota marcada. `07-estado-y-migracion.js` lo limpia.
+- `caDelDiaADia`: el total del mes sale primero de lo libre del presupuesto (ingresos planeados menos gastos planeados) y
+  el resto (`flex`) del día a día. `hoyPuedes` se envuelve: descuenta `flex × días que quedan / días del mes`, repartido
+  en los días que quedan, y deja `h.anual`; `renderHoy` agrega "Ya aparté $ … para lo de cada año.".
+- Botones para agregar SOAT, impuesto del carro, predial, matrícula, útiles, seguro y regalos de diciembre (crean la
+  cuenta por pagar anual con una fecha sugerida y abren su edición en el valor). "Ya lo aparté" no mueve plata: La mueve
+  la persona.
+
+## Pregúntale: pantalla propia, panorama al entrar y la conversación sigue (12 de diciembre de 2026)
+
+- **Pantalla, no ventana.** `#vista-preguntale` es una vista más (`VIEWS` la pone después de `analisis`; en el celular se
+  llega por Más y la barra de abajo marca Más). `abrirPreguntas(texto)` llama a `prEntrar()` y navega con
+  `irAConTransicion("preguntale")`. Lo que escribes (`.pr-abajo`: sugerencias y `#pr-form`) queda pegado abajo, sobre la
+  barra del celular; `prDesplazar` mueve la página para que la respuesta nueva quede a la vista. Ya no hay `dlg-preguntas`:
+  Cuéntame un gasto, Pagar, ¿Dónde compro?, ¿Y si…? y las guías se abren encima de la pantalla y al cerrarlos sigues en
+  Pregúntale. Al salir de la pantalla, `irA` apaga el micrófono (`vozCancelar`). Estilos en `136-preguntale-pantalla-propia.css`.
+- **Panorama al entrar** (`prPanorama` en `70-…js`): saludo según la hora (buena madrugada antes de las 5, buenos días,
+  buenas tardes desde las 12 y buenas noches desde las 18, con el primer nombre si hay cuenta), salud financiera del mes,
+  lo pendiente (cuentas por pagar de 7 días con lo vencido primero, movimientos por confirmar y alertas de gastos raros),
+  cuatro cifras (entró, gastaste, cierre estimado con `prCierreUno` y ahorro), "Va bien" y "Ojo con esto", un solo consejo y
+  "¿En qué te puedo ayudar hoy?". Las sugerencias salen de lo que encontró. Mientras no hayas preguntado nada, se rehace
+  cada vez que entras; "Empezar de nuevo" lo vuelve a armar. "Explícame" cuenta cómo se calcula.
+- **La conversación sigue** (antes de `_prEntender1`): después de "¿Me alcanza…?" (`PR.compra`), "los compré" abre Cuéntame
+  un gasto con la compra (`PR_R.anotar`); "voy a comprarlo" y "mejor no" tienen respuesta. Un gasto, ingreso o préstamo
+  contado ("gasté 20 mil en almuerzo", "me pagaron la quincena") va a Cuéntame. "Ya lo pagué" o "pagué el internet" abre
+  Pagar con la cuenta (`PR_R.pagarUno`) o pregunta cuál (`PR_R.cualPago`). "Explícame", "¿por qué?" y "¿qué hago?" siguen
+  la respuesta anterior (`PR.ultima`). Pruebas en `preguntale-responde.test.js`.
+
+## Pregúntale entiende cómo habla la gente (13 de diciembre de 2026)
+
+- **Una capa antes de todas las reglas** (`fuente/logica/73-preguntale-entiende-como-hablas.js`, reemplaza `prEntender`
+  y llama a la anterior con la frase ya normalizada): `prFormaComun` quita tildes y signos, junta los montos con puntos o
+  comas ("$ 15.000", "1.2 palos"), cambia jerga y abreviaturas (`PR_DIC_PALABRAS`: "q", "pa", "billete", "botado",
+  errores de dedo; `PR_DIC_FRASES`: "medio palo", "un millón y medio", "15 lucas", "15 barras", "15k", "se me fue",
+  "me cayó la quincena", "cancelé el arriendo") y pasa los montos a cifras (`prMontosACifras`, con `chNumeros`; "un millón
+  doscientos" es 1.200.000). Suma palabras a `PR_VOCAB` (para el corrector de errores de dedo) y productos a `CH_VOCAB`.
+  `window.FinPreguntas.forma(texto)` muestra la frase normalizada (para medir).
+- **Respuestas nuevas o corregidas**: "quiero comprarme una salchipapa" pide el precio nombrando lo que quieres
+  (`PR_R.precio`, espera `PR.espera.tipo === "precio"`) y con el precio dice si alcanza (el envoltorio de `PR_R.alcanza`
+  nombra la compra y, si es pequeña y lo de gustos ya se usó, dice "Puedes, pero ya no sale de la plata de gustos" en vez
+  de "no te alcanza"). `PR_R.hoy` ya no repite la cifra del día y avisa lo vencido aparte. `apretado` ("estoy pelado",
+  "me siento mal con mi plata"), `deudasAngustia` ("embalado con la tarjeta"), `gastoPalabra` (domicilios, Rappi, polas…
+  en los movimientos; si no hay, la categoría), `manana` ("¿y mañana?"), `alcanzaPagos` ("¿me alcanza para pagar el
+  arriendo?": lo que queda frente a las cuentas por pagar de 5 semanas), `extra` ("me van a pagar 500 mil, ¿qué hago con
+  esa plata?": lo vencido primero y luego `planPrima`), `sobroMes` ("¿cuánto me sobró el mes pasado?"), órdenes cortas
+  ("muéstrame mis gastos"), gastos e ingresos contados ("almuerzo 15 mil", "me consignaron 2 palos") van a Cuéntame, y "¿cómo
+  hago pa ahorrar?" da `prConsejoAhorro` con el mayor desvío del mes. "Para diciembre" dicho después del 10 de diciembre es
+  el del año siguiente (`PR_R.planAhorro`, archivo 63).
+- **Se mide la respuesta, no solo la intención**: `pruebas/navegador/preguntale-frases.js` (frases base con variantes sin
+  tildes, en mayúsculas, con errores de dedo y jerga, conversaciones y 25 productos × formas de decir "quiero comprar" ×
+  formas de decir el precio), `preguntale-frases-nuevas.js` (168 frases escritas aparte: 77 % antes de corregir) y
+  `preguntale-frases-examen.js` (jerga de cada región, mensajes largos, errores fuertes: 90 % la primera vez). Las corre
+  `preguntale-frases.test.js` (mínimo 97 % en cada una). Para ver fallas: `BASE=… node pruebas/navegador/preguntale-frases-medir.js
+  [--nuevas|--examen] --detalle`, y `FRASES="frase 1||frase 2 -> seguimiento"` muestra la respuesta completa de cada una.
+  `ia-evaluacion.test.js` sigue igual (las intenciones de siempre).
+- **Frases que no entendí, al equipo con permiso** (`prOfrecerEnvio` y `prEnviarFrase` en el archivo 73): después de
+  "Guardar la pregunta para que Finti aprenda" se muestra cómo saldría la frase (`prLimpiarFrase`: sin cifras, correos,
+  enlaces ni palabras con mayúscula que no empiezan la frase, salvo marcas conocidas) y solo se envía con "Sí, enviarla".
+  `POST /api/frase` (`netlify/functions/telemetria.mjs` → `registrarFrase` en `netlify/lib/telemetria.mjs`) la vuelve a
+  limpiar (`limpiarFrase`), la agrupa por texto en `frases/<día>` del almacén `salud-app` (máximo 300 por día, 20 por
+  hora por IP, sin guardar la IP) y `limpiarTelemetria` la borra a los 90 días. El panel (`/api/panel` → `frases`,
+  `public/panel.html`) muestra las de 30 días, las más repetidas primero. Política de datos versión 1.5.

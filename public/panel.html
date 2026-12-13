@@ -108,6 +108,11 @@
       <p class="sub">Los números, correos y direcciones se borran antes de guardar el error.</p>
       <div id="errores"></div>
     </section>
+    <section class="card" style="margin-top:20px" aria-labelledby="h-frases">
+      <h2 id="h-frases">Frases que Finti no entendió (30 días)</h2>
+      <p class="sub">Solo las que cada persona decidió enviar desde Pregúntale, una por una. Llegan sin cifras, correos, enlaces ni nombres, y sin saber quién las envió. Sirven para enseñarle a Finti a entenderlas.</p>
+      <div id="frases"></div>
+    </section>
     <section class="card" style="margin-top:20px" aria-labelledby="h-pqr">
       <h2 id="h-pqr">Peticiones, quejas y reclamos</h2>
       <p class="sub">Las que siguen abiertas aparecen primero, por fecha límite. Responder envía la respuesta por correo y la deja en el seguimiento de la persona.</p>
@@ -214,12 +219,21 @@
       eventos.map(function (e) { return "<tr><td>" + NOMBRES[e] + "</td>" + plats.map(function (p) { return '<td class="num">' + nf.format(M.reduce(function (a, d) { return a + ((d.eventos[e] || {})[p] || 0); }, 0)) + "</td>"; }).join("") + '<td class="num"><b>' + nf.format(suma(M, e)) + "</b></td></tr>"; }).join("");
 
     // Errores
+    pintarFrases(j.frases);
     var E = j.errores || [];
     $("errores").innerHTML = !E.length ? '<p class="vacio">Ningún error en la última semana.</p>' :
       '<div style="overflow-x:auto"><table><tr><th class="num">Veces</th><th>Error</th><th>Dispositivo y pantalla</th><th>Versión</th><th>Última vez</th></tr>' + E.map(function (e) {
         var pl = Object.keys(e.plat || {}).map(function (p) { return (PLATS[p] || p) + " " + e.plat[p]; }).join(", "), pa = Object.keys(e.pant || {}).join(", ");
         return '<tr><td class="num"><b>' + nf.format(e.n) + '</b></td><td><div class="err-m">' + esc(e.m) + "</div>" + (e.s ? '<div class="err-d">' + esc(e.s) + "</div>" : "") + "</td><td>" + esc(pl) + (pa ? '<div class="err-d">Pantalla: ' + esc(pa) + "</div>" : "") +
           (e.d ? '<div class="err-d">' + esc(e.d) + "</div>" : "") + "</td><td>" + esc(e.v || "") + "</td><td>" + (e.ultima ? hora(e.ultima) : "") + "</td></tr>";
+      }).join("") + "</table></div>";
+  }
+
+  function pintarFrases(F) {
+    F = F || [];
+    $("frases").innerHTML = !F.length ? '<p class="vacio">Nadie ha enviado frases todavía.</p>' :
+      '<div style="overflow-x:auto"><table><tr><th class="num">Veces</th><th>Frase</th><th>Pantalla</th><th>Última vez</th></tr>' + F.map(function (f) {
+        return '<tr><td class="num"><b>' + nf.format(f.n) + "</b></td><td>" + esc(f.t) + "</td><td>" + (f.de === "charla" ? "Cuéntame un gasto" : "Pregúntale") + "</td><td>" + (f.ultima ? hora(f.ultima) : "") + "</td></tr>";
       }).join("") + "</table></div>";
   }
 

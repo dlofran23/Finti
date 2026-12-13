@@ -27,6 +27,44 @@ export function limpiarTexto(s, max) {
     .slice(0, max);
 }
 
+// ---------- Frases que Finti no entendió ----------
+// Llegan UNA POR UNA y solo si la persona toca "Sí, enviarla" en Pregúntale, después de ver cómo se envía. Se borran
+// aquí también (por si acaso) las cifras, los correos, los enlaces y las palabras con mayúscula que no empiezan la frase
+// (posibles nombres), salvo marcas y lugares conocidos. Se agrupan por texto y se cuentan por día: No se guarda quién la
+// envió, ni su IP, ni nada más de su presupuesto.
+const MARCAS = /^(Finti|Nequi|Daviplata|Bancolombia|Davivienda|Bbva|Bogota|Bogotá|Colombia|Medellin|Medellín|Cali|Barranquilla|Cartagena|Bucaramanga|Rappi|Uber|Didi|Indriver|Netflix|Spotify|Disney|Nu|Falabella|Exito|Éxito|Ara|Olimpica|Olímpica|Jumbo|Movistar|Claro|Tigo|Wom|Navidad|Premium|Soat|Dian|Datacredito|Datacrédito|Transmilenio|Pse|Nubank|Lulo|Rappipay|Addi|Sistecredito|Sistecrédito|Icetex|Colpensiones|Porvenir|Protección|Proteccion)$/i;
+export function limpiarFrase(s) {
+  let t = String(s == null ? "" : s).normalize("NFC").replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[correo]")
+    .replace(/(?:https?:\/\/|www\.)\S+/gi, "[enlace]")
+    .replace(/\$\s?\d(?:[\d.,]*\d)?|\d(?:[\d.,]*\d)?/g, "#");
+  let inicio = true;
+  t = t.split(/(\s+)/).map((w) => {
+    if (/^\s+$/.test(w) || !w) return w;
+    const core = w.replace(/^[¿¡"'(«]+|[?!.,;:"')»]+$/g, "");
+    const fuera = !inicio && /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/.test(core) && !MARCAS.test(core);
+    inicio = /[.!?:]["')]?$/.test(w);
+    return fuera ? w.replace(core, "[nombre]") : w;
+  }).join("");
+  return t.replace(/\s+/g, " ").trim().slice(0, 200);
+}
+const MAX_FRASES_DIA = 300;
+export async function registrarFrase({ store, limites, body, ip, ahora = Date.now() }) {
+  const t = limpiarFrase(body && body.t);
+  if (!t || t.replace(/[#\s\W]/g, "").length < 2) return { status: 400, body: { ok: false } };
+  if (limites && !(await limitar(limites, "frase:" + (ip || "?"), 20, HORA, ahora))) return { status: 429, body: { ok: false } };
+  const de = body.de === "charla" ? "charla" : "pregunta", v = String(body.v || "").replace(/[^\w.\-]/g, "").slice(0, 20);
+  const huella = sha(t.toLowerCase()).slice(0, 12);
+  await contar(store, "frases/" + diaCol(ahora), (x) => {
+    x = x || {};
+    let e = x[huella];
+    if (!e) { if (Object.keys(x).length >= MAX_FRASES_DIA) return undefined; e = x[huella] = { t, de, n: 0, primera: ahora }; }
+    e.n++; e.ultima = ahora; if (v) e.v = v;
+    return x;
+  });
+  return { status: 200, body: { ok: true } };
+}
+
 function plataforma(p) { return PLATAFORMAS.includes(p) ? p : "otro"; }
 
 async function contar(store, clave, cambiar) {
@@ -112,7 +150,17 @@ export async function panel({ store, limites, env, autorizacion, ip, dias = 30, 
     }
   }
   const lista = Object.entries(errores).map(([huella, e]) => ({ huella, ...e })).sort((a, b) => b.n - a.n).slice(0, 50);
-  return { status: 200, body: { generado: new Date(ahora).toISOString(), metricas, errores: lista } };
+  // Frases que Finti no entendió (30 días), las más repetidas primero
+  const fr = {};
+  for (let i = dias - 1; i >= 0; i--) {
+    const x = (await store.get("frases/" + diaCol(ahora - i * DIA), { type: "json" })) || {};
+    for (const [h, e] of Object.entries(x)) {
+      const f = fr[h] || (fr[h] = { t: e.t, de: e.de, n: 0, primera: e.primera, ultima: e.ultima });
+      f.n += e.n || 0; f.ultima = Math.max(f.ultima || 0, e.ultima || 0); f.primera = Math.min(f.primera || Infinity, e.primera || Infinity);
+    }
+  }
+  const frases = Object.values(fr).sort((a, b) => b.n - a.n || b.ultima - a.ultima).slice(0, 150);
+  return { status: 200, body: { generado: new Date(ahora).toISOString(), metricas, errores: lista, frases } };
 }
 
 // Errores que aparecieron por primera vez después de "desde" (para el aviso por correo).
@@ -130,10 +178,10 @@ export async function erroresHoy(store, ahora = Date.now()) {
   return Object.values(x).reduce((a, e) => a + (e.n || 0), 0);
 }
 
-// Limpieza: errores de más de 30 días y métricas de más de 400 días.
+// Limpieza: errores de más de 30 días, frases de más de 90 y métricas de más de 400.
 export async function limpiarTelemetria(store, ahora = Date.now()) {
   let borrados = 0;
-  for (const [prefijo, dias] of [["errores/", 30], ["metricas/", 400]]) {
+  for (const [prefijo, dias] of [["errores/", 30], ["metricas/", 400], ["frases/", 90]]) {
     const limite = diaCol(ahora - dias * DIA);
     const { blobs } = await store.list({ prefix: prefijo });
     for (const b of blobs) if (b.key.slice(prefijo.length) < limite) { await store.delete(b.key); borrados++; }

@@ -15,7 +15,9 @@
     else {
       var mi = MESES.findIndex(function (m) { return new RegExp("\\b" + m + "\\b").test(t); });
       if (mi < 0 && /navidad|fin de ano|final del ano|diciembre/.test(t)) mi = 11;
-      if (mi > -1) { meses = (mi - hoy.getMonth() + 12) % 12; if (meses === 0) meses = /proximo|siguiente/.test(t) ? 12 : 1; cuando = "en " + MESES[mi]; }
+      if (mi > -1) { meses = (mi - hoy.getMonth() + 12) % 12; cuando = "en " + MESES[mi];
+        // El mismo mes en que se habla: A comienzo de mes es este; ya avanzado, es el del próximo año
+        if (meses === 0) { meses = /proximo|siguiente/.test(t) || hoy.getDate() > 10 ? 12 : 1; if (meses === 12) cuando += " de " + (hoy.getFullYear() + 1); } }
     }
     if (!meses) { meses = 6; cuando = "en 6 meses"; }
     var cada = Math.ceil(monto / meses / 1000) * 1000, t0 = totalsOf(cur()), entra = t0.ingReal > 0 ? Math.max(t0.ingReal, t0.ingPlan) : t0.ingPlan;

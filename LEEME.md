@@ -218,11 +218,9 @@ Cómo funciona por dentro:
 
 1. **Alertas por correo:** en Netlify agrega la variable `ALERTAS_CORREO` con tu correo. Si fallan los pagos, las cuentas, los datos o el respaldo diario, te llega un correo (necesita el correo configurado: `SMTP_USER` y `SMTP_PASS`).
 2. **Monitor externo (gratis):** crea una cuenta en uptimerobot.com y agrega un monitor HTTP a `https://fintelligentx.netlify.app/api/salud`. Te avisa si el sitio entero se cae.
-3. **Sitio de pruebas:**
-   - En GitHub crea una rama llamada `pruebas`.
-   - En Netlify ve a **Project configuration > Build & deploy > Branches and deploy contexts**, elige **Let me add individual branches** y escribe `pruebas`.
-   - Lo que subas a esa rama queda en `https://pruebas--fintelligentx.netlify.app`, con sus propios datos, separados de los reales.
-   - Cuando funcione bien, pasa el cambio a `main`.
+3. **Cambios y pruebas:** cada cambio llega como un PR contra `main` en GitHub, que corre todas las pruebas solo. Cuando
+   las pruebas estén en verde, únelo: eso publica la app. En Cloudflare, **Settings > Build > Previews Base > Builds for
+   Preview branches** debe quedar apagado, porque una vista previa usaría tus datos reales.
 4. **Llaves:** guarda en un gestor de contraseñas (con copia) `LICENSE_SECRET`, la llave de firma `fintelligente.jks` con su contraseña, y las llaves de Wompi. Sin `LICENSE_SECRET` no se pueden abrir los datos ni los respaldos. Sin la llave de firma no se puede actualizar la app en Play Store.
 
 ### 11. Cuando tengas dominio propio: mudanza automática
@@ -244,11 +242,15 @@ quienes ya tienen cuenta tendrán que aceptar de nuevo. Las respuestas para Goog
 
 ### 13. Panel: cómo se usa la app y qué está fallando
 
-1. En Netlify agrega la variable `PANEL_CLAVE` con una clave larga (mínimo 16 caracteres; guárdala en tu gestor de contraseñas).
-2. Entra a `https://fintelligentx.netlify.app/panel` y escribe esa clave. Verás:
+1. Agrega el secreto `PANEL_CLAVE` al trabajador de Cloudflare con una clave larga (mínimo 16 caracteres; guárdala en tu
+   gestor de contraseñas). En el panel de Cloudflare: **Workers & Pages → finti → Settings → Variables and Secrets → Add**,
+   tipo **Secret**. O desde la carpeta `cloudflare`: `npx wrangler secret put PANEL_CLAVE`.
+2. Entra a `https://finti.francisco-jzx14.workers.dev/panel` y escribe esa clave. Verás:
    - aperturas por día, primer movimiento, bancos conectados, vistas de Premium, pagos iniciados, compras y cuentas nuevas;
    - el embudo de los últimos 30 días y el detalle por tipo de dispositivo;
-   - los errores que tuvo la app en los teléfonos durante la última semana.
+   - los errores que tuvo la app en los teléfonos durante la última semana;
+   - las frases que Pregúntale no entendió y que cada persona decidió enviar (30 días, las más repetidas primero). Pásalas
+     a Claude para que Finti aprenda a responderlas.
 3. Si ya configuraste `ALERTAS_CORREO`, te llega un correo cuando aparece un error nuevo (máximo uno cada 6 horas).
 4. Al publicar una versión, cambia `VERSION_APP` en la app (sección "Salud técnica") para saber en qué versión ocurre cada error.
 
@@ -259,17 +261,22 @@ Nada de esto identifica a nadie: son contadores por día, y los errores llegan s
 1. Entra al panel (paso 13) y baja hasta **Códigos de regalo de Premium**.
 2. Escribe cuántos quieres (de 1 a 200) y una nota para ti, por ejemplo "Familia" o el nombre de una empresa. Toca **Crear códigos**.
 3. **Cópialos en ese momento**: es la única vez que se ven completos. "Copiar los enlaces" te da enlaces como
-   `https://fintelligentx.netlify.app/#regalo=FIN-XXXXX-XXXXX`, que abren la app con el código puesto.
+   `https://finti.francisco-jzx14.workers.dev/#regalo=FIN-XXXXX-XXXXX`, que abren la app con el código puesto.
 4. Envía cada código o enlace a una sola persona. Ella escribe su correo y toca **Activar**: Premium queda activo para
    siempre y recibe una referencia para activarlo en otro dispositivo, igual que si hubiera pagado.
 5. En la tabla ves cuáles están libres, cuáles se usaron (y cuándo) y puedes **Anular** uno que no se haya usado,
    por ejemplo si lo enviaste a la persona equivocada.
 
-Necesita `PANEL_CLAVE` y `LICENSE_SECRET` configuradas en Netlify. El servidor no guarda los códigos, solo su huella.
+Necesita los secretos `PANEL_CLAVE` y `LICENSE_SECRET` en el trabajador de Cloudflare. El servidor no guarda los códigos,
+solo su huella. Si el panel dice "Falta configurar PANEL_CLAVE", el secreto no está o tiene menos de 16 caracteres.
+
+**Para probar Premium tú mismo:** crea un código con la nota "Pruebas", ábrelo en el teléfono o en el navegador donde
+quieres Premium y actívalo con tu correo. Para quitarlo y volver a ver la app gratis, usa otro navegador o una ventana
+privada: el código ya usado no se puede recuperar, así que crea uno nuevo para cada prueba.
 
 ### 15. Vender a empresas
 
-1. Comparte `https://fintelligentx.netlify.app/empresas` con el área de talento humano o bienestar.
+1. Comparte `https://finti.francisco-jzx14.workers.dev/empresas` con el área de talento humano o bienestar.
 2. Cuando una empresa compre, crea en el panel un lote con el número de personas y el **nombre de la empresa en la nota**.
 3. Toca **Descargar la lista (Excel)** y envíasela a la empresa: trae el código y el enlace de cada persona.
 4. Cada mes, en el panel, la tabla **por nota** te dice cuántos códigos de esa empresa se activaron. Envíale ese número;

@@ -1,0 +1,50 @@
+/* Pregúntale a Finti es una pantalla propia, debajo de Análisis (12 de diciembre de 2026). Ya no es una ventana: La
+   conversación ocupa la pantalla, Finti abre con el panorama de tus números y lo que escribes queda siempre abajo.
+   Las cifras siguen el estilo sobrio de una pantalla de finanzas: Etiqueta pequeña, número grande y su tendencia en color. */
+.vista-pr { width: 100%; max-width: 780px; margin: 0 auto; }
+.pr-cab { flex-wrap: nowrap; gap: 12px; }
+.pr-cab .pr-titulo { flex: 1 1 auto; }
+.pr-cab .vista-sub { order: 0; display: flex; align-items: center; gap: 5px; font-size: var(--t-sm); }
+.pr-cab .vista-sub .ic { width: 13px; height: 13px; flex: none; }
+.pr-cab .pr-ico { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface)); border: 1px solid var(--line); cursor: pointer; }
+.pr-cab .pr-ico .ic { width: 20px; height: 20px; }
+.pr-conversa { display: flex; flex-direction: column; gap: 12px; min-height: calc(100dvh - 230px); }
+.vista-pr .pr-log { flex: 1 0 auto; overflow: visible; min-height: 0; overscroll-behavior: auto; }
+.vista-pr #pr-log .pr-fila { max-width: 100%; }
+.vista-pr #pr-log .pr-msg.yo { max-width: 82%; }
+/* Lo que escribes queda abajo, a la vista, también cuando la conversación crece */
+.pr-abajo { position: sticky; bottom: 14px; z-index: 6; display: grid; gap: 8px; padding: 8px; margin: 0 -8px; border-radius: var(--r-3xl);
+  background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+body[data-vista="preguntale"] .foot-note { display: none; }
+/* Las sugerencias de entrada, en una fila que se desliza: No tapan la conversación */
+.vista-pr #pr-chips.bienvenida { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; }
+.vista-pr #pr-chips .pr-tarjeta { flex-direction: row; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px 6px 6px; border-radius: var(--r-xl); white-space: nowrap; font-size: var(--t-md); }
+.vista-pr #pr-chips .pr-tarjeta .cat-ic { width: 34px; height: 34px; border-radius: 50%; }
+
+/* El panorama del mes */
+.pr-panorama { display: grid; gap: 10px; }
+.pr-panorama > p { margin: 0 !important; }
+.pr-pano { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 4px 0 2px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--line); }
+.pr-dato { display: grid; gap: 2px; align-content: start; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.pr-dato small { color: var(--muted); font-size: var(--t-xs); font-weight: 600; letter-spacing: .01em; }
+.pr-dato b { font: 700 19px/1.2 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-dato span { color: var(--muted); font-size: var(--t-xs); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-dato.sube b { color: var(--good); }
+.pr-dato.baja b { color: var(--bad); }
+.pr-pano-t { font-size: var(--t-xs) !important; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-top: 6px !important; }
+.pr-pano-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pr-pano-l li { position: relative; padding-left: 16px; line-height: 1.45; }
+.pr-pano-l li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.pr-pano-l.bien li::before { background: var(--good); }
+.pr-pano-l.ojo li::before { background: var(--warn); }
+.pr-pano-l.pend li::before { background: var(--accent); }
+.pr-consejo { padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 9%, transparent); border-left: 3px solid var(--accent); }
+.pr-ayuda { font-weight: 700; color: var(--ink); }
+@media (max-width: 760px) {
+  .pr-conversa { min-height: calc(100dvh - 300px); }
+  .pr-abajo { bottom: calc(84px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+  .pr-pano { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pr-dato { padding: 11px 12px; }
+  .pr-dato b { font-size: var(--t-lg); }
+}
