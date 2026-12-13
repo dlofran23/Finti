@@ -4,7 +4,7 @@
 .badge:hover .medalla { transform: translateY(-2px) rotate(-4deg); }
 .badge.off { opacity: 1; background: transparent; }
 .badge.off .medalla { filter: none; opacity: .75; }
-.bd-n { font-size: 11px; line-height: 1.2; text-align: center; color: var(--muted); font-weight: 600; }
+.bd-n { font-size: var(--t-2xs); line-height: 1.2; text-align: center; color: var(--muted); font-weight: 600; }
 .badges { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px 8px !important; }
 .badges-ganados { gap: 4px; } .badges-ganados .badge { width: 44px; } .badges-ganados .bd-n { display: none; }
 .pl-ic { background: transparent; width: 46px; height: 54px; } .pl-ic .medalla { width: 100%; height: 100%; }

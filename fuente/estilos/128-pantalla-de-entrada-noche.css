@@ -23,33 +23,33 @@
   box-shadow: 0 0 0 10px rgba(255,197,61,.10), 0 0 40px 8px rgba(255,190,60,.55), 0 0 90px 20px rgba(255,150,40,.28);
   animation: bienvSol 5s ease-in-out infinite alternate; }
 @keyframes bienvSol { to { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(255,197,61,.08), 0 0 50px 10px rgba(255,190,60,.6), 0 0 110px 26px rgba(255,150,40,.3); } }
-#dlg-bienvenida .bienv-top h1 { font-size: 36px; text-shadow: 0 2px 18px rgba(10,20,80,.35); }
+#dlg-bienvenida .bienv-top h1 { font-size: var(--t-5xl); text-shadow: 0 2px 18px rgba(10,20,80,.35); }
 .bienv-oro { background: linear-gradient(100deg, #FFE8A8 0%, #FFC53D 45%, #FFE8A8 60%, #FFC53D 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: bienvOro 5s ease-in-out infinite; }
 @keyframes bienvOro { 0%, 60% { background-position: 100% 0; } 100% { background-position: -20% 0; } }
 
 /* ---------- Lo que trae la cuenta: una tarjeta ---------- */
-.bienv-list { margin: 18px 20px 0; padding: 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 14px 30px -22px rgba(10,20,60,.35); }
-.bienv-list .cta-ic.sm { width: 42px; height: 42px; border-radius: 13px; color: #fff; flex: none;
+.bienv-list { margin: 18px 20px 0; padding: 16px; border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 14px 30px -22px rgba(10,20,60,.35); }
+.bienv-list .cta-ic.sm { width: 42px; height: 42px; border-radius: var(--r-md); color: #fff; flex: none;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.2), 0 8px 16px -8px var(--c); background: linear-gradient(150deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000)); }
 .bienv-list li:nth-child(1) { --c: #2e5bff; } .bienv-list li:nth-child(2) { --c: #12b886; } .bienv-list li:nth-child(3) { --c: #7c5cff; }
 .bienv-list .cta-ic.sm .ic { width: 22px; height: 22px; }
 
 /* ---------- Antes de entrar ---------- */
-.bienv-paso { margin: 4px 0 -4px; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-#bienv-acepto { margin: 0; padding: 14px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); gap: 10px; }
-#bienv-acepto .edad-btn { border-radius: 16px; }
-#bienv-acepto .acepto-chk { margin: 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 6%, transparent); align-items: center; }
+.bienv-paso { margin: 4px 0 -4px; font-size: var(--t-sm); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#bienv-acepto { margin: 0; padding: 14px; border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line); gap: 10px; }
+#bienv-acepto .edad-btn { border-radius: var(--r-lg); }
+#bienv-acepto .acepto-chk { margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 6%, transparent); align-items: center; }
 #bienv-acepto .acepto-chk input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink, #fff) 35%, transparent);
   display: grid; place-items: center; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
 #bienv-acepto .acepto-chk input::after { content: ""; width: 7px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg) scale(0); transition: transform .2s; }
 #bienv-acepto .acepto-chk input:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 6px 14px -6px var(--accent); }
 #bienv-acepto .acepto-chk input:checked::after { transform: translateY(-1px) rotate(45deg) scale(1); }
 #bienv-acepto .acepto-chk input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
-#bienv-acepto .acepto-menor { font-size: 12.5px; }
+#bienv-acepto .acepto-menor { font-size: var(--t-sm); }
 
 /* ---------- Botones ---------- */
-#bienv-correo { min-height: 52px; border-radius: 999px; font-weight: 700; }
+#bienv-correo { min-height: 52px; border-radius: var(--r-full); font-weight: 700; }
 #bienv-sin { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 
 /* ---------- En la noche: vidrio ---------- */

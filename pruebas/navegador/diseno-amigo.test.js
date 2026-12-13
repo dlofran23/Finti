@@ -32,6 +32,14 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const fila = await p.$('#ct-grid .ct-fila');
   ok(fila && !!(await fila.$('.cat-ic.ficha svg use')), 'cada categoría lleva su ficha con el trazo de Finti');
   ok(await p.$$eval('#ct-grid .ct-fila .ct-l', (l) => l.every((x) => /Vas bien|Casi al límite|Ya está completo|Te pasaste|Gastaste/.test(x.textContent))), 'cada categoría dice cómo va en palabras');
+  // Inicio muestra primero solo las que piden atención; "Ver todas" abre la lista completa
+  const ojo = await p.evaluate(() => ({ t: document.getElementById('ct-t').textContent, n: document.querySelectorAll('#ct-grid .ct-fila').length,
+    bien: [...document.querySelectorAll('#ct-grid .ct-fila .ct-l')].every((x) => /Te pasaste|Casi al límite|Gastaste/.test(x.textContent)) }));
+  ok(ojo.t === 'Ojo con estas' && ojo.n >= 1 && ojo.bien, 'Inicio muestra solo las categorías que se pasaron o van casi al límite');
+  await p.evaluate(() => document.getElementById('ct-todas').click()); await p.waitForTimeout(300);
+  const todas = await p.evaluate(() => ({ t: document.getElementById('ct-t').textContent, n: document.querySelectorAll('#ct-grid .ct-fila').length, b: document.getElementById('ct-todas').textContent }));
+  ok(todas.t === 'Tus categorías' && todas.n > ojo.n && todas.b === 'Ver menos', '"Ver todas" muestra todas las categorías');
+  await p.evaluate(() => document.getElementById('ct-todas').click()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !document.querySelector('img[src*="/3d/"]')), 'no quedan objetos 3D genéricos');
   ok(await p.$eval('#ct-grid .cat-ic.ficha', (x) => getComputedStyle(x).borderTopWidth === '1px' && !/gradient/.test(getComputedStyle(x).backgroundImage)), 'las fichas van sobrias, con borde fino y sin degradado (identidad del sello)');
   // La dona: con grosor, esta semana o este mes
@@ -84,6 +92,12 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(/Vas bien|Vas justo|Ojo|Empecemos/.test(await p.textContent('#an-v')) && (await p.textContent('#an-frase')).length > 20, 'Análisis empieza con cómo va el mes en una frase');
   ok(await p.$$eval('#an-lista .an-fila .an-est', (l) => l.length > 0 && l.every((x) => x.querySelector('svg') && /Bien|Ojo|Listo|Te pasaste|Sin plan/.test(x.textContent))), 'cada categoría con ícono y palabra (no solo color)');
   ok(!(await p.isVisible('#t-hero')) && !(await p.isVisible('.score-card')), 'las gráficas esperan detrás de un toque');
+  const anM = await p.evaluate(() => ({ cifras: ['an-entra', 'an-gasto', 'an-plan'].every((id) => /^\$\s\d/.test(document.getElementById(id).textContent.replace(/\u00a0/g, ' '))),
+    ritmo: !document.getElementById('an-ritmo').hidden && /% de lo planeado/.test(document.getElementById('an-ritmo-barra').getAttribute('aria-label')),
+    barras: [...document.querySelectorAll('#an-lista .an-fila:not([data-est="nada"])')].every((f) => f.querySelector('.an-barra i')),
+    nota: document.querySelectorAll('#an-lista .an-fila[data-pasada]').length > 0 === !document.getElementById('an-nota').hidden }));
+  ok(anM.cifras && anM.ritmo, 'Análisis muestra lo que entra, lo gastado, lo planeado y el ritmo del mes sin abrir el detalle');
+  ok(anM.barras && anM.nota, 'cada categoría con plan lleva su barra, y la nota de compensar sale solo si alguna se pasó');
   await p.click('#an-detalle'); await p.waitForTimeout(400);
   ok(await p.isVisible('#t-hero') && await p.getAttribute('#an-detalle', 'aria-expanded') === 'true', '"Ver el detalle con gráficas" las muestra');
   await p.click('#an-detalle'); await p.waitForTimeout(300);

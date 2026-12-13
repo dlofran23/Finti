@@ -751,7 +751,7 @@
   }
 
   // ---------- La conversación ----------
-  var PR_AVATAR = '<span class="pr-avatar" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10 23V9h11M10 16h8"/><circle cx="23" cy="21" r="2.6"/></svg></span>';
+  var PR_AVATAR = '<span class="pr-avatar" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8.6 19.4 16 11.4l7.4 8"/><rect x="14.1" y="21.6" width="3.8" height="3.8"/></svg></span>';
   function prBurbuja(html, quien) {
     var d = document.createElement("div");
     d.className = "pr-msg " + quien;

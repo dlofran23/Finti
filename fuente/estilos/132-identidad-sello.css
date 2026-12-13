@@ -64,7 +64,11 @@ html:not(#_) .cat-ic.ficha.crece::before { background: #3562f5; box-shadow: 0 0 
 html:not(#_) .star { color: #8fb0ff; }
 html:not(#_) .barra-n { background: #3562f5; color: #fff; }
 html:not(#_) .barra-reg::after { background: #3562f5; box-shadow: 0 0 8px rgba(53,98,245,.9); }
-html:not(#_) .pr-avatar circle { fill: #3562f5; }
+/* El avatar de Pregúntale es el sello (la F ya no se usa): círculo marfil, chevrón grafito y cuadrito azul */
+html:not(#_) .pr-avatar { background: #F4F4F2; border-radius: var(--r-full); box-shadow: 0 6px 12px -6px rgba(0,0,0,.6); }
+html:not(#_) .pr-avatar svg { width: 82%; height: 82%; }
+html:not(#_) .pr-avatar path { stroke: #0B0D12; stroke-width: 4; stroke-linecap: square; stroke-linejoin: miter; }
+html:not(#_) .pr-avatar rect { fill: #3562f5; }
 html:not(#_) .marca-agua circle { fill: #3562f5; filter: drop-shadow(0 0 2px rgba(53,98,245,.9)); }
 html:not(#_) .goal { --c: #8fb0ff; }
 html:not(#_) .goal-jar .jar-moneda { display: none; }  /* nada de monedas (decisión del dueño) */

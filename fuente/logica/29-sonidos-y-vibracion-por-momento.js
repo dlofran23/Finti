@@ -323,8 +323,14 @@
       .filter(function (x) { return x.plan > 0 || x.real > 0; })
       .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 0) - (a.plan > 0 ? a.real / a.plan : 0) || b.real - a.real; });
     sec.hidden = !lista.length;
-    var max = 6, mostrar = mostrarTodasCat ? lista : lista.slice(0, max);
-    $("ct-todas").hidden = lista.length <= max; $("ct-todas").textContent = mostrarTodasCat ? "Ver menos" : "Ver todas (" + lista.length + ")";
+    // Rediseño (10 de diciembre de 2026): "¿En qué se va tu plata?" ya muestra todas las categorías; aquí quedan solo
+    // las que piden atención (pasadas, casi al límite o sin plan) y "Ver todas" abre la lista completa.
+    var ojo = lista.filter(function (x) { var r = x.plan > 0 ? x.real / x.plan : 0; return x.plan > 0 ? r > 1 || (r >= 0.85 && r < 1) : x.real > 0; });
+    var max = 6, mostrar = mostrarTodasCat ? lista : ojo.slice(0, max);
+    $("ct-t").textContent = mostrarTodasCat || !ojo.length ? "Tus categorías" : "Ojo con estas";
+    $("ct-todas").hidden = !mostrarTodasCat && ojo.length === lista.length && lista.length <= max;
+    $("ct-todas").textContent = mostrarTodasCat ? "Ver menos" : "Ver todas (" + lista.length + ")";
+    if (!mostrar.length) { $("ct-grid").innerHTML = '<p class="ct-bien">Todas van bien: Ninguna categoría se pasó ni está cerca del límite.</p>'; return; }
     $("ct-grid").innerHTML = mostrar.map(function (x, i) {
       var col = fondoLegible(catColor(x.c.id)), tinta = tintaPara(col), r = x.plan > 0 ? x.real / x.plan : 0;
       var linea = !(x.plan > 0) ? "Gastaste " + money(x.real) : r > 1 ? "Te pasaste " + money(x.real - x.plan) : r >= 1 ? "Ya está completo"
@@ -355,6 +361,19 @@
     else if (sobra >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen: Unos " + money(sobra) + "." : "Cerraste el mes justo."; }
     else { estado = "Ojo"; frase = actual ? "A este ritmo te faltarían unos " + money(-sobra) + ". Te ayudo a ajustar lo que queda." : "Ese mes gastaste " + money(-sobra) + " más de lo que entró."; }
     $("an-v").textContent = estado; $("an-frase").textContent = frase; $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : "bien";
+    // Las tres cifras del mes y el ritmo: cuánto del plan llevas frente a cuánto del mes ha pasado.
+    $("an-dia").textContent = actual ? "Día " + hoy.getDate() + " de " + dias : "";
+    $("an-entra").textContent = money(entra); $("an-gasto").textContent = money(gasto); $("an-plan").textContent = money(t.gasPlan);
+    var usado = t.gasPlan > 0 ? gasto / t.gasPlan : 0;
+    $("an-ritmo").hidden = !(t.gasPlan > 0);
+    if (t.gasPlan > 0) {
+      $("an-ritmo-fill").style.width = Math.min(100, usado * 100).toFixed(1) + "%";
+      $("an-ritmo-fill").className = usado > 1 ? "pasado" : usado > avance + 0.1 && actual ? "rapido" : "";
+      $("an-ritmo-hoy").hidden = !actual; $("an-ritmo-hoy").style.left = (avance * 100).toFixed(1) + "%";
+      var rt = actual ? "Llevas el " + Math.round(usado * 100) + " % de lo planeado y va el " + Math.round(avance * 100) + " % del mes."
+        : "Gastaste el " + Math.round(usado * 100) + " % de lo planeado.";
+      $("an-ritmo-t").textContent = rt; $("an-ritmo-barra").setAttribute("aria-label", rt);
+    }
     var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
       .filter(function (x) { return x.plan > 0 || x.real > 0; })
       .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }).slice(0, 6);
@@ -362,12 +381,14 @@
     $("an-lista").innerHTML = lista.length ? lista.map(function (x) {
       var r = x.plan > 0 ? x.real / x.plan : 0, q = x.plan - x.real, est, ic, tx, cls;
       if (!(x.plan > 0)) { est = "Sin plan"; ic = MAS; cls = "nada"; tx = "Llevas " + money(x.real) + ". Ponle un plan y te aviso."; }
-      else if (r > 1) { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba. Lo compensamos con otra categoría."; }
+      else if (r > 1) { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
       else if (r >= 0.999) { est = "Listo"; ic = OK; cls = "listo"; tx = x.c.group === "aho" ? "¡Ya guardaste lo de este mes!" : "Ya está completo este mes."; }
-      else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + ". Mejor con calma esta semana."; }
-      else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + "."; }
-      return '<li class="an-fila" data-est="' + cls + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + '</small></span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></li>";
+      else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + ". Mejor con calma esta semana."; }
+      else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + "."; }
+      var barra = x.plan > 0 ? '<span class="an-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span>' : "";
+      return '<li class="an-fila" data-est="' + cls + '"' + (r > 1 ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></li>";
     }).join("") : '<li class="an-vacio">Cuando anotes tus gastos, aquí verás cómo va cada cosa.</li>';
+    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan; });
     var v = document.querySelector('[data-view="analisis"]'); if (v) v.classList.toggle("con-detalle", anDetalle);
     $("an-detalle").setAttribute("aria-expanded", String(anDetalle)); $("an-detalle").textContent = anDetalle ? "Ocultar el detalle" : "Ver el detalle con gráficas";
   }

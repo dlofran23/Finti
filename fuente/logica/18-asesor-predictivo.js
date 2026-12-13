@@ -3,8 +3,8 @@
   // ritmo de gasto del mes, historial, inflación, temporadas de Colombia, imprevistos, deudas con sus tasas
   // y las condiciones que la persona quiera probar. El "escenario más real" es la mediana de esos futuros.
   var SUPUESTOS = {
-    inflacion: 0.0629, inflacionFuente: "IPC anual del DANE a septiembre de 2026",
-    usura: 0.2834, usuraFuente: "tasa de usura de consumo certificada para noviembre de 2026",
+    inflacion: 0.0662, inflacionFuente: "IPC anual del DANE a noviembre de 2026",
+    usura: 0.2927, usuraFuente: "tasa de usura de consumo certificada para diciembre de 2026",
     sims: 1000, imprevistoProb: 0.12,
     temporada: { 1: 1.08, 2: 1.03, 6: 1.04, 12: 1.18 }   // enero (útiles, matrículas), febrero, junio (vacaciones), diciembre (fiestas)
   };

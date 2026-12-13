@@ -25,9 +25,9 @@
 @media (max-width: 1023px) { #btn-nuevo-mes .nm-mas { display: none; } #btn-nuevo-mes .nm-ic { display: inline-block; width: 20px; height: 20px; } }
 @media (min-width: 1024px) { .lat-sec button { min-height: 38px; padding: 8px 12px; } .lateral { gap: 12px; } .lat-mas { display: none; } }
 .menu .solo-lat { display: none; }
-.lat-mas > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); min-height: 42px; }
+.lat-mas > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-md); cursor: pointer; font-size: var(--t-md); font-weight: 600; color: var(--muted); min-height: 42px; }
 .lat-mas > summary::-webkit-details-marker { display: none; }
-.lat-mas > summary::after { content: "›"; margin-left: auto; font-size: 18px; transition: transform .2s ease; }
+.lat-mas > summary::after { content: "›"; margin-left: auto; font-size: var(--t-xl); transition: transform .2s ease; }
 .lat-mas[open] > summary::after { transform: rotate(90deg); }
 .lat-mas > summary .ic { width: 19px; height: 19px; }
 .lat-mas > summary:hover { background: var(--bg); }

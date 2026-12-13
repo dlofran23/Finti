@@ -10,5 +10,5 @@
 @media (prefers-reduced-motion: reduce) { .donut .trozo, .donut .lado { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .donut circle.seg { transition: none; } }
 .donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; padding: 0 56px; }
-.donut-center span { font-size: 12px; color: var(--muted); }
-.donut-center b { font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
+.donut-center span { font-size: var(--t-xs); color: var(--muted); }
+.donut-center b { font-family: var(--font-display); font-size: var(--t-2xl); font-variant-numeric: tabular-nums; }

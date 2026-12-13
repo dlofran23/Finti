@@ -635,7 +635,7 @@
   // Cada aviso decide por su cuenta si aplica (atributo hidden); aquí solo se deja ver el más importante y los demás
   // esperan su turno (clase aviso-espera). Cuando el de arriba se cierra, aparece el siguiente. Primero lo que llegó
   // de los bancos; con datos de ejemplo, armar el presupuesto va antes que el recordatorio del día.
-  var AVISOS_ORDEN = ["bandeja-banner", "example-notice", "nudge", "nudge-cuenta", "nudge-lectura"];
+  var AVISOS_ORDEN = ["bandeja-banner", "example-notice", "nudge", "nudge-prima", "nudge-cuenta", "nudge-lectura"];
   function unAviso() {
     var ya = false;
     AVISOS_ORDEN.forEach(function (id) {
