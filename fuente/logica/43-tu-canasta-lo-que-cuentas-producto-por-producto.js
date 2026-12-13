@@ -827,7 +827,14 @@
   $("pr-chips").addEventListener("click", function (e) {
     var b = e.target.closest(".pr-chip"); if (!b) return;
     if (b.classList.contains("pr-tarjeta")) { prPreguntar(b.querySelector("span:last-child").textContent); return; }
-    if (b.hasAttribute("data-no-entendi")) { noEntendiGuardar(PR.noEntendi, "pregunta"); b.remove(); prBurbuja("<p>Listo, la guardé en tu teléfono para aprender a responderla. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); return; }
+    if (b.hasAttribute("data-no-entendi")) {
+      noEntendiGuardar(PR.noEntendi, "pregunta"); b.remove();
+      // Si se puede, ofrece enviarla al equipo (con permiso, frase por frase): 73-preguntale-entiende-como-hablas.js
+      if (!(typeof prOfrecerEnvio === "function" && prOfrecerEnvio(PR.noEntendi))) prBurbuja("<p>Listo, la guardé en tu teléfono para aprender a responderla. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app");
+      prDesplazar(); return;
+    }
+    if (b.hasAttribute("data-ne-enviar")) { prEnviarFrase(); return; }
+    if (b.hasAttribute("data-ne-no")) { PR.envio = null; $("pr-chips").innerHTML = ""; prBurbuja("<p>Listo, queda solo en tu teléfono. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); return; }
     if (b.dataset.guia) { iniciarGuia(b.dataset.guia); return; }
     prPreguntar(b.textContent);
   });

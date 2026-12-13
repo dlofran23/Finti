@@ -62,6 +62,7 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/api/precios-linea" && req.method === "POST") return send(await PG.guardarLinea({ store: gente, env: { PRECIOS_CLAVE: "clave-de-prueba-de-precios-01" }, autorizacion: req.headers.authorization, texto: body }));
   if (url.pathname === "/__gente") return send({ status: 200, body: Object.fromEntries([...gente._m.entries()].map(([k, v]) => [k, JSON.parse(v.v)])) });
   if (url.pathname === "/api/errores" && req.method === "POST") return send(await TE.registrarError({ store: salud, limites: saludLimites, body: JSON.parse(body || "{}"), ip: "127.0.0.1" }));
+  if (url.pathname === "/api/frase" && req.method === "POST") return send(await TE.registrarFrase({ store: salud, limites: saludLimites, body: JSON.parse(body || "{}"), ip: "127.0.0.1" }));
   if (url.pathname === "/api/metrica" && req.method === "POST") return send(await TE.registrarMetrica({ store: salud, limites: saludLimites, body: JSON.parse(body || "{}"), ip: "127.0.0.1" }));
   if (url.pathname === "/api/panel") return send(await TE.panel({ store: salud, limites: saludLimites, env: { PANEL_CLAVE: "clave-de-prueba-del-panel" }, autorizacion: req.headers.authorization, ip: "127.0.0.1" }));
   if (url.pathname.startsWith("/api/regalo")) {

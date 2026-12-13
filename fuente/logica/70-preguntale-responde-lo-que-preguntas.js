@@ -663,3 +663,8 @@
     return { html: h, chips: chips.slice(0, 4) };
   }
   function prDiasTxt(n) { return n === 1 ? "1 día" : n + " días"; }
+
+  // Para medir la batería de frases (pruebas/navegador/preguntale-frases.js): La respuesta completa, sin pasar por la
+  // pantalla, y una conversación nueva. No envía nada.
+  window.FinPreguntas.responder = function (t) { var r = prResponder(String(t || "").slice(0, 200)); return { html: r.html || "", chips: r.chips || [], intent: PR.ultIntent || "", noEntendi: !!r.noEntendi }; };
+  window.FinPreguntas.reiniciar = function () { PR.ctx = null; PR.espera = null; PR.ultima = null; PR.compra = null; PR.pagosVistos = null; };
