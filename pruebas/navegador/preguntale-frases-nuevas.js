@@ -96,4 +96,4 @@ function casosNuevos() {
   FUERA.forEach((f) => out.push({ g: 'nuevas: fuera de tema', d: [f], e: { si: [], no: [PLATA] } }));
   return out;
 }
-module.exports = { casosNuevos };
+module.exports = { casosNuevos, T, NO_ENTENDI, PLATA };

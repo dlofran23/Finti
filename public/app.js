@@ -12497,11 +12497,16 @@
     debo_: "debo", dbo: "debo", deuda_: "deuda", ahora: "ahora", ahorita: "ahora", oy: "hoy", hoi: "hoy", aier: "ayer", ayr: "ayer", mañana: "manana",
     esoty: "estoy", etsoy: "estoy", estoi: "estoy", estpy: "estoy", quuibo: "hola", quibo: "hola", kiubo_: "hola", qiubo: "hola", graicas: "gracias", garcias: "gracias",
     grcias: "gracias", gracais: "gracias", grasias: "gracias", gacias: "gracias", graciass: "gracias", prsete: "preste", prste: "preste", presete: "preste",
+    cuant: "cuanto", cuantp: "cuanto", cuabta: "cuanta", qda: "queda", kda: "queda", qdan: "quedan", kdan: "quedan", qdo: "quedo", komo: "como", kmo: "como",
+    cmo: "como", boy: "voy", bamos: "vamos", gastao: "gastado", gastaos: "gastados", pagao: "pagado", pelao: "pelado", pelaa: "pelada", quedao: "quedado",
+    deduas: "deudas", duedas: "deudas", deudsa: "deudas", trasporte: "transporte", tranporte: "transporte", gatar: "gastar", gasatr: "gastar",
+    domi: "domicilio", domis: "domicilios", fria: "cerveza", frias: "cerveza", frescas: "cerveza", polita: "cerveza", politas: "cerveza",
     sueldoo: "sueldo", salaro: "salario", quinsena: "quincena", kincena: "quincena", quinzena: "quincena", arriendoo: "arriendo", ariendo: "arriendo", arrieno: "arriendo"
   };
   // Frases enteras que significan lo mismo (se aplican en orden; la frase ya va sin tildes)
   var PR_DIC_FRASES = [
     [/\bpa'?\s*l\b/g, "para el"], [/\bpa'/g, "para"], [/\bpa\s+que\b/g, "para que"], [/\bpa\s+(?=\w)/g, "para "],
+    [/\b(sin|ni) (?:un|1) (?:cinco|peso|centavo|mango|duro|5)\b/g, "$1 nada de plata"],
     [/\bmedio palo\b|\bmedio millon\b|\bmedio melon\b|\bmedia barra\b(?= de millon)/g, "500000"],
     [/\b(?:un|1) (?:millon|palo|melon) (?:y )?medio\b/g, "1500000"], [/\b(\d+) (?:millones|palos|melones) y medio\b/g, function (m, n) { return String(+n * 1e6 + 5e5); }],
     [/\bmil y medio\b/g, "1500"], [/\b(?:un|1) (?:palo|melon)\b/g, "1 millon"], [/\b(\d+(?:[.,]\d+)?) (?:palos|palitos|melones|melon|palo)\b/g, "$1 millones"],
@@ -12516,9 +12521,9 @@
   ];
   // Cómo se siente la persona con la plata: Se responde con calma y con sus números
   var PR_DIC_APRETADO = /\b(?:estoy|ando|me siento|quede|quedo|me quede|me veo|sigo|vivo|estamos|andamos)\s+(?:muy |super |re |bien |todo |toda |completamente |totalmente )?(?:pelad[oa]s?|pelao|quebrad[oa]s?|limpi[oa]s?|varad[oa]s?|en ceros|en cero|en la inmunda|en la olla|en la quiebra|cort[oa]s? de plata|apretad[oa]s?|ahorcad[oa]s?|ahogad[oa]s?|asfixiad[oa]s?|sin plata|sin un peso|sin ni un peso|sin un centavo|sin nada de plata|mal de plata|mal economicamente|mal de dinero|en rojo|sobregirad[oa]s?|endeudad[oa]s?|en problemas de plata|con el agua al cuello|hasta el cuello)\b|\b(?:no me alcanza la plata|la plata no me alcanza|no me alcanza el sueldo|no me alcanza el salario|no me alcanza para nada|no me rinde la plata|la plata no me rinde|no me rinde el sueldo|no tengo plata|no tengo ni un peso|no tengo un peso|no tengo ni para el bus|no tengo ni para el pasaje|no tengo ni para comer|me falta plata|siempre me falta plata|nunca me alcanza|nunca tengo plata|no se que hacer con mi plata|no se en que se me va la plata|estoy mal de plata|que hago estoy pelad[oa]|estoy en la mala|mala racha de plata|crisis economica)\b|^(?:estoy )?(?:pelad[oa]|quebrad[oa]|en ceros)$/;
-  var PR_DIC_DEUDAS_ANGUSTIA = /\b(?:azotad[oa]s?|ahogad[oa]|ahorcad[oa]|asfixiad[oa]|agobiad[oa]|hasta el cuello|enterrad[oa]|desesperad[oa]|lleno de|llena de|vivo endeudad[oa]|endeudad[oa])\b.*\b(?:deuda|deudas|credito|creditos|tarjeta|tarjetas|prestamo|prestamos|gota a gota|cuotas)\b|\bendeudad[oa]\b/;
+  var PR_DIC_DEUDAS_ANGUSTIA = /\b(?:embalad[oa]s?|enredad[oa]s?|jodid[oa]s?|vuelto nada|en problemas|azotad[oa]s?|ahogad[oa]|ahorcad[oa]|asfixiad[oa]|agobiad[oa]|hasta el cuello|enterrad[oa]|desesperad[oa]|lleno de|llena de|vivo endeudad[oa]|endeudad[oa])\b.*\b(?:deuda|deudas|credito|creditos|tarjeta|tarjetas|prestamo|prestamos|gota a gota|cuotas)\b|\bendeudad[oa]\b/;
   // Más formas de decir que la plata preocupa: "me siento mal con mi plata", "estoy estresado por la plata", "no tengo ni pa los pasajes"
-  var PR_DIC_ANIMO = /\b(?:me siento|estoy|ando|vivo|me tiene|me tienen)\s+(?:muy |super |re |bien |todo |toda )?(?:mal|estresad[oa]|angustiad[oa]|preocupad[oa]|agobiad[oa]|aburrid[oa]|desesperad[oa]|triste|cansad[oa]|frustrad[oa]|asustad[oa]|ansios[oa]|con miedo|con angustia|con estres)\b.*\b(?:plata|dinero|finanzas|cuentas|deudas|billete|sueldo|gastos|la quincena|fin de mes)\b|\bno tengo ni (?:para|un peso|cinco|un centavo|pa)\b|\bsin un (?:peso|centavo|cinco)\b|\bno se que hacer con (?:mi|la) plata\b|\b(?:la plata|el sueldo|la quincena) no me (?:alcanza|rinde|da) (?:para nada|pa nada|ni para)\b/;
+  var PR_DIC_ANIMO = /\b(?:me siento|estoy|ando|vivo|me tiene|me tienen)\s+(?:muy |super |re |bien |todo |toda )?(?:mal|estresad[oa]|angustiad[oa]|preocupad[oa]|agobiad[oa]|aburrid[oa]|desesperad[oa]|triste|cansad[oa]|frustrad[oa]|asustad[oa]|ansios[oa]|con miedo|con angustia|con estres)\b.*\b(?:plata|dinero|finanzas|cuentas|deudas|billete|sueldo|gastos|la quincena|fin de mes)\b|\bno tengo ni (?:para|un peso|cinco|5|un centavo|pa)\b|\b(?:sin|ni) nada de plata\b|\b(?:me gaste|se me fue|se me acabo|gaste|he gastado|me quede sin) (?:todo|toda la plata|toda la quincena|todo el sueldo|nada)\b(?! en| de)|\bya no tengo (?:nada|plata|un peso)\b|\bno se que hacer con (?:mi|la) plata\b|\b(?:la plata|el sueldo|la quincena) no me (?:alcanza|rinde|da) (?:para nada|pa nada|ni para)\b/;
   // Querer comprar algo: El verbo de querer (con sus formas) y, si viene, el de comprar
   var PR_DIC_QUERER = "(?:yo )?(?:es que )?(?:quiero|quisiera|queria|me gustaria|me quiero|me queria|necesito|necesitaria|tengo ganas de|me dan ganas de|me dieron ganas de|me provoca|me provocan|me provoco|me antoje de|me antoje|se me antojo|se me antojaron|me antojo|ando antojad[oa] de|estoy antojad[oa] de|antojad[oa] de|pienso|estoy pensando en|ando pensando en|planeo|tengo planeado|voy a|me voy a|sera que me|y si me|me gusto|me encanto|vi|estoy mirando|ando mirando|le tengo el ojo a|tengo el ojo puesto en|me late)";
   var PR_DIC_COMPRAR = "(?:comprar(?:me|le|les|nos|te)?|comprarm[e]?|compra(?:rme)?|pedir(?:me)?|pedirme|darme|dar|sacar(?:me)?|llevar(?:me)?|pillar(?:me)?|cuadrar(?:me)?|conseguir(?:me)?|adquirir|mandarme a hacer|mandar a hacer|regalarme|regalarle|invertir en|tomarme|comerme|meterme)";
@@ -12740,6 +12745,18 @@
     }
     // "¿Puedo darme un gusto hoy?", "¿cuánto tengo para hoy?"
     if (/\bhoy\b/.test(t) && /\b(darme un gusto|darme un gustico|un gustico|cuanto tengo para hoy|tengo para hoy|para hoy cuanto|cuanto me toca hoy|me toca hoy|cuanto puedo gastar|cuanto me puedo gastar|que puedo gastar|que me puedo gastar|puedo gastar)\b/.test(t)) return { intent: "hoy", q: { texto: t } };
+    // Órdenes cortas: "muéstrame mis gastos", "dime mis deudas", "ver mis metas"
+    if ((m = /^(?:por favor )?(?:muestrame|mostrame|ensename|dime|decime|dame|quiero ver|ver|revisa|revisame|mira|mirame|abre|abreme|cuentame|consulta|consultame|trae|traeme|pasame)\s+(?:(?:todos )?(?:mis|los|las|el|la) )?(gastos|gasto|deudas|deuda|pagos|cuentas por pagar|recibos|metas|meta|ahorro|ahorros|ingresos|saldo|saldos|movimientos|presupuesto)\b(?: (?:de )?(?:este|del) mes)?$/.exec(t))) {
+      var ORDEN = { gastos: "cuanto he gastado este mes", gasto: "cuanto he gastado este mes", movimientos: "cuanto he gastado este mes", deudas: "cuanto debo", deuda: "cuanto debo", pagos: "que pagos tengo pendientes", "cuentas por pagar": "que pagos tengo pendientes", recibos: "que pagos tengo pendientes", metas: "como voy con mis metas", meta: "como voy con mis metas", ahorro: "cuanto he ahorrado", ahorros: "cuanto he ahorrado", ingresos: "cuanto me ha entrado", saldo: "cuanto me queda", saldos: "cuanta plata tengo en mis cuentas", presupuesto: "cuanto me queda del presupuesto" };
+      return _prEntender2(ORDEN[m[1]]);
+    }
+    // "Me van a pagar 500 mil, ¿qué hago con esa plata?": Cómo repartir una plata extra
+    if (/\b(?:que hago|que puedo hacer|que me recomiendas hacer|en que (?:uso|gasto|invierto|meto)|como (?:uso|reparto|distribuyo|aprovecho|organizo))\b.*\bcon (?:esa|esta|esos|estos|ese|este|la|el|una|un|mi)? ?(?:plata|platica|billete|dinero|extra|bono|\d{4,9})/.test(t) && !/\b(prima|cesantias)\b/.test(t)) {
+      var mx = /\b(\d{4,9})\b/.exec(t);
+      return { intent: "extra", q: { texto: t, monto: mx ? +mx[1] : 0 } };
+    }
+    // "Tengo que pagar el arriendo el 5, ¿me va a alcanzar?": Lo que queda frente a lo que hay que pagar
+    if (/\b(?:alcanza|alcanzar|alcanzara|alcanzaria|da para|me da|ajusta|ajustar)\b/.test(t) && /\b(?:pagar|pago|pagos|arriendo|cuentas|recibos|servicios|cuota|cuotas|administracion|la luz|el agua)\b/.test(t) && !/\d{4,}/.test(t) && !/\bhasta (?:el|la) (?:pago|quincena|dia de pago|proximo pago|sueldo)\b/.test(t)) return { intent: "alcanzaPagos", q: { texto: t } };
     // "¿En qué se me está yendo la plata?", "¿dónde estoy botando la plata?": Lo que más pesa, no una categoría
     if (/^(?:y )?(?:en que|donde|a donde|en donde|por donde)\b.*\b(?:gastado|gastando|gaste|gasto|se me va|se me van|se me esta yendo|se me fue|se me esta|se me ha ido|se me han ido|yendo|metido)\b/.test(t) && !/\b(cuanto|cuanta|poquito|poquitos|de a poco|hormiga|pequen|chiquit|momento|dia|dias|hora|semana|cuando|fecha)/.test(t)) return { intent: "top", q: { texto: t } };
     // "¿Qué tanto me queda del sueldo?", "¿cómo ando de billete?", "¿cuánto me puedo gastar al día?"
@@ -12804,6 +12821,33 @@
       return r;
     }
     return _prConsejo1(q);
+  };
+  function prVence(b) { var d = b.due; return b.dias < 0 ? "venció hace " + plural(-b.dias, "día") : b.dias === 0 ? "vence hoy" : "vence el " + d.getDate() + " de " + MESES[d.getMonth()]; }
+  PR_R.alcanzaPagos = function (q) {
+    var t = totalsOf(cur()), saldo = Math.max(0, t.saldo), pend = prPagosPendientes(35);
+    var ws = q.texto.split(" ").filter(function (w) { return w.length > 3 && !/^(pagar|pagos|alcanza|alcanzar|tengo|cuentas|recibos|para|esta|este|que)$/.test(w); });
+    var nom = pend.filter(function (b) {
+      var n = nrm(b.nombre);
+      return ws.some(function (w) { return new RegExp("\\b" + w.slice(0, 5)).test(n); }) || (/\bservicios\b/.test(q.texto) && /energia|luz|agua|gas|internet|servicio|telefono|celular|acueducto/.test(n)) || (/\btarjeta\b/.test(q.texto) && /tarjeta/.test(n));
+    });
+    PR.ctx = { intent: "pagos" };
+    if (!pend.length) return { html: "<p>No tienes pagos pendientes en las próximas semanas. Te quedan " + money(saldo) + " de lo que te entró este mes.</p>", chips: ["¿Cómo cierro el mes?"] };
+    var venc = pend.filter(function (b) { return b.dias < 0 && nom.indexOf(b) < 0; }), lista = nom.length ? venc.concat(nom) : pend;
+    var suma = lista.reduce(function (a, b) { return a + b.monto; }, 0), h = "<p>Te quedan <b>" + money(saldo) + "</b> de lo que te entró este mes.</p>";
+    h += '<ul class="pr-lista">' + lista.map(function (b) { return "<li>" + esc(b.nombre) + ": " + money(b.monto) + ", " + prVence(b) + "</li>"; }).join("") + "</ul>";
+    if (saldo >= suma) h += "<p><b>Sí te alcanza" + (lista.length === 1 ? " para " + esc(lista[0].nombre) : " para esos pagos") + ".</b> Te quedarían unos " + money(redondeoMil(saldo - suma)) + ". Separa esa plata desde ya para no gastarla.</p>";
+    else h += "<p><b>Con lo que tienes hoy no alcanza:</b> Te faltarían unos " + money(redondeoMil(suma - saldo)) + "." + (venc.length ? " Paga primero lo vencido." : "") + " Si antes de esa fecha te entra plata (la quincena, un pago), aparta de ahí lo que falta, y mientras tanto, solo lo necesario.</p>";
+    return { html: h + prCalc(["Lo que te queda: Lo que te entró este mes menos lo que ya gastaste.", "Los pagos: Tus cuentas por pagar de las próximas cinco semanas" + (nom.length ? " (la que nombraste y lo vencido)." : ".")]) + prAviso(), chips: ["¿Cómo cierro el mes?", "¿Cuánto puedo gastar hoy?"] };
+  };
+  // Una plata extra (un trabajito, un bono): Cómo repartirla con sus números
+  PR_R.extra = function (q) {
+    if (!q.monto) { PR.espera = { tipo: "monto", intent: "extra" }; return { html: "<p>¡Qué bien! ¿De cuánto es esa plata? Te digo cómo repartirla con tus números.</p>", chips: ["$ 200.000", "$ 500.000", "$ 1.000.000"] }; }
+    var venc = prPagosPendientes(0).filter(function (b) { return b.dias < 0; }), resto = q.monto, l = [];
+    venc.forEach(function (b) { if (resto >= b.monto) { l.push(["Paga lo vencido (" + esc(b.nombre) + ")", b.monto, "evitas recargos y reportes"]); resto -= b.monto; } });
+    var p = typeof planPrima === "function" ? planPrima(resto) : [["Ahorra o súmalo a una meta", resto]], dic = new Date().getMonth() === 11;
+    p.forEach(function (x) { l.push([x[0].replace("Disfruta diciembre", dic ? "Disfruta diciembre" : "Date un gusto").replace("Aparta para enero", dic ? "Aparta para enero" : "Guárdalo para imprevistos"), x[1], x[2] || ""]); });
+    PR.ctx = null;
+    return { html: "<p>¡Qué bien que te entre esa plata! Con " + money(q.monto) + ", una forma de repartirla:</p><ul class=\"pr-lista\">" + l.map(function (x) { return "<li><b>" + x[0] + ":</b> " + money(x[1]) + (x[2] ? ". " + cap(x[2]) + "." : ".") + "</li>"; }).join("") + "</ul><p>Es una idea: Muévele las cifras a tu gusto, pero decide antes de que llegue, así no se va en cualquier cosa.</p>", chips: ["¿Cuánto debo?", "¿Cómo voy con mis metas?"] };
   };
   PR_R.sobroMes = function () {
     var ks = monthKeys().filter(function (k) { return k < state.mes; }), k = ks[ks.length - 1];

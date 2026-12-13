@@ -1,0 +1,22 @@
+// Pregúntale entiende como habla la gente: Mide las RESPUESTAS con las tres baterías de frases (preguntale-frases.js,
+// preguntale-frases-nuevas.js y el examen por regiones de preguntale-frases-examen.js). Ninguna puede bajar del 97 %,
+// y a lo que no es de plata nunca se le responde con cifras.
+// Para ver el detalle: BASE=http://localhost:PUERTO node pruebas/navegador/preguntale-frases-medir.js [--nuevas|--examen] --detalle
+require('./sin-bienvenida.js');
+const { medir } = require('./preguntale-frases-medir.js');
+const { casos } = require('./preguntale-frases.js');
+const { casosNuevos } = require('./preguntale-frases-nuevas.js');
+const { casosExamen } = require('./preguntale-frases-examen.js');
+let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m); if (!c) fallas++; };
+(async () => {
+  const { grupos, errs } = await medir(process.env.BASE, casos().concat(casosNuevos(), casosExamen()));
+  ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  const sum = (f) => Object.keys(grupos).filter(f).reduce((a, k) => ({ bien: a.bien + grupos[k].bien, total: a.total + grupos[k].total, errores: a.errores.concat(grupos[k].errores) }), { bien: 0, total: 0, errores: [] });
+  for (const [nombre, f] of [['primera batería', (k) => !/^(nuevas|examen)/.test(k)], ['frases nuevas', (k) => /^nuevas/.test(k)], ['examen por regiones', (k) => /^examen/.test(k)]]) {
+    const x = sum(f), pc = Math.round((x.bien / x.total) * 100);
+    ok(pc >= 97, nombre + ': ' + pc + ' % bien (' + x.bien + '/' + x.total + ')' + (pc < 97 ? '\n  ' + x.errores.slice(0, 15).join('\n  ') : ''));
+  }
+  const fuera = sum((k) => /fuera de tema/.test(k));
+  ok(fuera.bien === fuera.total, 'a lo que no es de plata no le responde con cifras' + (fuera.errores.length ? ': ' + fuera.errores.join(' | ') : ''));
+  console.log(fallas ? fallas + ' fallas' : 'todo bien'); process.exit(fallas ? 1 : 0);
+})();
