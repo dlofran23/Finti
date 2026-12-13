@@ -104,7 +104,8 @@ GitHub Actions (`.github/workflows/pruebas.yml`) corre en cada push: `construir.
 - Nunca subas `fintelligente.jks` ni `llave.txt` (firma de Android). Están en `.gitignore`.
 - En Cloudflare la CSP no lleva `'unsafe-inline'` en `script-src`: `cloudflare/construir.mjs` firma cada script en
   línea con su huella. Los estilos en línea siguen permitidos.
-- Nada de "Pregúntale" o del asesor sale del dispositivo: no hay IA externa.
+- Nada de "Pregúntale" o del asesor sale del dispositivo: no hay IA externa. La única excepción es una frase que Finti no
+  entendió y que la persona decide enviar con "Sí, enviarla" (sin cifras, correos ni nombres; `/api/frase`).
 - Cada enero, actualiza `SMMLV` y `SMMLV_ANO` (Para independientes, seguridad social) con el decreto del salario mínimo, y en
   `fuente/logica/65-prima-renta-y-4x1000.js` `AUX_TRANSPORTE` (decreto de enero) y `COL_UVT` (resolución de la DIAN de fin de año).
 - Los premios de "Invita y gana" se entregan en `trasAprobar` (`netlify/lib/referidos.mjs`); nunca pueden hacer fallar un pago.

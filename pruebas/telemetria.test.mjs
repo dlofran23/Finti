@@ -56,6 +56,25 @@ v = await vigilarErrores({ env: { ALERTAS_CORREO: "duenos@correo.co" }, abrir, e
 ok(!v.aviso && enviados.length === 1, "si no hay errores nuevos, no escribe");
 ok(await TE.erroresHoy(store, T0) >= 2, "cuenta los errores de hoy para /api/salud");
 
+// ---------- Frases que Finti no entendió (solo las que la persona decide enviar) ----------
+ok(TE.limpiarFrase("Le presté 50.000 a Juan Pérez, escríbele a juan@correo.co o https://x.co/a?b=1") === "Le presté # a [nombre] [nombre], escríbele a [correo] o [enlace]", "la frase llega sin cifras, nombres, correos ni enlaces: " + TE.limpiarFrase("Le presté 50.000 a Juan Pérez, escríbele a juan@correo.co o https://x.co/a?b=1"));
+ok(TE.limpiarFrase("¿Cuánto gasté en Rappi y Nequi?") === "¿Cuánto gasté en Rappi y Nequi?", "las marcas conocidas se quedan (Rappi, Nequi)");
+ok(TE.limpiarFrase("estoy embalado. Mañana pago") === "estoy embalado. Mañana pago", "la mayúscula al empezar una frase no se toma por nombre");
+const fstore = memStore(), flim = memStore();
+r = await TE.registrarFrase({ store: fstore, limites: flim, ip: "3.3.3.3", ahora: T0, body: { t: "estoy embalado con la tarjeta de 2 millones", de: "pregunta", v: "2026.12.13" } });
+await TE.registrarFrase({ store: fstore, limites: flim, ip: "4.4.4.4", ahora: T0 + 1000, body: { t: "Estoy embalado con la tarjeta de 3 millones", de: "pregunta" } });
+let fd = await fstore.get("frases/2026-11-08", { type: "json" }), fl = Object.values(fd || {});
+ok(r.status === 200 && fl.length === 1 && fl[0].n === 2 && fl[0].t === "estoy embalado con la tarjeta de # millones", "agrupa la misma frase y la cuenta (" + JSON.stringify(fl) + ")");
+ok(!JSON.stringify(fd).includes("3.3.3.3") && !JSON.stringify(fd).includes("4.4.4.4"), "no guarda la IP");
+ok((await TE.registrarFrase({ store: fstore, limites: flim, ip: "5", body: { t: "123 456" } })).status === 400, "rechaza una frase sin palabras");
+let fb = 0; for (let i = 0; i < 22; i++) if ((await TE.registrarFrase({ store: fstore, limites: flim, ip: "6.6.6.6", ahora: T0, body: { t: "frase " + "abcdefghijklmnopqrstuvwxyz"[i] } })).status === 429) fb++;
+ok(fb === 2, "frena a quien envía más de 20 frases por hora (" + fb + ")");
+const pf = await TE.panel({ store: fstore, limites: flim, env: { PANEL_CLAVE: "clave-larga-del-panel-1234" }, autorizacion: "Bearer clave-larga-del-panel-1234", ip: "7", ahora: T0 + DIA });
+ok(pf.status === 200 && pf.body.frases[0].t === "estoy embalado con la tarjeta de # millones" && pf.body.frases[0].n === 2, "el panel muestra las frases, las más repetidas primero");
+await fstore.setJSON("frases/2026-07-01", { a: { t: "vieja", n: 1 } });
+await TE.limpiarTelemetria(fstore, T0);
+ok(!(await fstore.get("frases/2026-07-01")) && (await fstore.get("frases/2026-11-08")), "borra las frases de más de 90 días");
+
 // ---------- Limpieza ----------
 await store.setJSON("errores/2026-09-01", { a: { m: "viejo", n: 1 } });
 await store.setJSON("metricas/2025-08-01", { abrir: { pc: 1 } });

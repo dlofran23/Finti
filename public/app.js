@@ -5734,7 +5734,7 @@
   // 1074 de 2015), solo hace falta una autorización nueva si cambian las finalidades para las que la persona ya
   // autorizó; los demás cambios se comunican antes de aplicarlos (aviso único en la app y registro de cambios en la
   // política). La 1.3 agrega "compartir mis precios", que tiene su propio permiso, así que la 1.2 sigue sirviendo.
-  var LEGAL_V = "1.4", LEGAL_MIN = "1.2", ACEPTO_KEY = "fintelligente-acepto", EDAD_MIN = 14, AVISO_LEGAL_KEY = "fintelligente-aviso-legal";
+  var LEGAL_V = "1.5", LEGAL_MIN = "1.2", ACEPTO_KEY = "fintelligente-acepto", EDAD_MIN = 14, AVISO_LEGAL_KEY = "fintelligente-aviso-legal";
   function versionNum(v) { var p = String(v || "0").split("."); return (+p[0] || 0) * 1000 + (+p[1] || 0); }
   var acepto = { edad: "", rep: false, ok: false, nac: "" }, nAcepto = 0;
   // Se pide la fecha de cumpleaños (como en las redes sociales) para que no haya que pensar en rangos,
@@ -5906,7 +5906,7 @@
   // Aviso único de un cambio que no pide aceptar de nuevo
   function avisoCambioLegal() {
     try { if (localStorage.getItem(AVISO_LEGAL_KEY) === LEGAL_V) return; localStorage.setItem(AVISO_LEGAL_KEY, LEGAL_V); } catch (e) { return; }
-    toast("Actualizamos la política de privacidad (versión " + LEGAL_V + "): El micrófono usa el reconocimiento de voz de tu celular o navegador, que entiende mejor. Si prefieres que tu voz no salga del teléfono, elígelo en Privacidad y bloqueo.",
+    toast("Actualizamos la política de privacidad (versión " + LEGAL_V + "): Si Pregúntale no entiende una frase, ahora puedes enviarla para que aprenda, una por una y sin cifras ni nombres. Solo sale si tú lo decides.",
       { action: "Ver cambios", ms: 12000, onAction: function () { window.open("/legal/privacidad.html#cambios", "_blank", "noopener"); } });
   }
   $("acepto-ok").addEventListener("click", function () {
@@ -8212,7 +8212,14 @@
   $("pr-chips").addEventListener("click", function (e) {
     var b = e.target.closest(".pr-chip"); if (!b) return;
     if (b.classList.contains("pr-tarjeta")) { prPreguntar(b.querySelector("span:last-child").textContent); return; }
-    if (b.hasAttribute("data-no-entendi")) { noEntendiGuardar(PR.noEntendi, "pregunta"); b.remove(); prBurbuja("<p>Listo, la guardé en tu teléfono para aprender a responderla. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); return; }
+    if (b.hasAttribute("data-no-entendi")) {
+      noEntendiGuardar(PR.noEntendi, "pregunta"); b.remove();
+      // Si se puede, ofrece enviarla al equipo (con permiso, frase por frase): 73-preguntale-entiende-como-hablas.js
+      if (!(typeof prOfrecerEnvio === "function" && prOfrecerEnvio(PR.noEntendi))) prBurbuja("<p>Listo, la guardé en tu teléfono para aprender a responderla. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app");
+      prDesplazar(); return;
+    }
+    if (b.hasAttribute("data-ne-enviar")) { prEnviarFrase(); return; }
+    if (b.hasAttribute("data-ne-no")) { PR.envio = null; $("pr-chips").innerHTML = ""; prBurbuja("<p>Listo, queda solo en tu teléfono. Puedes verla en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); return; }
     if (b.dataset.guia) { iniciarGuia(b.dataset.guia); return; }
     prPreguntar(b.textContent);
   });
@@ -12578,9 +12585,9 @@
   // Más productos para reconocer la categoría (los de Cuéntame un gasto se amplían también)
   if (typeof CH_VOCAB === "object") {
     var PR_DIC_MAS = {
-      alimentacion: "remesa|mercadito|surtido|granos|abarrotes|verduras|frutas|carne|pollo|huevos|leche|arroz|panela|aceite|cafe molido|chocolate|queso|mantequilla|atun|lentejas|frijoles|papa|platano|yuca|cebolla|tomate|aguacate",
+      alimentacion: "remesa|mercadito|surtido|granos|abarrotes|verduras|frutas|carne|pollo|huevos|leche|arroz|panela|aceite|cafe molido|chocolate|queso|mantequilla|atun|lentejas|frijoles|platano|yuca|cebolla|tomate|aguacate",
       ocio: "salchipapa|hamburguesa|pizza|perro caliente|alitas|sushi|tacos|burrito|picada|fritanga|chuzo|mazorca|raspao|cholado|salpicon|helado|postre|pola|polas|guaro|aguardiente|ron|rumba|farra|discoteca|bar|tejo|bolos|billar|cine|concierto|boleta|partido|estadio|paseo|piscina|parque|mecato",
-      transporte: "pasaje|pasajes|bus|buseta|colectivo|transmilenio|metro|mio|megabus|metroplus|tullave|civica|taxi|uber|didi|indriver|cabify|picap|mototaxi|peaje|parqueadero|gasolina|tanqueada|acpm|llantas|aceite del carro|lavada del carro|soat|tecnomecanica",
+      transporte: "pasaje|pasajes|bus|buseta|colectivo|transmilenio|metro|megabus|metroplus|tullave|civica|taxi|uber|didi|indriver|cabify|picap|mototaxi|peaje|parqueadero|gasolina|tanqueada|acpm|llantas|aceite del carro|lavada del carro|soat|tecnomecanica",
       compras: "tenis|zapatos|zapatillas|buzo|chaqueta|camisa|camiseta|jean|pantalon|vestido|gorra|reloj|gafas|maleta|bolso|perfume|maquillaje|celular|audifonos|portatil|computador|tablet|televisor|consola|videojuego|lavadora|nevera|estufa|microondas|colchon|sofa|mueble|regalo"
     };
     Object.keys(PR_DIC_MAS).forEach(function (c) { if (CH_VOCAB[c] != null) CH_VOCAB[c] += "|" + PR_DIC_MAS[c]; });
@@ -12758,7 +12765,7 @@
     // "Tengo que pagar el arriendo el 5, ¿me va a alcanzar?": Lo que queda frente a lo que hay que pagar
     if (/\b(?:alcanza|alcanzar|alcanzara|alcanzaria|da para|me da|ajusta|ajustar)\b/.test(t) && /\b(?:pagar|pago|pagos|arriendo|cuentas|recibos|servicios|cuota|cuotas|administracion|la luz|el agua)\b/.test(t) && !/\d{4,}/.test(t) && !/\bhasta (?:el|la) (?:pago|quincena|dia de pago|proximo pago|sueldo)\b/.test(t)) return { intent: "alcanzaPagos", q: { texto: t } };
     // "¿En qué se me está yendo la plata?", "¿dónde estoy botando la plata?": Lo que más pesa, no una categoría
-    if (/^(?:y )?(?:en que|donde|a donde|en donde|por donde)\b.*\b(?:gastado|gastando|gaste|gasto|se me va|se me van|se me esta yendo|se me fue|se me esta|se me ha ido|se me han ido|yendo|metido)\b/.test(t) && !/\b(cuanto|cuanta|poquito|poquitos|de a poco|hormiga|pequen|chiquit|momento|dia|dias|hora|semana|cuando|fecha)/.test(t)) return { intent: "top", q: { texto: t } };
+    if (/^(?:y )?(?:en que|donde|a donde|en donde|por donde)\b.*\b(?:gastado|gastando|gaste|gasto|se me va|se me van|se me esta yendo|se me fue|se me esta|se me ha ido|se me han ido|yendo|metido)\b/.test(t) && !/\b(cuanto|cuanta|poquito|poquitos|de a poco|hormiga|pequen|chiquit|momento|dia|dias|hora|semana|cuando|fecha|ayer|hoy|anoche|antier|anteayer|mes pasado|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre)/.test(t)) return { intent: "top", q: { texto: t } };
     // "¿Qué tanto me queda del sueldo?", "¿cómo ando de billete?", "¿cuánto me puedo gastar al día?"
     if (/\b(?:me queda|me quedo|me sobra|me resta|tengo)\b.*\b(?:sueldo|salario|quincena|la plata|del mes)\b/.test(t) && /\b(cuanto|que tanto|cuanta|que me)\b/.test(t) && !/\b(mes pasado|ahorr|meta)|\b(hasta|para) (la|el) (quincena|dia de pago|proximo pago)/.test(t)) return { intent: "disponible", q: { texto: t } };
     if (/^(?:y )?como (?:estoy|ando|voy|vamos|andamos|estamos|me veo) de (?:plata|dinero|billete|lana|platica|finanzas|presupuesto)\b/.test(t)) return { intent: "disponible", q: { texto: t } };
@@ -12767,12 +12774,13 @@
     if (/\b(?:alcanza|alcanzar|llego|llegar|aguanto|aguantar|sobrevivo)\b.*\b(?:hasta|a) (?:fin de mes|final de mes|final del mes|el 30|el 31|el fin de mes|fin de ano)\b/.test(t) && !/\d{4,}/.test(t)) return { intent: "cierre", q: { texto: t } };
     if (/^(?:y )?como (?:pinta|se ve|se ve venir|viene|va|cierra|termina) (?:el|este) mes\b/.test(t)) return { intent: "cierre", q: { texto: t } };
     // "¿Me conviene abonarle más a la tarjeta?": Qué deuda pagar primero
-    if (/\babon(?:ar|arle|o|e)\b.*\b(?:tarjeta|deuda|deudas|credito|prestamo)\b/.test(t)) return { intent: "deudas", q: { texto: t } };
+    if (/\b(?:conviene|deberia|vale la pena|sirve|es mejor|me recomiendas)\b.*\babon(?:ar|arle|o|e)\b.*\b(?:tarjeta|deuda|deudas|credito|prestamo)\b/.test(t) && !/\d{4,}/.test(t)) return { intent: "deudas", q: { texto: t } };
     // "¿Cuánto es lo del internet?": Una cuenta por pagar que se nombra
-    if (/\b(cuanto|cuando|ya pague|vence|se vence|debo)\b/.test(t) && !/\b(gasto|gaste|gastado|gastando|llevo|se me va|se me fue|cuanto pago|cuanto pague)\b/.test(t) && state.porPagar && state.porPagar.some(function (b) { var n = nrm(b.nombre || ""); return n.length > 2 && new RegExp("\\b" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(t); })) return { intent: "pagos", q: { texto: t } };
+    if (/\b(cuanto|cuando|ya pague|vence|se vence|debo)\b/.test(t) && !/\b(gasto|gaste|gastado|gastando|llevo|se me va|se me fue|cuanto pago|cuanto pague|despues de)\b/.test(t) && state.porPagar && state.porPagar.some(function (b) { var n = nrm(b.nombre || ""); return n.length > 2 && new RegExp("\\b" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(t); })) return { intent: "pagos", q: { texto: t } };
     // "¿Puedo pedir un domicilio de 30 mil?", "¿puedo irme de rumba con 100 mil?": Con monto, si alcanza
     if ((m = /^(?:y )?(?:sera que )?(?:puedo|podria|me da para|alcanzo a|me alcanza para|le hago a)\s+(.*?)\s*(?:de|con|por|en|que vale|que cuesta)?\s+(\d{4,9})\b(.*)$/.exec(t)) && !/\b(ahorr|pagar|abonar)/.test(m[1])) {
       var cosa = (m[1] + " " + m[3]).replace(/^(?:pedir(?:me)?|comprar(?:me)?|irme|ir|salir|gastar(?:me)?|darme|hacer|tomarme|invitar(?:a)?)\s*/, "").replace(/^(?:de |a |en )/, "").replace(/\s+(?:hoy|este mes|ya)$/, "").trim();
+      if (/^(?:algo|una cosa|eso|esto|algo asi)$/.test(cosa)) cosa = "";
       return { intent: "alcanza", q: { texto: t, monto: +m[2], que: cosa ? prOriginal(original, cosa) : "", per: null, cat: "", com: null } };
     }
     // "Quiero cambiar de celular", "quiero estrenar moto": Es una compra
@@ -12813,7 +12821,7 @@
   var _prConsejo1 = PR_R.consejo;
   PR_R.consejo = function (q) {
     var t = q && q.texto || "";
-    if (/\bahorr/.test(t) && !/mercado|supermercado|credito|prestamo|cuanto (deberia|debo|tengo que|me toca) ahorrar/.test(t) && typeof prConsejoAhorro === "function") {
+    if (/\bahorr/.test(t) && !/mercado|supermercado|credito|prestamo|ayudame|cuanto (deberia|debo|tengo que|me toca) ahorrar/.test(t) && typeof prConsejoAhorro === "function") {
       var r = prConsejoAhorro(), a = typeof analizarMes === "function" ? analizarMes() : {}, rec = (a.recs || [])[0];
       if (rec) r.html = r.html.replace(/(<p class="pr-nota|<details|$)/, "<p>Y con tus números de este mes, de aquí puedes sacar: <b>" + esc(rec.titulo) + ".</b> " + esc(rec.texto) + "</p>$1");
       r.html = "<p>Lo que mejor funciona: Aparta el ahorro apenas te paguen, antes de gastar, como si fuera una cuenta más.</p>" + r.html;
@@ -12866,6 +12874,40 @@
     r.html = r.html.replace(/^<p>/, "<p>Respira: De las deudas se sale, paso a paso, y aquí te ayudo a ver el camino. ");
     return r;
   };
+  // ---------- 6. Una frase que no entendí: Enviarla al equipo, solo si la persona quiere ----------
+  // Se ofrece después de guardarla en el teléfono. Antes de enviar se muestra tal cual saldría: Sin cifras, correos,
+  // enlaces ni palabras con mayúscula que no empiezan la frase (posibles nombres). El servidor la vuelve a limpiar
+  // (netlify/lib/telemetria.mjs, limpiarFrase) y no guarda quién la envió.
+  var PR_MARCAS = /^(Finti|Nequi|Daviplata|Bancolombia|Davivienda|Bbva|Bogota|Bogotá|Colombia|Medellin|Medellín|Cali|Barranquilla|Cartagena|Bucaramanga|Rappi|Uber|Didi|Indriver|Netflix|Spotify|Disney|Nu|Falabella|Exito|Éxito|Ara|Olimpica|Olímpica|Jumbo|Movistar|Claro|Tigo|Wom|Navidad|Premium|Soat|Dian|Datacredito|Datacrédito|Transmilenio|Pse|Nubank|Lulo|Rappipay|Addi|Sistecredito|Sistecrédito|Icetex|Colpensiones|Porvenir|Protección|Proteccion)$/i;
+  function prLimpiarFrase(s) {
+    var t = String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[correo]").replace(/(?:https?:\/\/|www\.)\S+/gi, "[enlace]")
+      .replace(/\$\s?\d(?:[\d.,]*\d)?|\d(?:[\d.,]*\d)?/g, "#"), inicio = true;
+    t = t.split(/(\s+)/).map(function (w) {
+      if (!w || /^\s+$/.test(w)) return w;
+      var core = w.replace(/^[¿¡"'(«]+|[?!.,;:"')»]+$/g, ""), fuera = !inicio && /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/.test(core) && !PR_MARCAS.test(core);
+      inicio = /[.!?:]["')]?$/.test(w);
+      return fuera ? w.replace(core, "[nombre]") : w;
+    }).join("");
+    return t.replace(/\s+/g, " ").trim().slice(0, 200);
+  }
+  function prOfrecerEnvio(texto) {
+    var limpia = prLimpiarFrase(texto);
+    if (!WEB || !limpia || limpia.replace(/[#\s\W]/g, "").length < 2) return false;
+    PR.envio = limpia;
+    prBurbuja("<p>La guardé en tu teléfono. ¿Me dejas enviarla al equipo de Finti para aprender a responderla? Saldría así, sin cifras, correos ni nombres, y sin saber quién la escribió:</p><p><b>\"" + esc(limpia) + "\"</b></p><p>Nada más de tus datos sale de aquí.</p>", "app");
+    $("pr-chips").innerHTML = '<button type="button" class="pr-chip" data-ne-enviar>Sí, enviarla</button><button type="button" class="pr-chip" data-ne-no>No, solo guardarla</button>';
+    return true;
+  }
+  function prEnviarFrase() {
+    var t = PR.envio; PR.envio = null; $("pr-chips").innerHTML = "";
+    if (!t) return;
+    var listo = function (ok) { prBurbuja(ok ? "<p>¡Gracias! Ya la recibimos. Con frases como esta aprendo a entender mejor.</p>" : "<p>No pude enviarla ahora. Queda guardada en tu teléfono, en <b>Palabras que aprendí</b>.</p>", "app"); prDesplazar(); };
+    try {
+      fetch("/api/frase", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t, de: "pregunta", v: VERSION_APP }) })
+        .then(function (r) { listo(r.ok); }, function () { listo(false); });
+    } catch (e) { listo(false); }
+  }
   if (window.FinPreguntas) window.FinPreguntas.forma = prFormaComun;
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita

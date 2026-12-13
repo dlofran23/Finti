@@ -1546,3 +1546,38 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   contado ("gasté 20 mil en almuerzo", "me pagaron la quincena") va a Cuéntame. "Ya lo pagué" o "pagué el internet" abre
   Pagar con la cuenta (`PR_R.pagarUno`) o pregunta cuál (`PR_R.cualPago`). "Explícame", "¿por qué?" y "¿qué hago?" siguen
   la respuesta anterior (`PR.ultima`). Pruebas en `preguntale-responde.test.js`.
+
+## Pregúntale entiende cómo habla la gente (13 de diciembre de 2026)
+
+- **Una capa antes de todas las reglas** (`fuente/logica/73-preguntale-entiende-como-hablas.js`, reemplaza `prEntender`
+  y llama a la anterior con la frase ya normalizada): `prFormaComun` quita tildes y signos, junta los montos con puntos o
+  comas ("$ 15.000", "1.2 palos"), cambia jerga y abreviaturas (`PR_DIC_PALABRAS`: "q", "pa", "billete", "botado",
+  errores de dedo; `PR_DIC_FRASES`: "medio palo", "un millón y medio", "15 lucas", "15 barras", "15k", "se me fue",
+  "me cayó la quincena", "cancelé el arriendo") y pasa los montos a cifras (`prMontosACifras`, con `chNumeros`; "un millón
+  doscientos" es 1.200.000). Suma palabras a `PR_VOCAB` (para el corrector de errores de dedo) y productos a `CH_VOCAB`.
+  `window.FinPreguntas.forma(texto)` muestra la frase normalizada (para medir).
+- **Respuestas nuevas o corregidas**: "quiero comprarme una salchipapa" pide el precio nombrando lo que quieres
+  (`PR_R.precio`, espera `PR.espera.tipo === "precio"`) y con el precio dice si alcanza (el envoltorio de `PR_R.alcanza`
+  nombra la compra y, si es pequeña y lo de gustos ya se usó, dice "Puedes, pero ya no sale de la plata de gustos" en vez
+  de "no te alcanza"). `PR_R.hoy` ya no repite la cifra del día y avisa lo vencido aparte. `apretado` ("estoy pelado",
+  "me siento mal con mi plata"), `deudasAngustia` ("embalado con la tarjeta"), `gastoPalabra` (domicilios, Rappi, polas…
+  en los movimientos; si no hay, la categoría), `manana` ("¿y mañana?"), `alcanzaPagos` ("¿me alcanza para pagar el
+  arriendo?": lo que queda frente a las cuentas por pagar de 5 semanas), `extra` ("me van a pagar 500 mil, ¿qué hago con
+  esa plata?": lo vencido primero y luego `planPrima`), `sobroMes` ("¿cuánto me sobró el mes pasado?"), órdenes cortas
+  ("muéstrame mis gastos"), gastos e ingresos contados ("almuerzo 15 mil", "me consignaron 2 palos") van a Cuéntame, y "¿cómo
+  hago pa ahorrar?" da `prConsejoAhorro` con el mayor desvío del mes. "Para diciembre" dicho después del 10 de diciembre es
+  el del año siguiente (`PR_R.planAhorro`, archivo 63).
+- **Se mide la respuesta, no solo la intención**: `pruebas/navegador/preguntale-frases.js` (frases base con variantes sin
+  tildes, en mayúsculas, con errores de dedo y jerga, conversaciones y 25 productos × formas de decir "quiero comprar" ×
+  formas de decir el precio), `preguntale-frases-nuevas.js` (168 frases escritas aparte: 77 % antes de corregir) y
+  `preguntale-frases-examen.js` (jerga de cada región, mensajes largos, errores fuertes: 90 % la primera vez). Las corre
+  `preguntale-frases.test.js` (mínimo 97 % en cada una). Para ver fallas: `BASE=… node pruebas/navegador/preguntale-frases-medir.js
+  [--nuevas|--examen] --detalle`, y `FRASES="frase 1||frase 2 -> seguimiento"` muestra la respuesta completa de cada una.
+  `ia-evaluacion.test.js` sigue igual (las intenciones de siempre).
+- **Frases que no entendí, al equipo con permiso** (`prOfrecerEnvio` y `prEnviarFrase` en el archivo 73): después de
+  "Guardar la pregunta para que Finti aprenda" se muestra cómo saldría la frase (`prLimpiarFrase`: sin cifras, correos,
+  enlaces ni palabras con mayúscula que no empiezan la frase, salvo marcas conocidas) y solo se envía con "Sí, enviarla".
+  `POST /api/frase` (`netlify/functions/telemetria.mjs` → `registrarFrase` en `netlify/lib/telemetria.mjs`) la vuelve a
+  limpiar (`limpiarFrase`), la agrupa por texto en `frases/<día>` del almacén `salud-app` (máximo 300 por día, 20 por
+  hora por IP, sin guardar la IP) y `limpiarTelemetria` la borra a los 90 días. El panel (`/api/panel` → `frases`,
+  `public/panel.html`) muestra las de 30 días, las más repetidas primero. Política de datos versión 1.5.
