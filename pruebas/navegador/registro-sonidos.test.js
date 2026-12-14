@@ -78,6 +78,27 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   await p.fill('#add-texto', 'tinto 2 mil'); await p.waitForTimeout(450);
   await p.click('#add-save'); await p.waitForTimeout(400);
   ok(!(await vib()).length, 'apagados: no suena ni vibra');
+  // Al volver a encenderlos suena la firma de Finti
+  await p.evaluate(() => document.getElementById('btn-colores').click()); await p.waitForTimeout(250);
+  await p.click('#dlg-colores label[for="f-sonidos"]'); await p.waitForTimeout(150);
+  ok((await vib()).includes('[6,50,6,50,14]'), 'al encenderlos suena la firma de Finti: ' + (await vib()).join(' '));
+  await p.click('#dlg-colores [data-close]');
+
+  // ---------- Las familias de sonidos (14-dic-2026) ----------
+  // Cada momento de cada familia se compone sin parlantes (OfflineAudioContext): debe sonar, sin saturar y sin errores.
+  const familias = await p.evaluate(async () => {
+    const S = window.__sonidos, r = { activa: S.familia(), malos: [] };
+    for (const fam of S.familias()) for (const que of ['gota', 'monedas', 'meta', 'cerca', 'calma', 'nota', 'firma', 'soplo', 'soplo-inv']) {
+      try {
+        const c = new OfflineAudioContext(2, 44100 * 3, 44100); S.tocar(c, fam, que, 3, 0.02);
+        const d = (await c.startRendering()).getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+        if (!(pk > 0.01 && pk < 0.95)) r.malos.push(fam + '/' + que + ' pico ' + pk.toFixed(3));
+      } catch (e) { r.malos.push(fam + '/' + que + ': ' + e.message); }
+    }
+    return r;
+  });
+  ok(familias.activa === 'marimba', 'la familia de la app es la marimba');
+  ok(!familias.malos.length, 'cada momento de cada familia suena sin saturar: ' + familias.malos.join(', '));
 
   ok(!errs.length, 'sin errores en la página: ' + errs.join(' | '));
   await b.close();

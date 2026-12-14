@@ -463,6 +463,13 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
   lento (categoría pasada), soplo = abrir registro o charla, soplo-inv = deshacer en la charla, nota = tocar una categoría
   del anillo (pentatónica). Suenan desde `anotarMov` (todo movimiento nuevo), con un mínimo de 260 ms entre iguales.
   Preferencia `prefs.sonidos` (por defecto sí), interruptor en Colores y modo. No suenan con la página oculta.
+- Familias de sonidos (14-dic-2026): cada momento se compone con `sfTocar(ctx, familia, que, i)` en
+  `29-sonidos-y-vibracion-por-momento.js`. Las familias (`SF_FAMILIAS`) son marimba (la de la app, `SON_FAMILIA`),
+  cristal y tiple; todas pasan por la misma mezcla (`sfBus`: compresor suave y una sala hecha con ruido que se apaga).
+  La marimba es de madera (fundamental, cuarto armónico y golpe de baqueta), el cristal son campanas con modulación de
+  frecuencia y el tiple es cuerda pulsada (Karplus-Strong, calculada una vez por nota). `firma` es la firma de Finti
+  (Do, Sol, Mi y Do agudo: sube, baja y un puntico, como el sello); suena al encender los sonidos. Cambiar de familia
+  es cambiar `SON_FAMILIA`. La prueba compone cada momento de cada familia con `OfflineAudioContext`.
 - Concepto de la charla: se conservan los conectores entre palabras con sentido ("corte de pelo", "mercado en el Éxito").
 - Prueba: `pruebas/navegador/registro-sonidos.test.js` (anota las vibraciones para saber qué sonó).
 

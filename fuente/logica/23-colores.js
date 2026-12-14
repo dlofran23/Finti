@@ -43,7 +43,7 @@
   $("catcol-reset").addEventListener("click", function () { state.prefs.catColores = {}; catColAbierta = ""; changed(); renderCatColores(); renderAll(); });
   function aplicarLetra() { root.classList.toggle("letra-grande", !!state.prefs.letraGrande); }
   $("f-letra").addEventListener("change", function () { state.prefs.letraGrande = this.checked; aplicarLetra(); changed(); setTimeout(ajustarCifras, 50); });
-  $("f-sonidos").addEventListener("change", function () { state.prefs.sonidos = this.checked; changed(); if (this.checked) sonar("monedas"); });
+  $("f-sonidos").addEventListener("change", function () { state.prefs.sonidos = this.checked; changed(); if (this.checked) sonar("firma"); });
   function renderThemeGrid() {
     var dark = resolvedDark(), current = activeTema(), prem = hasPremium();
     $("theme-grid").innerHTML = THEMES.map(function (t) {
