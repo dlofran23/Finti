@@ -2,7 +2,7 @@
 .saludo { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 6px 0 !important; overflow: visible !important; }
 .saludo-mascota, .saludo .nieve { display: none !important; }
 .saludo-h { font-family: var(--font-voz); font-weight: 700; font-size: clamp(23px, 6.2vw, 28px); line-height: 1.16; letter-spacing: -0.025em; }
-.saludo-s { font-size: 15px; }
+.saludo-s { font-size: var(--t-base); }
 /* Identidad Finti: fichas. Mismo lenguaje del logo (trazo redondeado sobre su color) con grosor de tecla.
    Se hunden al tocarlas y el oro (el punto del logo) solo aparece en lo que crece: ahorro, ingresos y metas. */
 :root .cat-ic.ficha, :root:not([data-modo-oscuro]) .cat-ic.ficha { position: relative; color: var(--t, #fff); overflow: visible;

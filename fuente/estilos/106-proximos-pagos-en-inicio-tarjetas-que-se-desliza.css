@@ -10,3 +10,9 @@
 [data-view="inicio"] .bill-row .nm b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-view="inicio"] .bill-row .act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pp-intro { margin: 0 2px; }
+/* Rediseño (10 de diciembre de 2026): las tarjetas se detienen enteras (scroll-snap) y el borde derecho se desvanece,
+   para que la que asoma se lea como "hay más" y no como un texto cortado */
+[data-view="inicio"] .bills { scroll-snap-type: x mandatory; scroll-padding-inline: 0 var(--e-6); padding-inline-end: var(--e-6);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--e-8)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--e-8)), transparent); }
+[data-view="inicio"] .bill { scroll-snap-align: start; }

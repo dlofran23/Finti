@@ -7,24 +7,9 @@
   // noviembre o diciembre) y auxilio de transporte (decreto de enero), junto con SMMLV de fuente/logica/54-….
   var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = 249095;
   function colUvt(ano) { var a = Object.keys(COL_UVT).map(Number).sort(); return COL_UVT[ano] || COL_UVT[a[a.length - 1]]; }
-  // Días con meses de 30 (como se liquida en Colombia), contando el primero y el último
-  function dias360(a, b) { return (b.getFullYear() - a.getFullYear()) * 360 + (b.getMonth() - a.getMonth()) * 30 + (Math.min(b.getDate(), 30) - Math.min(a.getDate(), 30)) + 1; }
-  function colSemestre(hoy) {
-    var y = hoy.getFullYear(), primero = hoy.getMonth() < 6;
-    return { ini: new Date(y, primero ? 0 : 6, 1), fin: new Date(y, primero ? 5 : 11, 30), paga: primero ? "30 de junio" : "20 de diciembre", nombre: primero ? "de junio" : "de diciembre", id: y + "-" + (primero ? 1 : 2) };
-  }
-  function calcPrima(salario, ingreso, hoy) {
-    hoy = hoy || new Date();
-    var y = hoy.getFullYear(), s = colSemestre(hoy), integral = salario >= 13 * SMMLV;
-    var aux = salario > 0 && salario <= 2 * SMMLV ? AUX_TRANSPORTE : 0, base = salario + aux;
-    var desde = function (ini) { return ingreso && ingreso > ini ? ingreso : ini; };
-    var dSem = Math.max(0, Math.min(180, dias360(desde(s.ini), s.fin))), dAno = Math.max(0, Math.min(360, dias360(desde(new Date(y, 0, 1)), new Date(y, 11, 30))));
-    if (ingreso && ingreso > s.fin) dSem = 0;
-    if (ingreso && ingreso > new Date(y, 11, 30)) dAno = 0;
-    var ces = Math.round(base * dAno / 360);
-    return { integral: integral, aux: aux, base: base, sem: s, diasSem: dSem, diasAno: dAno, prima: integral ? 0 : Math.round(base * dSem / 360),
-      cesantias: integral ? 0 : ces, intereses: integral ? 0 : Math.round(ces * 0.12 * dAno / 360), ano: y };
-  }
+  // Las fórmulas viven en 00-calculos-financieros.js (FinCalc), probadas en pruebas/calculos.test.mjs.
+  function colSemestre(hoy) { return FinCalc.semestre(hoy); }
+  function calcPrima(salario, ingreso, hoy) { return FinCalc.prima(salario, ingreso, hoy, { smmlv: SMMLV, auxTransporte: AUX_TRANSPORTE }); }
   // Una forma de repartir la prima: si hay deudas, primero un abono; siempre algo para enero y algo para disfrutar
   function planPrima(p) {
     var deudas = (state.deudas || []).filter(function (d) { return d.saldo > 0; }).sort(function (a, b) { return (b.tasa || 0) - (a.tasa || 0); });
@@ -57,19 +42,8 @@
   }
   // ¿Declaro renta? Año gravable: de julio en adelante, el que va corriendo; antes, el anterior (el que se declara ese año)
   function colAnoRenta(hoy) { hoy = hoy || new Date(); return hoy.getMonth() >= 6 ? hoy.getFullYear() : hoy.getFullYear() - 1; }
-  function topesRenta(ano) {
-    var u = colUvt(ano);
-    return { uvt: u, ingresos: 1400 * u, patrimonio: 4500 * u, tarjeta: 1400 * u, compras: 1400 * u, consignaciones: 1400 * u };
-  }
-  function calcRenta(d, ano) {
-    var t = topesRenta(ano), l = [
-      ["ingresos", "Lo que te entró", d.ingresos >= t.ingresos, t.ingresos, d.ingresos],
-      ["patrimonio", "Lo que tienes", d.patrimonio > t.patrimonio, t.patrimonio, d.patrimonio],
-      ["tarjeta", "Compras con tarjeta de crédito", d.tarjeta > t.tarjeta, t.tarjeta, d.tarjeta],
-      ["compras", "Todas tus compras", d.compras > t.compras, t.compras, d.compras],
-      ["consignaciones", "Consignaciones y depósitos", d.consignaciones > t.consignaciones, t.consignaciones, d.consignaciones]];
-    return { topes: t, lista: l, debe: l.some(function (x) { return x[2]; }) };
-  }
+  function topesRenta(ano) { return FinCalc.topesRenta(colUvt(ano)); }
+  function calcRenta(d, ano) { return FinCalc.renta(d, colUvt(ano)); }
   function colIngresosAno(ano) {
     return monthKeys().filter(function (k) { return k.indexOf(ano + "-") === 0; }).reduce(function (a, k) { return a + totalsOf(state.meses[k]).ingReal; }, 0);
   }
@@ -87,10 +61,7 @@
       '<p class="pr-nota">Topes de la DIAN para el año ' + ano + ": 1.400 y 4.500 UVT, con la UVT en " + money(r.topes.uvt) + ". Declarar no siempre significa pagar: Muchas personas declaran y les sale en cero. Si tienes dudas, consulta a un contador o en dian.gov.co.</p>";
     $("col-renta-res").innerHTML = h;
   }
-  function calcGmf(mov, exenta, ano) {
-    var tope = 350 * colUvt(ano), sin = Math.round(mov * 0.004), con = Math.round(Math.max(0, mov - tope) * 0.004);
-    return { tope: tope, sinExencion: sin, conExencion: con, ahorroAno: (sin - con) * 12, pagas: exenta ? con : sin };
-  }
+  function calcGmf(mov, exenta, ano) { return FinCalc.gmf(mov, exenta, colUvt(ano)); }
   function pintarGmf() {
     var mov = parseMonto($("col-g-mov").value), ex = $("col-g-ex").checked, el = $("col-gmf-res");
     if (!mov) { el.innerHTML = '<p class="pr-nota">Escribe cuánto sale de tus cuentas al mes (pagos, transferencias, retiros).</p>'; return; }

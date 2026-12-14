@@ -248,7 +248,9 @@ quienes ya tienen cuenta tendrán que aceptar de nuevo. Las respuestas para Goog
 2. Entra a `https://finti.francisco-jzx14.workers.dev/panel` y escribe esa clave. Verás:
    - aperturas por día, primer movimiento, bancos conectados, vistas de Premium, pagos iniciados, compras y cuentas nuevas;
    - el embudo de los últimos 30 días y el detalle por tipo de dispositivo;
-   - los errores que tuvo la app en los teléfonos durante la última semana.
+   - los errores que tuvo la app en los teléfonos durante la última semana;
+   - las frases que Pregúntale no entendió y que cada persona decidió enviar (30 días, las más repetidas primero). Pásalas
+     a Claude para que Finti aprenda a responderlas.
 3. Si ya configuraste `ALERTAS_CORREO`, te llega un correo cuando aparece un error nuevo (máximo uno cada 6 horas).
 4. Al publicar una versión, cambia `VERSION_APP` en la app (sección "Salud técnica") para saber en qué versión ocurre cada error.
 

@@ -1,7 +1,8 @@
 // /api/errores y /api/metrica: la app reporta fallas y eventos de uso, sin datos personales.
+// /api/frase: una frase que Finti no entendió, solo si la persona toca "Sí, enviarla" (sin cifras, correos ni nombres).
 // /api/panel: resumen para los dueños (requiere la clave PANEL_CLAVE, configurada solo en Netlify).
 import { almacen } from "../lib/almacen.mjs";
-import { registrarError, registrarMetrica, panel } from "../lib/telemetria.mjs";
+import { registrarError, registrarMetrica, registrarFrase, panel } from "../lib/telemetria.mjs";
 
 const json = (r) => Response.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store" } });
 
@@ -18,6 +19,7 @@ export default async (req, context) => {
   let body = null; try { body = JSON.parse(texto); } catch { return json({ status: 400, body: { ok: false } }); }
   if (ruta === "/api/errores") return json(await registrarError({ store, limites, body, ip }));
   if (ruta === "/api/metrica") return json(await registrarMetrica({ store, limites, body, ip }));
+  if (ruta === "/api/frase") return json(await registrarFrase({ store, limites, body, ip }));
   return json({ status: 404, body: { ok: false } });
 };
-export const config = { path: ["/api/errores", "/api/metrica", "/api/panel"] };
+export const config = { path: ["/api/errores", "/api/metrica", "/api/frase", "/api/panel"] };

@@ -59,3 +59,6 @@
   renderNudge = function () { _renderNudgeV0.apply(this, arguments); renderVolver(); };
   var _renderBandejaV0 = renderBandeja;
   renderBandeja = function () { _renderBandejaV0.apply(this, arguments); renderVolver(); };
+  // Un solo aviso arriba a la vez (unAviso en el archivo 31): "Volver" va primero, porque ya incluye la bandeja.
+  AVISOS_ORDEN.unshift("volver");
+  try { obsAvisos.observe($("volver"), { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}

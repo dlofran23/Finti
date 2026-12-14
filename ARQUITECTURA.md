@@ -347,7 +347,9 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 
 ## Pregúntale a Finti
 
-- Conversación local, sin IA externa ni red (`dlg-preguntas`, tarjeta `#preg-card` en Inicio y menú lateral). Gratis.
+- Conversación local, sin IA externa ni red. Desde el 12 de diciembre de 2026 es una pantalla propia
+  (`data-view="preguntale"`, `#vista-preguntale`), justo debajo de Análisis en el menú; la tarjeta `#preg-card` de
+  Análisis y el botón de Inicio la abren con `abrirPreguntas`. Gratis.
 - `prEntender`: normaliza la frase y saca intención (lista `PR_INT`: gasto, top, disponible, alcanza, cierre, comparar,
   ahorro, metas, deudas, pagos, hormiga, hábitos, salud, ingresos, ayuda, saludo), categoría (`PR_SIN`: sinónimos como
   comida, uber, luz, rappi…; nombres de categorías y conceptos del mes), comercio (de `movs`), periodo (`prPeriodo`: hoy,
@@ -1467,6 +1469,81 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 - **Transiciones con profundidad**: `vtHunde` y `vtPortal` (cambio de pestaña) se redefinen en `132-identidad-sello.css`:
   la pantalla vieja se aleja inclinándose y la nueva llega un poco desde adelante.
 
+## Exactitud financiera (10 de diciembre de 2026)
+
+- **Cálculos puros en `fuente/logica/00-calculos-financieros.js` (`FinCalc`):** tasas (E. A., mensual, N. M. V.), cuota
+  fija y tabla de amortización, plan de deudas, prima y cesantías, seguridad social de independientes, topes de renta,
+  4x1000, dividir una cuenta, variación y cifras en letras. No leen pantalla ni estado; los módulos de la app los llaman
+  (`simulate`, `calcPrima`, `calcSeguridad`, `calcGmf`, `calcRenta`, `enLetras`, Dividir). Va primero en el script
+  principal. Los valores legales siguen donde estaban (`SMMLV` en 54, `COL_UVT` y `AUX_TRANSPORTE` en 65) y se pasan
+  como parámetro.
+- **Convenciones:** pesos sin centavos, se redondea solo el resultado final; tasas en porcentaje, las deudas en E. A.
+  con mensual (1 + EA)^(1/12) - 1; meses de 30 días para prestaciones.
+- **Pruebas:** `pruebas/calculos.test.mjs` (100 verificaciones contra fórmulas cerradas, cifras escritas a mano y
+  propiedades: la división suma el total, el saldo termina en cero, avalancha no cobra más que bola de nieve) y
+  `pruebas/navegador/deudas-plan.test.js`.
+- **Arreglos:** el plan de deudas leía "1.500.000" como 1,5 (ahora usa `parseMonto` y vuelve a poner los puntos al
+  salir del campo); el fondo de solidaridad pensional sube de 1 % a 2 % desde 16 SMMLV (Ley 797 de 2003; la reforma de
+  la Ley 2381 de 2024 está suspendida); Dividir nunca deja tu parte en negativo.
+- **Deudas, fase 4b:** cada deuda tiene "Mes a mes … con su cuota" (`mesAMes`, con `FinCalc.tablaPorCuota`: cuota,
+  intereses, abono y saldo, la última cuota salda exacto; si la tabla pasa de 13 meses muestra los 12 primeros y el
+  último) y la sección tiene "Convertir una tasa" (`FinCalc.convertirTasa`: mensual, N. M. V. y E. A.). Los `<details>`
+  abiertos siguen abiertos al recalcular. No incluye la tasa de usura: cambia cada mes y habría que actualizarla a mano.
+- Auditoría completa y plan por fases: `docs/auditoria/2026-12-10-diagnostico-y-plan.md`.
+- **Cifras que envejecen:** `pruebas/vigencia.test.mjs` avisa (sin fallar, por decisión del dueño; en GitHub sale como
+  advertencia) si desde el 1 de febrero `SMMLV_ANO` no es el año en curso
+  o falta la UVT del año en `COL_UVT`, o si la inflación o la usura del asesor predictivo (`SUPUESTOS`, con su mes en
+  `inflacionFuente` y `usuraFuente`) tienen más de 120 días. Al 10 de diciembre de 2026: IPC 6,62 % a noviembre y usura
+  de consumo 29,27 % para diciembre.
+
+## Sistema de diseño (10 de diciembre de 2026)
+
+- **Tokens en `fuente/estilos/00-tokens.css`**, primero en la hoja: 13 tamaños de letra (`--t-3xs` a `--t-6xl`),
+  espacios de 4 en 4 (`--e-*`), radios (`--r-2xs` a `--r-3xl` y `--r-full`), elevación (`--elev-0` a `--elev-4`, con
+  filo de luz en la noche), anillo de foco, capas y ancho de lectura. Los colores siguen saliendo del tema (`10-tema.js`).
+- **`herramientas/diseno.py`:** pasó a tokens 736 `font-size` y `border-radius` en px (de 51 tamaños de letra distintos a
+  13). `--revisar` corre en `npm test` y falla si aparece un valor suelto. Quedan fuera, a propósito, letras de menos de
+  10 px, rem, em, pt (impresión), clamp() y radios compuestos o en porcentaje.
+- **Inicio:** los avisos (carta del domingo, prima, recordatorio, lectura automática, cuenta) pasaron de arriba de
+  "Hoy puedes gastar" a debajo de Cuéntame y Pregúntale, y la prima entró a la fila de un aviso a la vez
+  (`AVISOS_ORDEN`). En 390 × 844 la cifra y los dos botones quedan arriba del pliegue.
+- **Próximos pagos:** las tarjetas se detienen enteras (scroll-snap) y el borde derecho se desvanece.
+- **"Ojo con estas" en Inicio** (`renderTarjetasCat`, en `29-sonidos-y-vibracion-por-momento.js`): Muestra solo las
+  categorías con presupuesto que se pasaron o van del 85 % al 99 %, más el gasto sin presupuesto. "Ver todas" abre la
+  lista completa con el título "Tus categorías"; si ninguna pide atención, sale "Todas van bien".
+- **Análisis (11 de diciembre de 2026):** La tarjeta "Así va tu mes" (`renderAnSimple`) muestra el día del mes, lo
+  que entra, lo gastado y lo planeado, y una barra de ritmo (porcentaje del plan gastado, con una marca en el día de
+  hoy; amarilla si va más de 10 puntos adelante del mes, con rayas si se pasó). Cada categoría lleva su barra y dice
+  "de $ X" planeados; la nota de compensar sale una sola vez, debajo, si alguna se pasó. Desde 1024 px, la tarjeta va
+  fija a la izquierda y las categorías en dos columnas.
+- **Tu presupuesto (11 de diciembre de 2026):** Arriba va `#pp-resumen` (`renderPpResumen`, en `13-calculos.js`,
+  llamado desde `recompute`): Lo sin asignar (ingresos planeados menos gastos planeados), o lo que falta por cubrir;
+  una barra con el reparto de lo planeado en necesidades, gustos y ahorro (los colores del inicio guiado) y lo sin
+  asignar; y entra, planeas gastar y llevas gastado. En el celular (`137-tu-presupuesto.css`) cada concepto es una
+  tarjeta de tres columnas: nombre como título, categoría y día, planeado, real y diferencia, y la barra.
+- **Metas (12 de diciembre de 2026):** Cada meta (`renderMetas`) muestra arriba el nombre, "$ X de $ Y" en grande, la
+  barra con su porcentaje y el plan ("Ahorra $ … al mes") en una franja; los campos Objetivo, Ahorrado y Fecha límite
+  quedan abajo. En el celular la alcancía es más chica y la equis va en la esquina para que el nombre quepa. Desde
+  1024 px el reto de las 52 semanas y la alcancía van lado a lado; el plan de deudas sigue a lo ancho.
+- **Sin la F (13 de diciembre de 2026):** El sello reemplaza a la F en las pantallas vacías, el avatar de Pregúntale, la
+  insignia de los avisos (`badge-96.png`), los `ic_notif` y el botón de notificaciones de Android
+  (`ic_finti_boton.xml`). `herramientas/iconos-sello.cjs siluetas` genera las siluetas y las copia a `marca-finti/`.
+- **Sombras y colores de estado con tokens:** paneles `--elev-1`, tarjeta al pasar el mouse `--elev-2`, avisos
+  `--elev-3`, ventanas `--elev-4` y la hoja de la noche `--elev-hoja`. Los colores de las notas por tipo y de las
+  alertas usan `--good`, `--bad` y `--warn` del tema.
+- **Capturas para revisar cambios:** `herramientas/capturas-diseno.cjs` (celular oscuro y claro, computador; fecha fija).
+  Guía de uso de los tokens: `docs/diseno/sistema.md`.
+
+## app.js minificado al publicar (10 de diciembre de 2026)
+
+- `cloudflare/construir.mjs` pasa `dist/app.js` por esbuild (`minificar()`): de 1.032 KB a unos 713 KB, y con gzip de
+  318 KB a 252 KB. Así el teléfono tiene menos código que leer al abrir. El repositorio y `public/` siguen legibles.
+- Junto va `app.js.map` (enlazado al final de app.js), para que un error del panel se pueda ubicar en `fuente/`.
+- Los nombres de nivel superior no cambian. `pruebas/navegador/minificado.test.js` sirve la versión minificada y
+  compara nombres globales, títulos de cada pestaña y la cifra de "Hoy puedes gastar" con la original, y anota un gasto.
+- `esbuild` está fijo (0.28.2, la misma que usa wrangler) en `package.json` y `cloudflare/package.json`. Para publicar
+  sin minificar en una emergencia: variable `SIN_MINIFICAR=1` en la compilación de Cloudflare.
+
 - Cuadritos de categoría sobrios (`132-identidad-sello.css`): fondo grafito teñido del color de la categoría, borde fino e ícono de línea, sin degradado ni relieve. Los amarillos sueltos del diseño anterior (estrella de Premium, punto del botón +, contador de la barra, avatar de Pregúntale) pasan al azul del sello; el frasco de metas ya no deja caer una moneda.
 - Entrada y credenciales (`09-bienvenida-b.html`, `133-entrada-y-credenciales-sello.css`): siempre en grafito, con el sello grande, "Tu plata, en orden." y dos botones (Google y correo). La fecha de cumpleaños y la aceptación ya no están en la entrada: si faltan, tocar Google o el correo abre el paso "¿Cuándo naciste?" (`#bv-dos`, con `#bienv-acepto`); "Seguir" vuelve con Google libre o sigue a la hoja del correo. La hoja de la cuenta (`#dlg-cuenta`) usa preguntas grandes, campos altos con foco azul, botón marfil y un ojo para ver la clave de cifrado; si ya aceptó, en la hoja solo queda la fecha (`.ya-acepto`).
 
@@ -1525,13 +1602,69 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   cuenta por pagar anual con una fecha sugerida y abren su edición en el valor). "Ya lo aparté" no mueve plata: La mueve
   la persona.
 
+## Pregúntale: pantalla propia, panorama al entrar y la conversación sigue (12 de diciembre de 2026)
+
+- **Pantalla, no ventana.** `#vista-preguntale` es una vista más (`VIEWS` la pone después de `analisis`; en el celular se
+  llega por Más y la barra de abajo marca Más). `abrirPreguntas(texto)` llama a `prEntrar()` y navega con
+  `irAConTransicion("preguntale")`. Lo que escribes (`.pr-abajo`: sugerencias y `#pr-form`) queda pegado abajo, sobre la
+  barra del celular; `prDesplazar` mueve la página para que la respuesta nueva quede a la vista. Ya no hay `dlg-preguntas`:
+  Cuéntame un gasto, Pagar, ¿Dónde compro?, ¿Y si…? y las guías se abren encima de la pantalla y al cerrarlos sigues en
+  Pregúntale. Al salir de la pantalla, `irA` apaga el micrófono (`vozCancelar`). Estilos en `136-preguntale-pantalla-propia.css`.
+- **Panorama al entrar** (`prPanorama` en `70-…js`): saludo según la hora (buena madrugada antes de las 5, buenos días,
+  buenas tardes desde las 12 y buenas noches desde las 18, con el primer nombre si hay cuenta), salud financiera del mes,
+  lo pendiente (cuentas por pagar de 7 días con lo vencido primero, movimientos por confirmar y alertas de gastos raros),
+  cuatro cifras (entró, gastaste, cierre estimado con `prCierreUno` y ahorro), "Va bien" y "Ojo con esto", un solo consejo y
+  "¿En qué te puedo ayudar hoy?". Las sugerencias salen de lo que encontró. Mientras no hayas preguntado nada, se rehace
+  cada vez que entras; "Empezar de nuevo" lo vuelve a armar. "Explícame" cuenta cómo se calcula.
+- **La conversación sigue** (antes de `_prEntender1`): después de "¿Me alcanza…?" (`PR.compra`), "los compré" abre Cuéntame
+  un gasto con la compra (`PR_R.anotar`); "voy a comprarlo" y "mejor no" tienen respuesta. Un gasto, ingreso o préstamo
+  contado ("gasté 20 mil en almuerzo", "me pagaron la quincena") va a Cuéntame. "Ya lo pagué" o "pagué el internet" abre
+  Pagar con la cuenta (`PR_R.pagarUno`) o pregunta cuál (`PR_R.cualPago`). "Explícame", "¿por qué?" y "¿qué hago?" siguen
+  la respuesta anterior (`PR.ultima`). Pruebas en `preguntale-responde.test.js`.
+
+## Pregúntale entiende cómo habla la gente (13 de diciembre de 2026)
+
+- **Una capa antes de todas las reglas** (`fuente/logica/73-preguntale-entiende-como-hablas.js`, reemplaza `prEntender`
+  y llama a la anterior con la frase ya normalizada): `prFormaComun` quita tildes y signos, junta los montos con puntos o
+  comas ("$ 15.000", "1.2 palos"), cambia jerga y abreviaturas (`PR_DIC_PALABRAS`: "q", "pa", "billete", "botado",
+  errores de dedo; `PR_DIC_FRASES`: "medio palo", "un millón y medio", "15 lucas", "15 barras", "15k", "se me fue",
+  "me cayó la quincena", "cancelé el arriendo") y pasa los montos a cifras (`prMontosACifras`, con `chNumeros`; "un millón
+  doscientos" es 1.200.000). Suma palabras a `PR_VOCAB` (para el corrector de errores de dedo) y productos a `CH_VOCAB`.
+  `window.FinPreguntas.forma(texto)` muestra la frase normalizada (para medir).
+- **Respuestas nuevas o corregidas**: "quiero comprarme una salchipapa" pide el precio nombrando lo que quieres
+  (`PR_R.precio`, espera `PR.espera.tipo === "precio"`) y con el precio dice si alcanza (el envoltorio de `PR_R.alcanza`
+  nombra la compra y, si es pequeña y lo de gustos ya se usó, dice "Puedes, pero ya no sale de la plata de gustos" en vez
+  de "no te alcanza"). `PR_R.hoy` ya no repite la cifra del día y avisa lo vencido aparte. `apretado` ("estoy pelado",
+  "me siento mal con mi plata"), `deudasAngustia` ("embalado con la tarjeta"), `gastoPalabra` (domicilios, Rappi, polas…
+  en los movimientos; si no hay, la categoría), `manana` ("¿y mañana?"), `alcanzaPagos` ("¿me alcanza para pagar el
+  arriendo?": lo que queda frente a las cuentas por pagar de 5 semanas), `extra` ("me van a pagar 500 mil, ¿qué hago con
+  esa plata?": lo vencido primero y luego `planPrima`), `sobroMes` ("¿cuánto me sobró el mes pasado?"), órdenes cortas
+  ("muéstrame mis gastos"), gastos e ingresos contados ("almuerzo 15 mil", "me consignaron 2 palos") van a Cuéntame, y "¿cómo
+  hago pa ahorrar?" da `prConsejoAhorro` con el mayor desvío del mes. "Para diciembre" dicho después del 10 de diciembre es
+  el del año siguiente (`PR_R.planAhorro`, archivo 63).
+- **Se mide la respuesta, no solo la intención**: `pruebas/navegador/preguntale-frases.js` (frases base con variantes sin
+  tildes, en mayúsculas, con errores de dedo y jerga, conversaciones y 25 productos × formas de decir "quiero comprar" ×
+  formas de decir el precio), `preguntale-frases-nuevas.js` (168 frases escritas aparte: 77 % antes de corregir) y
+  `preguntale-frases-examen.js` (jerga de cada región, mensajes largos, errores fuertes: 90 % la primera vez). Las corre
+  `preguntale-frases.test.js` (mínimo 97 % en cada una). Para ver fallas: `BASE=… node pruebas/navegador/preguntale-frases-medir.js
+  [--nuevas|--examen] --detalle`, y `FRASES="frase 1||frase 2 -> seguimiento"` muestra la respuesta completa de cada una.
+  `ia-evaluacion.test.js` sigue igual (las intenciones de siempre).
+- **Frases que no entendí, al equipo con permiso** (`prOfrecerEnvio` y `prEnviarFrase` en el archivo 73): después de
+  "Guardar la pregunta para que Finti aprenda" se muestra cómo saldría la frase (`prLimpiarFrase`: sin cifras, correos,
+  enlaces ni palabras con mayúscula que no empiezan la frase, salvo marcas conocidas) y solo se envía con "Sí, enviarla".
+  `POST /api/frase` (`netlify/functions/telemetria.mjs` → `registrarFrase` en `netlify/lib/telemetria.mjs`) la vuelve a
+  limpiar (`limpiarFrase`), la agrupa por texto en `frases/<día>` del almacén `salud-app` (máximo 300 por día, 20 por
+  hora por IP, sin guardar la IP) y `limpiarTelemetria` la borra a los 90 días. El panel (`/api/panel` → `frases`,
+  `public/panel.html`) muestra las de 30 días, las más repetidas primero. Política de datos versión 1.5.
+
 
 
 ## Volver sin culpa (12 de diciembre de 2026)
 
-- `fuente/logica/73-volver-sin-culpa.js`: si pasaron 3 días o más (`VOLVER_DIAS`) desde lo último que se anotó
-  (actividad, registros o días sin gasto), Inicio muestra la tarjeta `#volver` ("¡Qué bueno verte!") en lugar de
+- `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
+  (`VOLVER_DIAS`) desde lo último que se anotó (actividad, registros o días sin gasto), Inicio muestra la tarjeta `#volver` ("¡Qué bueno verte!") en lugar de
   `#nudge`, con hasta cuatro pasos: revisar la bandeja (si hay pendientes), los pagos vencidos, lo que se pagó en
   efectivo (abre Pregúntale) y cuadrar la billetera. Cada paso se tacha al tocarlo; "Listo, estoy al día" o la × la
   cierran por hoy (`localStorage` `fintelligente-volver`, solo la fecha). No sale con los datos de ejemplo ni sin
-  historia. Todo pasa en el dispositivo. Prueba: `pruebas/navegador/volver.test.js`.
+  historia. Va primero en `AVISOS_ORDEN` (un solo aviso a la vez). Todo pasa en el dispositivo. Prueba:
+  `pruebas/navegador/volver.test.js`.

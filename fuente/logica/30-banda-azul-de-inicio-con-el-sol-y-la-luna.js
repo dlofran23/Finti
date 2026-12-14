@@ -150,6 +150,9 @@
 
   function irA(v, noHash, enVT, sinAnim) {
     if (VIEWS.indexOf(v) < 0) v = "inicio";
+    // Al salir de Pregúntale se apaga el micrófono; al entrar, Finti abre con el panorama de tus números
+    if (vistaActual === "preguntale" && v !== "preguntale") vozCancelar();
+    if (v === "preguntale") setTimeout(prEntrar, 0);
     var dir = vistaActual && vistaActual !== v ? (VIEWS.indexOf(v) > VIEWS.indexOf(vistaActual) ? "entra-der" : "entra-izq") : "";
     vistaActual = v; document.body.setAttribute("data-vista", v);
     Array.prototype.forEach.call(document.querySelectorAll(".view"), function (s) {
@@ -166,7 +169,7 @@
   function pintarBarra(v) {
     var activo = null;
     [].forEach.call(document.querySelectorAll("#barra [data-ir]"), function (b) {
-      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "presupuesto"));
+      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "preguntale" || v === "presupuesto"));
       if (es) { b.setAttribute("aria-current", "page"); activo = b; } else b.removeAttribute("aria-current");
     });
     var luz = $("barra-luz"); if (!luz || !activo) return;

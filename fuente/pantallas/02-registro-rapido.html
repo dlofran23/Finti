@@ -149,27 +149,6 @@
   </div>
 </div>
 
-<div id="dlg-preguntas" class="dlg-backdrop sheet" hidden>
-  <div class="dlg sheet-panel pr-panel" role="dialog" aria-modal="true" aria-labelledby="pr-t">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="dlg-head pr-head">
-      <span class="pr-avatar grande" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10 23V9h11M10 16h8"/><circle cx="23" cy="21" r="2.6"/></svg></span>
-      <div class="pr-titulo"><h2 id="pr-t">Pregúntale a Finti</h2><small class="pr-priv"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Con tus números. Nada sale de aquí.</small></div>
-      <span class="pr-acc"><button class="icon-btn pr-ico" type="button" id="pr-limpiar" aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg></button><button class="icon-btn pr-ico" type="button" data-close aria-label="Cerrar" title="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></span>
-    </div>
-    <div class="pr-log" id="pr-log" role="log" aria-live="polite"></div>
-    <div class="pr-chips" id="pr-chips"></div>
-    <form class="pr-form" id="pr-form">
-      <label for="pr-input" class="sr-only">Tu pregunta</label>
-      <button class="ch-voz pr-voz" type="button" id="pr-voz" aria-label="Preguntar con la voz" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
-      <button class="ch-voz pr-cam" type="button" id="pr-cam" aria-label="Leer la foto de una oferta" hidden><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg></button>
-      <input type="file" id="pr-foto" accept="image/*" capture="environment" hidden>
-      <input id="pr-input" class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Dime tu pregunta…">
-      <button class="btn primary pr-enviar" type="submit" aria-label="Preguntar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
-    </form>
-  </div>
-</div>
-
 <div id="dlg-historia" class="historia" role="dialog" aria-modal="true" aria-labelledby="hi-t" hidden>
   <div class="hi-barras" id="hi-barras" aria-hidden="true"></div>
   <button class="hi-cerrar" type="button" id="hi-cerrar" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
