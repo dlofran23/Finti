@@ -20,130 +20,8 @@
     return { ing: ing, gas: gas, aho: aho, pAho: ing > 0 ? aho / ing : 0, cats: cats, total: gasSinAho, estrella: estrellas[0] || null, dentroN: dentro.length,
       conPlan: cats.filter(function (o) { return o.plan > 0; }).length, dias: listaD.length, racha: racha, movsN: movsN, mejor: mejor };
   }
-  var HI = null;
   function pl2(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
-  function abrirHistoria(anio) {
-    var keys, titulo, sub;
-    if (anio) { var y = state.mes.slice(0, 4); keys = monthKeys().filter(function (k) { return k.slice(0, 4) === y; }); titulo = "Tu " + y; sub = "Tu año contado"; }
-    else { keys = [state.mes]; var p = parseKey(state.mes); titulo = "Tu " + MESES[p.m - 1]; sub = "Tu mes contado"; }
-    var R = resumenPeriodo(keys), escenas = [];
-    var periodo = anio ? "este año" : "este mes";
-    escenas.push({ c: "#2e5bff", h: '<div class="hi-logo">' + LOGO_VIVO + '</div><p class="hi-k">' + sub + '</p><h2 id="hi-t" class="hi-big">' + esc(titulo) + "</h2><p>" +
-      (R.movsN ? "Anotaste " + plural(R.movsN, "movimiento") + (anio ? " en " + pl2(keys.length, "mes", "meses") : "") + ". Te cuento cómo te fue." : "Te cuento cómo te fue.") + "</p>" });
-    if (R.cats.length) {
-      var top = R.cats.slice(0, 4), C = 2 * Math.PI * 70, off = 0, svg = "";
-      var resto = R.total - top.reduce(function (s2, o) { return s2 + o.real; }, 0);
-      if (resto > 0) svg += '<circle cx="90" cy="90" r="70" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="22" transform="rotate(-90 90 90)" stroke-dasharray="0 ' + C.toFixed(1) + '" data-d="' + Math.max(0, resto / R.total * C - 3).toFixed(1) + " " + C.toFixed(1) + '" stroke-dashoffset="' + (-(R.total - resto) / R.total * C).toFixed(1) + '"/>';
-      top.forEach(function (o, i) { var len = o.real / R.total * C; svg += '<circle cx="90" cy="90" r="70" fill="none" stroke="' + catColor(o.id) + '" stroke-width="22" transform="rotate(-90 90 90)" stroke-dasharray="0 ' + C.toFixed(1) + '" data-d="' + Math.max(0, len - 3).toFixed(1) + " " + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" style="transition-delay:' + (0.2 + i * 0.3) + 's"/>'; off += len; });
-      escenas.push({ c: catColor(top[0].id), h: '<p class="hi-k">En qué se fue tu plata</p><svg class="hi-anillo" viewBox="0 0 180 180" aria-hidden="true">' + svg + "</svg>" +
-        '<ul class="hi-lista">' + top.map(function (o) { return '<li style="--c:' + catColor(o.id) + '"><i></i><span>' + esc((catById(o.id) || { name: "Otros" }).name) + "</span><b>" + pctf(o.real / R.total) + "</b></li>"; }).join("") + "</ul>" +
-        "<p>" + esc((catById(top[0].id) || { name: "Otros" }).name) + " fue lo que más se llevó " + periodo + ".</p>" });
-    }
-    if (R.estrella) {
-      var e = R.estrella, ne = (catById(e.id) || { name: "Otros" }).name, menos = 1 - e.real / e.plan;
-      escenas.push({ c: catColor(e.id), h: '<p class="hi-k">Tu categoría estrella</p><div class="hi-estrella">' + catIcon(e.id) + '</div><h2 class="hi-big' + (ne.length > 9 ? " hi-largo" : "") + '">' + esc(ne) + "</h2><p>" +
-        (menos > 0.01 ? "Gastaste " + pctf(menos) + " menos de lo que planeaste. ¡Eso es tener control!" : "Cerraste justo en lo planeado. ¡Precisión total!") + "</p>" +
-        (R.dentroN > 1 ? '<p class="hi-peq">Y ' + pl2(R.dentroN - 1, "categoría más quedó", "categorías más quedaron") + " dentro del plan.</p>" : "") });
-    }
-    escenas.push({ c: "#ffc53d", tinta: "#14121f", h: '<p class="hi-k">Tu ahorro</p><div class="hi-monedas" aria-hidden="true"><i></i><i></i><i></i></div><h2 class="hi-big">' + pctf(R.pAho) + "</h2><p>" +
-      (R.pAho >= 0.2 ? "de lo que entró quedó para ti. Superaste la meta del 20 %." : R.pAho > 0.05 ? "de lo que entró quedó para ti. Cada peso cuenta; vamos por más." : R.ing > 0 ? "de lo que entró quedó para ti. El próximo " + (anio ? "año" : "mes") + " lo subimos juntos." : "Cuando anotes lo que te entra, te digo cuánto ahorras.") + "</p>" +
-      (anio && R.mejor ? '<p class="hi-peq">Tu mejor mes fue ' + esc(MESES[parseKey(R.mejor.k).m - 1]) + ".</p>" : "") });
-    if (R.dias) escenas.push({ c: "#19c3a0", h: '<p class="hi-k">Tu constancia</p><h2 class="hi-big">' + R.dias + '</h2><p>' + (R.dias === 1 ? "día anotaste algo" : "días anotaste algo") + (anio ? " este año." : " este mes.") + "</p>" +
-      (R.racha > 1 ? '<p class="hi-peq">Tu mejor racha: ' + pl2(R.racha, "día seguido", "días seguidos") + ".</p>" : '<p class="hi-peq">Anotar un poquito cada día es el secreto.</p>') });
-    var lo = R.pAho >= 0.2 ? "Ahorraste más del 20 %." : R.estrella ? "Tuviste a raya " + (catById(R.estrella.id) || { name: "una categoría" }).name + "." : R.dias >= 10 ? "Fuiste constante: " + R.dias + " días anotando." : "Diste el primer paso: Mirar tu plata de frente.";
-    escenas.push({ c: "#ff5c9a", h: '<p class="hi-k">Lo mejor de ' + (anio ? "tu año" : "tu mes") + '</p><h2 class="hi-big hi-frase">' + esc(lo) + '</h2><div class="hi-acc"><button class="btn hi-btn" type="button" id="hi-compartir">Compartir sin montos</button>' +
-      '<button class="link-btn hi-otra" type="button" id="hi-otra">Ver otra vez</button></div><p class="hi-peq">La imagen solo lleva porcentajes y logros, nunca tus cifras.</p>' });
-    HI = { escenas: escenas, i: 0, R: R, titulo: titulo, sub: sub, anio: !!anio, t: null, foco: document.activeElement };
-    $("hi-barras").innerHTML = escenas.map(function () { return "<span><i></i></span>"; }).join("");
-    $("dlg-historia").hidden = false; document.body.classList.add("con-historia");
-    hiMostrar(0); sonar("soplo");
-    setTimeout(function () { $("hi-cerrar").focus(); }, 50);
-    metrica(anio ? "historia_anio" : "historia_mes", "una");
-  }
-  var LOGO_VIVO = '<svg class="logo-vivo lv-sello" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="#F4F4F2"/><path d="M8 20.7 16 12l8 8.7" fill="none" stroke="#0B0D12" stroke-width="3.7" stroke-linecap="square"/><rect x="14.3" y="22.7" width="3.4" height="3.4" fill="#3562F5"/></svg>';   // el sello (10-dic-2026)
-  var HI_MS = 5500;
-  function hiMostrar(i) {
-    if (!HI) return;
-    HI.i = Math.max(0, Math.min(i, HI.escenas.length - 1));
-    var e = HI.escenas[HI.i], box = $("dlg-historia");
-    box.style.setProperty("--hc", e.c); box.style.setProperty("--ht", e.tinta || "#ffffff");
-    $("hi-escena").innerHTML = '<div class="hi-in">' + e.h + "</div>";
-    [].forEach.call($("hi-barras").children, function (b, k) { b.className = k < HI.i ? "lista" : k === HI.i ? "ahora" : ""; });
-    var barra = $("hi-barras").children[HI.i].firstChild; barra.style.animationDuration = HI_MS + "ms";
-    setTimeout(function () { [].forEach.call($("hi-escena").querySelectorAll("[data-d]"), function (c) { c.setAttribute("stroke-dasharray", c.dataset.d); }); }, 60);
-    clearTimeout(HI.t);
-    if (HI.i < HI.escenas.length - 1 && !reduceMotion) HI.t = setTimeout(function () { hiMostrar(HI.i + 1); }, HI_MS);
-    if (HI.i === HI.escenas.length - 1) { setTimeout(function () { sonar("meta"); }, 300); if (!logroExtra.historia) { logroExtra.historia = 1; setTimeout(function () { checkLogros(); }, 900); } }
-  }
-  function cerrarHistoria() {
-    if (!HI) return; clearTimeout(HI.t);
-    var f = HI.foco; HI = null; $("dlg-historia").hidden = true; document.body.classList.remove("con-historia");
-    try { if (f && f.focus) f.focus(); } catch (e) {}
-  }
-  $("hi-cerrar").addEventListener("click", cerrarHistoria);
-  $("hi-sig").addEventListener("click", function () { if (HI.i < HI.escenas.length - 1) hiMostrar(HI.i + 1); });
-  $("hi-ant").addEventListener("click", function () { hiMostrar(HI.i - 1); });
-  // Mantener presionado pausa (como en las historias de las redes)
-  $("hi-escena").addEventListener("pointerdown", function () { if (HI) { clearTimeout(HI.t); $("dlg-historia").classList.add("pausa"); } });
-  document.addEventListener("pointerup", function () { if (HI && $("dlg-historia").classList.contains("pausa")) { $("dlg-historia").classList.remove("pausa"); if (HI.i < HI.escenas.length - 1 && !reduceMotion) HI.t = setTimeout(function () { hiMostrar(HI.i + 1); }, 2500); } });
-  document.addEventListener("keydown", function (e) {
-    if (!HI) return;
-    if (e.key === "Escape") cerrarHistoria(); else if (e.key === "ArrowRight") $("hi-sig").click(); else if (e.key === "ArrowLeft") $("hi-ant").click();
-  });
-  $("hi-escena").addEventListener("click", function (e) {
-    if (e.target.closest("#hi-otra")) return hiMostrar(0);
-    if (e.target.closest("#hi-compartir")) return compartirHistoria();
-  });
-  // Imagen para compartir (1080 x 1920), sin montos. Al estilo del sello (10-dic-2026): fondo grafito, el sello en marfil
-  // arriba, barras sobrias y el sello de marca de agua abajo. Se dibuja en el dispositivo; no sale ningún dato.
-  function dibujarSello(x, cx, cy, r, disco, flecha) {
-    var k = r / 44;
-    x.fillStyle = disco; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
-    x.strokeStyle = flecha; x.lineWidth = 11 * k; x.lineCap = "butt"; x.lineJoin = "miter";
-    x.beginPath(); x.moveTo(cx - 24 * k, cy + 14 * k); x.lineTo(cx, cy - 12 * k); x.lineTo(cx + 24 * k, cy + 14 * k); x.stroke();
-    x.fillStyle = "#3562f5"; x.fillRect(cx - 5 * k, cy + 20 * k, 10 * k, 10 * k);
-  }
-  function compartirHistoria() {
-    var R = HI.R, cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
-    var x = cv.getContext("2d"), F = "'Plus Jakarta Sans', system-ui, sans-serif";
-    x.fillStyle = "#0b0d12"; x.fillRect(0, 0, 1080, 1920);
-    var h = x.createRadialGradient(240, 200, 0, 240, 200, 900); h.addColorStop(0, "rgba(53,98,245,.30)"); h.addColorStop(1, "rgba(53,98,245,0)"); x.fillStyle = h; x.fillRect(0, 0, 1080, 1920);
-    // El sello de marca de agua, solo el contorno, abajo a la derecha
-    x.save(); x.globalAlpha = .07; x.strokeStyle = "#f4f4f2"; x.lineWidth = 34; x.beginPath(); x.arc(930, 1560, 420, 0, 7); x.stroke();
-    x.lineWidth = 105; x.beginPath(); x.moveTo(700, 1700); x.lineTo(930, 1450); x.lineTo(1160, 1700); x.stroke(); x.restore();
-    var rr = function (X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
-    dibujarSello(x, 145, 165, 55, "#f4f4f2", "#0b0d12");
-    x.fillStyle = "#f2f4f8"; x.font = "800 56px " + F; x.fillText("Finti", 228, 184);
-    x.font = "600 42px " + F; x.fillStyle = "#a0a6b4"; x.fillText(HI.sub, 90, 360);
-    // Cada texto se achica hasta caber en su espacio
-    var cabe = function (txt, peso, tam, fam, ancho) { do { x.font = peso + " " + tam + "px " + fam; tam -= 2; } while (x.measureText(txt).width > ancho && tam > 16); };
-    x.fillStyle = "#f2f4f8"; cabe(HI.titulo, 800, 120, F, 900); x.fillText(HI.titulo, 90, 500);
-    var y = 640;
-    x.font = "700 40px " + F; x.fillStyle = "#a0a6b4"; x.fillText("¿En qué se fue mi plata?", 90, y); y += 40;
-    R.cats.slice(0, 4).forEach(function (o) {
-      y += 96; var p = R.total ? o.real / R.total : 0;
-      x.fillStyle = "rgba(255,255,255,.07)"; rr(90, y - 52, 900, 70, 20); x.fill();
-      x.fillStyle = catColor(o.id); x.globalAlpha = .9; rr(90, y - 52, Math.max(70, 900 * p), 70, 20); x.fill(); x.globalAlpha = 1;
-      x.fillStyle = "#fff"; x.font = "700 36px " + F; x.fillText((catById(o.id) || { name: "Otros" }).name, 120, y - 5);
-      x.textAlign = "right"; x.fillText(pctf(p), 965, y - 5); x.textAlign = "left";
-    });
-    y += 170;
-    [["Ahorré", pctf(R.pAho)], ["Días anotando", String(R.dias)], ["Categorías en el plan", R.conPlan ? R.dentroN + " de " + R.conPlan : "–"]].forEach(function (k, i) {
-      var X = 90 + i * 310; x.fillStyle = "#12151c"; rr(X, y - 70, 280, 220, 32); x.fill(); x.strokeStyle = "rgba(255,255,255,.09)"; x.lineWidth = 2; x.stroke();
-      x.fillStyle = "#f2f4f8"; cabe(k[1], 800, 72, F, 230); x.fillText(k[1], X + 30, y + 40);
-      x.fillStyle = "#a0a6b4"; cabe(k[0], 600, 30, F, 230); x.fillText(k[0], X + 30, y + 110);
-    });
-    dibujarSello(x, 112, 1768, 22, "#f4f4f2", "#0b0d12");
-    x.font = "600 36px " + F; x.fillStyle = "#d4d8e0"; x.fillText("Mi plata en orden, con Finti.", 150, 1781);
-    cv.toBlob(function (blob) {
-      if (!blob) return;
-      var nombre = (HI && HI.anio ? "mi-año" : "mi-mes") + "-finti.png", file = null;
-      try { file = new File([blob], nombre, { type: "image/png" }); } catch (e) {}
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: HI ? HI.sub : "Finti" }).catch(function () {}); return; }
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("Listo: La imagen quedó descargada, sin montos.");
-    }, "image/png");
-  }
+  // Las historias (Tu mes contado y Tu año contado) viven en 75-tu-ano-contado-con-musica.js desde el 14-dic-2026.
   $("hist-play").addEventListener("click", function () { abrirHistoria(false); });
   $("btn-historia-menu").addEventListener("click", function () { cerrarMenu(); abrirHistoria(false); });
   $("btn-anio-menu").addEventListener("click", function () { cerrarMenu(); abrirHistoria(true); });
@@ -159,7 +37,7 @@
     var p = parseKey(state.mes), dm = new Date(p.y, p.m, 0).getDate(), dia = state.mes === act ? hoy.getDate() : state.mes < act ? dm : 0;
     $("hist-play-fill").style.width = Math.round(dia / dm * 100) + "%";
     $("hist-play-t").textContent = anio && state.mes === act ? "Tu " + p.y + " contado" : "Tu " + MESES[p.m - 1] + " contado";
-    $("hist-play-s").textContent = anio && state.mes === act ? "Tu año en historias" : listo ? "Cinco historias sobre tu mes" : state.mes === act ? dia + " de " + dm : "Sin movimientos";
+    $("hist-play-s").textContent = anio && state.mes === act ? "Tu año en historias, con música" : listo ? "Tu mes en historias, con música" : state.mes === act ? dia + " de " + dm : "Sin movimientos";
     $("hist-play").dataset.anio = anio && state.mes === act ? "1" : "";
     // "Nuevo mes" solo cuando sirve: falta el mes de hoy o ya vienen los últimos días. Así el encabezado del celular respira.
     var ult = Object.keys(state.meses).sort().pop() || act;

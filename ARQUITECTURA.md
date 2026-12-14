@@ -495,13 +495,28 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 
 ## Tu mes contado y Tu año (etapa 5 de Finti)
 
-- `#dlg-historia`: historias a pantalla completa con barras de avance; avanzan solas cada 5,5 s (no con "reducir
-  movimiento"), se tocan los lados para ir y volver, mantener presionado pausa, Escape cierra y el foco vuelve a donde estaba.
-- `resumenPeriodo(keys)` calcula todo en el dispositivo: categorías, estrella (la que dejó más plata sin gastar frente al plan,
-  sin contar Otros), ahorro, días anotados y racha. Tu año usa todos los meses del año y nombra el mejor mes.
-- "Compartir sin montos": imagen de 1080 × 1920 en canvas solo con porcentajes y logros; `navigator.share` con archivo o descarga.
+- Desde el 14 de diciembre de 2026 viven en `fuente/logica/75-tu-ano-contado-con-musica.js` y
+  `fuente/estilos/139-tu-ano-contado.css` (en `51-…` quedan `resumenPeriodo`, que también usa el informe en PDF, y la tarjeta
+  `#hist-play`). Diseño propio de la noche: el sello sale como un sol, las semanas son una constelación, la racha son velitas,
+  el ahorro llena un frasco y el estilo con la plata es una carta que se voltea.
+- `#dlg-historia`: hasta 11 escenas con barras de avance; cada una dura lo suyo (`ms`, entre 6,5 y 8 s; la última no
+  avanza sola, y con "reducir movimiento" ninguna). Tocar los lados va y vuelve, mantener presionado pausa (y detiene la
+  música), Escape cierra y el foco vuelve a donde estaba. El juego (`¿Qué día de la semana se te va más la plata?`) se
+  revela al tocar o solo a los 6,5 s.
+- `hiDatos(keys, anio)` suma a `resumenPeriodo` lo demás, todo en el dispositivo: semana más liviana (lunes a domingo,
+  completas, frente a la mediana), día de la semana y franja del día con más gasto, la categoría que más creció y la que más
+  bajó (en el año, primera mitad frente a la segunda; en el mes, frente al anterior), metas y el estilo con la plata
+  (`hiEstilo`: seis retratos amables con tres rasgos). Las escenas sin datos no salen.
+- Música (`hm…`): se compone con Web Audio en el momento, sin archivos ni licencias de terceros. Cumbia nocturna a 96 pulsos
+  (acordes, bajo, guacharaca, palmas, tambora y marimba); cada escena tiene una energía (`en`, 0 a 4) que suma
+  instrumentos. La melodía de la marimba sale del contorno de los números de la persona (`hmMelodia`). El parlante
+  (`#hi-musica`) la apaga y se guarda en `state.prefs.musica`. `window.__historias.grabar(linea, dur)` compone la misma
+  canción sin parlantes (OfflineAudioContext), para las pruebas y para `herramientas/muestra-historias.cjs`, que deja
+  capturas de cada escena y un video con su música a partir de un año de ejemplo.
+- "Compartir sin montos": imagen de 1080 × 1920 en canvas solo con porcentajes, el estilo con la plata y logros;
+  `navigator.share` con archivo o descarga.
 - Entradas: tarjeta del Inicio (`#hist-play`: desde el día 20 o en meses pasados; en diciembre y hasta el 15 de enero ofrece
-  el año) y el menú. Ver la última historia gana el logro "Tu mes contado".
+  el año) y el menú. Ver hasta la última historia gana el logro "Tu mes contado", que se celebra al cerrar.
 - Prueba: `pruebas/navegador/historias.test.js`.
 
 ## Inicio con ánimo, Tu día, pronóstico, ¿Y si…?, carta del domingo y temporada (tanda 3)
