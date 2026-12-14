@@ -1657,7 +1657,26 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   hora por IP, sin guardar la IP) y `limpiarTelemetria` la borra a los 90 días. El panel (`/api/panel` → `frases`,
   `public/panel.html`) muestra las de 30 días, las más repetidas primero. Política de datos versión 1.5.
 
+## Pregúntale sigue el hilo y no se contradice (14 de diciembre de 2026)
 
+- **Segundo examen** (`pruebas/navegador/preguntale-frases-examen2.js`, 52 casos, 53 % antes de corregir): conversaciones
+  de varios pasos, fechas como las dice la gente ("antier", "el fin de semana", "el mes antepasado"), negaciones ("no gasté
+  nada hoy"), "¿y si me gano 2 millones?", noticias de la vida y coherencia entre respuestas. Entra en
+  `preguntale-frases.test.js` con su propio mínimo de 97 % (`--examen2` en `preguntale-frases-medir.js`).
+- **Reglas y respuestas nuevas en el archivo 73**: `hoySemana` ("¿y el fin de semana?" después de "¿cuánto puedo gastar
+  hoy?"), `esBueno` ("¿y eso es bueno?" sobre la respuesta anterior), `noGaste`, `vida` (robo, me quedé sin trabajo, bebé,
+  viaje, aumento, urgencia), `noPagar` ("no voy a poder pagar la cuota": mora, usura, aviso de 20 días antes del reporte en
+  centrales, llamar al banco), `minimo` (pagar el mínimo de la tarjeta, con `FinCalc.mensualDeEA`). "¿Me alcanza para unos
+  tenis?" sin precio pregunta el precio nombrando lo que quieres. `prPeriodo` entiende "antier", "anteayer" y "el fin de
+  semana". Los montos en jerga ("cincuenta lucas", "15k", "2 barras") se vuelven a convertir después de `chNumeros`.
+- **Meses pasados en pasado**: `PR_R.gasto` (archivo 43) dice "En noviembre gastaste… Te sobraron $ X" para un mes cerrado,
+  y en el mes en curso compara el avance del plan con el avance del mes ("Vas un poco rápido: Llevas el 89 % del plan y va el
+  42 % del mes") en vez de decir "Vas bien" solo porque no te has pasado.
+- **Coherencia**: El pronóstico del mes (`pronostico`, archivo 50, el mismo de Análisis y de "¿cómo cierro el mes?") proyecta
+  el día a día categoría por categoría como `cierreMes` del asesor: Lo que ya se pagó de una vez (el mercado del mes) no se
+  multiplica por los días que faltan. `PR_R.salud` avisa si el mes va para rojo aunque el puntaje sea alto. "¿Cuánta plata
+  tengo en mis cuentas?" aclara cuánto es de este mes y cuánto es plata de antes. "No te alcanza" explica que la plata que
+  queda ya va para lo necesario, los pagos y el ahorro.
 
 ## Volver sin culpa (12 de diciembre de 2026)
 

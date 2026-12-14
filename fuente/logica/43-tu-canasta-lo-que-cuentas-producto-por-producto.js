@@ -140,6 +140,9 @@
       var total = dispo.reduce(function (a, c) { return a + c.saldo; }, 0);
       h = "<p>Entre tus cuentas tienes <b>" + money(total) + "</b>.</p><ul class=\"pr-lista\">" + dispo.map(function (c) { return "<li><b>" + esc(c.nombre) + ":</b> " + money(c.saldo) + "</li>"; }).join("") +
         tj.map(function (c) { return "<li><b>" + esc(c.nombre) + ":</b> debes " + money(c.saldo) + "</li>"; }).join("") + "</ul>";
+      // Que no choque con "te quedan $ X de lo que te entró": No todo lo de las cuentas es para gastar este mes
+      var tm = totalsOf(cur());
+      if (!l.length && tm.ingReal > 0 && tm.saldo >= 0 && tm.saldo < total) h += "<p>No todo es para gastar: De lo que te entró este mes te quedan " + money(tm.saldo) + ". Lo demás es plata de antes, como tu ahorro" + (tj.length ? ", y de ahí sale también lo de la tarjeta" : "") + ".</p>";
       return { html: h + "<p class=\"pr-nota\">Son los saldos que llevo con lo que me has contado. Si alguno no coincide con tu banco, lo cuadramos en Cuentas.</p>", chips: ["¿Cuánto puedo gastar hoy?", "¿Cuánto me deben?"] };
     },
     // "¿Cuánto me deben?", "¿quién me debe plata?"
@@ -228,23 +231,34 @@
       PR.ctx = { intent: "gasto", per: per, cat: cat, com: com };
       if (!tot) return { html: "<p>No tengo datos " + esc(prDe(per.nombre)) + ". Tus meses guardados van de " + esc(monthLabel(monthKeys()[0]).toLowerCase()) + " a " + esc(monthLabel(monthKeys()[monthKeys().length - 1]).toLowerCase()) + ".</p>", chips: ["¿Cuánto gasté este mes?"] };
       var que = com ? "en " + esc(com.nombre) : cat ? "en " + esc(prCatNombre(cat)) : "en total", h;
+      // Un periodo que ya terminó se cuenta en pasado ("En noviembre gastaste"), no "llevas"
+      var pasado = per.tipo === "mes" ? per.k < nowKey() : per.tipo === "rango" ? per.hasta < hoyStr() : false;
+      var quien = per.tipo === "mes" && pasado ? "En " + esc(monthLabel(per.k).toLowerCase()) : cap(esc(per.nombre)), verbo = pasado ? " gastaste " : " llevas ";
       if (com || !tot.tabla) {
         if (!tot.n) {
           h = "<p>No encontré gastos " + que + " " + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: Se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
           return { html: h, chips: com ? ["¿Cuánto gasté este mes?"] : ["¿Cuánto gasté este mes?", "¿En qué gasto más?"] };
         }
         var prom = tot.real / tot.n;
-        h = "<p>" + cap(esc(per.nombre)) + " llevas <b>" + money(tot.real) + "</b> " + que + ", en " + plural(tot.n, "movimiento") + " (unos " + money(Math.round(prom / 100) * 100) + " cada vez).</p>";
+        h = "<p>" + quien + verbo + "<b>" + money(tot.real) + "</b> " + que + ", en " + plural(tot.n, "movimiento") + " (unos " + money(Math.round(prom / 100) * 100) + " cada vez).</p>";
         if (com && tot.n >= 3) { var anual = tot.real / Math.max(1, prDiasPer(per)) * 365; h += "<p>A ese ritmo serían unos <b>" + money(Math.round(anual / 1000) * 1000) + " al año</b>.</p>"; }
         return { html: h, chips: (com ? prChipPasado() : ["¿En qué gasto más?"]).concat(["¿Cuánto me queda este mes?"]) };
       }
-      h = "<p>" + cap(esc(per.nombre)) + " llevas <b>" + money(tot.real) + "</b> " + que;
+      h = "<p>" + quien + verbo + "<b>" + money(tot.real) + "</b> " + que;
       if (tot.plan > 0) {
         var pct = tot.real / tot.plan;
         h += " de " + money(tot.plan) + " que planeaste (" + prPct(pct) + ").</p>";
         h += tot.real > tot.plan ? "<p>Te pasaste por " + money(tot.real - tot.plan) + ". No pasa nada: " + (per.k === nowKey() ? "Lo importante es ajustar lo que queda del mes." : "Sirve para planear mejor el próximo.") + "</p>"
           : tot.real === tot.plan ? "<p>Llegaste justo a lo planeado.</p>"
-          : pct >= 0.9 ? "<p>Vas cerca del límite: Te quedan " + money(tot.plan - tot.real) + ".</p>" : "<p>Te quedan " + money(tot.plan - tot.real) + ". Vas bien.</p>";
+          : pasado ? "<p>Te sobraron " + money(tot.plan - tot.real) + " de lo planeado.</p>"
+          : (function () {
+            // Vas bien o no depende de cuánto mes falta: 89 % del plan el día 14 es ir rápido
+            var hoyD = d0(), dias = new Date(hoyD.getFullYear(), hoyD.getMonth() + 1, 0).getDate(), frac = per.k === nowKey() ? hoyD.getDate() / dias : 1;
+            var queda = money(tot.plan - tot.real) + " de lo que planeaste gastar";
+            if (pct >= 0.9) return "<p>Vas cerca del límite: Te quedan " + queda + (frac < 0.8 ? " y faltan " + plural(dias - hoyD.getDate(), "día") + " del mes. Ve con calma en lo que no es necesario." : ".") + "</p>";
+            if (frac < 1 && pct > frac + 0.15) return "<p>Te quedan " + queda + ". Vas un poco rápido: Llevas el " + prPct(pct) + " del plan y va el " + prPct(frac) + " del mes.</p>";
+            return "<p>Te quedan " + queda + ". Vas bien.</p>";
+          })();
       } else h += ".</p>";
       var chips = cat ? prChipPasado().concat(["¿En qué gasto más?"]) : ["¿En qué gasto más?"].concat(prChipPasado("¿Cómo voy frente al mes pasado?"));
       if (!cat && !com) { PR.espera = { tipo: "cat", texto: "¿Quieres verlo por categoría?" }; h += "<p>¿Quieres verlo de alguna categoría en particular?</p>"; chips = prTopCats(per, 3).map(function (c) { return "¿Y en " + prCatNombre(c) + "?"; }).concat(chips.slice(0, 1)); }
