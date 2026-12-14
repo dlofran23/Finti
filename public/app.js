@@ -2220,7 +2220,7 @@
   $("catcol-reset").addEventListener("click", function () { state.prefs.catColores = {}; catColAbierta = ""; changed(); renderCatColores(); renderAll(); });
   function aplicarLetra() { root.classList.toggle("letra-grande", !!state.prefs.letraGrande); }
   $("f-letra").addEventListener("change", function () { state.prefs.letraGrande = this.checked; aplicarLetra(); changed(); setTimeout(ajustarCifras, 50); });
-  $("f-sonidos").addEventListener("change", function () { state.prefs.sonidos = this.checked; changed(); if (this.checked) sonar("monedas"); });
+  $("f-sonidos").addEventListener("change", function () { state.prefs.sonidos = this.checked; changed(); if (this.checked) sonar("firma"); });
   function renderThemeGrid() {
     var dark = resolvedDark(), current = activeTema(), prem = hasPremium();
     $("theme-grid").innerHTML = THEMES.map(function (t) {
@@ -2859,42 +2859,165 @@
   // --- Confeti ---
   // ===================== Sonidos y vibración por momento =====================
   // Se generan con Web Audio (no hay archivos de sonido) y siempre después de un toque. Se apagan en Colores y modo.
+  // Desde el 14-dic-2026 suenan con la familia SON_FAMILIA (ver las familias abajo); antes eran tonos secos.
   var SON = { ctx: null, ult: {} };
+  var SON_FAMILIA = "marimba";
   function sonCtx() {
     if (!SON.ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { SON.ctx = new A(); } catch (e) { return null; } }
     if (SON.ctx.state === "suspended") try { SON.ctx.resume(); } catch (e) {}
     return SON.ctx;
   }
-  function tono(c, f, t0, dur, vol, tipo, f2) {
-    var o = c.createOscillator(), g = c.createGain();
-    o.type = tipo || "sine"; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  // ===================== Sonidos de Finti: familias compuestas en el dispositivo (14-dic-2026) =====================
+  // Todo se genera con Web Audio: no hay archivos de sonido ni licencias de terceros. Cada familia tiene los mismos
+  // momentos (gota = gasto, monedas = ingreso o ahorro, meta, cerca, calma, soplo, nota y la firma de Finti) y pasa
+  // por la misma mezcla: un compresor suave y una sala pequeña, para que suene a producto y no a pitido.
+  // La firma imita el sello: sube, baja y un puntico (Do, Sol, Mi y el Do de arriba).
+  function sfAzar(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function sfBus(c) {
+    if (c.__sfBus) return c.__sfBus;
+    var comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3.5; comp.attack.value = 0.003; comp.release.value = 0.18;
+    var sal = c.createGain(); sal.gain.value = 0.62; comp.connect(sal); sal.connect(c.destination);
+    var seco = c.createGain(); seco.connect(comp);
+    var rev = c.createConvolver(), n = Math.round(c.sampleRate * 1.7), ir = c.createBuffer(2, n, c.sampleRate), azar = sfAzar(7);
+    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < n; i++) d[i] = (azar() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < c.sampleRate * 0.012 ? i / (c.sampleRate * 0.012) : 1); }
+    rev.buffer = ir;
+    var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200;
+    var hum = c.createGain(); hum.gain.value = 0.42; rev.connect(lp); lp.connect(hum); hum.connect(comp);
+    var ruido = c.createBuffer(1, c.sampleRate, c.sampleRate), dr = ruido.getChannelData(0), az2 = sfAzar(11);
+    for (var k = 0; k < dr.length; k++) dr[k] = az2() * 2 - 1;
+    return (c.__sfBus = { seco: seco, rev: rev, ruido: ruido });
   }
-  function soplido(c, t0, dur, desde, hasta, vol) {
-    var n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
-    var src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.2; bp.frequency.setValueAtTime(desde, t0); bp.frequency.exponentialRampToValueAtTime(hasta, t0 + dur);
-    g.gain.value = vol; src.connect(bp); bp.connect(g); g.connect(c.destination); src.start(t0);
+  function sfEnv(g, t, vol, ataque, dur) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   }
-  var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
-  var VIBRA = { gota: [10], monedas: [8, 40, 8], meta: [20, 60, 20, 60, 40], cerca: [12, 90, 12], calma: [35], nota: [5] };
+  function sfSalida(B, g, sala) { g.connect(B.seco); if (sala > 0) { var r = g.context.createGain(); r.gain.value = sala; g.connect(r); r.connect(B.rev); } }
+  function sfSeno(c, B, f, t, dur, vol, sala, tipo, f2, ataque) {
+    var o = c.createOscillator(), g = c.createGain(); o.type = tipo || "sine"; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.7);
+    sfEnv(g, t, vol, ataque || 0.004, dur); o.connect(g); sfSalida(B, g, sala); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sfRuido(c, B, t, dur, vol, tipo, f, q, sala, ataque, f2) {
+    var s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = B.ruido; fl.type = tipo; fl.frequency.setValueAtTime(f, t); fl.Q.value = q || 0.7;
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    sfEnv(g, t, vol, ataque || 0.002, dur); s.connect(fl); fl.connect(g); sfSalida(B, g, sala);
+    s.start(t, (t * 3.17) % 0.7); s.stop(t + dur + 0.05);
+  }
+  // Marimba: el sonido de una tabla de madera (fundamental, el cuarto armónico y un golpe de baqueta)
+  function sfMarimba(c, B, f, t, vol, dur, sala) {
+    dur = dur || 0.7;
+    sfSeno(c, B, f, t, dur, vol, sala, "sine", 0, 0.003);
+    sfSeno(c, B, f * 4, t, dur * 0.22, vol * 0.32, sala, "sine", 0, 0.002);
+    sfSeno(c, B, f * 9.8, t, 0.035, vol * 0.1, 0, "sine", 0, 0.001);
+    sfRuido(c, B, t, 0.018, vol * 0.25, "bandpass", Math.min(f * 6, 9000), 1.5, 0);
+  }
+  // Cristal: campana hecha con modulación de frecuencia que se apaga
+  function sfCampana(c, B, f, t, vol, dur, sala, brillo) {
+    dur = dur || 1.2;
+    var o = c.createOscillator(), m = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+    o.frequency.value = f; m.frequency.value = f * 3.5;
+    mg.gain.setValueAtTime(f * (brillo || 1.6), t); mg.gain.exponentialRampToValueAtTime(f * 0.08, t + dur * 0.6);
+    m.connect(mg); mg.connect(o.frequency); sfEnv(g, t, vol, 0.003, dur); o.connect(g); sfSalida(B, g, sala);
+    o.start(t); m.start(t); o.stop(t + dur + 0.05); m.stop(t + dur + 0.05);
+    sfSeno(c, B, f * 2, t, dur * 0.5, vol * 0.18, sala, "sine", 0, 0.003);
+  }
+  // Tiple: cuerda pulsada (Karplus-Strong), calculada una vez por nota y guardada
+  function sfCuerda(c, f, apagada) {
+    var cache = c.__sfCuerdas || (c.__sfCuerdas = {}), k = Math.round(f) + (apagada ? "a" : "");
+    if (cache[k]) return cache[k];
+    var sr = c.sampleRate, dur = apagada ? 0.35 : 1.6, n = Math.round(sr * dur), b = c.createBuffer(1, n, sr), y = b.getChannelData(0);
+    var N = Math.max(2, Math.round(sr / f - 0.5)), caida = apagada ? 0.982 : 0.9965, azar = sfAzar(Math.round(f));
+    var prev = 0; for (var i = 0; i < N; i++) { var r = azar() * 2 - 1; prev = prev * 0.55 + r * 0.45; y[i] = prev; }
+    for (i = N; i < n; i++) y[i] = caida * 0.5 * (y[i - N] + y[i - N - 1 < 0 ? 0 : i - N - 1]);
+    var pico = 0; for (i = 0; i < n; i++) pico = Math.max(pico, Math.abs(y[i])); if (pico > 0) for (i = 0; i < n; i++) y[i] /= pico;
+    for (i = n - 2000; i < n; i++) if (i > 0) y[i] *= (n - i) / 2000;
+    return (cache[k] = b);
+  }
+  function sfTiple(c, B, f, t, vol, sala, apagada) {
+    var s = c.createBufferSource(), cuerpo = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = sfCuerda(c, f, apagada); cuerpo.type = "peaking"; cuerpo.frequency.value = 260; cuerpo.gain.value = 4; cuerpo.Q.value = 0.9;
+    g.gain.value = vol; s.connect(cuerpo); cuerpo.connect(g); sfSalida(B, g, sala); s.start(t);
+  }
+  function sfRasgueo(c, B, notas, t, vol, sala, sube) {
+    var orden = sube ? notas.slice().reverse() : notas;
+    orden.forEach(function (f, k) { sfTiple(c, B, f, t + k * 0.022, vol * (1 - k * 0.06), sala); });
+  }
+  // Colchón: acordes suaves que entran despacio
+  function sfColchon(c, B, notas, t, dur, vol, sala) {
+    var lp = c.createBiquadFilter(), g = c.createGain(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = 0.3;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.35, dur * 0.4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g); sfSalida(B, g, sala);
+    notas.forEach(function (f) { [-6, 6].forEach(function (det) { var o = c.createOscillator(); o.type = "triangle"; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); }); });
+  }
+  function sfSoplo(c, B, t, desde, hasta) { sfRuido(c, B, t, 0.3, 0.07, "bandpass", desde, 1.1, 0.5, 0.12, hasta); }
+
+  var SF_N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77,
+    C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, B6: 1975.53, C7: 2093, C3: 130.81, F3: 174.61, G3: 196, A3: 220, B3: 246.94 };
+  var SF_PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+
+  var SF_FAMILIAS = {
+    // Marimba: madera cálida, como la marimba de chonta del Pacífico
+    marimba: {
+      gota: function (c, B, t) { sfMarimba(c, B, SF_N.G5, t, 0.2, 0.45, 0.25); sfMarimba(c, B, SF_N.D5, t + 0.075, 0.2, 0.6, 0.3); },
+      monedas: function (c, B, t) { [SF_N.C5, SF_N.E5, SF_N.G5].forEach(function (f, k) { sfMarimba(c, B, f, t + k * 0.065, 0.17, 0.6, 0.3); }); sfMarimba(c, B, SF_N.C6, t + 0.2, 0.15, 0.9, 0.4); },
+      meta: function (c, B, t) {
+        [SF_N.C5, SF_N.E5, SF_N.G5, SF_N.C6, SF_N.E6].forEach(function (f, k) { sfMarimba(c, B, f, t + k * 0.06, 0.15, 0.5, 0.35); });
+        for (var r = 0; r < 9; r++) [SF_N.C6, SF_N.G5, SF_N.E6].forEach(function (f, k) { sfMarimba(c, B, f, t + 0.32 + r * 0.065 + k * 0.012, 0.075 * (1 - r * 0.07), 0.35, 0.4); });
+        sfMarimba(c, B, SF_N.C4, t + 0.32, 0.22, 1.2, 0.3); sfMarimba(c, B, SF_N.G6, t + 0.95, 0.09, 1.1, 0.6);
+      },
+      cerca: function (c, B, t) { sfMarimba(c, B, SF_N.A5, t, 0.15, 0.5, 0.3); sfMarimba(c, B, SF_N.E5, t + 0.17, 0.15, 0.7, 0.35); },
+      calma: function (c, B, t) { [SF_N.C4, SF_N.E4, SF_N.G4, SF_N.C5].forEach(function (f, k) { sfMarimba(c, B, f, t + k * 0.09, 0.08, 1.3, 0.5); }); },
+      nota: function (c, B, t, i) { sfMarimba(c, B, SF_PENTA[i % SF_PENTA.length], t, 0.16, 0.6, 0.3); },
+      firma: function (c, B, t) { [SF_N.C5, SF_N.G5, SF_N.E5].forEach(function (f, k) { sfMarimba(c, B, f, t + k * 0.13, 0.18, 0.8, 0.35); }); sfMarimba(c, B, SF_N.C6, t + 0.44, 0.12, 1.1, 0.5); }
+    },
+    // Cristal: campanitas de vidrio en la noche, como el cielo azul de la app
+    cristal: {
+      gota: function (c, B, t) { sfCampana(c, B, SF_N.E6, t, 0.19, 0.7, 0.4, 1.2); sfSeno(c, B, 1400, t, 0.09, 0.08, 0.2, "sine", 520, 0.003); },
+      monedas: function (c, B, t) { sfCampana(c, B, SF_N.G5, t, 0.155, 1.0, 0.45); sfCampana(c, B, SF_N.D6, t + 0.09, 0.155, 1.2, 0.5); sfCampana(c, B, SF_N.B6, t + 0.2, 0.055, 0.9, 0.6, 0.8); },
+      meta: function (c, B, t) {
+        [SF_N.E5, SF_N.G5, SF_N.B5, SF_N.D6, SF_N.G6].forEach(function (f, k) { sfCampana(c, B, f, t + k * 0.085, 0.12, 1.3, 0.55); });
+        sfColchon(c, B, [SF_N.G3, SF_N.D4, SF_N.B4, SF_N.D5], t + 0.1, 2.0, 0.05, 0.6);
+        sfCampana(c, B, SF_N.B6, t + 0.6, 0.05, 1.6, 0.8, 0.9);
+      },
+      cerca: function (c, B, t) { sfCampana(c, B, SF_N.D6, t, 0.11, 0.8, 0.45, 1.1); sfCampana(c, B, SF_N.B5, t + 0.18, 0.11, 1.0, 0.5, 1.1); },
+      calma: function (c, B, t) { sfColchon(c, B, [SF_N.C4, SF_N.E4, SF_N.G4, SF_N.B4], t, 1.4, 0.06, 0.6); sfCampana(c, B, SF_N.G5, t + 0.15, 0.04, 1.2, 0.7, 0.8); },
+      nota: function (c, B, t, i) { sfCampana(c, B, SF_PENTA[i % SF_PENTA.length], t, 0.13, 0.9, 0.45, 1.2); },
+      firma: function (c, B, t) { [SF_N.C6, SF_N.G6, SF_N.E6].forEach(function (f, k) { sfCampana(c, B, f, t + k * 0.13, 0.12, 1.2, 0.5); }); sfCampana(c, B, SF_N.C7, t + 0.44, 0.065, 1.4, 0.7, 0.9); }
+    },
+    // Tiple: cuerdas pulsadas y un rasgueo, con su guacharaca para celebrar
+    tiple: {
+      gota: function (c, B, t) { sfTiple(c, B, SF_N.E5, t, 0.42, 0.25, true); sfTiple(c, B, SF_N.B4, t + 0.07, 0.42, 0.25, true); },
+      monedas: function (c, B, t) { sfRasgueo(c, B, [SF_N.C4, SF_N.E4, SF_N.G4, SF_N.C5, SF_N.E5], t, 0.17, 0.3, false); sfCampana(c, B, SF_N.C6, t + 0.12, 0.035, 0.8, 0.5, 0.6); },
+      meta: function (c, B, t) {
+        var G = [SF_N.G3, SF_N.D4, SF_N.G4, SF_N.B4, SF_N.D5], C = [SF_N.C4, SF_N.E4, SF_N.G4, SF_N.C5, SF_N.E5];
+        sfRasgueo(c, B, G, t, 0.14, 0.3, false); sfRasgueo(c, B, G, t + 0.2, 0.1, 0.3, true); sfRasgueo(c, B, C, t + 0.42, 0.17, 0.45, false);
+        [0, 0.1, 0.2, 0.3, 0.42].forEach(function (d, k) { sfRuido(c, B, t + d, k % 2 ? 0.04 : 0.08, 0.05, "highpass", 5800, 0.8, 0, k % 2 ? 0.002 : 0.025); });
+        sfCampana(c, B, SF_N.C6, t + 0.5, 0.05, 1.4, 0.7, 0.6); sfCampana(c, B, SF_N.G6, t + 0.62, 0.03, 1.4, 0.8, 0.6);
+      },
+      cerca: function (c, B, t) { sfTiple(c, B, SF_N.E5, t, 0.22, 0.3); sfTiple(c, B, SF_N.C5, t + 0.17, 0.22, 0.3); },
+      calma: function (c, B, t) { [SF_N.F3, SF_N.A3, SF_N.C4, SF_N.E4].forEach(function (f, k) { sfTiple(c, B, f, t + k * 0.1, 0.1, 0.5); }); },
+      nota: function (c, B, t, i) { sfTiple(c, B, SF_PENTA[i % SF_PENTA.length], t, 0.36, 0.3); },
+      firma: function (c, B, t) { [SF_N.C5, SF_N.G5, SF_N.E5].forEach(function (f, k) { sfTiple(c, B, f, t + k * 0.13, 0.26, 0.35); }); sfCampana(c, B, SF_N.C6, t + 0.44, 0.06, 1.2, 0.6, 0.5); }
+    }
+  };
+  // Toca un momento de una familia en el contexto c, en el tiempo t (o ya)
+  function sfTocar(c, fam, que, i, t) {
+    var F = SF_FAMILIAS[fam] || SF_FAMILIAS.marimba, B = sfBus(c);
+    t = t == null ? c.currentTime + 0.01 : t;
+    if (que === "soplo") return sfSoplo(c, B, t, 500, 2400);
+    if (que === "soplo-inv") return sfSoplo(c, B, t, 2400, 500);
+    var fn = F[que] || (que === "firma" ? F.monedas : null);
+    if (fn) fn(c, B, t, i || 0);
+  }
+  var VIBRA = { gota: [10], monedas: [8, 40, 8], meta: [20, 60, 20, 60, 40], cerca: [12, 90, 12], calma: [35], nota: [5], firma: [6, 50, 6, 50, 14] };
   function sonar(que, i) {
     if (!state || !state.prefs || state.prefs.sonidos === false || document.hidden) return;
     var ahora = Date.now(); if (SON.ult[que] && ahora - SON.ult[que] < 260) return; SON.ult[que] = ahora;   // varios a la vez (bandeja): uno solo
     if (VIBRA[que] && navigator.vibrate) try { navigator.vibrate(VIBRA[que]); } catch (e) {}
     var c = sonCtx(); if (!c) return;
-    var t = c.currentTime + 0.01;
-    if (que === "gota") { tono(c, 1250, t, 0.16, 0.16, "sine", 420); tono(c, 2400, t + 0.02, 0.05, 0.03, "sine"); }
-    else if (que === "monedas") { [1568, 2093, 1760, 2349].forEach(function (f, k) { tono(c, f, t + k * 0.07, 0.22, 0.08, "triangle"); tono(c, f * 2.01, t + k * 0.07, 0.08, 0.02, "sine"); }); }
-    else if (que === "meta") { [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (f, k) { tono(c, f, t + k * 0.09, 0.42, 0.09, "triangle"); }); tono(c, 1567.98, t + 0.5, 0.7, 0.07, "sine"); }
-    else if (que === "cerca") { tono(c, 880, t, 0.22, 0.07, "sine"); tono(c, 698.46, t + 0.2, 0.3, 0.07, "sine"); }
-    else if (que === "calma") { [261.63, 329.63, 392].forEach(function (f, k) { tono(c, f, t + k * 0.05, 1.1, 0.05, "sine"); }); }
-    else if (que === "soplo") soplido(c, t, 0.28, 500, 2400, 0.05);
-    else if (que === "soplo-inv") soplido(c, t, 0.28, 2400, 500, 0.05);
-    else if (que === "nota") tono(c, PENTA[(i || 0) % PENTA.length], t, 0.35, 0.07, "sine");
+    try { sfTocar(c, SON_FAMILIA, que, i); } catch (e) {}
   }
+  window.__sonidos = { familia: function () { return SON_FAMILIA; }, familias: function () { return Object.keys(SF_FAMILIAS); }, tocar: sfTocar };   // usado en pruebas
   // Después de un gasto: la gota y, si la categoría va cerca del límite o se pasó, un aviso suave (nunca una alarma).
   function sonarGasto(cat) {
     sonar("gota");
