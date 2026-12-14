@@ -34,6 +34,8 @@
         idv: 3,
         modo: ["auto", "claro", "oscuro"].indexOf(pr.modo) > -1 ? pr.modo : "oscuro",
         sonidos: pr.sonidos !== false,
+        // Música de las historias (Tu mes contado y Tu año contado): se compone en el dispositivo; el botón del parlante la apaga
+        musica: pr.musica !== false,
         letraGrande: pr.letraGrande === true,
         temporada: pr.temporada !== false,
         cartaVista: /^\d{4}-\d{2}-\d{2}$/.test(pr.cartaVista || "") ? pr.cartaVista : "",

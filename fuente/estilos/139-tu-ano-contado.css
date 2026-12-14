@@ -1,0 +1,168 @@
+/* Tu mes contado y Tu año contado con música (14-dic-2026). Diseño propio de Finti: la noche, el sello que sale como
+   un sol, constelaciones, velitas y un frasco. El color de cada escena (--hc) solo tiñe el horizonte y los detalles;
+   el fondo siempre es la noche. --latido (0 a 1) lo pone la música en cada pulso. */
+@property --hc { syntax: "<color>"; inherits: true; initial-value: #2e5bff; }
+.historia { --hc: #2e5bff; --latido: 0; color: #fff; background: #07080d; transition: --hc .9s ease; overflow: hidden; }
+.historia::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(130% 55% at 50% 110%, color-mix(in srgb, var(--hc) 62%, transparent), transparent 72%),
+    radial-gradient(90% 45% at 0% -8%, rgba(46, 91, 255, .32), transparent 70%); }
+.hi-cielo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.hi-barras span { background: rgba(255, 255, 255, .22); }
+.hi-cerrar, .hi-musica { background: rgba(255, 255, 255, .1); backdrop-filter: blur(6px); }
+.hi-musica { position: absolute; top: calc(22px + env(safe-area-inset-top)); right: 60px; z-index: 4; height: 40px; padding: 0 12px 0 10px; border: 0; border-radius: var(--r-full);
+  color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.hi-musica .ic { width: 20px; height: 20px; }
+.hi-musica .hi-sin, .hi-musica.apagada .hi-con { display: none; }
+.hi-musica.apagada .hi-sin { display: block; }
+.hi-eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+.hi-eq i { width: 3px; border-radius: var(--r-2xs); background: #fff; height: calc(4px + var(--latido) * 10px); }
+.hi-eq i:nth-child(2) { height: calc(12px - var(--latido) * 7px); }
+.hi-eq i:nth-child(3) { height: calc(6px + var(--latido) * 6px); }
+.hi-musica.apagada .hi-eq { display: none; }
+.hi-cerrar:focus-visible, .hi-musica:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.historia .hi-escena { padding: 24px 24px 36px; }
+.historia .hi-escena .hi-in { gap: 16px; animation: hiEntra .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes hiEntra { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(4px); } }
+.historia .hi-k { color: color-mix(in srgb, var(--hc) 45%, #fff); letter-spacing: .14em; }
+.historia .hi-in p { color: rgba(255, 255, 255, .92); }
+.historia .hi-in .hi-peq { color: rgba(255, 255, 255, .72); }
+.hi-big-s { font-size: .42em; font-weight: 700; letter-spacing: 0; opacity: .8; }
+.hi-cuenta { font-variant-numeric: tabular-nums; }
+
+/* 1. Portada: el sello sale como un sol detrás del horizonte */
+.hi-horizonte { position: relative; width: 260px; height: 150px; overflow: hidden; margin-bottom: -6px;
+  -webkit-mask: linear-gradient(#000 92%, transparent); mask: linear-gradient(#000 92%, transparent); }
+.hi-horizonte::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .8), transparent); }
+.hi-sol { position: absolute; left: 50%; bottom: -46px; width: 132px; height: 132px; margin-left: -66px; animation: hiSale 1.8s cubic-bezier(.2, .8, .2, 1) .15s both; }
+.hi-sol .logo-vivo { width: 100%; height: 100%; transform: scale(calc(1 + var(--latido) * .035)); filter: drop-shadow(0 0 30px rgba(143, 176, 255, .55)); }
+@keyframes hiSale { from { transform: translateY(150px); } }
+.hi-rayos { position: absolute; left: 50%; bottom: -170px; width: 380px; height: 380px; margin-left: -190px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(143, 176, 255, .22) 0 4deg, transparent 4deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: hiGira 40s linear infinite, hiAparece 1.2s 1s both; }
+@keyframes hiGira { to { transform: rotate(360deg); } }
+@keyframes hiAparece { from { opacity: 0; } }
+.hi-titulo { margin: 0; font: 800 clamp(56px, 19vw, 104px)/.95 var(--font-display); letter-spacing: -.045em; color: #fff; text-shadow: 0 0 40px rgba(143, 176, 255, .45); }
+/* El degradado va en cada letra: con letras que se mueven, el recorte de texto del título entero no se pinta */
+.hi-l { display: inline-block; background: linear-gradient(180deg, #fff 35%, #9db9ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: hiLetra .8s cubic-bezier(.2, .9, .25, 1.25) both; animation-delay: calc(.9s + var(--i) * .08s); }
+@keyframes hiLetra { from { opacity: 0; transform: translateY(.55em) rotate(10deg); filter: blur(8px); } }
+
+/* 2. El juego */
+.hi-pregunta { margin: 0; font: 800 var(--t-4xl)/1.15 var(--font-display); letter-spacing: -.02em; max-width: 340px; }
+.hi-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.hi-op { min-height: 48px; padding: 0 22px; border-radius: var(--r-full); border: 1.5px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08);
+  color: #fff; font: 700 var(--t-lg) var(--font-body); cursor: pointer; transition: transform var(--mov-rapido, .14s), background .3s, color .3s, opacity .3s; animation: hiEntra .5s both; }
+.hi-op:nth-child(2) { animation-delay: .12s; } .hi-op:nth-child(3) { animation-delay: .24s; }
+.hi-op:active { transform: scale(.96); }
+.hi-op:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hi-op:disabled { cursor: default; opacity: .45; }
+.hi-op.bien { opacity: 1; background: #2ee6a8; border-color: #2ee6a8; color: #07080d; transform: scale(1.06); }
+.hi-op.casi { opacity: .75; text-decoration: line-through; }
+.hi-dias { display: none; grid-template-columns: repeat(7, 1fr); gap: 8px; width: 100%; max-width: 320px; height: 130px; align-items: end; }
+.hi-dias span { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; }
+.hi-dias i { align-self: end; height: 0; border-radius: var(--r-xs) var(--r-xs) var(--r-2xs) var(--r-2xs); background: rgba(255, 255, 255, .3); transition: height .9s cubic-bezier(.2, .8, .2, 1); }
+.hi-dias .hi-top i { background: #2ee6a8; box-shadow: 0 0 24px rgba(46, 230, 168, .55); }
+.hi-dias small { font-weight: 700; opacity: .8; }
+.hi-res { display: none; }
+.hi-res small { display: block; margin-top: 8px; font-size: var(--t-base); opacity: .75; }
+.revelado .hi-dias { display: grid; }
+.revelado .hi-dias i { height: calc(var(--h) * 100%); }
+.revelado .hi-res { display: block; animation: hiEntra .6s .3s both; }
+
+/* 3. Órbitas alrededor del sello */
+.hi-anillos { width: 230px; height: 230px; overflow: visible; }
+.hi-anillos circle { transition: stroke-dasharray 1.2s cubic-bezier(.2, .8, .2, 1); }
+.hi-orbita { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 12; }
+.hi-anillos-sello { transform-box: fill-box; transform-origin: center; }
+.hi-anillos-sello circle { transition: none; }
+.historia .hi-lista li { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08); animation: hiEntra .5s both; animation-delay: calc(.5s + var(--i) * .12s); }
+.historia .hi-lista li i { box-shadow: 0 0 12px var(--c); }
+
+/* 4. La semana más liviana: una constelación */
+.hi-constelacion { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 12px 10px; width: 100%; max-width: 330px; padding: 6px 0; }
+.hi-constelacion i { justify-self: center; width: 9px; height: 9px; border-radius: 50%; background: #f4f4f2; opacity: calc(.25 + var(--s) * .55);
+  transform: scale(calc(.6 + var(--s) * .6)); animation: hiAparece .5s both; animation-delay: calc(var(--i) * 22ms); }
+.hi-constelacion .hi-mejor { background: #2ee6a8; opacity: 1; transform: scale(1.9); box-shadow: 0 0 14px 4px rgba(46, 230, 168, .65); position: relative;
+  animation: hiAparece .5s both, hiBrilla 1.25s 1.4s ease-in-out infinite; }
+.hi-constelacion .hi-mejor::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid rgba(46, 230, 168, .7); animation: hiOnda 1.9s 1.2s ease-out infinite; }
+@keyframes hiBrilla { 50% { box-shadow: 0 0 22px 8px rgba(46, 230, 168, .8); } }
+@keyframes hiOnda { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+
+/* 5. Lo que cambió */
+.hi-cambios { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; width: 100%; }
+.hi-cambio { display: grid; justify-items: center; gap: 6px; padding: 16px 12px; border-radius: var(--r-xl); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); animation: hiEntra .6s both; }
+.hi-cambio + .hi-cambio { animation-delay: .25s; }
+.hi-cambio .cat-ic { width: 44px; height: 44px; border-radius: var(--r-md); background: rgba(255, 255, 255, .92); }
+.hi-cambio-n { font-size: var(--t-base); }
+.hi-par { display: flex; align-items: flex-end; gap: 8px; height: 70px; }
+.hi-par i { width: 22px; height: calc(var(--h) * 100%); border-radius: var(--r-xs) var(--r-xs) var(--r-2xs) var(--r-2xs); background: rgba(255, 255, 255, .25); transform-origin: bottom; animation: hiCrece 1s cubic-bezier(.2, .8, .2, 1) .5s both; }
+.hi-par i + i { background: var(--c); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 70%, transparent); animation-delay: .8s; }
+@keyframes hiCrece { from { transform: scaleY(0); } }
+.hi-cambio-p { font: 800 var(--t-4xl)/1 var(--font-display); }
+.hi-cambio.baja .hi-cambio-p { color: #2ee6a8; }
+.hi-cambio small { opacity: .7; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: var(--t-2xs); }
+
+/* 6. La estrella */
+.historia .hi-estrella { position: relative; width: 180px; height: 180px; display: grid; place-items: center; }
+.hi-estrella::before { content: ""; position: absolute; inset: -40px; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--hc) 40%, transparent) 0 3deg, transparent 3deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: hiGira 30s linear infinite; }
+.hi-estrella-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hi-estrella-svg path { fill: color-mix(in srgb, var(--hc) 22%, transparent); stroke: #fff; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 800; animation: hiTraza 1.6s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes hiTraza { from { stroke-dashoffset: 800; fill-opacity: 0; } }
+.historia .hi-estrella .cat-ic { position: relative; width: 72px; height: 72px; border-radius: var(--r-xl); transform: scale(calc(1 + var(--latido) * .06)); animation: none; }
+.historia .hi-estrella .cat-ic .ic { width: 38px; height: 38px; }
+
+/* 7. Metas como planetas */
+.hi-metas { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.hi-meta { display: grid; justify-items: center; gap: 4px; width: 96px; animation: hiEntra .6s both; animation-delay: calc(.2s + var(--i) * .15s); }
+.hi-meta svg { width: 88px; height: 88px; }
+.hi-meta circle { transition: stroke-dasharray 1.3s cubic-bezier(.2, .8, .2, 1); }
+.hi-meta .hi-orbita { stroke-width: 8; }
+.hi-meta b { font: 800 var(--t-xl) var(--font-display); }
+.hi-meta small { font-size: var(--t-sm); opacity: .8; line-height: 1.25; }
+
+/* 8. Velitas: una por cada día de la racha */
+.hi-velitas { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 12px; max-width: 300px; padding-top: 22px; }
+.hi-velitas i { position: relative; width: 9px; height: 34px; border-radius: var(--r-2xs); background: linear-gradient(90deg, #e8e2d4, #fff 45%, #d9d2c2); animation: hiAparece .3s both; animation-delay: calc(var(--i) * 60ms); }
+.hi-velitas b { position: absolute; left: 50%; top: -19px; width: 11px; height: 17px; margin-left: -5.5px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 70%, #fffbe6 0 22%, #ffcf5a 45%, #ff8a3d 75%, transparent 78%); box-shadow: 0 0 16px 4px rgba(255, 176, 71, .55);
+  transform-origin: 50% 100%; animation: hiPrende .45s cubic-bezier(.3, 1.5, .5, 1) both, hiLlama 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(.5s + var(--i) * 110ms), calc(1s + var(--i) * 70ms); }
+@keyframes hiPrende { from { transform: scale(0); opacity: 0; } }
+@keyframes hiLlama { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08, .94) rotate(3deg); } }
+
+/* 9. El frasco del ahorro */
+.hi-frasco { width: 150px; height: 206px; overflow: visible; }
+.hi-liquido { transform: translateY(var(--y)); animation: hiLlena 2s cubic-bezier(.2, .8, .2, 1) .3s both; }
+@keyframes hiLlena { from { transform: translateY(210px); } }
+.hi-ola { fill: #ffc53d; animation: hiOla 2.4s linear infinite; }
+@keyframes hiOla { to { transform: translateX(80px); } }
+.hi-fr-t { fill: #fff; font: 700 var(--t-2xs) var(--font-body); opacity: .85; }
+
+/* 10. La carta del estilo */
+.hi-carta { perspective: 1000px; width: 100%; max-width: 330px; }
+.hi-carta-in { display: grid; justify-items: center; gap: 10px; padding: 26px 22px 22px; border-radius: var(--r-2xl); text-align: center;
+  background: linear-gradient(160deg, #24133a, #140c22 55%, #2b0f24); border: 1px solid color-mix(in srgb, var(--hc) 60%, transparent);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, .03), 0 30px 60px -20px color-mix(in srgb, var(--hc) 70%, transparent);
+  transform-style: preserve-3d; animation: hiVoltea 1.3s cubic-bezier(.2, .8, .2, 1) .2s both; }
+@keyframes hiVoltea { from { transform: rotateY(-180deg) scale(.85); opacity: 0; } 40% { opacity: 1; } }
+.hi-carta-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--hc) 30%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 70%, transparent), 0 0 30px color-mix(in srgb, var(--hc) 50%, transparent); }
+.hi-carta-ic .ic { width: 30px; height: 30px; }
+.hi-carta-t { margin: 0; font: 800 var(--t-4xl)/1.1 var(--font-display); letter-spacing: -.02em; }
+.historia .hi-carta-in p { font-size: var(--t-lg); }
+.hi-rasgos { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hi-rasgos li { padding: 6px 12px; border-radius: var(--r-full); background: rgba(255, 255, 255, .1); font-size: var(--t-sm); font-weight: 700; animation: hiEntra .5s both; animation-delay: calc(1.2s + var(--i) * .15s); }
+
+/* 11. Final */
+.hi-sigue { padding: 14px 16px; border-radius: var(--r-lg); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); }
+.hi-cancion { display: flex; align-items: center; gap: 8px; text-align: left; }
+.hi-cancion .ic { width: 18px; height: 18px; flex: none; }
+#dlg-historia .hi-btn { background: #fff; color: #07080d; border-color: #fff; box-shadow: 0 10px 30px -10px rgba(143, 176, 255, .6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .historia *, .historia *::before, .historia *::after { animation: none !important; transition: none !important; }
+}
+@media (min-width: 700px) {
+  .historia .hi-escena .hi-in { max-width: 480px; }
+}
