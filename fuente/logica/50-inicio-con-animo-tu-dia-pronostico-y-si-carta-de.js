@@ -38,12 +38,19 @@
     var hoy = new Date(), act = keyOf(hoy); if (state.mes !== act) return null;
     var dias = dim(hoy.getFullYear(), hoy.getMonth() + 1), d = hoy.getDate();
     var ing = Math.max(t.ingReal, t.ingPlan); if (!(ing > 0) || !(t.gasReal > 0)) return null;
-    var flexR = 0, fijosPend = 0;
+    var flexR = 0, fijosPend = 0, flexMas = 0, frac = d / dias, w = Math.min(1, frac * 1.2);
     cur().gastos.forEach(function (r) {
       var g = (catById(r.cat) || { group: "gus" }).group;
-      if (r.dia || g === "aho") fijosPend += Math.max(0, r.plan - r.real); else flexR += r.real;
+      if (r.dia || g === "aho") { fijosPend += Math.max(0, r.plan - r.real); return; }
+      flexR += r.real;
+      // Lo que falta del día a día, categoría por categoría (igual que el asesor): Al principio pesa el plan y al final el
+      // ritmo; lo que ya se pasó del plan de una vez (el mercado del mes) no se multiplica por los días que faltan.
+      var base = r.plan > 0 ? r.plan : r.real / Math.max(frac, 0.25), est;
+      if (r.real >= base) est = r.real + (1 - frac) * base * 0.3;
+      else est = Math.max(r.real, Math.min(w * (r.real / Math.max(frac, 0.08)) + (1 - w) * base, base * 1.5));
+      flexMas += est - r.real;
     });
-    var ritmo = flexR / d, proy = t.gasReal + ritmo * (dias - d) + fijosPend;
+    var ritmo = flexR / d, proy = t.gasReal + flexMas + fijosPend;
     // Gasto acumulado por día: lo anotado con fecha; lo que se escribió directo en la tabla cuenta desde el día 1
     var porDia = new Array(dias + 1).fill(0), conFecha = 0;
     state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === act) { var dd = +x.f.slice(8, 10); if (dd <= d) { porDia[dd] += x.m; conFecha += x.m; } } });

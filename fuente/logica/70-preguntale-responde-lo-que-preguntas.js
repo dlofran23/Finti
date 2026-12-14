@@ -46,7 +46,7 @@
       h += u.rojo >= 0.05 ? "<p>Hay un " + Math.round(u.rojo * 100) + " % de probabilidad de cerrar en rojo. Un ajuste pequeño en gustos lo evita.</p>" : "<p>Todo indica que cierras en orden.</p>";
     }
     var pasos = ["Vas en el día " + d.getDate() + " de " + dias + "."];
-    if (u.P) pasos.push("Llevas " + money(u.P.real) + " gastados; tu día a día va a " + money(Math.round(u.P.ritmo / 100) * 100) + " por día y lo proyecto a los días que faltan, más los pagos fijos y el ahorro que aún no salen: " + money(u.P.proy) + " en el mes.", "Te entran " + money(u.P.ing) + ". Es la misma cifra que ves en Análisis.");
+    if (u.P) pasos.push("Llevas " + money(u.P.real) + " gastados; tu día a día va a " + money(Math.round(u.P.ritmo / 100) * 100) + " por día. Lo proyecto a los días que faltan, categoría por categoría y sin multiplicar lo que pagaste de una vez (como el mercado del mes), más los pagos fijos y el ahorro que aún no salen: " + money(u.P.proy) + " en el mes.", "Te entran " + money(u.P.ing) + ". Es la misma cifra que ves en Análisis.");
     pasos.push("El rango sale de simular 400 cierres posibles con la variación de tus gastos: Cubre 8 de cada 10.");
     return { html: h + prCalc(pasos) + prAviso(), chips: ["¿Cuánto puedo gastar hoy?", "¿Por qué gasté tanto?", "¿En qué gasto más?"] };
   };
