@@ -1677,3 +1677,13 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   multiplica por los días que faltan. `PR_R.salud` avisa si el mes va para rojo aunque el puntaje sea alto. "¿Cuánta plata
   tengo en mis cuentas?" aclara cuánto es de este mes y cuánto es plata de antes. "No te alcanza" explica que la plata que
   queda ya va para lo necesario, los pagos y el ahorro.
+
+## Volver sin culpa (12 de diciembre de 2026)
+
+- `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
+  (`VOLVER_DIAS`) desde lo último que se anotó (actividad, registros o días sin gasto), Inicio muestra la tarjeta `#volver` ("¡Qué bueno verte!") en lugar de
+  `#nudge`, con hasta cuatro pasos: revisar la bandeja (si hay pendientes), los pagos vencidos, lo que se pagó en
+  efectivo (abre Pregúntale) y cuadrar la billetera. Cada paso se tacha al tocarlo; "Listo, estoy al día" o la × la
+  cierran por hoy (`localStorage` `fintelligente-volver`, solo la fecha). No sale con los datos de ejemplo ni sin
+  historia. Va primero en `AVISOS_ORDEN` (un solo aviso a la vez). Todo pasa en el dispositivo. Prueba:
+  `pruebas/navegador/volver.test.js`.
