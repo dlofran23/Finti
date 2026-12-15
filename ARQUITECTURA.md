@@ -1700,6 +1700,24 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   tengo en mis cuentas?" aclara cuánto es de este mes y cuánto es plata de antes. "No te alcanza" explica que la plata que
   queda ya va para lo necesario, los pagos y el ahorro.
 
+## Pregúntale responde dos preguntas a la vez y analiza más (15 de diciembre de 2026)
+
+- **Tercer examen** (`pruebas/navegador/preguntale-frases-examen3.js`, 58 casos, 71 % antes de corregir): dos preguntas en
+  un mensaje, análisis, dictado por voz, mensajes de una palabra, emojis, palabras en inglés y mensajes largos y amables.
+  Entra en `preguntale-frases.test.js` con su mínimo de 97 % (`--examen3` en `preguntale-frases-medir.js`).
+- **Archivo nuevo `fuente/logica/76-preguntale-dos-preguntas-y-analisis.js`** (después del 75 en `plantilla.html`):
+  `prResponder` parte "¿cuánto debo y cuánto me queda?" en dos (`prDosPartes`, corta en " y " seguido de una palabra de
+  pregunta, o "con mis metas y con el ahorro") y responde las dos solo si son intenciones distintas que se entienden solas;
+  "comida y transporte" sigue yendo junto. `prEntender` quita el saludo y el relleno del dictado (`prSinRelleno`: "hola
+  Finti, buenas noches, quería preguntarte una cosa", "cuánto cuánto", "o sea", "¿tú qué opinas?"), solo si queda una
+  pregunta de dos palabras o más, y cambia palabras en inglés (`prSinIngles`: budget, saving rate, spending).
+- **Respuestas nuevas**: `veces` ("¿cuántas veces pedí domicilio?"), `pctIngreso` ("¿qué porcentaje de mi sueldo se va en
+  arriendo?", con la referencia de 30 % para vivienda), `intereses` (saldo × tasa mensual de cada deuda), `fijos`,
+  `ahorroODeuda` (colchón de un mes de lo necesario y luego la deuda de tasa más alta), `cdt` (el glosario más un consejo
+  según tus deudas), `promedioSemana` y `unPago` ("arriendo?" solo: cuánto es y si ya está pagado). `PR_R.mayor` dice
+  primero el pago más grande del mes si pesa más que lo anotado uno por uno, y `PR_R.suscripciones` usa lo del
+  presupuesto cuando no hay cobros repetidos.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
