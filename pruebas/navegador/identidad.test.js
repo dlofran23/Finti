@@ -15,8 +15,8 @@ const acento = (p) => p.evaluate(() => getComputedStyle(document.documentElement
   await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(900);
   ok(await acento(p) === '#8fb0ff', 'tema por defecto: Finti, en modo oscuro (azul claro #8fb0ff, oscuro premium del 10-dic-2026)');
   const fuentes = await p.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--font-display'), getComputedStyle(document.body).fontFamily]);
-  ok(/^\s*"?Plus Jakarta Sans/.test(fuentes[0]) && /^\s*"?Plus Jakarta Sans/.test(fuentes[1]), 'letras: Plus Jakarta Sans para títulos y texto');
-  ok(await p.evaluate(async () => { await document.fonts.ready; return !!document.querySelector('link[href="/fuentes/fuentes.css"]') && document.fonts.check('700 20px "Plus Jakarta Sans"'); }), 'carga Plus Jakarta Sans desde la app (/fuentes/)');
+  ok(/^\s*"?Google Sans Flex/.test(fuentes[0]) && /^\s*"?Google Sans Flex/.test(fuentes[1]), 'letras: Google Sans Flex para títulos y texto');
+  ok(await p.evaluate(async () => { await document.fonts.ready; return !!document.querySelector('link[href="/fuentes/fuentes.css"]') && document.fonts.check('700 20px "Google Sans Flex"'); }), 'carga Google Sans Flex desde la app (/fuentes/)');
   await p.click('#btn-colores'); await p.waitForTimeout(250);
   const temas = await p.$$eval('#theme-grid [data-tema]', (l) => l.map((x) => x.dataset.tema + ':' + x.getAttribute('aria-pressed') + ':' + /Gratis/.test(x.textContent)));
   ok(temas.slice(0, 4).join() === 'finti:true:true,vibrante:false:true,electrico:false:true,jade:false:true', 'primero Finti (elegido) y los temas nuevos, gratis: ' + temas.slice(0, 4));

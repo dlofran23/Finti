@@ -1727,3 +1727,12 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   cierran por hoy (`localStorage` `fintelligente-volver`, solo la fecha). No sale con los datos de ejemplo ni sin
   historia. Va primero en `AVISOS_ORDEN` (un solo aviso a la vez). Todo pasa en el dispositivo. Prueba:
   `pruebas/navegador/volver.test.js`.
+
+## Letra Google Sans Flex (16 de diciembre de 2026)
+
+- El dueño eligió Google Sans Flex (licencia SIL Open Font License, `public/fuentes/LICENCIA-google-sans-flex.txt`) para
+  toda la app; reemplaza a Plus Jakarta Sans. El logo sigue en Unbounded. Va dentro de la app
+  (`public/fuentes/google-sans-flex.woff2`, solo latín, eje de peso 100 a 1000): no se pide nada a Google.
+- Cambia `--font-display`, `--font-body` y `--font-voz` (`110-…css`), la pantalla de carga (`02-…` y `132-…`), la
+  imagen para compartir de las historias (`75-…js`), la precarga de `plantilla.html` y la copia sin conexión de `sw.js`
+  (caché `fintelligente-v5`).

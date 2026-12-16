@@ -13915,7 +13915,7 @@
   }
   function compartirHistoria() {
     var R = HI.R, E = HI.D.estilo, cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
-    var x = cv.getContext("2d"), F = "'Plus Jakarta Sans', system-ui, sans-serif";
+    var x = cv.getContext("2d"), F = "'Google Sans Flex', system-ui, sans-serif";
     x.fillStyle = "#07080d"; x.fillRect(0, 0, 1080, 1920);
     var h = x.createRadialGradient(540, 2000, 0, 540, 2000, 1300); h.addColorStop(0, "rgba(46,91,255,.55)"); h.addColorStop(1, "rgba(46,91,255,0)"); x.fillStyle = h; x.fillRect(0, 0, 1080, 1920);
     var azar = hmAzar(11); x.fillStyle = "#f4f4f2";

@@ -16,7 +16,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
 
   // Tema e identidad
   ok(await v('--accent') === '#2e5bff' && await v('--fuerte') === '#2e5bff', 'el tema por defecto es Finti, azul eléctrico');
-  ok(await p.evaluate(() => { const cs = getComputedStyle(document.querySelector('.saludo-h')); return cs.fontFamily.includes('Plus Jakarta Sans') && +cs.fontWeight >= 700; }), 'la voz de Finti va en Plus Jakarta Sans, grande y gruesa');
+  ok(await p.evaluate(() => { const cs = getComputedStyle(document.querySelector('.saludo-h')); return cs.fontFamily.includes('Google Sans Flex') && +cs.fontWeight >= 700; }), 'la voz de Finti va en Google Sans Flex, grande y gruesa');
   ok(!(await p.isVisible('.saludo-mascota')), 'sin mascota');
   ok((await p.isVisible('#hoy-card .marca-agua') || await p.isVisible('#banda .bf')) && !(await p.$('#hoy-card img')), 'Hoy puedes gastar lleva la F de Finti, sin objetos sueltos');
   if ((p.viewportSize() || {}).width <= 760) {
