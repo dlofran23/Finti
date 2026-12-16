@@ -99,9 +99,9 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   await ingPlan.fill(antes); await p.waitForTimeout(300);
   await p.click('#barra [data-ir="inicio"]'); await p.waitForTimeout(500);
 
-  // Letras dentro de la app: nada se pide a Google y Plus Jakarta Sans está cargada
+  // Letras dentro de la app: nada se pide a Google y Google Sans Flex está cargada
   ok(!pedidosGoogle.length, 'no se piden letras a Google: ' + pedidosGoogle.join(' '));
-  ok(await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 20px "Plus Jakarta Sans"') && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Plus Jakarta Sans' && f.status === 'loaded'); }), 'Plus Jakarta Sans carga desde /fuentes/');
+  ok(await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 20px "Google Sans Flex"') && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Google Sans Flex' && f.status === 'loaded'); }), 'Google Sans Flex carga desde /fuentes/');
   ok(!errs.length, 'sin errores en la página: ' + errs.join(' | '));
   await b.close();
   console.log(fallas ? fallas + ' fallas' : 'todo bien'); process.exit(fallas ? 1 : 0);

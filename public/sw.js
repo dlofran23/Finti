@@ -1,6 +1,6 @@
 // Finti: notificaciones y copia básica para abrir sin conexión.
-const CACHE = "fintelligente-v4";
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon-192.png", "/fuentes/fuentes.css", "/fuentes/manrope.woff2", "/fuentes/unbounded.woff2", "/fuentes/jakarta.woff2"])).catch(() => {})); });
+const CACHE = "fintelligente-v5";
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon-192.png", "/fuentes/fuentes.css", "/fuentes/manrope.woff2", "/fuentes/unbounded.woff2", "/fuentes/google-sans-flex.woff2"])).catch(() => {})); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
