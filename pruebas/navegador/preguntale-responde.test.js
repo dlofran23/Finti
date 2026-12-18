@@ -36,15 +36,20 @@ const cifra = (s) => { const m = /\$\s?([\d.]+)/.exec(s || ''); return m ? +m[1]
   };
   const intent = (q) => p.evaluate((q) => window.FinPreguntas.entender(q).intent, q);
 
-  // 0. Pregúntale es una pantalla debajo de Análisis y abre con el panorama: Saludo según la hora, lo pendiente, las
-  // cifras del mes, cómo vas, un consejo y "¿En qué te puedo ayudar hoy?"
+  // 0. Pregúntale es una pantalla debajo de Análisis. Abre preguntando (charla corta: 77-el-asesor-empieza-preguntando.js)
+  // y el panorama completo sigue a un toque: Lo pendiente, las cifras del mes, cómo vas, un consejo y "¿En qué te puedo ayudar hoy?"
   ok(await p.isVisible('#vista-preguntale') && await p.evaluate(() => document.body.dataset.vista === 'preguntale' && !document.querySelector('.dlg-backdrop:not([hidden])')), 'Pregúntale abre como pantalla, no como ventana');
-  const pano = await p.evaluate(() => { const m = document.querySelector('#pr-log .pr-panorama'); return m ? { t: m.textContent.replace(/\s+/g, ' '), datos: m.querySelectorAll('.pr-dato').length } : null; });
-  ok(pano && /^ ?Buenas tardes\. Así va tu plata este mes: Salud financiera de \d+ de 100/.test(pano.t), 'saluda según la hora y dice cómo va: ' + (pano && pano.t.slice(0, 90)));
+  const ini = await p.evaluate(() => { const m = document.querySelector('#pr-log .pr-charla-ini'); return m ? { t: m.textContent.replace(/\s+/g, ' '), datos: m.querySelectorAll('.pr-dato').length } : null; });
+  ok(ini && /^ ?Buenas tardes\. /.test(ini.t) && /\?/.test(ini.t) && ini.datos === 0, 'saluda según la hora y empieza con una pregunta, sin informe: ' + (ini && ini.t.slice(0, 90)));
+  ok((await p.$$('#pr-chips.respuestas .pr-chip')).length >= 2 && (await p.$$eval('#pr-chips .pr-chip', (l) => l.map((x) => x.textContent))).some((x) => /Ver todo mi mes|Todavía no/.test(x)), 'con respuestas para tocar');
+  if (await p.locator('#pr-chips .pr-chip', { hasText: 'Todavía no' }).count()) { await p.locator('#pr-chips .pr-chip', { hasText: 'Todavía no' }).click(); await p.waitForTimeout(700); }
+  await p.locator('#pr-chips .pr-chip', { hasText: 'Ver todo mi mes' }).click(); await p.waitForTimeout(700);
+  const pano = await p.evaluate(() => { const m = [...document.querySelectorAll('#pr-log .pr-msg.app')].pop(); return m ? { t: m.textContent.replace(/\s+/g, ' '), datos: m.querySelectorAll('.pr-dato').length } : null; });
+  ok(pano && /^ ?Así va tu plata este mes: Salud financiera de \d+ de 100/.test(pano.t), '"Ver todo mi mes" dice cómo va, sin volver a saludar: ' + (pano && pano.t.slice(0, 90)));
   ok(pano && pano.datos === 4 && /Entró/.test(pano.t) && /Cierre estimado/.test(pano.t) && /Ahorro/.test(pano.t), 'muestra las cifras del mes en cuatro datos');
   ok(pano && /Lo pendiente/.test(pano.t) && /(Va bien|Ojo con esto)/.test(pano.t) && /Mi consejo:/.test(pano.t), 'dice lo pendiente, cómo vas y un consejo');
   ok(pano && /¿En qué te puedo ayudar hoy\?$/.test(pano.t.trim()), 'termina preguntando en qué te ayuda');
-  ok((await p.$$('#pr-chips .pr-tarjeta .cat-ic')).length === 4, 'con cuatro sugerencias según tus números');
+  ok((await p.$$('#pr-chips .pr-chip')).length >= 3, 'con sugerencias según tus números');
   let r0 = await preg('explícame'); ok(/Te explico cómo llegué/.test(r0) && /Salud financiera: Hasta 35 puntos/.test(r0), 'el panorama se puede explicar: ' + r0.slice(0, 60));
 
   // 1. ¿Y si…? con lo que encuentra en los movimientos, y el seguimiento
@@ -126,7 +131,7 @@ const cifra = (s) => { const m = /\$\s?([\d.]+)/.exec(s || ''); return m ? +m[1]
   await c.clock.setFixedTime(new Date('2026-12-11T02:30:00'));
   await p.evaluate(() => document.querySelector('#tabs [data-tab="preguntale"]').click()); await p.waitForTimeout(400);
   await p.click('#pr-limpiar'); await p.waitForTimeout(300);
-  ok(/^ ?Buena madrugada\. Es tarde, así que voy al grano\./.test(await p.textContent('#pr-log .pr-panorama')), 'de madrugada: "Buena madrugada"');
+  ok(/^ ?Buena madrugada\./.test(await p.textContent('#pr-log .pr-charla-ini')), 'de madrugada: "Buena madrugada"');
   await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
   ok(!(await p.isVisible('#vista-preguntale')), 'al ir a Análisis, Pregúntale se va');
 
