@@ -5,8 +5,8 @@ self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) =
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
-  // Las letras no cambian: primero la copia guardada.
-  if (u.pathname.startsWith("/fuentes/") || u.pathname.startsWith("/historia/")) { e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => { if (x.ok) { const c = x.clone(); caches.open(CACHE).then((k) => k.put(e.request, c)); } return x; }))); return; }
+  // Las letras, las historias y el modelo de sentido de Pregúntale no cambian: primero la copia guardada.
+  if (u.pathname.startsWith("/fuentes/") || u.pathname.startsWith("/historia/") || u.pathname.startsWith("/modelos/")) { e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => { if (x.ok) { const c = x.clone(); caches.open(CACHE).then((k) => k.put(e.request, c)); } return x; }))); return; }
   // Primero la red (siempre la versión más nueva); sin conexión, la copia guardada.
   // El script principal (/app.js?v=…) también se guarda, para abrir sin conexión; solo la última versión.
   e.respondWith(fetch(e.request).then((r) => {

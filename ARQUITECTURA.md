@@ -1793,6 +1793,25 @@ Va en `fuente/logica/79-preguntale-conversa.js`, que envuelve `prResponder` por 
   va a esa conversación y no a la charla social.
 - Pruebas: Quinto examen `pruebas/navegador/preguntale-frases-examen5.js` (119 casos), en `preguntale-frases.test.js`.
 
+## Pregúntale entiende por el sentido, en el teléfono (18 de diciembre de 2026)
+
+El dueño eligió un modelo pequeño que corre en el teléfono (sin IA externa). Va en
+`fuente/logica/80-preguntale-sentido-en-el-telefono.js`, por fuera del archivo 79.
+
+- **El modelo**: Vectores estáticos por palabra (el de una frase es el promedio, de largo 1). Sale de
+  potion-multilingual-128M (MinishLab, MIT) con `herramientas/modelo-sentido.py`: Palabras en español (wordfreq y las
+  de la app), PCA y int8 con una escala por palabra. Archivos: `public/modelos/sentido-es-v1.json` (`{ v, dims,
+  palabras }`) y `.bin` (Float32 escalas, luego Int8 vectores), más `LICENCIAS.txt`. El script necesita red hacia
+  huggingface.co y `pip install model2vec wordfreq scikit-learn numpy`.
+- **Cuándo baja**: Al abrir Pregúntale (1,5 s después), una sola vez por sesión y no si el teléfono pide ahorrar datos.
+  `public/sw.js` guarda `/modelos/` primero en la copia (como las letras). Si no baja, queda en "falta" y todo sigue igual.
+- **Cuándo actúa**: Solo si la respuesta de siempre es "no la entendí" (o la ayuda o "Crea tu cuenta" con 4 palabras o
+  más). Compara la frase con `PR_SENTIDO_EJ` (preguntas que Pregúntale ya responde, con otras formas de decirlas); si la
+  más parecida pasa `PR_SENTIDO_UMBRAL` y le saca `PR_SENTIDO_MARGEN` a la siguiente, la responde con
+  "Entendí que preguntas: …". Nada de lo escrito sale del teléfono: Solo se piden los dos archivos del modelo.
+- **Pruebas**: `pruebas/navegador/preguntale-sentido.test.js` prueba el mecanismo con un modelo de juguete servido por la
+  prueba. La calidad con el modelo real se mide con las baterías de frases cuando el modelo esté en `public/modelos/`.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
