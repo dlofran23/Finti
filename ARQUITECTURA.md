@@ -1718,6 +1718,25 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   primero el pago más grande del mes si pesa más que lo anotado uno por uno, y `PR_R.suscripciones` usa lo del
   presupuesto cuando no hay cobros repetidos.
 
+## El asesor empieza preguntando (18 de diciembre de 2026)
+
+- El dueño pidió que el asesor empiece con preguntas y no con un informe. `fuente/logica/77-el-asesor-empieza-preguntando.js`
+  (después del 76 en `plantilla.html`) y `fuente/estilos/140-el-asesor-empieza-preguntando.css`.
+- **Al entrar a Pregúntale** (`prEntrar`, reemplazado aquí) ya no sale `prPanorama`: Sale una charla (`PR.charla`), una
+  pregunta por mensaje con 2 a 4 respuestas en botones (`#pr-chips.respuestas`, dos columnas). Orden: lo urgente (un pago
+  vencido o que vence hoy o mañana: "¿Ya lo pagaste?"; "Sí" abre el pago como "Ya pagué…"), "¿Cómo sientes la plata
+  este mes?", "¿Qué te importa más ahora?" (fin de mes, en qué se me va, ahorrar, deudas o colchón), un solo dato en
+  palabras sencillas con su pregunta y el paso siguiente, que lleva a una respuesta que Pregúntale ya da ("¿Cuánto puedo
+  gastar hoy?", "¿Cuánto me ahorro si recorto … un 20 %?", "¿En cuánto tiempo pago mis deudas?"…). Sin números, pregunta
+  qué quiere lograr y ofrece armar el presupuesto (`abrirInicio`).
+- Cada paso guarda sus respuestas como `[texto del botón, expresión, acción]`. `prResponder` (envuelto) prueba primero el
+  texto exacto y, si lo escrito tiene 6 palabras o menos, la expresión ("mal" = "Un poco apretada"). Si no es una
+  respuesta, la charla termina y Pregúntale responde como siempre. "Ver todo mi mes" muestra `prPanorama` sin volver a
+  saludar (y "explícame" lo explica). Si se llega con una pregunta (Inicio, atajos: `abrirPreguntas(texto)`), no hay charla.
+- Los datos salen de los mismos cálculos (`prCierreUno`, `prDesvios`, `prColchon`, `prPagosPendientes`): La cifra de la
+  charla es la misma de "¿Cómo cierro el mes?" y de Análisis. No se guarda nada nuevo. Prueba:
+  `pruebas/navegador/asesor-preguntando.test.js`.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más

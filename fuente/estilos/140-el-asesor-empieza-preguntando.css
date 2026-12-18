@@ -1,0 +1,8 @@
+/* El asesor empieza preguntando: Las respuestas de la charla van como botones grandes en dos columnas, fáciles de tocar.
+   "Ver todo mi mes" queda discreto, para quien prefiere el informe completo. */
+#pr-chips.respuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; }
+#pr-chips.respuestas .pr-chip { min-height: 48px; justify-content: center; text-align: center; white-space: normal; line-height: 1.25; }
+#pr-chips.respuestas .pr-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#pr-chips.respuestas .pr-chip.secundaria { background: transparent; box-shadow: none; color: var(--muted); border-style: dashed; font-weight: 500; }
+#pr-log .pr-msg .pr-pregunta { color: var(--ink); font-weight: 700; margin-top: 8px; }
+#pr-log .pr-msg .pr-voz.pr-pregunta { margin-top: 0; }
