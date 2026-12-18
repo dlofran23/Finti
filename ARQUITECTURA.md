@@ -1765,6 +1765,16 @@ envuelve `prResponder` por fuera de todo (después de la charla del archivo 77) 
   falta), medido en `preguntale-frases.test.js` con el mismo mínimo de 97 %. Detalle:
   `BASE=… node pruebas/navegador/preguntale-frases-medir.js --examen4 --detalle`.
 - También: Pregúntale acepta hasta 400 caracteres (antes 200) y "15,3 veces más" va con coma decimal.
+## Tu asesor (Análisis) también empieza preguntando (18 de diciembre de 2026)
+
+- `calcularAsesor` (`18-asesor-predictivo.js`) ya no pinta todo de una vez. Arma cada parte con la pregunta que la abre
+  ("¿Cuánto puedo disfrutar?", "¿Cómo cierro el mes?", "¿Qué me recomiendas?", "¿Qué aprendiste de mí?", "¿Cómo voy a
+  estar en N meses?") y muestra una burbuja de Finti (primero algo bueno, luego "¿Qué quieres que miremos hoy?") con
+  esas preguntas como botones (`[data-ase-ver]`). Cada respuesta aparece debajo, en el orden en que se pide (`aseVistas`,
+  solo en memoria). "Ver todo" las muestra todas; "Prefiero conversarlo con Finti" abre Pregúntale. Las condiciones
+  "¿Y si…?" (`#ase-cond`) salen con el camino, y "¿Cómo calculamos?" cuando ya se ve alguna parte.
+- "Así cierras el mes" usa `prCierreUno`, la misma cifra de Pregúntale y de Análisis (antes salía de `cierreMes` y
+  podía decir lo contrario). Estilos en `140-el-asesor-empieza-preguntando.css`. Prueba: `pagos.test.js`.
 
 ## Volver sin culpa (12 de diciembre de 2026)
 

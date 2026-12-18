@@ -8,3 +8,22 @@
 #pr-log .pr-msg .pr-voz.pr-pregunta { margin-top: 0; }
 /* Frases largas: Antes de responder, Finti dice en una línea lo que entendió */
 #pr-log .pr-msg .pr-entendi { color: var(--muted); font-size: var(--t-sm); margin: 0 0 6px; }
+
+/* Tu asesor (Análisis) también empieza preguntando: Una burbuja de Finti, respuestas para tocar y cada parte del análisis
+   aparece debajo de la pregunta que la pidió, como en una conversación. */
+.ase-charla { margin-bottom: 12px; }
+.ase-fila { display: flex; align-items: flex-end; gap: 8px; }
+.ase-burbuja { flex: 1 1 auto; min-width: 0; padding: 12px 16px; border-radius: var(--r-xl); border-bottom-left-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+.ase-burbuja p { margin: 0; line-height: 1.45; }
+.ase-burbuja p + p { margin-top: 6px; }
+.ase-preg { font-weight: 700; color: var(--ink); }
+.ase-sigue .ase-preg { margin: 14px 0 8px; }
+.ase-yo { margin: 14px 0 8px auto; width: fit-content; max-width: 85%; padding: 8px 14px; border-radius: var(--r-xl); border-bottom-right-radius: 8px; color: #fff; font-weight: 600;
+  background: linear-gradient(160deg, var(--fuerte-luz) 0%, var(--fuerte) 55%, var(--fuerte-2) 100%); }
+.ase-parte:focus { outline: none; }
+.ase-resp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ase-resp .pr-chip { min-height: 48px; padding: 8px 12px; border-radius: var(--r-xl); background: var(--surface); font-weight: 600; text-align: center; white-space: normal; line-height: 1.25; }
+.ase-resp .pr-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ase-resp .pr-chip.secundaria { background: transparent; color: var(--muted); border-style: dashed; font-weight: 500; }
+.ase-sigue .link-btn { margin-top: 10px; }
+.ase-sigue { margin-bottom: 14px; }

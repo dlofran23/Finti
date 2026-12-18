@@ -9,6 +9,9 @@
     temporada: { 1: 1.08, 2: 1.03, 6: 1.04, 12: 1.18 }   // enero (útiles, matrículas), febrero, junio (vacaciones), diciembre (fiestas)
   };
   var aseCond = { recorte: 0, abono: null, extra: 0, prima: false, horizonte: 12 }, aseTimer = null;
+  // Tu asesor empieza preguntando (18 de diciembre de 2026): Las partes del análisis se muestran a medida que la persona
+  // pregunta por ellas, en el orden en que las pide. "Ver todo" las muestra todas. Solo dura mientras la app está abierta.
+  var aseVistas = [];
   function aleatorio(semilla) {   // generador repetible: el mismo presupuesto da los mismos resultados
     var a = semilla >>> 0;
     return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -241,40 +244,59 @@
       var si = state.asesor.si.indexOf(clave) > -1;
       return '<div class="ase-fb"><button type="button" data-fb="si" aria-pressed="' + si + '"' + (si ? ' class="on"' : "") + '>' + (si ? "Te sirvió" : "Me sirve") + '</button><button type="button" data-fb="no">No es para mí</button></div>';
     }
-    var h = "";
-    // 1. Lo que va bien, siempre primero
-    var buenas = r0.logros || [];
-    if (buenas.length) h += '<div class="ase-logros"><span class="ase-pi" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg></span><div><b>Lo que va bien</b><ul>' + buenas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>";
-    // 2. Para disfrutar sin culpa
-    if (disf) h += '<div class="ase-disf"><span class="ase-k">Para disfrutar sin culpa</span>' + (disf.libre > 0
+    // Cada parte del análisis, con la pregunta que la abre
+    var partes = {}, preguntas = [];
+    function parte(k, pregunta, html) { partes[k] = html; preguntas.push([k, pregunta]); }
+    // Para disfrutar sin culpa
+    if (disf) parte("disf", "¿Cuánto puedo disfrutar?", '<div class="ase-disf"><span class="ase-k">Para disfrutar sin culpa</span>' + (disf.libre > 0
       ? "<b>" + m$(disf.diario) + " al día</b><span>o unos " + m$(disf.semana) + " esta semana, en lo que quieras. Tus gastos necesarios, tus pagos y tu ahorro del mes ya están cubiertos.</span>"
-      : "<b>Este mes, planes sencillos</b><span>El espacio para gustos de " + mesNom + " ya se usó. No pasa nada: Lo que queda va para lo necesario y el próximo mes arrancas de cero.</span>") + "</div>";
-    // 3. Así cierras el mes
-    h += '<div class="ase-cierre' + (cierre.p50 < 0 ? " ojo" : "") + '"><span class="ase-k">Así cierras ' + mesNom + "</span><b>" + m$(cierre.p50) + "</b>" +
-      "<span>" + (cierre.actual ? "Vas en el día " + cierre.dia + " de " + cierre.dias + ". " : "") + "Lo más probable es que quede entre " + m$(cierre.p10) + " y " + m$(cierre.p90) + ". " +
-      (cierre.rojo >= 0.05 ? "Hay un " + Math.round(cierre.rojo * 100) + " % de probabilidad de que cierre justo; un ajuste pequeño lo evita." : "Todo indica que cierras en orden.") +
-      (cierre.actual && cierre.diario ? " Tu promedio en gastos variables es de " + m$(cierre.diario) + " al día." : "") + "</span></div>";
-    // 4. Lo que aprendí de ti
-    h += '<h3 class="ase-h">Lo que aprendí de ti</h3>';
-    pat.items.sort(function (a, b) { return (state.asesor.si.indexOf(b.clave) > -1) - (state.asesor.si.indexOf(a.clave) > -1); });
-    if (pat.items.length) h += '<ul class="ase-pat">' + pat.items.map(function (x, i) {
-      return '<li data-clave="' + esc(x.clave) + '"' + (i >= 3 ? " hidden" : "") + '><span class="ase-pi" aria-hidden="true"><svg class="ic"><use href="#' + x.ic + '"/></svg></span><div><b>' + esc(x.titulo) + "</b><span>" + esc(x.texto) + "</span>" +
-        (x.accion ? '<button type="button" class="btn ase-acc" data-plan="' + esc(x.accion.cat) + '">' + esc(x.accion.texto) + "</button>" : "") + fb(x.clave) + "</div></li>";
-    }).join("") + "</ul>" + (pat.items.length > 3 ? '<button type="button" class="link-btn" data-ase-mas>Ver ' + (pat.items.length - 3) + " más de lo que aprendí</button>" : "");
-    if (!pat.suficiente) h += '<div class="ase-apr"><span>' + (state.movs.length ? "Sigo conociéndote. Con " + plural(Math.max(1, pat.faltan), "movimiento") + " más" + (pat.dias < 14 ? " y un par de semanas" : "") + " te muestro en qué días y horas gastas más, tus pagos que se repiten y tus gastos pequeños."
-      : "Cada gasto que registres me ayuda a conocerte: En qué días y horas gastas más, qué pagos se repiten y qué disfrutas. Todo se queda en tu dispositivo.") + '</span><span class="ase-barra"><i style="width:' + Math.min(100, Math.round(pat.movimientos / 12 * 100)) + '%"></i></span></div>';
-    // 5. Ideas para ti
-    h += '<h3 class="ase-h">Ideas para ti</h3>';
-    if (recs.length) h += '<ol class="ase-lista">' + recs.map(function (x) {
+      : "<b>Este mes, planes sencillos</b><span>El espacio para gustos de " + mesNom + " ya se usó. No pasa nada: Lo que queda va para lo necesario y el próximo mes arrancas de cero.</span>") + "</div>");
+    // Así cierras el mes: La misma cifra de Pregúntale y de Análisis (prCierreUno), para que nunca se contradigan
+    var u1 = prCierreUno(), c50 = u1.actual ? u1.centro : cierre.p50, c10 = u1.actual && u1.bajo != null ? u1.bajo : cierre.p10, c90 = u1.actual && u1.alto != null ? u1.alto : cierre.p90;
+    parte("cierre", "¿Cómo cierro el mes?", '<div class="ase-cierre' + (c50 < 0 ? " ojo" : "") + '"><span class="ase-k">Así cierras ' + mesNom + "</span><b>" + m$(c50) + "</b>" +
+      "<span>" + (cierre.actual ? "Vas en el día " + cierre.dia + " de " + cierre.dias + ". " : "") + "Lo más probable es que quede entre " + m$(Math.min(c10, c90)) + " y " + m$(Math.max(c10, c90)) + ". " +
+      (c50 < 0 ? "Todavía estás a tiempo: Un ajuste en los gustos de aquí a fin de mes lo cambia." : cierre.rojo >= 0.05 ? "Hay un " + Math.round(cierre.rojo * 100) + " % de probabilidad de que cierre justo; un ajuste pequeño lo evita." : "Todo indica que cierras en orden.") +
+      (cierre.actual && cierre.diario ? " Tu promedio en gastos variables es de " + m$(cierre.diario) + " al día." : "") + "</span></div>");
+    // Ideas para ti
+    var hi = (r0.logros || []).length > 1 ? '<div class="ase-logros"><span class="ase-pi" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg></span><div><b>Otras cosas que van bien</b><ul>' + r0.logros.slice(1).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>" : "";
+    hi += '<h3 class="ase-h">Ideas para ti</h3>';
+    if (recs.length) hi += '<ol class="ase-lista">' + recs.map(function (x) {
       return '<li data-clave="' + esc(x.clave) + '"><b>' + esc(x.titulo) + "</b><span>" + esc(x.texto) + "</span>" +
         (x.accion ? '<button type="button" class="btn ase-acc" data-plan="' + esc(x.accion.cat) + '">' + esc(x.accion.texto) + "</button>" : "") + fb(x.clave) + "</li>";
     }).join("") + "</ol>";
-    else h += '<p class="ase-diag">Vas muy bien. Si al final del mes te sobra, llévalo a tu meta más cercana.</p>';
-    if (state.asesor.no.length) h += '<button type="button" class="link-btn" data-ase-reset>Volver a mostrar las ideas que ocultaste (' + state.asesor.no.length + ")</button>";
-    // 6. Tu camino
-    h += '<h3 class="ase-h">Tu camino a ' + H + " meses</h3>" + '<p class="ase-diag">' + esc(frase) + "</p>" + graficaAbanico(res) +
+    else hi += '<p class="ase-diag">Vas muy bien. Si al final del mes te sobra, llévalo a tu meta más cercana.</p>';
+    if (state.asesor.no.length) hi += '<button type="button" class="link-btn" data-ase-reset>Volver a mostrar las ideas que ocultaste (' + state.asesor.no.length + ")</button>";
+    parte("ideas", "¿Qué me recomiendas?", hi);
+    // Lo que aprendí de ti
+    var ha = '<h3 class="ase-h">Lo que aprendí de ti</h3>';
+    pat.items.sort(function (a, b) { return (state.asesor.si.indexOf(b.clave) > -1) - (state.asesor.si.indexOf(a.clave) > -1); });
+    if (pat.items.length) ha += '<ul class="ase-pat">' + pat.items.map(function (x, i) {
+      return '<li data-clave="' + esc(x.clave) + '"' + (i >= 3 ? " hidden" : "") + '><span class="ase-pi" aria-hidden="true"><svg class="ic"><use href="#' + x.ic + '"/></svg></span><div><b>' + esc(x.titulo) + "</b><span>" + esc(x.texto) + "</span>" +
+        (x.accion ? '<button type="button" class="btn ase-acc" data-plan="' + esc(x.accion.cat) + '">' + esc(x.accion.texto) + "</button>" : "") + fb(x.clave) + "</div></li>";
+    }).join("") + "</ul>" + (pat.items.length > 3 ? '<button type="button" class="link-btn" data-ase-mas>Ver ' + (pat.items.length - 3) + " más de lo que aprendí</button>" : "");
+    if (!pat.suficiente) ha += '<div class="ase-apr"><span>' + (state.movs.length ? "Sigo conociéndote. Con " + plural(Math.max(1, pat.faltan), "movimiento") + " más" + (pat.dias < 14 ? " y un par de semanas" : "") + " te muestro en qué días y horas gastas más, tus pagos que se repiten y tus gastos pequeños."
+      : "Cada gasto que registres me ayuda a conocerte: En qué días y horas gastas más, qué pagos se repiten y qué disfrutas. Todo se queda en tu dispositivo.") + '</span><span class="ase-barra"><i style="width:' + Math.min(100, Math.round(pat.movimientos / 12 * 100)) + '%"></i></span></div>';
+    parte("aprendi", "¿Qué aprendiste de mí?", ha);
+    // Tu camino
+    parte("camino", "¿Cómo voy a estar en " + H + " meses?", '<h3 class="ase-h">Tu camino a ' + H + " meses</h3>" + '<p class="ase-diag">' + esc(frase) + "</p>" + graficaAbanico(res) +
       '<p class="ase-ley"><span class="ase-ley-l"></span>Escenario más probable <span class="ase-ley-b"></span>8 de cada 10 escenarios</p>' +
-      '<ul class="ase-pred">' + pred.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+      '<ul class="ase-pred">' + pred.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>");
+    // La charla: Primero algo bueno y una pregunta; cada respuesta aparece debajo, en el orden en que se pide
+    aseVistas = aseVistas.filter(function (k) { return partes[k]; });
+    var buenas = r0.logros || [], faltan = preguntas.filter(function (q) { return aseVistas.indexOf(q[0]) < 0; });
+    var boton = function (q) { return '<button type="button" class="pr-chip" data-ase-ver="' + q[0] + '">' + esc(q[1]) + "</button>"; };
+    var h = '<div class="ase-charla"><div class="ase-fila">' + PR_AVATAR + '<div class="ase-burbuja">' + (buenas.length ? "<p>Primero, algo bueno: " + esc(buenas[0]) + "</p>" : "") +
+      '<p class="ase-preg">' + (buenas.length ? "Ahora cuéntame: " : "") + "¿Qué quieres que miremos hoy?</p></div></div></div>";
+    aseVistas.forEach(function (k) {
+      var q = preguntas.filter(function (x) { return x[0] === k; })[0];
+      h += '<p class="ase-yo">' + esc(q[1]) + '</p><div class="ase-parte" data-parte="' + k + '" tabindex="-1">' + partes[k] + "</div>";
+    });
+    h += '<div class="ase-sigue">' + (aseVistas.length && faltan.length ? '<p class="ase-preg">¿Quieres ver algo más?</p>' : "") +
+      (faltan.length ? '<div class="ase-resp">' + faltan.map(boton).join("") + (faltan.length > 1 ? '<button type="button" class="pr-chip secundaria" data-ase-ver="todo">Ver todo</button>' : "") + "</div>" : "") +
+      '<button type="button" class="link-btn" data-ase-hablar>Prefiero conversarlo con Finti</button></div>';
+    // Las condiciones "¿Y si…?" y el cálculo acompañan al camino
+    if ($("ase-cond")) $("ase-cond").hidden = aseVistas.indexOf("camino") < 0;
+    var como = document.querySelector("#ia-body .ase-como"); if (como) como.hidden = !aseVistas.length;
     out.innerHTML = h;
     $("ase-como").innerHTML = "<ul>" +
       "<li>Simulamos " + SUPUESTOS.sims.toLocaleString("es-CO") + " futuros posibles con tus cifras. El escenario más probable es el del medio.</li>" +
@@ -303,7 +325,17 @@
     toast("Listo: " + esc((catById(cat) || { name: "Otros" }).name) + " queda en <b>" + money(meta) + "</b>. Un plan realista se cumple más fácil.", { action: "Deshacer", onAction: function () { filas.forEach(function (x, i) { x.plan = antes[i]; }); changed(); renderAll(); } });
   }
   function clicAsesor(e) {
-    var b = e.target.closest("[data-fb],[data-plan],[data-ase-reset],[data-ase-mas]"); if (!b) return;
+    var b = e.target.closest("[data-fb],[data-plan],[data-ase-reset],[data-ase-mas],[data-ase-ver],[data-ase-hablar]"); if (!b) return;
+    if (b.hasAttribute("data-ase-hablar")) { abrirPreguntas(); return; }
+    if (b.dataset.aseVer) {
+      var k = b.dataset.aseVer, todas = ["disf", "cierre", "ideas", "aprendi", "camino"];
+      if (k === "todo") todas.forEach(function (x) { if (aseVistas.indexOf(x) < 0) aseVistas.push(x); }); else if (aseVistas.indexOf(k) < 0) aseVistas.push(k);
+      calcularAsesor();
+      // La respuesta nueva queda a la vista (y con el foco, para lectores de pantalla)
+      var nueva = $("ase-res").querySelector('[data-parte="' + (k === "todo" ? aseVistas[0] : k) + '"]');
+      if (nueva) { try { nueva.focus({ preventScroll: true }); nueva.previousElementSibling.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" }); } catch (e2) {} }
+      return;
+    }
     if (b.hasAttribute("data-ase-mas")) { [].forEach.call(b.parentNode.querySelectorAll(".ase-pat li[hidden]"), function (li) { li.hidden = false; }); b.remove(); return; }
     if (b.hasAttribute("data-ase-reset")) { state.asesor.no = []; changed(); calcularAsesor(); return; }
     if (b.dataset.plan) { ajustarPlanCat(b.dataset.plan); return; }
