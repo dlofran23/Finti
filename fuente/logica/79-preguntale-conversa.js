@@ -110,11 +110,11 @@
       if (/^(?:si|sii|claro|si es por la plata|si es la plata|es la plata|por la plata|un poco|algo)\b/.test(t)) { PR.ultIntent = "social"; return _prResponderSinSocial("Estoy apretado de plata"); }
       if (/^(?:no|no es otra cosa|es otra cosa|otra cosa|nada que ver|no tanto)\b/.test(t)) { PR.ultIntent = "social"; return { html: "<p>Entiendo. Espero que se arregle pronto. Aquí estoy si en algún momento quieres revisar tu plata.</p>", chips: ["¿Cómo voy este mes?"] }; }
     }
-    if (antes === "chiste" && /^(?:otro|otro mas|cuentame otro|otro chiste|mas|dale otro|jaja\w*)$/.test(t)) return prSocialRespuesta(prSocial("otro chiste"));
+    if (antes === "chiste" && /^(?:otro|otro mas|cuentame otro|otro chiste|mas|dale otro|y otro)$/.test(t)) return prSocialRespuesta(prSocial("otro chiste"));
     // 2. Una frase de conversación sola
     if (!ocupado || !/^(?:bien|mal|si|no|ok|listo|dale|ya|nada|regular)$/.test(t)) {
       var s = t.split(" ").length <= 9 ? prSocial(t) : null;
-      if (s && !(ocupado && s.tema === "nada")) return prSocialRespuesta(s);
+      if (s && !(ocupado && s.tema === "nada")) { if (PR.charla && PR.charla.ops) PR.charla = null; return prSocialRespuesta(s); }   // cambió de tema: La charla de entrada se deja
     }
     // 3. Saludo + pregunta: "hola, ¿cómo estás? ¿Cuánto me queda?" → saluda en una línea y responde la pregunta
     var m = PR_SOCIAL_SALUDO.exec(t + " ");
