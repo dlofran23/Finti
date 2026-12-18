@@ -16,7 +16,7 @@ const EXAMEN4 = [
   [['voy bien o voy mal este mes comparado con el mes pasado, porque siento que gaste mas pero no estoy seguro'], { si: [/mes pasado|noviembre|anterior/i], no: NO }],
   [['no entiendo bien lo de la salud financiera y el cierre estimado, me lo explicas mas facil'], { si: [/puntaje|salud financiera/i, /cierr/i], no: NO }],
   // Deudas
-  [['estoy preocupado porque debo mucho en la tarjeta de credito y cada mes pago la cuota pero la deuda no baja, como hago para salir de eso'], { si: [/Tarjeta/i, /interes|28/i, /abon/i], no: [NO_ENTENDI, FUERA, /En Metas, en "Plan para salir de deudas"/] }],
+  [['estoy preocupado porque debo mucho en la tarjeta de credito y cada mes pago la cuota pero la deuda no baja, como hago para salir de eso'], { si: [/Tarjeta/i, /interes|28/i, /ab[oó]n/i], no: [NO_ENTENDI, FUERA, /En Metas, en "Plan para salir de deudas"/] }],
   [['me ofrecieron un credito de libre inversion para pagar la tarjeta, me conviene o es peor'], { si: [/tasa/i, /28/], no: [NO_ENTENDI, FUERA, /Invertir sí vale la pena/] }],
   [['tengo un millon de pesos ahorrado y no se si meterlo en un cdt o pagar la deuda de la tarjeta que me cobra mucho interes'], { si: [/Tarjeta/i, /CDT/i], no: NO }],
   [['quiero dejar de usar la tarjeta de credito pero me da miedo quedarme sin nada para una emergencia'], { si: [/colchón|emergencia|imprevistos/i, PLATA], no: NO }],
@@ -55,6 +55,31 @@ const EXAMEN4 = [
   [['quiero ser mas juicioso con la plata el otro año, me ayudas a armar un plan'], { si: [/plan|ahorr|presupuesto|meta/i], no: NO }],
   [['soy independiente y mis ingresos cambian mucho cada mes, como hago un presupuesto que funcione'], { si: [/independiente|ingresos|variable|mes bajo|promedio/i], no: NO }],
   [['me da pena decirlo pero no se nada de finanzas, por donde empiezo'], { si: [/empe|paso|primero/i], no: NO }],
+  // Escritas después de armar las ideas, para ver si Finti entiende frases que no vio (y luego corregidas con ellas)
+  [['oye finti mi papa tuvo un accidente en la moto y me toco pagar la clinica, como hago para que no se me descuadre todo el mes'], { si: [/lo siento/i, /colchón/i, PLATA], no: NO }],
+  [['el dueño del apartamento me dijo que desde enero el arriendo sube ciento cincuenta mil, de que gastos puedo sacar eso'], { si: [/150\.000/, /salidas|ocio/i], no: NO }],
+  [['tengo la tarjeta llena y aunque pago todos los meses el saldo sigue casi igual, que estoy haciendo mal'], { si: [/intereses/i, /Tarjeta/i], no: NO }],
+  [['el banco me esta ofreciendo una compra de cartera al 19 por ciento para la tarjeta, vale la pena'], { si: [/19 %/, /menos de intereses/i], no: NO }],
+  [['no se si es mejor ahorrar en una cuenta o abonarle a la deuda de la tarjeta, que me aconsejas'], { si: [/colchón/i, /Tarjeta/i], no: NO }],
+  [['quisiera juntar para la matricula de la universidad del otro semestre que vale como tres millones, cuanto tengo que ahorrar al mes'], { si: [/3\.000\.000/, /500\.000 al mes/, /6 meses/], no: NO }],
+  [['me quiero ir a vivir sola y el apartamento que vi cuesta un millon cuatrocientos, me alcanza'], { si: [/1\.400\.000/, /alcanza/i], no: NO }],
+  [['siento que la plata no me rinde, me pagan el 30 y para el 5 ya no tengo nada'], { si: [/apenas te paguen|aparta/i, PLATA], no: NO }],
+  [['me gustaria entender mejor a donde se me va el sueldo porque no hago nada raro y siempre quedo en ceros'], { si: [/Vivienda/i, PLATA], no: NO }],
+  [['este mes me pase con los domicilios y las salidas, como hago para gastar menos sin volverme un amargado'], { si: [/salidas y ocio/i, PLATA], no: NO }],
+  [['cuanto me queda disponible en transporte para lo que falta del mes porque ya casi no tengo'], { si: [/transporte/i, PLATA], no: NO }],
+  [['con todo lo de navidad perdi la cuenta de lo que he gastado, me haces un resumen'], { si: [/llevas/i, PLATA], no: NO }],
+  [['para el año que viene quiero organizarme mejor con la plata y ahorrar mas, me ayudas a hacer un plan'], { si: [/plan/i, /presupuesto/i], no: NO }],
+  [['trabajo por mi cuenta haciendo diseños y hay meses buenos y meses malos, como organizo el presupuesto'], { si: [/mes bajo|mes flojo/i], no: NO }],
+  [['la verdad estoy agobiado con las deudas y no se ni por donde empezar a ordenarme'], { si: [/entiendo/i, /¿Qué te importa más ahora\?/], no: NO }],
+  [['se me rompio la nevera y necesito una nueva de como un millon doscientos, de donde saco la plata sin usar la tarjeta'], { si: [/1\.200\.000/, /la nevera/, /colchón|aparta/i], no: NO }],
+  [['que diferencia hay entre el puntaje de salud financiera y el cierre del mes, no lo entiendo'], { si: [/puntaje/i, /cierre/i], no: NO }],
+  // Cuando falta un dato, Finti lo pregunta y sigue con la respuesta
+  [['queremos irnos de paseo a santa marta en semana santa y quiero saber cuanto guardar cada mes', '$ 1.500.000'], { si: [/1\.500\.000/, /aparta/i, /al mes/], no: NO }],
+  [['quiero empezar a ahorrar para irme de viaje a cartagena en junio con mi novia pero no se cuanto tendria que guardar cada quincena', '2 millones'], { si: [/2\.000\.000/, /cada quincena/i, /junio/], no: NO }],
+  [['me ofrecieron un credito de libre inversion para pagar la tarjeta, me conviene o es peor', 'Me ofrecen el 18 %'], { si: [/18 %/, /menos de intereses/i], no: NO }],
+  [['me ofrecieron un credito de libre inversion para pagar la tarjeta, me conviene o es peor', 'al 30 %'], { si: [/no te conviene/i], no: NO }],
+  [['mi mama se enfermo y tuve que pagar unos examenes que no tenia presupuestados, como reorganizo el mes para que me alcance', '$ 500.000'], { si: [/500\.000/, /colchón/i], no: NO }],
+  [['mi pareja y yo queremos irnos a vivir juntos y necesito saber cuanto nos costaria al mes y si con mi sueldo me alcanza', '$ 1.600.000'], { si: [/tu parte/i, /800\.000/], no: NO }],
 ];
 function casosExamen4() { return EXAMEN4.map(([d, e]) => ({ g: 'examen4', d, e })); }
 module.exports = { casosExamen4 };

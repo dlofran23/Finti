@@ -1737,6 +1737,35 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   charla es la misma de "¿Cómo cierro el mes?" y de Análisis. No se guarda nada nuevo. Prueba:
   `pruebas/navegador/asesor-preguntando.test.js`.
 
+## Pregúntale entiende frases largas (18 de diciembre de 2026)
+
+El dueño pidió que la persona pueda escribir frases largas, como le habla a un amigo, y que Finti la entienda, piense
+antes de responder y le conteste con sus números. Va en `fuente/logica/78-preguntale-entiende-frases-largas.js`, que
+envuelve `prResponder` por fuera de todo (después de la charla del archivo 77) y `prConCifra`.
+
+- **Cuándo actúa**: Solo con frases de 8 palabras o más (`PR_LARGA_MIN`). Lo corto sigue igual que antes.
+- **Señales** (`prLSenales`): Montos dichos en palabras con `prFormaComun` ("cien mil", "un millón doscientos"), un mes
+  ("en junio", "el otro semestre", "Semana Santa"), una persona ("mi mamá"), si menciona la quincena y cómo se siente.
+- **Ideas** (`PR_IDEAS`): Lista ordenada de la más específica a la más general. Cada una es `[nombre, ¿es su caso?,
+  respuesta]`: Le presté plata, crédito para pagar la tarjeta (compara tasas), CDT o deuda, la deuda no baja, gasto
+  inesperado, me subieron un gasto fijo (de qué gustos sacarlo), compra grande sin endeudarse, vivir juntos o solo,
+  carro, ahorrar para algo, la plata se me desaparece, en qué se me va, frente al mes pasado, puntaje y cierre
+  explicados, gasté demasiado en algo, cuánto me queda en una categoría, perdí la cuenta, plan para el próximo año,
+  ingresos variables y "por dónde empiezo" (abre la charla del archivo 77 en "¿Qué te importa más ahora?").
+  Muchas ideas reutilizan una respuesta que Pregúntale ya sabe dar (`prLSeguir`) y le suman lo que falta.
+- **Lo que entendió**: Cada respuesta empieza con `<p class="pr-entendi">Entendí: …</p>`, pequeña y gris; la cifra grande
+  sigue siendo la respuesta.
+- **Datos que faltan**: Si la idea necesita un dato (cuánto cuesta el viaje, qué tasa ofrecen, cuánto fue el gasto),
+  lo pregunta y deja `PR.larga` para el mensaje siguiente ("$ 500.000", "al 20 %"). Dura un solo mensaje y solo en memoria.
+- **Si ninguna idea encaja**: Responde como siempre; si eso no sirve (no entendió, o salió la ayuda o "Crea tu cuenta"),
+  prueba las partes de la frase, de la última a la primera ("…, ¿qué me recomiendas?"). Si la persona dice cómo se
+  siente, Finti lo reconoce antes de los números.
+- **Pruebas**: Cuarto examen en `pruebas/navegador/preguntale-frases-examen4.js` (63 casos: 40 escritos antes de tocar
+  nada, 21 de 40 bien antes del cambio; 17 que no se vieron al escribir las ideas; 6 conversaciones con el dato que
+  falta), medido en `preguntale-frases.test.js` con el mismo mínimo de 97 %. Detalle:
+  `BASE=… node pruebas/navegador/preguntale-frases-medir.js --examen4 --detalle`.
+- También: Pregúntale acepta hasta 400 caracteres (antes 200) y "15,3 veces más" va con coma decimal.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
