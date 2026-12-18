@@ -803,7 +803,7 @@
     if (Math.abs(dy) > 2) { try { window.scrollBy({ top: dy, behavior: reduceMotion ? "instant" : "smooth" }); } catch (e) { window.scrollBy(0, dy); } }
   }
   function prPreguntar(texto) {
-    texto = String(texto || "").trim().slice(0, 200);
+    texto = String(texto || "").trim().slice(0, 400);
     if (!texto || PR.ocupado) return;
     prBurbuja(esc(texto), "yo");
     $("pr-input").value = ""; prChips([]);
