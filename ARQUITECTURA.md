@@ -1737,6 +1737,17 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   charla es la misma de "¿Cómo cierro el mes?" y de Análisis. No se guarda nada nuevo. Prueba:
   `pruebas/navegador/asesor-preguntando.test.js`.
 
+## Tu asesor (Análisis) también empieza preguntando (18 de diciembre de 2026)
+
+- `calcularAsesor` (`18-asesor-predictivo.js`) ya no pinta todo de una vez. Arma cada parte con la pregunta que la abre
+  ("¿Cuánto puedo disfrutar?", "¿Cómo cierro el mes?", "¿Qué me recomiendas?", "¿Qué aprendiste de mí?", "¿Cómo voy a
+  estar en N meses?") y muestra una burbuja de Finti (primero algo bueno, luego "¿Qué quieres que miremos hoy?") con
+  esas preguntas como botones (`[data-ase-ver]`). Cada respuesta aparece debajo, en el orden en que se pide (`aseVistas`,
+  solo en memoria). "Ver todo" las muestra todas; "Prefiero conversarlo con Finti" abre Pregúntale. Las condiciones
+  "¿Y si…?" (`#ase-cond`) salen con el camino, y "¿Cómo calculamos?" cuando ya se ve alguna parte.
+- "Así cierras el mes" usa `prCierreUno`, la misma cifra de Pregúntale y de Análisis (antes salía de `cierreMes` y
+  podía decir lo contrario). Estilos en `140-el-asesor-empieza-preguntando.css`. Prueba: `pagos.test.js`.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
