@@ -1,5 +1,5 @@
 // Corre la batería de preguntale-frases.js en la app y dice cuántas respuestas son correctas, por grupo.
-// Uso: BASE=http://localhost:PUERTO node pruebas/navegador/preguntale-frases-medir.js [--nuevas|--examen|--examen2|--examen3|--examen4] [--detalle] [--todo]
+// Uso: BASE=http://localhost:PUERTO node pruebas/navegador/preguntale-frases-medir.js [--nuevas|--examen|--examen2|--examen3|--examen4|--examen5] [--detalle] [--todo]
 const { chromium } = require('playwright');
 const { casos } = require('./preguntale-frases.js');
 const { casosNuevos } = require('./preguntale-frases-nuevas.js');
@@ -7,6 +7,7 @@ const { casosExamen } = require('./preguntale-frases-examen.js');
 const { casosExamen2 } = require('./preguntale-frases-examen2.js');
 const { casosExamen3 } = require('./preguntale-frases-examen3.js');
 const { casosExamen4 } = require('./preguntale-frases-examen4.js');
+const { casosExamen5 } = require('./preguntale-frases-examen5.js');
 
 async function medir(base, propia) {
   const b = await chromium.launch();
@@ -64,7 +65,7 @@ if (require.main === module) {
       if (errs.length) console.log('Errores de página: ' + errs.join(' | '));
       return;
     }
-    const { grupos, errs } = await medir(process.env.BASE, process.argv.includes('--nuevas') ? casosNuevos() : process.argv.includes('--examen') ? casosExamen() : process.argv.includes('--examen2') ? casosExamen2() : process.argv.includes('--examen3') ? casosExamen3() : process.argv.includes('--examen4') ? casosExamen4() : null);
+    const { grupos, errs } = await medir(process.env.BASE, process.argv.includes('--nuevas') ? casosNuevos() : process.argv.includes('--examen') ? casosExamen() : process.argv.includes('--examen2') ? casosExamen2() : process.argv.includes('--examen3') ? casosExamen3() : process.argv.includes('--examen4') ? casosExamen4() : process.argv.includes('--examen5') ? casosExamen5() : null);
     let b = 0, t = 0;
     Object.keys(grupos).forEach((k) => { const g = grupos[k]; b += g.bien; t += g.total; console.log(k.padEnd(28) + String(g.bien).padStart(4) + ' / ' + String(g.total).padEnd(4) + Math.round((g.bien / g.total) * 100) + ' %'); });
     console.log('TOTAL'.padEnd(28) + String(b).padStart(4) + ' / ' + String(t).padEnd(4) + Math.round((b / t) * 100) + ' %');

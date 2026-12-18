@@ -1776,6 +1776,23 @@ envuelve `prResponder` por fuera de todo (después de la charla del archivo 77) 
 - "Así cierras el mes" usa `prCierreUno`, la misma cifra de Pregúntale y de Análisis (antes salía de `cierreMes` y
   podía decir lo contrario). Estilos en `140-el-asesor-empieza-preguntando.css`. Prueba: `pagos.test.js`.
 
+## Pregúntale conversa (18 de diciembre de 2026)
+
+A "¿cómo estás?" Finti respondía "esa no la entendí". El dueño pidió que entienda ese tipo de conversación en general.
+Va en `fuente/logica/79-preguntale-conversa.js`, que envuelve `prResponder` por fuera del archivo 78.
+
+- `PR_SOCIAL`: Temas con su expresión (sobre la frase sin tildes, con "q", "k", "cmo" y letras repetidas arregladas),
+  varias respuestas que se turnan y sus botones: Saludo (con "¡Buenas noches!" si así saludó), cómo estás, "bien y tú",
+  quién eres, de dónde eres, qué haces, risas, chistes (propios, de plata), cumplidos, quejas, cómo se siente,
+  despedidas, "¿estás ahí?", "tengo una pregunta", "no, gracias" y "ok".
+- Si Finti preguntó "¿Y tú cómo estás?", entiende la respuesta (bien, más o menos, mal) con `PR.social`; si es "mal",
+  pregunta si es por la plata. Después de un chiste, "otro" cuenta otro.
+- Saludo con pregunta ("hola, ¿cómo estás? ¿Cuánto puedo gastar hoy?"): Saluda en una línea pequeña (`.pr-entendi`) y
+  responde la pregunta con el texto original, sin el saludo.
+- Mientras Finti espera algo (la charla del 77, un monto, el dato de una frase larga), lo corto ("bien", "sí", "ok")
+  va a esa conversación y no a la charla social.
+- Pruebas: Quinto examen `pruebas/navegador/preguntale-frases-examen5.js` (119 casos), en `preguntale-frases.test.js`.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más
