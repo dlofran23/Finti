@@ -1,6 +1,7 @@
 // Importar el extracto del banco: la persona sube el Excel o el CSV de movimientos y quedan en su mes y su
 // categoría, sin repetir los que ya estaban y sin contar como gasto los traslados entre sus cuentas.
 require('./sin-bienvenida.js');
+const { abrirOpcion } = require('./abrir-opcion.js');
 const path = require('path'), fs = require('fs'), os = require('os');
 const CAPTURAS = path.join(__dirname, 'capturas'); fs.mkdirSync(CAPTURAS, { recursive: true });
 // JSZip del sitio, cargado aparte (el archivo es para el navegador).
@@ -60,7 +61,7 @@ async function crearXlsx(destino) {
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
 
-  await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-extracto-menu"]'); await p.waitForTimeout(250);
+  await abrirOpcion(p, 'btn-extracto-menu'); await p.waitForTimeout(250);
   ok(await p.isVisible('#dlg-extracto') && /Importar el extracto del banco/.test(await T(p, '#extracto-t')), 'se abre desde el menú');
   ok(/no se envía a ninguna parte/.test(await T(p, '#dlg-extracto')), 'dice que el archivo no sale del dispositivo');
 
@@ -93,7 +94,7 @@ async function crearXlsx(destino) {
   ok(s.cuentas.every((x) => x.saldo === 0), 'no toca los saldos de las cuentas');
 
   // Subir el mismo archivo otra vez no duplica nada
-  await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-extracto-menu"]'); await p.waitForTimeout(250);
+  await abrirOpcion(p, 'btn-extracto-menu'); await p.waitForTimeout(250);
   await p.setInputFiles('#f-extracto', csv); await p.waitForTimeout(500);
   ok(/No hay movimientos nuevos/.test(await T(p, '#extracto-res')) && /Los 5 del archivo ya estaban registrados/.test(await T(p, '#extracto-res')) && !(await p.$('#extracto-ok')), 'el mismo archivo otra vez: nada nuevo');
 
@@ -111,7 +112,7 @@ async function crearXlsx(destino) {
   ok(s.movs.length === 5, 'Deshacer quita lo último que se importó');
 
   // Desde Conectar bancos
-  await p.click('#lateral [data-clic="btn-fuentes-menu"]'); await p.waitForTimeout(300);
+  await abrirOpcion(p, 'btn-fuentes-menu'); await p.waitForTimeout(300);
   ok(/¿Tienes meses anteriores\?/.test(await T(p, '#dlg-fuentes')), 'Conectar bancos ofrece importar el extracto');
   await p.click('#fuentes-body [data-open-extracto]'); await p.waitForTimeout(300);
   ok(!(await p.isVisible('#dlg-fuentes')) && await p.isVisible('#dlg-extracto'), 'y lo abre');

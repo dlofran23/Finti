@@ -693,15 +693,8 @@
   $("notas-lista").addEventListener("focusout", function (e) { if (e.target.tagName === "TEXTAREA") setTimeout(renderNotas, 0); });
   var notasTimer = null;
 
-  // --- Grupos del menú lateral: se recuerda cuáles quedaron abiertos ---
-  (function () {
-    var K = "fintelligente-lat-grupos", abiertos = {};
-    try { abiertos = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) {}
-    [].forEach.call(document.querySelectorAll(".lat-grupo"), function (d) {
-      if (abiertos[d.id]) d.open = true;
-      d.addEventListener("toggle", function () { abiertos[d.id] = d.open; try { localStorage.setItem(K, JSON.stringify(abiertos)); } catch (e) {} });
-    });
-  })();
+  // El menú lateral ya no tiene grupos que se abren (diciembre de 2026): se borra lo que recordaba de ellos
+  try { localStorage.removeItem("fintelligente-lat-grupos"); } catch (e) {}
   // --- Pestañas ---
-  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "preguntale", "presupuesto"];
+  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "preguntale", "presupuesto", "herramientas", "ajustes"];
   var vistaActual = "";

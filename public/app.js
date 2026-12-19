@@ -3584,17 +3584,10 @@
   $("notas-lista").addEventListener("focusout", function (e) { if (e.target.tagName === "TEXTAREA") setTimeout(renderNotas, 0); });
   var notasTimer = null;
 
-  // --- Grupos del menú lateral: se recuerda cuáles quedaron abiertos ---
-  (function () {
-    var K = "fintelligente-lat-grupos", abiertos = {};
-    try { abiertos = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) {}
-    [].forEach.call(document.querySelectorAll(".lat-grupo"), function (d) {
-      if (abiertos[d.id]) d.open = true;
-      d.addEventListener("toggle", function () { abiertos[d.id] = d.open; try { localStorage.setItem(K, JSON.stringify(abiertos)); } catch (e) {} });
-    });
-  })();
+  // El menú lateral ya no tiene grupos que se abren (diciembre de 2026): se borra lo que recordaba de ellos
+  try { localStorage.removeItem("fintelligente-lat-grupos"); } catch (e) {}
   // --- Pestañas ---
-  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "preguntale", "presupuesto"];
+  var VIEWS = ["inicio", "movimientos", "metas", "cuentas", "analisis", "preguntale", "presupuesto", "herramientas", "ajustes"];
   var vistaActual = "";
   // ===================== Banda azul de Inicio con el sol y la luna =====================
   // La banda va detrás de todo (z-index -1) y llega hasta el final de "Cuéntame un gasto". Su alto y la altura de la
@@ -3767,7 +3760,7 @@
   function pintarBarra(v) {
     var activo = null;
     [].forEach.call(document.querySelectorAll("#barra [data-ir]"), function (b) {
-      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "preguntale" || v === "presupuesto"));
+      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "preguntale" || v === "presupuesto" || v === "herramientas" || v === "ajustes"));
       if (es) { b.setAttribute("aria-current", "page"); activo = b; } else b.removeAttribute("aria-current");
     });
     var luz = $("barra-luz"); if (!luz || !activo) return;
@@ -5433,7 +5426,7 @@
     $("bandeja-banner").hidden = !n;
     $("bandeja-n").textContent = n === 1 ? "Tienes 1 movimiento por confirmar" : "Tienes " + n + " movimientos por confirmar";
     $("bandeja-menu-n").textContent = n ? " (" + n + ")" : "";
-    $("lat-n").textContent = n; $("lat-n").hidden = !n; $("menu-n").textContent = n; $("menu-n").hidden = !n; $("barra-n").textContent = n; $("barra-n").hidden = !n;
+    $("lat-n").textContent = n; $("lat-n").hidden = !n; $("mv-n").textContent = n; $("mv-n").hidden = !n; $("menu-n").textContent = n; $("menu-n").hidden = !n; $("barra-n").textContent = n; $("barra-n").hidden = !n;
     if ($("dlg-bandeja").hidden) return;
     var lista = visibles().sort(function (a, b) { return (b.fecha + b.hora).localeCompare(a.fecha + a.hora); });
     var seguros = lista.filter(function (it) { return !it.verificacion && it.confianza === "alta" && !it.dup && !it.contado; });
@@ -14371,6 +14364,13 @@
   abrirPreguntas = function (texto) { if (texto && String(texto).trim()) PR.conPregunta = true; return _abrirPreguntasSinCharla(texto); };
   var _prReiniciarSinCharla = window.FinPreguntas.reiniciar;
   window.FinPreguntas.reiniciar = function () { PR.charla = null; return _prReiniciarSinCharla(); };
+  // ===================== Herramientas y Ajustes (menú corto, diciembre de 2026) =====================
+  // Las tarjetas de Herramientas y Ajustes, y los botones de Movimientos y Tu presupuesto, abren lo mismo que antes
+  // abría el menú: data-clic dice qué botón (del menú ⋮ o de la página) se toca.
+  document.querySelector("main.wrap").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-clic]"); if (!t) return;
+    var dest = $(t.dataset.clic); if (dest) dest.click();
+  });
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita
   // otra sección o una ventana abierta, la guía la abre y la cierra al terminar. Se marcan las guías vistas.
@@ -14381,7 +14381,7 @@
       { vista: "inicio", sel: "#hoy-card", t: "Hoy puedes gastar", x: "Lo que puedes gastar hoy para llegar con calma al cierre del mes. La barra muestra cuánto va del mes." },
       { sel: "#hoy-registrar", t: "Cuéntame un gasto", x: "Escríbelo como lo dirías, por ejemplo \"$ 18.000 en almuerzo\", y yo lo anoto en su categoría." },
       { sel: ".month-nav", t: "Cambia de mes", x: "Con las flechas ves los meses anteriores. Con \"+ Nuevo mes\" arrancas el siguiente con la misma lista de conceptos." },
-      { sel: ["#btn-menu", "#tabs"], t: "El menú", x: "Aquí están las secciones (Movimientos, Metas, Cuentas, Análisis y Tu presupuesto), además de conectar bancos, importar el extracto y estas guías." },
+      { sel: ["#btn-menu", "#tabs"], t: "El menú", x: "Aquí están las secciones (Movimientos, Tu presupuesto, Metas, Cuentas y Análisis) y Pregúntale a Finti. Debajo, Herramientas tiene todo lo demás y Ajustes tiene los bancos, tus datos y estas guías." },
       { sel: REG_SEL, t: "Registrar", x: "El botón más importante: Anota un gasto o un ingreso en segundos." }
     ] },
     { id: "registrar", t: "Registrar un gasto", d: "Anota lo que gastas en 5 segundos.", ic: "i-plus", cierra: ["dlg-add"], pasos: [
@@ -14483,7 +14483,8 @@
   }
   function guiaPaso(i) {
     var g = GU.g, p = g.pasos[i]; GU.i = i;
-    if (p.vista) irA(p.vista, true);
+    // Sin animación: si la guía se abre desde Ajustes (abajo en la página), el desplazamiento suave movería la luz
+    if (p.vista) irA(p.vista, true, false, true);
     if (p.antes) try { p.antes(); } catch (e) {}
     $("guia-globo").classList.add("cargando");
     setTimeout(function () {

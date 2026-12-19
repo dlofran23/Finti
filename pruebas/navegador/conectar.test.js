@@ -1,6 +1,7 @@
 // Revisión de "conectar cuentas": entrada con Google (ventana y redirección), código por correo con cupo diario,
 // copia en la nube sin falsos errores, datos de un dispositivo nuevo y menos consultas al servidor.
 const { chromium, devices } = require('playwright');
+const { abrirOpcion } = require('./abrir-opcion.js');
 const escribirTitulo = require('./titulo.js');
 const BASE = process.env.BASE;
 const FAKE_GIS = `window.google={accounts:{id:{initialize:function(o){window.__ginit=o;window.__gcb=o.callback;},renderButton:function(el){var b=document.createElement('button');b.type='button';b.textContent='Continuar con Google';b.className='fake-g btn full';b.onclick=function(){fetch('/__google-token?email='+encodeURIComponent(window.__gmail||'ana@correo.com')+'&nombre=Ana').then(function(r){return r.json()}).then(function(j){window.__gcb({credential:j.credential})});};el.appendChild(b);}}}};`;
@@ -26,7 +27,7 @@ async function entrarConCorreo(p, correo) {
   await a.locator('#cta-code input').first().fill(await codigoDe(a, 'ana@correo.com')); await espera(2000);
   ok(await a.isVisible('#cta-listo'), 'entra con código y sube sus datos');
   await a.click('#dlg-cuenta [data-close]').catch(() => {}); await a.keyboard.press('Escape');
-  await a.click((await a.isVisible('#btn-menu')) ? '#btn-menu' : '#barra-mas'); await espera(300); await a.click('#lateral [data-clic="btn-fuentes-menu"]'); await espera(500);
+  await abrirOpcion(a, 'btn-fuentes-menu'); await espera(500);
   await a.evaluate(() => document.querySelectorAll('#fuentes-body details').forEach((d) => { d.open = true; }));   // Opciones avanzadas
   await a.click('#btn-crear-buzon'); await espera(2500);
   await a.keyboard.press('Escape');

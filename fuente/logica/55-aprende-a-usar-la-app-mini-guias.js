@@ -8,7 +8,7 @@
       { vista: "inicio", sel: "#hoy-card", t: "Hoy puedes gastar", x: "Lo que puedes gastar hoy para llegar con calma al cierre del mes. La barra muestra cuánto va del mes." },
       { sel: "#hoy-registrar", t: "Cuéntame un gasto", x: "Escríbelo como lo dirías, por ejemplo \"$ 18.000 en almuerzo\", y yo lo anoto en su categoría." },
       { sel: ".month-nav", t: "Cambia de mes", x: "Con las flechas ves los meses anteriores. Con \"+ Nuevo mes\" arrancas el siguiente con la misma lista de conceptos." },
-      { sel: ["#btn-menu", "#tabs"], t: "El menú", x: "Aquí están las secciones (Movimientos, Metas, Cuentas, Análisis y Tu presupuesto), además de conectar bancos, importar el extracto y estas guías." },
+      { sel: ["#btn-menu", "#tabs"], t: "El menú", x: "Aquí están las secciones (Movimientos, Tu presupuesto, Metas, Cuentas y Análisis) y Pregúntale a Finti. Debajo, Herramientas tiene todo lo demás y Ajustes tiene los bancos, tus datos y estas guías." },
       { sel: REG_SEL, t: "Registrar", x: "El botón más importante: Anota un gasto o un ingreso en segundos." }
     ] },
     { id: "registrar", t: "Registrar un gasto", d: "Anota lo que gastas en 5 segundos.", ic: "i-plus", cierra: ["dlg-add"], pasos: [
@@ -110,7 +110,8 @@
   }
   function guiaPaso(i) {
     var g = GU.g, p = g.pasos[i]; GU.i = i;
-    if (p.vista) irA(p.vista, true);
+    // Sin animación: si la guía se abre desde Ajustes (abajo en la página), el desplazamiento suave movería la luz
+    if (p.vista) irA(p.vista, true, false, true);
     if (p.antes) try { p.antes(); } catch (e) {}
     $("guia-globo").classList.add("cargando");
     setTimeout(function () {

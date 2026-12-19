@@ -14,7 +14,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
       ok(await p.isVisible('#hoy-preguntar'), 'Pregúntale está a la vista en Inicio');
       await p.click('#hoy-preguntar'); await p.waitForTimeout(800); ok(await p.isVisible('#vista-preguntale'), 'y abre la IA de Finti');
       await p.evaluate(() => document.getElementById('btn-menu').click()); await p.waitForTimeout(500);
-      ok(await p.isVisible('#lateral [data-clic="btn-donde-menu"]') && await p.isVisible('#lateral [data-tab="preguntale"]'), 'el menú tiene Pregúntale a Finti y ¿Dónde compro?');
+      ok(await p.isVisible('#lateral [data-tab="herramientas"]') && await p.isVisible('#lateral [data-tab="preguntale"]') && !!(await p.$('[data-view="herramientas"] [data-clic="btn-donde-menu"]')), 'el menú tiene Pregúntale a Finti y Herramientas (con ¿Dónde compro?)');
     }
     await c.close();
   }

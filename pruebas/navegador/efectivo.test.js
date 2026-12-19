@@ -1,4 +1,5 @@
 const CAPTURAS = require('path').join(__dirname, 'capturas'); require('fs').mkdirSync(CAPTURAS, { recursive: true });
+const { abrirOpcion } = require('./abrir-opcion.js');
 const { chromium } = require('playwright');
 const BASE = process.env.BASE;
 let ok=0,f=0; const c=(n,v)=>{v?ok++:(f++,console.log('FALLA',n))};
@@ -27,7 +28,7 @@ const estado=p=>p.evaluate(()=>{for(const k of Object.keys(localStorage)){try{co
  await ctx.addInitScript(()=>{try{sessionStorage.setItem('fintelligente-sin-cuenta','1')}catch(e){}});
  p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
  await p.goto(BASE+'/',{waitUntil:'networkidle'}); await p.waitForTimeout(600);
- await p.click((await p.isVisible('#btn-menu')) ? '#btn-menu' : '#barra-mas'); await p.waitForTimeout(300); await p.click('#lateral [data-clic="btn-fuentes-menu"]'); await p.waitForTimeout(500);
+ await abrirOpcion(p, 'btn-fuentes-menu'); await p.waitForTimeout(500);
  await p.click('#btn-crear-buzon'); await p.waitForTimeout(2500);
  const cod=(await p.textContent('.ios-card .copia code')).trim();
  await p.keyboard.press('Escape');
