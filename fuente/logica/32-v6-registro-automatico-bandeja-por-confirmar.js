@@ -290,7 +290,7 @@
     $("bandeja-banner").hidden = !n;
     $("bandeja-n").textContent = n === 1 ? "Tienes 1 movimiento por confirmar" : "Tienes " + n + " movimientos por confirmar";
     $("bandeja-menu-n").textContent = n ? " (" + n + ")" : "";
-    $("lat-n").textContent = n; $("lat-n").hidden = !n; $("menu-n").textContent = n; $("menu-n").hidden = !n; $("barra-n").textContent = n; $("barra-n").hidden = !n;
+    $("lat-n").textContent = n; $("lat-n").hidden = !n; $("mv-n").textContent = n; $("mv-n").hidden = !n; $("menu-n").textContent = n; $("menu-n").hidden = !n; $("barra-n").textContent = n; $("barra-n").hidden = !n;
     if ($("dlg-bandeja").hidden) return;
     var lista = visibles().sort(function (a, b) { return (b.fecha + b.hora).localeCompare(a.fecha + a.hora); });
     var seguros = lista.filter(function (it) { return !it.verificacion && it.confianza === "alta" && !it.dup && !it.contado; });

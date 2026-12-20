@@ -1,6 +1,7 @@
 // Mudanza a una dirección nueva: localhost y 127.0.0.1 son dos "direcciones" distintas para el navegador
 // (cada una con sus propios datos), servidas por el mismo servidor, como pasará con el dominio propio.
 const { chromium, devices } = require('playwright');
+const { abrirOpcion } = require('./abrir-opcion.js');
 const escribirTitulo = require('./titulo.js');
 const BASE = process.env.BASE, NUEVA = BASE.replace('localhost', '127.0.0.1');
 let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m); if (!c) fallas++; };
@@ -26,7 +27,7 @@ const volver = async (pg) => {
   await p.click('#nudge-cuenta-si'); await p.fill('#cta-correo', 'muda@correo.com'); await p.click('#cta-enviar'); await espera(400);
   await p.locator('#cta-code input').first().fill(await codigoDe(p, 'muda@correo.com')); await espera(2000);
   await p.keyboard.press('Escape');
-  await p.click((await p.isVisible('#btn-menu')) ? '#btn-menu' : '#barra-mas'); await espera(300); await p.click('#lateral [data-clic="btn-fuentes-menu"]'); await espera(500);
+  await abrirOpcion(p, 'btn-fuentes-menu'); await espera(500);
   await p.evaluate(() => document.querySelectorAll('#fuentes-body details').forEach((d) => { d.open = true; }));
   await p.click('#btn-crear-buzon'); await espera(2500); await p.keyboard.press('Escape');
   const bzViejo = await p.evaluate(() => JSON.parse(localStorage.getItem('fintelligente-buzon')));

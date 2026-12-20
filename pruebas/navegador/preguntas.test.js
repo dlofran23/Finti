@@ -1,5 +1,6 @@
 // Pregúntale a Finti (preguntas con los números de la persona, sin IA externa) y las mini guías.
 require('./sin-bienvenida.js');
+const { abrirOpcion } = require('./abrir-opcion.js');
 const path = require('path'), fs = require('fs');
 const CAPTURAS = path.join(__dirname, 'capturas'); fs.mkdirSync(CAPTURAS, { recursive: true });
 const { chromium } = require('playwright');
@@ -33,7 +34,10 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
 
   // ---------- La conversación ----------
   await p.click('#tabs [data-tab="preguntale"]'); await p.waitForTimeout(600);
-  ok(await p.isVisible('#vista-preguntale') && (await p.$$('#pr-chips .pr-chip')).length >= 3, 'Pregúntale es una pantalla del menú y abre con un saludo y sugerencias');
+  // Desde el PR 34 abre preguntando: si hay un pago que vence (depende de la fecha), los botones son las 2 respuestas
+  // ("Sí, ya lo pagué" y "Todavía no"); si no, son 3 o más sugerencias.
+  const inicioPr = await p.$$eval('#pr-chips', (l) => l.length ? { n: l[0].querySelectorAll('.pr-chip').length, resp: l[0].classList.contains('respuestas') } : { n: 0 });
+  ok(await p.isVisible('#vista-preguntale') && inicioPr.n >= (inicioPr.resp ? 2 : 3), 'Pregúntale es una pantalla del menú y abre con un saludo y una pregunta o sugerencias (' + inicioPr.n + ' botones)');
   ok(await p.evaluate(() => { const t = [...document.querySelectorAll('#tabs [data-tab]')].map((x) => x.dataset.tab); return t.indexOf('preguntale') === t.indexOf('analisis') + 1; }), 'en el menú va justo debajo de Análisis');
   ok(/nada sale de aquí/i.test(await p.textContent('#vista-preguntale')), 'dice que todo se calcula en el dispositivo');
   const preguntar = async (q) => { await p.fill('#pr-input', q); await p.press('#pr-input', 'Enter'); await p.waitForTimeout(650); return p.evaluate(() => { const l = [...document.querySelectorAll('#pr-log .pr-msg.app')]; return l[l.length - 1].textContent.replace(/\s+/g, ' '); }); };
@@ -88,7 +92,7 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
   await p.click('#tabs [data-tab="analisis"]'); await p.waitForTimeout(600);
 
   // ---------- Mini guías ----------
-  await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-guias-menu"]'); await p.waitForTimeout(300);
+  await abrirOpcion(p, 'btn-guias-menu'); await p.waitForTimeout(300);
   ok(await p.isVisible('#dlg-guias') && (await p.$$('#guias-lista .guia-item')).length >= 10, 'el menú de guías lista los temas');
   await p.click('#guias-lista [data-guia="basico"]'); await p.waitForTimeout(500);
   ok(await p.isVisible('#guia-capa') && /Paso 1 de 5/.test(await p.textContent('#guia-paso')) && !(await p.isHidden('#guia-luz')), 'la guía ilumina el primer paso');
@@ -100,14 +104,14 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
   ok(await p.isHidden('#guia-capa') && /Siguiente guía/.test(await p.textContent('#toasts')), 'al terminar, ofrece la siguiente guía');
 
   // Guía que abre una ventana y otra sección
-  await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-guias-menu"]'); await p.waitForTimeout(300);
+  await abrirOpcion(p, 'btn-guias-menu'); await p.waitForTimeout(300);
   ok(await p.isVisible('#guias-lista [data-guia="basico"].vista'), 'la guía vista queda marcada');
   await p.click('#guias-lista [data-guia="registrar"]'); await p.waitForTimeout(500);
   await p.click('#guia-sig'); await p.waitForTimeout(500);
   ok(await p.isVisible('#dlg-add') && /¿Gasto o ingreso\?/.test(await p.textContent('#guia-t')), 'la guía abre el registro y explica sus partes');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   ok(await p.isHidden('#guia-capa') && !(await p.isVisible('#dlg-add')), 'Escape sale de la guía y cierra lo que abrió');
-  await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lateral [data-clic="btn-guias-menu"]'); await p.waitForTimeout(300);
+  await abrirOpcion(p, 'btn-guias-menu'); await p.waitForTimeout(300);
   await p.click('#guias-lista [data-guia="metas"]'); await p.waitForTimeout(600);
   ok(await p.isVisible('[data-view="metas"]') && /Metas de ahorro/.test(await p.textContent('#guia-t')), 'la guía lleva a la sección que explica');
   await p.screenshot({ path: path.join(CAPTURAS, 'guia.png') });

@@ -1,6 +1,7 @@
 const BASE = process.env.BASE;
 // Recorre la app con la CSP de producción y falla si el navegador bloquea algo.
 const { chromium } = require('playwright');
+const { abrirOpcion } = require('./abrir-opcion.js');
 const FAKE_GIS = `window.google={accounts:{id:{initialize:function(o){window.__gcb=o.callback;},renderButton:function(el){var b=document.createElement('button');b.type='button';b.textContent='Continuar con Google';el.appendChild(b);},prompt:function(){},disableAutoSelect:function(){}}}};`;
 (async()=>{ const b=await chromium.launch(); const errs=[], bloqueos=[];
  for (const [nombre, dev] of [['celular',{viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36'}],['computador',{viewport:{width:1280,height:850},acceptDownloads:true}]]) {
@@ -17,9 +18,9 @@ const FAKE_GIS = `window.google={accounts:{id:{initialize:function(o){window.__g
     const jz = await p.evaluate(() => window.__buildWorkbook().then(w => 'ok ' + typeof window.JSZip + ' ' + (w && w.constructor && w.constructor.name), e => 'error ' + e.message));
     const desde = await p.evaluate(() => [...document.scripts].map(s => s.src).filter(Boolean).join(' '));
     console.log(nombre, 'librería de Excel:', jz, '|', desde);
-    await p.click('#lateral [data-clic="btn-fuentes-menu"]'); await p.waitForTimeout(500);
+    await abrirOpcion(p, 'btn-fuentes-menu'); await p.waitForTimeout(500);
   } else {
-    await p.click((await p.isVisible('#btn-menu')) ? '#btn-menu' : '#barra-mas'); await p.waitForTimeout(300); await p.click('#lateral [data-clic="btn-fuentes-menu"]'); await p.waitForTimeout(500);
+    await abrirOpcion(p, 'btn-fuentes-menu'); await p.waitForTimeout(500);
   }
   await p.keyboard.press('Escape'); await p.click('#btn-premium').catch(()=>{}); await p.waitForTimeout(500);
   await ctx.close();

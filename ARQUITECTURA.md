@@ -260,7 +260,7 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 
 ## Importar el extracto
 
-- `dlg-extracto` (menú lateral y Conectar bancos) lee un CSV o un Excel (.xlsx) **en el dispositivo**; no se sube nada.
+- `dlg-extracto` (Movimientos y Conectar bancos) lee un CSV o un Excel (.xlsx) **en el dispositivo**; no se sube nada.
   CSV: detecta el separador (; , tabulador o |) y respeta comillas. XLSX: JSZip + `sharedStrings` + la primera hoja.
   El .xls antiguo y el PDF se rechazan con instrucciones.
 - `tablaExtracto` busca la fila de títulos en las primeras 40 filas: fecha, descripción y valor (o débito y crédito,
@@ -738,6 +738,7 @@ El prototipo interactivo aprobado ("Prototipo de la nueva identidad", lienzo de 
 - Menú lateral más liviano (16 de noviembre de 2026, noche): a la vista quedan las seis secciones y Por confirmar, Conectar bancos,
   Avisos y Pregúntale. Lo demás va en grupos `details.lat-grupo` (Herramientas, Tus historias, Ayuda y privacidad), que se ven
   también en el computador y recuerdan si quedaron abiertos (`fintelligente-lat-grupos`). Más opciones (`#lat-mas`) sigue igual.
+  (Reemplazado el 19 de diciembre de 2026 por el menú corto: ver "Menú corto, Herramientas y Ajustes".)
 
 ## Cuéntame un gasto entiende historias; preguntas pendientes; el banco se une con lo contado (16 de noviembre de 2026, noche)
 - **Historias** (`chHistoria(texto)`, en la charla; `window.FinHistoria` para pruebas). Se activa con 3 o más montos, o 2 con un lugar,
@@ -1757,3 +1758,22 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   cierran por hoy (`localStorage` `fintelligente-volver`, solo la fecha). No sale con los datos de ejemplo ni sin
   historia. Va primero en `AVISOS_ORDEN` (un solo aviso a la vez). Todo pasa en el dispositivo. Prueba:
   `pruebas/navegador/volver.test.js`.
+
+## Menú corto, Herramientas y Ajustes (19 de diciembre de 2026)
+
+- El menú lateral (`#lateral`) pasó de 33 opciones a 10, sin grupos que se abren: las siete pantallas (Inicio,
+  Movimientos, Tu presupuesto, Metas, Cuentas, Análisis y Pregúntale a Finti) y, tras un separador, Herramientas,
+  Ajustes y Ayuda (`#lat-pqr`, abre Ayuda y PQR). Todo vive en `#tabs`; Premium y la cuenta caben sin desplazar en
+  1280 x 800 y en el celular. El número de Por confirmar va al lado de Movimientos (`#lat-n`).
+- Herramientas y Ajustes son pantallas (`VIEWS` en el archivo 29; la barra de abajo marca Más en ellas). Cada una tiene
+  tarjetas `.hz-t` por tema, con ícono y una línea que dice para qué sirve. Una tarjeta lleva `data-clic` con el id del
+  botón que abre la ventana (los del menú ⋮, que no cambian); `fuente/logica/78-herramientas-y-ajustes.js` hace el clic
+  para todo `[data-clic]` dentro de `main.wrap`. Las de solo sitio web llevan `.lat-web`.
+  - Herramientas: Para tus compras, Calcula antes de decidir, Tu trabajo, Tus historias y Con amigos.
+  - Ajustes: Registro automático, Tus datos (privacidad, Excel y respaldo), Apariencia y Ayuda.
+- Lo que pertenece a una pantalla pasó a ella: Por confirmar e Importar extracto, debajo de Buscar en Movimientos
+  (`.mv-acc`, con su número en `#mv-n`), y Rehacer mi presupuesto en la frase de arriba de Tu presupuesto.
+- Ya no se usa `fintelligente-lat-grupos` (se borra al abrir). Estilos en `141-herramientas-y-ajustes.css`.
+- Pruebas: `pruebas/navegador/abrir-opcion.js` (`abrirOpcion(p, id)`) llega a una opción como la persona: abre el menú,
+  la pantalla donde vive y su tarjeta; lo usan `menu-lateral.js` y las pruebas que antes tocaban el menú.
+  `barra-lateral.test.js` revisa las 10 opciones, que Premium se vea sin desplazar y que las tarjetas abran su ventana.
