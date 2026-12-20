@@ -1,6 +1,6 @@
 # Google Play: textos y respuestas listos para la ficha de Finti
 
-Revisar antes de enviar: Google cambia los formularios con frecuencia. Estas respuestas describen lo que hace la versión 1.6 de la app.
+Revisar antes de enviar: Google cambia los formularios con frecuencia. Estas respuestas describen lo que hace la versión 1.12 de la app de Android y la página del 20 de diciembre de 2026.
 
 ## Direcciones que pide la consola
 
@@ -42,11 +42,16 @@ La app usa `NotificationListenerService` (lectura de notificaciones) solo para s
 | Mensajes → Otros mensajes en la app (texto de avisos del banco en el buzón de iPhone o correo) | Sí, de forma temporal y cifrada | Opcional | Funcionalidad de la app |
 | Mensajes → Otros mensajes en la app (formulario de PQR: lo que la persona escribe, con su nombre y correo) | Sí | Opcional (solo si radica una PQR) | Atención al cliente |
 | Identificadores de dispositivo u otros (identificador de recordatorios, suscripción de notificaciones) | Sí | Opcional | Funcionalidad de la app |
+| Información y rendimiento de la app → Registros de fallas (mensaje del error sin números, correos ni direcciones; versión, tipo de dispositivo y pantalla) | Sí | Obligatorio | Estadísticas (corregir fallas) |
+| Actividad en la app → Interacciones con la app (contadores por día, sin identificador; no se envían con "No rastrear") | Sí | Opcional | Estadísticas |
+| Actividad en la app → Otro contenido generado por el usuario (frases de Pregúntale que la persona decide enviar con "Sí, enviarla"; apodo y días cumplidos de los retos con amigos) | Sí | Opcional | Funcionalidad de la app; Estadísticas (frases) |
 | Ubicación, contactos, fotos, audio, salud, navegación | No | | |
+
+Que un dato sea anónimo no lo saca del formulario: Según la guía de Google, lo anónimo no cuenta como "compartir", pero sí como "recopilar". Por eso van las fallas, los contadores y las frases, aunque no identifiquen a nadie.
 
 Respuestas sobre la lectura de notificaciones en Android: el texto de las notificaciones se procesa **solo en el dispositivo** y no sale de él. Según la guía de Google, lo que no sale del dispositivo no se declara como recopilado. El movimiento que la persona confirma sí entra en "Otra información financiera", si tiene cuenta.
 
-Respuestas sobre el micrófono (Cuéntame un gasto, versión 1.8): la app pide `RECORD_AUDIO` solo al tocar el micrófono o el botón Efectivo. La voz se reconoce con el reconocimiento **dentro del teléfono** (`createOnDeviceSpeechRecognizer`), el audio no se guarda ni sale del dispositivo, y a la página solo pasa el texto, que también se interpreta en el dispositivo. Por eso "audio" sigue en No. Si Google pregunta por el permiso, explicar que es para registrar gastos con la voz y que es opcional (se puede escribir).
+Respuestas sobre el micrófono (Cuéntame un gasto, versión 1.8): la app pide `RECORD_AUDIO` solo al tocar el micrófono o el botón Efectivo. La voz se reconoce con el reconocimiento **dentro del teléfono** (`createOnDeviceSpeechRecognizer`), el audio no se guarda ni sale del dispositivo, y a la página solo pasa el texto, que también se interpreta en el dispositivo. Por eso "audio" sigue en No. Si Google pregunta por el permiso, explicar que es para registrar gastos con la voz y que es opcional (se puede escribir). Desde la versión 1.11, si el teléfono no tiene reconocimiento sin conexión, se abre el cuadro de voz del sistema (el servicio de voz del teléfono, no Finti); Finti tampoco recibe el audio en ese caso.
 
 Widget y foto de tirilla (versión 1.8): el widget de la pantalla de inicio no muestra cifras. La foto de una tirilla se lee en el dispositivo con un lector descargado del propio sitio; no se envía ni se guarda, así que "fotos" sigue en No.
 
