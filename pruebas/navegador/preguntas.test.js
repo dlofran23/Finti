@@ -34,7 +34,10 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
 
   // ---------- La conversación ----------
   await p.click('#tabs [data-tab="preguntale"]'); await p.waitForTimeout(600);
-  ok(await p.isVisible('#vista-preguntale') && (await p.$$('#pr-chips .pr-chip')).length >= 3, 'Pregúntale es una pantalla del menú y abre con un saludo y sugerencias');
+  // Desde el PR 34 abre preguntando: si hay un pago que vence (depende de la fecha), los botones son las 2 respuestas
+  // ("Sí, ya lo pagué" y "Todavía no"); si no, son 3 o más sugerencias.
+  const inicioPr = await p.$$eval('#pr-chips', (l) => l.length ? { n: l[0].querySelectorAll('.pr-chip').length, resp: l[0].classList.contains('respuestas') } : { n: 0 });
+  ok(await p.isVisible('#vista-preguntale') && inicioPr.n >= (inicioPr.resp ? 2 : 3), 'Pregúntale es una pantalla del menú y abre con un saludo y una pregunta o sugerencias (' + inicioPr.n + ' botones)');
   ok(await p.evaluate(() => { const t = [...document.querySelectorAll('#tabs [data-tab]')].map((x) => x.dataset.tab); return t.indexOf('preguntale') === t.indexOf('analisis') + 1; }), 'en el menú va justo debajo de Análisis');
   ok(/nada sale de aquí/i.test(await p.textContent('#vista-preguntale')), 'dice que todo se calcula en el dispositivo');
   const preguntar = async (q) => { await p.fill('#pr-input', q); await p.press('#pr-input', 'Enter'); await p.waitForTimeout(650); return p.evaluate(() => { const l = [...document.querySelectorAll('#pr-log .pr-msg.app')]; return l[l.length - 1].textContent.replace(/\s+/g, ' '); }); };
