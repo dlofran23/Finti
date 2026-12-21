@@ -190,65 +190,21 @@
       <button id="lat-cerrar" class="icon-round lat-cerrar" type="button" aria-label="Cerrar menú"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <button id="lat-registrar" class="btn primary lat-reg" type="button"><svg class="ic"><use href="#i-plus"/></svg>Registrar</button>
+    <!-- Menú corto (diciembre de 2026): las 7 pantallas de todos los días y, debajo, Herramientas, Ajustes y Ayuda.
+         Lo demás vive en las pantallas Herramientas y Ajustes (tarjetas) o dentro de la pantalla a la que pertenece. -->
     <nav class="tabs" id="tabs" aria-label="Secciones">
       <button type="button" data-tab="inicio" aria-current="page"><svg class="ic"><use href="#i-f-inicio"/></svg><span>Inicio</span></button>
-      <button type="button" data-tab="movimientos"><svg class="ic"><use href="#i-f-movs"/></svg><span>Movimientos</span></button>
+      <button type="button" data-tab="movimientos"><svg class="ic"><use href="#i-f-movs"/></svg><span>Movimientos</span><span class="lat-n" id="lat-n" hidden></span></button>
+      <button type="button" data-tab="presupuesto"><svg class="ic"><use href="#i-f-presupuesto"/></svg><span>Tu presupuesto</span></button>
       <button type="button" data-tab="metas"><svg class="ic"><use href="#i-f-metas"/></svg><span>Metas</span></button>
       <button type="button" data-tab="cuentas"><svg class="ic"><use href="#i-f-cuentas"/></svg><span>Cuentas</span></button>
       <button type="button" data-tab="analisis"><svg class="ic"><use href="#i-f-analisis"/></svg><span>Análisis</span></button>
       <button type="button" data-tab="preguntale"><svg class="ic"><use href="#i-chispa"/></svg><span>Pregúntale a Finti</span></button>
-      <button type="button" data-tab="presupuesto"><svg class="ic"><use href="#i-f-presupuesto"/></svg><span>Tu presupuesto</span></button>
+      <span class="lat-sep" role="presentation"></span>
+      <button type="button" data-tab="herramientas"><svg class="ic"><use href="#i-brief"/></svg><span>Herramientas</span></button>
+      <button type="button" data-tab="ajustes"><svg class="ic"><use href="#i-shield"/></svg><span>Ajustes</span></button>
+      <button type="button" id="lat-pqr" data-clic="btn-pqr"><svg class="ic"><use href="#i-ayuda"/></svg><span>Ayuda</span></button>
     </nav>
-    <div class="lat-sep" role="presentation"></div>
-    <div class="lat-sec">
-      <button type="button" data-clic="btn-bandeja-menu"><svg class="ic"><use href="#i-inbox"/></svg><span>Por confirmar</span><span class="lat-n" id="lat-n" hidden></span></button>
-      <button type="button" data-clic="btn-fuentes-menu"><svg class="ic"><use href="#i-wallet"/></svg><span>Conectar bancos</span></button>
-      <button type="button" data-clic="btn-avisos-menu"><svg class="ic"><use href="#i-bell"/></svg><span>Avisos y recordatorios</span></button>
-      <button type="button" data-clic="btn-lista-menu"><svg class="ic"><use href="#i-check-circle"/></svg><span>Lista de mercado</span></button>
-      <button type="button" data-clic="btn-donde-menu"><svg class="ic"><use href="#i-cart"/></svg><span>¿Dónde compro?</span></button>
-    </div>
-    <!-- Lo que se usa menos va en grupos que se abren y se cierran (se recuerda cuáles dejaste abiertos) -->
-    <details class="lat-grupo" id="lat-g-herr">
-      <summary><svg class="ic"><use href="#i-brief"/></svg><span>Herramientas</span></summary>
-      <div class="lat-sec">
-        <button type="button" data-clic="btn-extracto-menu"><svg class="ic"><use href="#i-up"/></svg><span>Importar extracto</span></button>
-        <button type="button" data-clic="btn-buscar-menu"><svg class="ic"><use href="#i-search"/></svg><span>Buscar movimientos</span></button>
-        <button type="button" data-clic="btn-ysi-menu"><svg class="ic"><use href="#i-bulb"/></svg><span>¿Y si…?</span></button>
-        <button type="button" data-clic="btn-retos-menu"><svg class="ic"><use href="#i-trophy"/></svg><span>Retos con amigos</span></button>
-        <button type="button" data-clic="btn-negocio-menu"><svg class="ic"><use href="#i-store"/></svg><span>Mi negocio</span></button>
-        <button type="button" data-clic="btn-col-menu"><svg class="ic"><use href="#i-cal"/></svg><span>Prima, renta y 4x1000</span></button>
-        <button type="button" data-clic="btn-indep-menu"><svg class="ic"><use href="#i-brief"/></svg><span>Para independientes</span></button>
-        <button type="button" data-clic="btn-plantilla-menu"><svg class="ic"><use href="#i-list"/></svg><span>Rehacer mi presupuesto</span></button>
-      </div>
-    </details>
-    <details class="lat-grupo" id="lat-g-hist">
-      <summary><svg class="ic"><use href="#i-chart"/></svg><span>Tus historias</span></summary>
-      <div class="lat-sec">
-        <button type="button" data-clic="btn-carta-menu"><svg class="ic"><use href="#i-mail"/></svg><span>Carta de la semana</span></button>
-        <button type="button" data-clic="btn-historia-menu"><svg class="ic"><use href="#i-chart"/></svg><span>Tu mes contado</span></button>
-        <button type="button" data-clic="btn-anio-menu"><svg class="ic"><use href="#i-chart"/></svg><span>Tu año contado</span></button>
-      </div>
-    </details>
-    <details class="lat-grupo" id="lat-g-ayuda">
-      <summary><svg class="ic"><use href="#i-ayuda"/></svg><span>Ayuda y privacidad</span></summary>
-      <div class="lat-sec">
-        <button type="button" data-clic="btn-guias-menu"><svg class="ic"><use href="#i-book"/></svg><span>Aprende a usar la app</span></button>
-        <button type="button" data-clic="btn-aprendidas-menu"><svg class="ic"><use href="#i-book"/></svg><span>Palabras que aprendí</span></button>
-        <button type="button" data-clic="btn-privado-menu"><svg class="ic"><use href="#i-lock"/></svg><span>Privacidad y bloqueo</span></button>
-        <button type="button" id="lat-pqr" data-clic="btn-pqr"><svg class="ic"><use href="#i-ayuda"/></svg><span>Ayuda y PQR</span></button>
-        <button type="button" data-clic="btn-invita-menu" class="lat-web" hidden><svg class="ic"><use href="#i-gift"/></svg><span>Invita y gana Premium</span></button>
-      </div>
-    </details>
-    <details class="lat-mas" id="lat-mas">
-      <summary><svg class="ic"><use href="#i-more"/></svg><span>Más opciones</span></summary>
-      <div class="lat-sec">
-        <button type="button" data-clic="btn-colores"><svg class="ic"><use href="#i-palette"/></svg><span>Colores</span></button>
-        <button type="button" data-clic="btn-xlsx"><svg class="ic"><use href="#i-down"/></svg><span>Descargar Excel</span></button>
-        <button type="button" data-clic="btn-copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copiar para Excel</span></button>
-        <button type="button" data-clic="btn-export" class="lat-web" hidden><svg class="ic"><use href="#i-down"/></svg><span>Exportar respaldo</span></button>
-        <button type="button" data-clic="f-import" class="lat-web" hidden><svg class="ic"><use href="#i-up"/></svg><span>Importar respaldo</span></button>
-      </div>
-    </details>
     <div class="lat-pie">
       <button type="button" id="lat-cuenta" class="lat-cuenta" hidden></button>
       <button type="button" data-clic="btn-premium" class="lat-premium" id="lat-premium"><span class="star" aria-hidden="true">★</span><span id="lat-premium-t">Premium</span></button>
@@ -406,6 +362,7 @@
       <div class="vista-cab"><h2 class="vista-titulo" id="mv-t">Movimientos</h2><p class="vista-sub" id="mv-resumen"></p><button class="btn sm vista-acc" type="button" data-goto="presupuesto">Tu presupuesto</button></div>
       <div class="mv-filtros" id="mv-filtros" role="group" aria-label="Filtrar por categoría"></div>
       <button class="bs-entrada" type="button" id="bs-entrada"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar movimientos</span></button>
+      <div class="mv-acc"><button class="btn sm" type="button" data-clic="btn-bandeja-menu"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg>Por confirmar<span class="lat-n" id="mv-n" hidden></span></button><button class="btn sm" type="button" data-clic="btn-extracto-menu"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Importar extracto</button></div>
       <section class="panel por-dia" aria-labelledby="h-por-dia">
         <div class="panel-head"><h2 id="h-por-dia">Lo que anotaste</h2><span class="pd-total" id="pd-total"></span></div>
         <div id="pd-lista"></div>
@@ -416,7 +373,7 @@
 
     <!-- ============ PRESUPUESTO (lo planeado: ingresos y gastos del mes) ============ -->
     <section class="view" data-view="presupuesto" aria-label="Tu presupuesto" hidden>
-      <p class="hint pp-intro">Lo que planeas recibir y gastar este mes. Lo real se llena solo con lo que anotas.</p>
+      <p class="hint pp-intro">Lo que planeas recibir y gastar este mes. Lo real se llena solo con lo que anotas. <button class="link-btn" type="button" data-clic="btn-plantilla-menu">Rehacer mi presupuesto</button></p>
       <section class="pp-resumen" id="pp-resumen" aria-labelledby="pp-k">
         <span class="pp-k" id="pp-k">Sin asignar</span>
         <b class="pp-v" id="pp-v">$ 0</b>
@@ -736,6 +693,56 @@
           </section>
       </div>
       </div>
+    </section>
+
+    <!-- Herramientas: lo que Finti hace además de llevar el mes, en tarjetas por tema (antes era una lista larga en el menú) -->
+    <section class="view hz" data-view="herramientas" aria-labelledby="hz-t" hidden>
+      <div class="vista-cab"><h2 class="vista-titulo" id="hz-t">Herramientas</h2><p class="vista-sub">Todo lo que Finti hace además de llevar tu mes, en un solo lugar.</p></div>
+      <section class="hz-g" aria-labelledby="hz-compras"><h3 id="hz-compras">Para tus compras</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-lista-menu"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><b>Lista de mercado</b><small>Lo que falta comprar en la casa</small></button>
+        <button type="button" class="hz-t" data-clic="btn-donde-menu"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg><b>¿Dónde compro?</b><small>Precios de referencia del DANE</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="hz-calcula"><h3 id="hz-calcula">Calcula antes de decidir</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-ysi-menu"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><b>¿Y si…?</b><small>Prueba un cambio y mira tu mes</small></button>
+        <button type="button" class="hz-t" data-clic="btn-col-menu"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><b>Prima, renta y 4x1000</b><small>Lo que te toca cada año</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="hz-trabajo"><h3 id="hz-trabajo">Tu trabajo</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-negocio-menu"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><b>Mi negocio</b><small>La plata del negocio, aparte de la tuya</small></button>
+        <button type="button" class="hz-t" data-clic="btn-indep-menu"><svg class="ic" aria-hidden="true"><use href="#i-brief"/></svg><b>Para independientes</b><small>Un sueldo fijo aunque lo que entra cambie</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="hz-historias"><h3 id="hz-historias">Tus historias</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-carta-menu"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><b>Carta de la semana</b><small>Lo que pasó con tu plata</small></button>
+        <button type="button" class="hz-t" data-clic="btn-historia-menu"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b>Tu mes contado</b><small>Tu mes en historias</small></button>
+        <button type="button" class="hz-t" data-clic="btn-anio-menu"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b>Tu año contado</b><small>Tu año en historias, con música</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="hz-amigos"><h3 id="hz-amigos">Con amigos</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-retos-menu"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><b>Retos con amigos</b><small>Ahorren juntos para una meta</small></button>
+        <button type="button" class="hz-t lat-web" data-clic="btn-invita-menu" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><b>Invita y gana Premium</b><small>Premium por cada amigo que lo compre</small></button>
+      </div></section>
+    </section>
+
+    <!-- Ajustes: cómo te avisa, cómo cuida y saca tus datos, cómo se ve y la ayuda -->
+    <section class="view hz" data-view="ajustes" aria-labelledby="aj-t" hidden>
+      <div class="vista-cab"><h2 class="vista-titulo" id="aj-t">Ajustes</h2><p class="vista-sub">Cómo te aviso, cómo cuido tus datos y cómo se ve Finti.</p></div>
+      <section class="hz-g" aria-labelledby="aj-auto"><h3 id="aj-auto">Registro automático</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-fuentes-menu"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><b>Conectar bancos</b><small>Tus gastos llegan solos, sin claves</small></button>
+        <button type="button" class="hz-t" data-clic="btn-avisos-menu"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><b>Avisos y recordatorios</b><small>Qué te aviso y cuándo</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="aj-datos"><h3 id="aj-datos">Tus datos</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-privado-menu"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><b>Privacidad y bloqueo</b><small>PIN y modo discreto</small></button>
+        <button type="button" class="hz-t" data-clic="btn-xlsx"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><b>Descargar Excel</b><small>Tu mes en una hoja de cálculo</small></button>
+        <button type="button" class="hz-t" data-clic="btn-copy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><b>Copiar para Excel</b><small>Para pegarlo en Excel o Google Sheets</small></button>
+        <button type="button" class="hz-t lat-web" data-clic="btn-export" hidden><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><b>Exportar respaldo</b><small>Un archivo con todos tus datos</small></button>
+        <button type="button" class="hz-t lat-web" data-clic="f-import" hidden><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg><b>Importar respaldo</b><small>Trae tus datos desde un archivo</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="aj-ve"><h3 id="aj-ve">Apariencia</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-colores"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg><b>Colores</b><small>Los colores de la app</small></button>
+      </div></section>
+      <section class="hz-g" aria-labelledby="aj-ayuda"><h3 id="aj-ayuda">Ayuda</h3><div class="hz-grid">
+        <button type="button" class="hz-t" data-clic="btn-guias-menu"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Aprende a usar la app</b><small>Guías cortas, paso a paso</small></button>
+        <button type="button" class="hz-t" data-clic="btn-aprendidas-menu"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Palabras que aprendí</b><small>Lo que Finti aprendió de ti</small></button>
+        <button type="button" class="hz-t" data-clic="btn-pqr"><svg class="ic" aria-hidden="true"><use href="#i-ayuda"/></svg><b>Ayuda y PQR</b><small>Escríbenos una pregunta o una queja</small></button>
+      </div></section>
     </section>
 
     <!-- Pregúntale a Finti: Una pantalla propia (antes era una ventana). Al entrar muestra el panorama de tus números. -->

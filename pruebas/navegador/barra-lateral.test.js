@@ -1,4 +1,5 @@
 const CAPTURAS = require('path').join(__dirname, 'capturas'); require('fs').mkdirSync(CAPTURAS, { recursive: true });
+const { abrirOpcion } = require('./abrir-opcion.js');
 const { chromium } = require('playwright');
 const BASE = process.env.BASE;
 const esp=ms=>new Promise(r=>setTimeout(r,ms));
@@ -36,8 +37,18 @@ let ok=0,fail=0; const c=(n,v)=>{ if(v){ok++;} else {fail++; console.log('FALLA'
   await m.screenshot({path: CAPTURAS + '/prev-cel-3.png'});
   await m.keyboard.press('Escape'); await esp(300);
   await m.click('#barra-mas'); await esp(300);
-  await m.click('#lateral [data-clic="btn-avisos-menu"]'); await esp(400);
+  await abrirOpcion(m, 'btn-avisos-menu'); await esp(400);
   c('cel: avisos abre', await m.evaluate(()=>{const d=document.getElementById('dlg-avisos');return !!d && (d.open||!d.hidden);}));
+  // Menú corto (diciembre de 2026): 10 opciones, sin grupos que se abren, y Premium a la vista sin desplazar
+  await m.keyboard.press('Escape'); await esp(300); await m.evaluate(()=>document.querySelectorAll('.dlg-backdrop').forEach(x=>x.hidden=true));
+  await m.click('#barra-mas'); await esp(500);
+  const opciones = await m.$$eval('#lateral #tabs button', l => l.map(x => x.textContent.trim()));
+  c('cel: el menú tiene 10 opciones (' + opciones.length + ')', opciones.length === 10 && !(await m.$('#lateral details')));
+  c('cel: Premium se ve sin desplazar el menú', await m.$eval('#lat-premium', e => e.getBoundingClientRect().bottom <= innerHeight));
+  await m.click('#lateral [data-tab="herramientas"]'); await esp(600);
+  c('cel: Herramientas es una pantalla con tarjetas y Más queda marcado', await m.isVisible('[data-view="herramientas"] .hz-t') && (await m.getAttribute('#barra-mas', 'aria-current')) === 'page');
+  await m.click('[data-view="herramientas"] [data-clic="btn-lista-menu"]'); await esp(500);
+  c('cel: la tarjeta Lista de mercado abre su ventana', await m.isVisible('#dlg-lista'));
   // Computador
   const d=await b.newPage({viewport:{width:1280,height:800}});
   d.on('pageerror',e=>errs.push(e.message));
@@ -51,6 +62,14 @@ let ok=0,fail=0; const c=(n,v)=>{ if(v){ok++;} else {fail++; console.log('FALLA'
   c('pc: registrar visible', await d.isVisible('#lat-registrar'));
   const wl=await d.$eval('.wrap',e=>e.getBoundingClientRect().left); c('pc: contenido a la derecha', wl>=252);
   await d.screenshot({path: CAPTURAS + '/prev-pc.png'});
+  c('pc: Premium se ve sin desplazar el menú (1280 x 800)', await d.$eval('#lat-premium', e => e.getBoundingClientRect().bottom <= innerHeight));
+  for (const [vista, id, dlg] of [['ajustes', 'btn-fuentes-menu', 'dlg-fuentes'], ['herramientas', 'btn-ysi-menu', 'dlg-ysi'], ['movimientos', 'btn-bandeja-menu', 'dlg-bandeja'], ['presupuesto', 'btn-plantilla-menu', 'dlg-inicio']]) {
+    if (vista === 'ajustes' || vista === 'herramientas') await d.click('#lateral [data-tab="' + vista + '"]'); else await d.evaluate((v) => { location.hash = '#' + v; }, vista);
+    await esp(500); await d.click('[data-view="' + vista + '"] [data-clic="' + id + '"]'); await esp(500);
+    c('pc: en ' + vista + ', ' + id + ' abre ' + dlg, await d.isVisible('#' + dlg));
+    await d.keyboard.press('Escape'); await esp(300); await d.evaluate(()=>document.querySelectorAll('.dlg-backdrop').forEach(x=>x.hidden=true));
+  }
+  await d.evaluate(() => { location.hash = '#inicio'; }); await esp(400);
   await d.click('#lat-registrar'); await esp(400);
   await d.screenshot({path: CAPTURAS + '/prev-pc-2.png'});
   // Tabletas y pantallas medianas: nada se sale de lado (antes, de 761 a 1023 px, la lateral fija y la barra de arriba no cabían).

@@ -16,7 +16,7 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
 
   // Se abre desde el menú Más
   await p.click('#barra-mas'); await p.waitForTimeout(400);
-  await p.evaluate(() => document.querySelectorAll('#lateral .lat-grupo').forEach((d) => { d.open = true; })); await p.click('#lat-pqr'); await p.waitForTimeout(400);
+  await p.click('#lat-pqr'); await p.waitForTimeout(400);
   ok(await p.isVisible('#dlg-pqr') && /15 días hábiles/.test(await T(p, '#dlg-pqr')), 'Ayuda y PQR se abre desde el menú y dice el plazo');
 
   // Validaciones en la app
