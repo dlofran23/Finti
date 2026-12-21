@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // ===================== Cálculos financieros (puros) =====================
 // Las cuentas de plata de la app, sin pantalla ni estado: reciben números y devuelven números. La página las usa
 // a través de FinCalc y pruebas/calculos.test.mjs las compara con valores calculados aparte (fórmulas cerradas,
@@ -14365,6 +14364,13 @@
   abrirPreguntas = function (texto) { if (texto && String(texto).trim()) PR.conPregunta = true; return _abrirPreguntasSinCharla(texto); };
   var _prReiniciarSinCharla = window.FinPreguntas.reiniciar;
   window.FinPreguntas.reiniciar = function () { PR.charla = null; return _prReiniciarSinCharla(); };
+  // ===================== Herramientas y Ajustes (menú corto, diciembre de 2026) =====================
+  // Las tarjetas de Herramientas y Ajustes, y los botones de Movimientos y Tu presupuesto, abren lo mismo que antes
+  // abría el menú: data-clic dice qué botón (del menú ⋮ o de la página) se toca.
+  document.querySelector("main.wrap").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-clic]"); if (!t) return;
+    var dest = $(t.dataset.clic); if (dest) dest.click();
+  });
   // ===================== Pregúntale entiende frases largas (18 de diciembre de 2026) =====================
   // El dueño pidió que la persona pueda escribir frases largas, como le habla a un amigo, y que Finti la entienda, piense
   // antes de responder y le conteste con sus números. Una frase larga trae contexto (cómo se siente, qué le pasó, para qué
@@ -14949,7 +14955,6 @@
   prEntrar = function () { var r = _prEntrarSinSentido.apply(this, arguments); setTimeout(prSentidoCargar, 1500); return r; };
   window.FinPreguntas.sentido = function () { return { estado: PR_SENTIDO.estado, palabras: PR_SENTIDO.pos ? PR_SENTIDO.pos.size : 0 }; };
   window.FinPreguntas.sentidoParecida = function (t) { var p = prSentidoParecida(t); return p ? { q: p.q, s: Math.round(p.s * 1000) / 1000 } : null; };
-
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita
   // otra sección o una ventana abierta, la guía la abre y la cierra al terminar. Se marcan las guías vistas.
