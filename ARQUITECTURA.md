@@ -1813,6 +1813,34 @@ El dueño eligió un modelo pequeño que corre en el teléfono (sin IA externa).
 - **Pruebas**: `pruebas/navegador/preguntale-sentido.test.js` prueba el mecanismo con un modelo de juguete servido por la
   prueba. La calidad con el modelo real se mide con las baterías de frases cuando el modelo esté en `public/modelos/`.
 
+## Pregúntale, más pulido (21 de diciembre de 2026)
+
+El dueño pidió seguir puliendo Pregúntale. Con 65 frases nuevas salieron mal unas 22; los arreglos van en
+`fuente/logica/81-preguntale-mas-pulido.js`, que envuelve `prResponder` por fuera del archivo 80 (y va después de él en
+`plantilla.html`, igual que 78, 79 y 80 van después de `78-herramientas-y-ajustes.js`).
+
+- `PU_CASOS`: `[nombre, ¿es su caso?, respuesta]`, mirados antes que todo lo demás. Leen la frase con los montos en
+  cifras (`prFormaComun`) y, cuando el corrector estorba, sin corregir. Una respuesta puede devolver `{ reescribir }`
+  para pasarle a Pregúntale otra forma de la misma pregunta ("¿y si gasto 20 % menos en salidas?" pasa como "si recorto
+  salidas un 20 %"). La intención queda como `pulido:<nombre>`.
+- Lo que cubre: Una deuda o una prima dichas con pregunta ya no abren Cuéntame un gasto; ¿y si me suben el sueldo?;
+  "tengo 50 lucas hasta el 30" (días hasta la fecha, sin contar ese día, y los pagos que vencen antes); el costo de un
+  hábito diario; perdí el trabajo y cuánto aguanto sin trabajo (`prColchon`, cesantías, caja de compensación);
+  endeudarse para algo (cuota a 12 meses con la tasa de su deuda más cara o una de referencia del 25 % E. A., y la regla
+  del 30 %); descuentos de salud y pensión (4 % y 4 %, y el fondo de solidaridad desde 4 `SMMLV`); el mes en una frase;
+  plata en pareja; pagar deudas más rápido (con `simulate` y $ 100.000 más al mes); gastos raros (las alertas);
+  qué recortar y cómo bajar una categoría (`PU_TIPS`); "olvídalo".
+- Seguimientos según la intención anterior: "¿por qué tan poquito?" explica `hoyPuedes`, "no, me refiero a la semana"
+  cambia el periodo, "¿y si invito a mi novia?" piensa en el doble. Lo que falta por saber (el valor de la prima, el
+  precio del café, cuánto cuesta el plan) se espera en `PR.pulido`.
+- `PR_R.consejo` muestra un consejo a la vez con el botón "Otro consejo" (`PR.consejos`).
+- El aviso "Por ahora uso los números del ejemplo" sale una vez por conversación: `prConCifra` lo quita si ya está en
+  `#pr-log`.
+- `prComercio` nombra un comercio con la palabra sola si sale en movimientos con nombres distintos ("Rappi", no "Rappi
+  hamburguesa"); "No tengo gastos anotados ayer" en vez de "No encontré gastos en total ayer".
+- Pruebas: Sexto examen `pruebas/navegador/preguntale-frases-examen6.js` (52 casos), en `preguntale-frases.test.js`, y
+  `pruebas/navegador/preguntale-pulido.test.js` en la pantalla de verdad.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más

@@ -236,7 +236,7 @@
       var quien = per.tipo === "mes" && pasado ? "En " + esc(monthLabel(per.k).toLowerCase()) : cap(esc(per.nombre)), verbo = pasado ? " gastaste " : " llevas ";
       if (com || !tot.tabla) {
         if (!tot.n) {
-          h = "<p>No encontré gastos " + que + " " + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: Se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
+          h = "<p>" + (que === "en total" ? "No tengo gastos anotados " : "No encontré gastos " + que + " ") + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: Se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
           return { html: h, chips: com ? ["¿Cuánto gasté este mes?"] : ["¿Cuánto gasté este mes?", "¿En qué gasto más?"] };
         }
         var prom = tot.real / tot.n;
