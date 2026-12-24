@@ -1841,6 +1841,33 @@ El dueño pidió seguir puliendo Pregúntale. Con 65 frases nuevas salieron mal 
 - Pruebas: Sexto examen `pruebas/navegador/preguntale-frases-examen6.js` (52 casos), en `preguntale-frases.test.js`, y
   `pruebas/navegador/preguntale-pulido.test.js` en la pantalla de verdad.
 
+## Pregúntale entiende más cosas (24 de diciembre de 2026)
+
+Segunda ronda: Con otras 65 frases salieron mal unas 30. Los arreglos van en
+`fuente/logica/82-preguntale-entiende-mas-cosas.js`, después de 81: Sus casos (`PU_CASOS2`) se ponen al principio de
+`PU_CASOS`, así que usan la misma envoltura, `PR.pulido` y los ayudantes de 81. Solo miran frases de hasta 13 palabras:
+Las más largas cuentan una situación y las piensa 78 con sus planes.
+
+- Un día puntual ("¿cuánto gasté el 6 de diciembre?", con los movimientos de ese día); la tarjeta: Día de corte
+  (`tjTextoCiclo`, o pedir que lo ponga en Cuentas) y cuánto se debe (plan de deudas y saldo de la cuenta, avisando si no
+  coinciden); intereses del mes y lo que cobra el banco (4x1000 con `calcGmf`).
+- Enero (pagos mensuales con día y lo de cada año que vence en enero, con `caPlan`) y el SOAT, el predial o la matrícula.
+- El arriendo frente a lo que entra (tope del 30 %), qué porcentaje se va en una categoría, el gasto fijo más grande
+  (filas con día), el ahorro del año, la regla 50/30/20 con sus números, cómo armar un presupuesto.
+- Una categoría por dentro (filas del presupuesto y movimientos) y sus seguimientos: "¿eso es mucho?" (frente al plan,
+  al mes pasado y a lo que entra), "¿cuánto es eso al año?", "¿y al día?", "dame más detalle"; "¿y después?" tras "¿En
+  qué gasto más?"; "¿En qué gasté menos?".
+- Metas por nombre, la que más pide y "¿me puedo ir de vacaciones?"; "me alcanza para un viaje de 2 millones en junio"
+  (`prLPlan`); "quiero comprar un carro" (la idea `carro` de 78); "voy a recibir 2 millones el 30"; "¿gané menos que el
+  mes pasado?"; "ahorra por mí"; "no quiero ahorrar, quiero disfrutar".
+- Algunas se pasan a otra forma que ya funcionaba (`{ reescribir }`): "¿Me fue bien en noviembre?", "¿cuánto me queda
+  después del arriendo?", "¿cuánto me va a llegar de prima?".
+- Arreglos en otros archivos: Los ingresos de un mes que ya pasó dicen "te entraron" y "Fueron $ X menos de lo que
+  esperabas" (43); comparar una categoría con el mes pasado ya no dice "en total" (43) y "comparado con el mes pasado
+  cómo voy en comida" compara esa categoría (78); "Comprarla" y "Tenerla" para una moto (78).
+- Pruebas: Séptimo examen `pruebas/navegador/preguntale-frases-examen7.js` (74 casos; la mitad dichos con otras
+  palabras que el motor no había visto), en `preguntale-frases.test.js`.
+
 ## Volver sin culpa (12 de diciembre de 2026)
 
 - `fuente/logica/74-volver-sin-culpa.js` y `fuente/estilos/138-volver-sin-culpa.css`: si pasaron 3 días o más

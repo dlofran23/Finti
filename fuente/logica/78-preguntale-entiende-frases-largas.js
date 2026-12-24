@@ -161,8 +161,8 @@
       var t = totalsOf(cur()), ing = t.ingReal || t.ingPlan, cosa = /moto/.test(s.t) ? "la moto" : "el carro", m = s.montos[0];
       var h = prLEntendi("Quieres " + (/moto/.test(s.t) ? "una moto" : "un carro") + (s.mes ? " " + s.mes.txt : "") + " y saber si te alcanza.");
       h += "<p>Pensémoslo en dos partes, porque " + cosa + " cuesta más que su precio:</p><ol class=\"pr-lista\">"
-        + "<li><b>Comprarlo</b>: " + (m ? "Para " + money(m) + (s.mes ? " " + s.mes.txt : " en un año") + " aparta " + money(prLRedondeo(m / (s.mes ? s.mes.n : 12))) + " al mes." : "Con el precio te digo cuánto apartar cada mes.") + "</li>"
-        + "<li><b>Tenerlo</b>: Seguro, SOAT, impuesto, gasolina, parqueadero y mantenimiento" + (ing > 0 ? ". Como referencia, que todo eso no pase de un 15 % de lo que te entra: Unos " + prMil(ing * 0.15) + " al mes" : "") + ".</li></ol>";
+        + "<li><b>" + (/moto/.test(s.t) ? "Comprarla" : "Comprarlo") + "</b>: " + (m ? "Para " + money(m) + (s.mes ? " " + s.mes.txt : " en un año") + " aparta " + money(prLRedondeo(m / (s.mes ? s.mes.n : 12))) + " al mes." : "Con el precio te digo cuánto apartar cada mes.") + "</li>"
+        + "<li><b>" + (/moto/.test(s.t) ? "Tenerla" : "Tenerlo") + "</b>: Seguro, SOAT, impuesto, gasolina, parqueadero y mantenimiento" + (ing > 0 ? ". Como referencia, que todo eso no pase de un 15 % de lo que te entra: Unos " + prMil(ing * 0.15) + " al mes" : "") + ".</li></ol>";
       if (m) return { html: h, chips: ["¿Cuánto debería ahorrar al mes?", "¿En qué gasto más?"] };
       PR.larga = { tipo: "meta", que: cosa, mes: s.mes || { n: 12, txt: "en un año" }, quincena: s.quincena };
       return { html: h + "<p>¿Cuánto cuesta más o menos " + cosa + " que quieres?</p>", chips: prLMontosChips([20000000, 40000000, 60000000]) };
@@ -187,9 +187,10 @@
       var r = prLSeguir("¿En qué gasto más?");
       return { html: prLEntendi(/no (me )?alcanza|nunca me alcanza/.test(s.t) ? "Sientes que ganas bien, pero la plata no te alcanza. Miremos a dónde se va." : "Quieres saber a dónde se va tu plata.") + r.html, chips: r.chips };
     }],
-    ["compararMesPasado", function (s) { return /\b(mes pasado|mes anterior)\b/.test(s.t) && /\b(compar\w*|frente|vs|mejor|peor|mas que|menos que|bien o|voy)\b/.test(s.t); }, function () {
-      var r = prLSeguir("¿Gasté más que el mes pasado?");
-      return { html: prLEntendi("Quieres saber si este mes vas mejor o peor que el pasado.") + r.html, chips: r.chips };
+    ["compararMesPasado", function (s) { return /\b(mes pasado|mes anterior)\b/.test(s.t) && /\b(compar\w*|frente|vs|mejor|peor|mas que|menos que|bien o|voy)\b/.test(s.t); }, function (s) {
+      var cat = prCats(s.t).filter(function (id) { return id !== "ahorro"; })[0], nom = cat ? prCatNombre(cat) : "";
+      var r = prLSeguir(cat ? "¿Gasté más en " + nom + " que el mes pasado?" : "¿Gasté más que el mes pasado?");
+      return { html: prLEntendi("Quieres saber si este mes vas mejor o peor que el pasado" + (cat ? " en " + nom : "") + ".") + r.html, chips: r.chips };
     }],
     ["explicarSalud", function (s) { return /\b(no (lo )?entiendo|no (me )?queda claro|no comprendo|explic\w*|que (es|significa)|no se que es|que quiere decir|diferencia)\b/.test(s.t) && /\b(salud financiera|puntaje)\b/.test(s.t) && /\b(cierre|cierro|cerrar)\b/.test(s.t) || /\b(no (lo )?entiendo|explic\w*)\b/.test(s.t) && /\b(salud financiera|puntaje|cierre estimado)\b/.test(s.t); }, function () {
       var r = prLSeguir("¿Cuál es mi salud financiera?"), n = /(\d+) de 100/.exec(r.html.replace(/<[^>]+>/g, "")), u = prCierreUno();
