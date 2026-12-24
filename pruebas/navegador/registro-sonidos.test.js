@@ -57,7 +57,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok((await vib()).includes('[8,40,8]'), 'cuando entra plata suenan monedas');
   await limpiar();
   // La dona vive en Análisis, en el detalle con gráficas
-  await p.evaluate(() => { location.hash = 'analisis'; }); await p.waitForTimeout(300); await p.click('#an-detalle'); await p.waitForTimeout(300); await limpiar();
+  await p.evaluate(() => { location.hash = 'analisis'; }); await p.waitForTimeout(300); await p.click('#an-tab-graficas'); await p.waitForTimeout(300); await limpiar();
   await p.evaluate(() => document.querySelector('#donut-modo [data-dm="mes"]').click()); await p.waitForTimeout(200);   // con gastos de esta semana, la dona abre en la semana
   await p.click('#donut-legend button[data-id="vivienda"]'); await p.waitForTimeout(200);
   ok((await vib()).includes('[5]'), 'tocar una categoría del anillo da su nota');

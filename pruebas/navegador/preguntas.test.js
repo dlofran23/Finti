@@ -67,7 +67,7 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
 
   // Con historial: comercio, seguimiento con comercio, gastos hormiga y hoy
   await p.click('#pr-limpiar'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-tab-habitos').click(); }); await p.waitForTimeout(300);
   await p.fill('#f-nota-nueva', 'Probar las preguntas'); await p.click('#btn-nota'); await p.waitForTimeout(700);
   const hoy = new Date(), f = (d) => { const x = new Date(hoy); x.setDate(x.getDate() - d); return x.toLocaleDateString("sv-SE"); };
   await p.evaluate((movs) => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.meses) { v.movs = movs; v.ejemplo = false; localStorage.setItem(k, JSON.stringify(v)); return; } } catch (e) {} } }, [

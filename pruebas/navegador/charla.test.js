@@ -16,7 +16,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(await p.isVisible('#hoy-card') && /\$/.test(await p.textContent('#hoy-v')), 'tarjeta Hoy puedes gastar con su cifra: ' + await p.textContent('#hoy-v'));
   ok(/Faltan \d+ días|Último día/.test(await p.textContent('#hoy-dias')), 'dice cuántos días faltan');
   // La dona vive en Análisis, en el detalle con gráficas
-  await p.evaluate(() => { location.hash = '#analisis'; }); await p.waitForTimeout(500); await p.click('#an-detalle'); await p.waitForTimeout(400);
+  await p.evaluate(() => { location.hash = '#analisis'; }); await p.waitForTimeout(500); await p.click('#an-tab-graficas'); await p.waitForTimeout(400);
   const tarjetas = await p.$$eval('#donut-legend button', (l) => l.map((x) => [x.dataset.id, x.style.getPropertyValue('--c'), !!x.querySelector('.ct-v')]));
   ok(tarjetas.length >= 3 && tarjetas.every((t) => t[1] && t[2]), 'cada categoría tiene su tarjeta de color con lo gastado (' + tarjetas.length + ')');
   ok(await p.$$eval('#donut-legend.barras button', (l) => l.length >= 2 && l.every((b) => parseFloat(b.style.getPropertyValue('--w')) > 0 && b.querySelector('.br-pista i'))), 'cada categoría es una barra horizontal con su tamaño');

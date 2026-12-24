@@ -424,53 +424,65 @@
 
     <!-- ============ METAS ============ -->
     <section class="view" data-view="metas" aria-label="Metas y deudas" hidden>
+      <!-- Tres pestañas en vez de una página larga (logica/84): Mis metas, Retos y Deudas. -->
       <div class="vista-cab"><h2 class="vista-titulo" id="mt-t">Metas</h2><p class="vista-sub" id="mt-resumen"></p></div>
-      <section class="panel" aria-labelledby="h-metas">
-        <div class="panel-head">
-          <h2 id="h-metas">Metas de ahorro</h2>
-          <span class="chip lock-tag" data-premium-chip>1 gratis</span>
-        </div>
-        <div id="metas-body"></div>
-      </section>
-      <section class="panel reto" aria-labelledby="h-reto">
-        <div class="panel-head">
-          <h2 id="h-reto">Reto de las 52 semanas</h2>
-          <span class="chip free">Gratis</span>
-        </div>
-        <div id="reto-body"></div>
-      </section>
-      <section class="panel" aria-labelledby="h-deudas">
-        <div class="panel-head">
-          <h2 id="h-deudas">Plan para salir de deudas</h2>
-          <span class="chip premium lock-tag" data-premium-chip>Premium</span>
-        </div>
-        <div id="deudas-body"></div>
-      </section>
-      <section class="panel alcancia" aria-labelledby="h-alcancia">
-        <div class="panel-head"><h2 id="h-alcancia">Ahorro por redondeo</h2>
-          <label class="switch" title="Activar el ahorro por redondeo"><input type="checkbox" id="f-redondeo" aria-labelledby="h-alcancia"><i></i></label></div>
-        <div class="alc-cuerpo">
-          <div class="alc-chanchito" aria-hidden="true"><svg viewBox="0 0 64 56"><ellipse cx="30" cy="32" rx="24" ry="18" fill="#ff8fb8"/><circle cx="50" cy="30" r="9" fill="#ff8fb8"/><ellipse cx="55" cy="31" rx="4" ry="3.4" fill="#ff6fa3"/><circle cx="46" cy="25" r="1.8" fill="#3b2a4a"/><path d="M18 18 L22 10 L28 16Z" fill="#ff6fa3"/><rect x="24" y="12" width="12" height="3" rx="1.5" fill="#3b2a4a"/><rect x="14" y="44" width="6" height="9" rx="3" fill="#ff6fa3"/><rect x="34" y="44" width="6" height="9" rx="3" fill="#ff6fa3"/><circle class="alc-moneda" cx="30" cy="4" r="5" fill="#ffc53d" stroke="#e0a420"/></svg></div>
-          <div class="alc-txt"><b class="cifra" id="alc-v">$ 0</b><span id="alc-s">Cada gasto que anotas se redondea hacia arriba y la diferencia la guardas.</span></div>
-        </div>
-        <div class="alc-acc" id="alc-acc" hidden>
-          <div class="alc-paso" role="group" aria-label="Redondear a">
-            <span>Redondear a</span><button type="button" class="pick" data-rd="1000">$ 1.000</button><button type="button" class="pick" data-rd="5000">$ 5.000</button><button type="button" class="pick" data-rd="10000">$ 10.000</button>
+      <div class="cta-tabs" role="tablist" aria-labelledby="mt-t" data-no-deslizar>
+        <button type="button" role="tab" id="mt-tab-metas" aria-controls="mt-metas" aria-selected="true">Mis metas</button>
+        <button type="button" role="tab" id="mt-tab-retos" aria-controls="mt-retos" aria-selected="false" tabindex="-1">Retos</button>
+        <button type="button" role="tab" id="mt-tab-deudas" aria-controls="mt-deudas" aria-selected="false" tabindex="-1">Deudas</button>
+      </div>
+      <div class="cta-parte" id="mt-metas" role="tabpanel" aria-labelledby="mt-tab-metas">
+        <section class="panel" aria-labelledby="h-metas">
+          <div class="panel-head">
+            <h2 id="h-metas">Metas de ahorro</h2>
+            <span class="chip lock-tag" data-premium-chip>1 gratis</span>
           </div>
-          <button class="btn primary" type="button" id="alc-pasar">Ya lo pasé a mi ahorro</button>
-          <p class="hint">Mueve esa plata a tu bolsillo o cuenta de ahorro (en Nequi o en tu banco, por ejemplo) y toca el botón: Aquí se suma a tu ahorro del mes.</p>
-        </div>
-      </section>
-      <section class="panel retos-amigos" aria-labelledby="h-retos-a">
-        <div class="panel-head"><h2 id="h-retos-a">Retos con amigos</h2><button class="btn sm" type="button" id="ra-nuevo">+ Reto</button></div>
-        <p class="hint">Reta a tus amigos a cuidar la plata juntos. Solo se comparte su apodo y los días que cumplieron, nunca montos.</p>
-        <div id="ra-lista"></div>
-      </section>
-      <section class="panel" aria-labelledby="h-retos-m" id="rm-panel">
-        <div class="panel-head"><h2 id="h-retos-m">Retos de ahorro</h2></div>
-        <p class="hint">Retos cortos para ahorrar sin sufrir. Llevo la cuenta con lo que anotas.</p>
-        <div id="rm-lista"></div>
-      </section>
+          <div id="metas-body"></div>
+        </section>
+        <section class="panel alcancia" aria-labelledby="h-alcancia">
+          <div class="panel-head"><h2 id="h-alcancia">Ahorro por redondeo</h2>
+            <label class="switch" title="Activar el ahorro por redondeo"><input type="checkbox" id="f-redondeo" aria-labelledby="h-alcancia"><i></i></label></div>
+          <div class="alc-cuerpo">
+            <div class="alc-chanchito" aria-hidden="true"><svg viewBox="0 0 64 56"><ellipse cx="30" cy="32" rx="24" ry="18" fill="#ff8fb8"/><circle cx="50" cy="30" r="9" fill="#ff8fb8"/><ellipse cx="55" cy="31" rx="4" ry="3.4" fill="#ff6fa3"/><circle cx="46" cy="25" r="1.8" fill="#3b2a4a"/><path d="M18 18 L22 10 L28 16Z" fill="#ff6fa3"/><rect x="24" y="12" width="12" height="3" rx="1.5" fill="#3b2a4a"/><rect x="14" y="44" width="6" height="9" rx="3" fill="#ff6fa3"/><rect x="34" y="44" width="6" height="9" rx="3" fill="#ff6fa3"/><circle class="alc-moneda" cx="30" cy="4" r="5" fill="#ffc53d" stroke="#e0a420"/></svg></div>
+            <div class="alc-txt"><b class="cifra" id="alc-v">$ 0</b><span id="alc-s">Cada gasto que anotas se redondea hacia arriba y la diferencia la guardas.</span></div>
+          </div>
+          <div class="alc-acc" id="alc-acc" hidden>
+            <div class="alc-paso" role="group" aria-label="Redondear a">
+              <span>Redondear a</span><button type="button" class="pick" data-rd="1000">$ 1.000</button><button type="button" class="pick" data-rd="5000">$ 5.000</button><button type="button" class="pick" data-rd="10000">$ 10.000</button>
+            </div>
+            <button class="btn primary" type="button" id="alc-pasar">Ya lo pasé a mi ahorro</button>
+            <p class="hint">Mueve esa plata a tu bolsillo o cuenta de ahorro (en Nequi o en tu banco, por ejemplo) y toca el botón: Aquí se suma a tu ahorro del mes.</p>
+          </div>
+        </section>
+      </div>
+      <div class="cta-parte an-dos" id="mt-retos" role="tabpanel" aria-labelledby="mt-tab-retos" hidden>
+        <section class="panel reto" aria-labelledby="h-reto">
+          <div class="panel-head">
+            <h2 id="h-reto">Reto de las 52 semanas</h2>
+            <span class="chip free">Gratis</span>
+          </div>
+          <div id="reto-body"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-retos-m" id="rm-panel">
+          <div class="panel-head"><h2 id="h-retos-m">Retos de ahorro</h2></div>
+          <p class="hint">Retos cortos para ahorrar sin sufrir. Llevo la cuenta con lo que anotas.</p>
+          <div id="rm-lista"></div>
+        </section>
+        <section class="panel retos-amigos" aria-labelledby="h-retos-a">
+          <div class="panel-head"><h2 id="h-retos-a">Retos con amigos</h2><button class="btn sm" type="button" id="ra-nuevo">+ Reto</button></div>
+          <p class="hint">Reta a tus amigos a cuidar la plata juntos. Solo se comparte su apodo y los días que cumplieron, nunca montos.</p>
+          <div id="ra-lista"></div>
+        </section>
+      </div>
+      <div class="cta-parte" id="mt-deudas" role="tabpanel" aria-labelledby="mt-tab-deudas" hidden>
+        <section class="panel" aria-labelledby="h-deudas">
+          <div class="panel-head">
+            <h2 id="h-deudas">Plan para salir de deudas</h2>
+            <span class="chip premium lock-tag" data-premium-chip>Premium</span>
+          </div>
+          <div id="deudas-body"></div>
+        </section>
+      </div>
     </section>
 
     <!-- ============ CUENTAS ============ -->
@@ -478,9 +490,9 @@
       <!-- Tres pestañas en vez de una página larga (logica/84): Mi plata, Por pagar y Te deben. -->
       <div class="vista-cab"><h2 class="vista-titulo" id="cta-t">Cuentas</h2></div>
       <div class="cta-tabs" id="cta-tabs" role="tablist" aria-labelledby="cta-t" data-no-deslizar>
-        <button type="button" role="tab" id="cta-tab-plata" data-cta="plata" aria-controls="cta-plata" aria-selected="true">Mi plata</button>
-        <button type="button" role="tab" id="cta-tab-pagar" data-cta="pagar" aria-controls="cta-pagar" aria-selected="false" tabindex="-1">Por pagar</button>
-        <button type="button" role="tab" id="cta-tab-deben" data-cta="deben" aria-controls="cta-deben" aria-selected="false" tabindex="-1">Te deben</button>
+        <button type="button" role="tab" id="cta-tab-plata" aria-controls="cta-plata" aria-selected="true">Mi plata</button>
+        <button type="button" role="tab" id="cta-tab-pagar" aria-controls="cta-pagar" aria-selected="false" tabindex="-1">Por pagar</button>
+        <button type="button" role="tab" id="cta-tab-deben" aria-controls="cta-deben" aria-selected="false" tabindex="-1">Te deben</button>
       </div>
       <div class="cta-parte" id="cta-plata" role="tabpanel" aria-labelledby="cta-tab-plata">
         <section class="cta-dinero" aria-labelledby="h-cuentas">
@@ -549,186 +561,153 @@
 
     <!-- ============ ANÁLISIS ============ -->
     <section class="view" data-view="analisis" aria-label="Análisis" hidden>
-      <section class="an-simple" id="an-simple" aria-labelledby="an-k">
-        <article class="an-estado" id="an-estado">
-          <svg class="marca-agua" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.3a14.7 14.7 0 1 0 0 29.4 14.7 14.7 0 1 0 0-29.4z"/><path d="M8 20.7 16 12l8 8.7"/></svg>
-          <div class="an-top"><span class="an-k" id="an-k">Así va tu mes</span><span class="an-dia" id="an-dia"></span></div>
-          <b class="an-v" id="an-v">Vas bien</b>
-          <p class="an-frase" id="an-frase"></p>
-          <dl class="an-cifras" id="an-cifras">
-            <div><dt>Entra</dt><dd id="an-entra">$ 0</dd></div>
-            <div><dt>Llevas gastado</dt><dd id="an-gasto">$ 0</dd></div>
-            <div><dt>Planeaste gastar</dt><dd id="an-plan">$ 0</dd></div>
-          </dl>
-          <div class="an-ritmo" id="an-ritmo" hidden>
-            <div class="an-ritmo-barra" role="img" id="an-ritmo-barra" aria-label=""><i id="an-ritmo-fill"></i><span class="an-ritmo-hoy" id="an-ritmo-hoy" title="Hoy"></span></div>
-            <p class="an-ritmo-t" id="an-ritmo-t"></p>
-          </div>
-        </article>
-        <h2 class="an-t">¿Cómo va cada cosa?</h2>
-        <ul class="an-lista" id="an-lista"></ul>
-        <p class="an-nota" id="an-nota" hidden>Lo que te pasaste en una categoría lo puedes compensar con lo que te sobra en otra.</p>
-        <button class="btn an-mas" type="button" id="an-detalle" aria-expanded="false" aria-controls="an-detalle-zona">Ver el detalle con gráficas</button>
-      </section>
-      <div id="an-detalle-zona">
-      <div class="home-grid mes-grid">
-        <div class="col">
-          <article class="hero" id="t-hero">
-            <div class="hero-top">
-              <span class="hero-label">Te queda disponible</span>
-              <span class="hero-month" id="hero-month"></span>
+      <!-- Tres pestañas en vez de "Ver el detalle" (logica/84): Resumen, Gráficas y Hábitos. -->
+      <div class="vista-cab"><h2 class="vista-titulo" id="an-tt">Análisis</h2></div>
+      <div class="cta-tabs" role="tablist" aria-labelledby="an-tt" data-no-deslizar>
+        <button type="button" role="tab" id="an-tab-resumen" aria-controls="an-resumen" aria-selected="true">Resumen</button>
+        <button type="button" role="tab" id="an-tab-graficas" aria-controls="an-graficas" aria-selected="false" tabindex="-1">Gráficas</button>
+        <button type="button" role="tab" id="an-tab-habitos" aria-controls="an-habitos" aria-selected="false" tabindex="-1">Hábitos</button>
+      </div>
+      <div class="cta-parte" id="an-resumen" role="tabpanel" aria-labelledby="an-tab-resumen">
+        <section class="an-simple" id="an-simple" aria-labelledby="an-k">
+          <article class="an-estado" id="an-estado">
+            <svg class="marca-agua" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.3a14.7 14.7 0 1 0 0 29.4 14.7 14.7 0 1 0 0-29.4z"/><path d="M8 20.7 16 12l8 8.7"/></svg>
+            <div class="an-top"><span class="an-k" id="an-k">Así va tu mes</span><span class="an-dia" id="an-dia"></span></div>
+            <b class="an-v" id="an-v">Vas bien</b>
+            <p class="an-frase" id="an-frase"></p>
+            <dl class="an-cifras" id="an-cifras">
+              <div><dt>Entra</dt><dd id="an-entra">$ 0</dd></div>
+              <div><dt>Llevas gastado</dt><dd id="an-gasto">$ 0</dd></div>
+              <div><dt>Planeaste gastar</dt><dd id="an-plan">$ 0</dd></div>
+              <div id="an-queda-f"><dt>Te queda de lo que ya entró</dt><dd id="an-queda">$ 0</dd></div>
+            </dl>
+            <div class="an-ritmo" id="an-ritmo" hidden>
+              <div class="an-ritmo-barra" role="img" id="an-ritmo-barra" aria-label=""><i id="an-ritmo-fill"></i><span class="an-ritmo-hoy" id="an-ritmo-hoy" title="Hoy"></span></div>
+              <p class="an-ritmo-t" id="an-ritmo-t"></p>
             </div>
-            <div class="hero-amount" id="hero-saldo">$ 0</div>
-            <div class="hero-sub" id="hero-sub"></div>
-            <div class="hero-bar" role="img" id="hero-bar-wrap" aria-label="">
-              <div class="hero-fill" id="hero-fill"></div>
-              <div class="hero-mark" id="hero-mark" title="Lo planeado"></div>
-            </div>
-            <div class="hero-chips" id="hero-chips"></div>
           </article>
-          <section class="summary" aria-label="Resumen del mes">
-            <div class="tile">
-              <span class="label">Ingresos reales</span>
-              <span class="value" id="s-ing">–</span>
-              <span class="sub" id="s-ing-sub">–</span>
-            </div>
-            <div class="tile">
-              <span class="label">Gastos reales</span>
-              <span class="value" id="s-gas">–</span>
-              <span class="sub" id="s-gas-sub">–</span>
-            </div>
-            <div class="tile">
-              <span class="label">Tasa de ahorro</span>
-              <span class="value" id="s-ahorro">–</span>
-              <span class="sub" id="s-ahorro-sub">–</span>
-            </div>
-            <div class="tile hero-tile" id="t-saldo" hidden>
-              <span class="value" id="s-saldo">–</span>
-              <span class="sub" id="s-saldo-sub">–</span>
-            </div>
-          </section>
-          <section class="panel pron" id="pron" aria-labelledby="pron-t" hidden>
-            <div class="panel-head"><h2 id="pron-t">Pronóstico del mes</h2><button class="link-btn" type="button" id="pron-ysi">¿Y si…?</button></div>
-            <p class="pron-frase" id="pron-frase"></p>
-            <div class="pron-graf">
-              <svg id="pron-svg" viewBox="0 0 320 150" role="img" aria-label=""></svg>
-              <div class="pron-tip" id="pron-tip" hidden></div>
-            </div>
-            <p class="pron-ley" aria-hidden="true"><span><i class="pl-real"></i>Lo gastado</span><span><i class="pl-proy"></i>Si sigues así</span><span><i class="pl-ing"></i>Lo que entra</span></p>
-          </section>
-          <section class="tu-dia" id="tu-dia" aria-labelledby="tu-dia-t" hidden>
-            <div class="td-head"><h2 id="tu-dia-t">Tu día</h2><span class="td-total" id="td-total"></span></div>
-            <ol class="td-linea" id="td-linea"></ol>
-          </section>
-          <section class="quincena" id="quincena" aria-labelledby="qn-t" hidden>
-            <svg class="qn-anillo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="qn-bg"/><circle cx="32" cy="32" r="27" class="qn-fg" id="qn-fg"/><text x="32" y="38" text-anchor="middle" id="qn-n"></text></svg>
-            <div class="qn-txt"><h2 id="qn-t"></h2><p id="qn-s"></p></div>
-            <div class="qn-elige" id="qn-elige" hidden role="group" aria-label="¿Cuándo te pagan?">
-              <button type="button" class="pick" data-pago="15,30">El 15 y el 30</button>
-              <button type="button" class="pick" data-pago="30">El 30</button>
-              <button type="button" class="pick" data-pago="1">El 1</button>
-              <button type="button" class="pick" data-pago="otro">Otro día</button>
-              <button type="button" class="link-btn" data-pago="0">No me interesa</button>
-            </div>
-          </section>
-          <section class="panel" aria-labelledby="h-donut">
-            <div class="panel-head"><h2 id="h-donut">¿En qué se va tu plata?</h2><span class="hint" id="donut-hint">Toca una categoría</span></div>
-            <div class="seg donut-modo" id="donut-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="true">Esta semana</button><button type="button" data-dm="mes" aria-pressed="false">Este mes</button></div>
-            <div class="donut-wrap">
-              <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Distribución del gasto real por categoría"></svg>
-              <div class="donut-center" aria-hidden="true"><span id="donut-k">Gastado</span><b id="donut-v">$ 0</b><span id="donut-p"></span></div>
-            </div>
-            <div class="donut-legend" id="donut-legend"></div>
-          </section>
-          <section class="notas-vista" id="notas-vista" aria-labelledby="h-notas-vista" hidden>
-            <div class="nv-head">
-              <h2 id="h-notas-vista">Tus notas de <span id="nv-mes"></span></h2>
-              <button class="btn sm" type="button" id="nv-agregar">+ Nota</button>
-            </div>
-            <ul class="nv-lista" id="nv-lista"></ul>
-            <button class="link-btn nv-todas" type="button" id="nv-todas" hidden></button>
-            <div class="nv-pasado" id="nv-pasado" hidden></div>
-          </section>
-          <section class="panel notas-panel" aria-labelledby="h-notas">
-            <div class="panel-head"><h2 id="h-notas">Notas del mes</h2><span class="hint" id="notas-hint"></span></div>
-            <div class="nota-tipos" id="nota-tipos" role="group" aria-label="Tipo de nota">
-              <button type="button" data-tipo-nota="logro" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> Logro</button>
-              <button type="button" data-tipo-nota="alerta" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Alerta</button>
-              <button type="button" data-tipo-nota="recordatorio" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> Recordatorio</button>
-              <button type="button" data-tipo-nota="idea" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Idea</button>
-            </div>
-            <div class="nota-nueva">
-              <label for="f-nota-nueva" class="sr-only">Nueva nota</label>
-              <input id="f-nota-nueva" class="field" type="text" maxlength="300" autocomplete="off" placeholder="Ej.: Este mes no pedí domicilios entre semana.">
-              <button class="btn primary" type="button" id="btn-nota">Agregar</button>
-            </div>
-            <div class="notas-lista" id="notas-lista"></div>
-          </section>
-        </div>
-        <div class="col">
-          <section class="panel score-card" aria-labelledby="h-score">
-            <div class="panel-head"><h2 id="h-score">Salud financiera</h2><span class="chip" id="score-chip"></span></div>
-            <div class="score-row">
-              <svg class="ring" viewBox="0 0 120 120" role="img" id="score-svg" aria-label="">
-                <circle cx="60" cy="60" r="50" class="ring-bg"/>
-                <circle cx="60" cy="60" r="50" class="ring-fg" id="score-arc"/>
-                <text x="60" y="58" text-anchor="middle" class="ring-num" id="score-num">0</text>
-                <text x="60" y="78" text-anchor="middle" class="ring-of">de 100</text>
-              </svg>
-              <ul class="tips" id="score-tips"></ul>
-            </div>
-          </section>
-          <section class="panel" aria-labelledby="h-rachas">
-            <div class="panel-head"><h2 id="h-rachas">Tus rachas</h2><span class="hint" id="logros-count"></span></div>
-            <div class="streaks" id="rachas"></div>
-            <div class="logros" id="logros" aria-label="Logros"></div>
-          </section>
-          <section class="panel" aria-labelledby="h-watch">
-            <div class="panel-head"><h2 id="h-watch">Ojo con estas</h2><button class="link-btn" type="button" data-ir-sel="#h-cat">Ver todas</button></div>
-            <div id="watch-list" class="watch"></div>
-          </section>
-          <section class="preg-card" id="preg-card" aria-labelledby="h-preg">
-            <div class="preg-head"><span class="preg-ic" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span><h2 id="h-preg">Pregúntale a Finti</h2></div>
-            <form class="preg-ini" id="preg-ini-form">
-              <label for="preg-ini" class="sr-only">Escribe tu pregunta</label>
-              <input id="preg-ini" class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="¿Cuánto gasté en comida este mes?">
-              <button class="btn primary" type="submit" aria-label="Preguntar"><svg class="ic"><use href="#i-right"/></svg></button>
-            </form>
-            <div class="preg-ej" id="preg-ej"><button type="button">¿Me alcanza para algo de $ 200.000?</button><button type="button">¿En qué gasto más?</button><button type="button">¿Qué tengo que pagar esta semana?</button></div>
-          </section>
-          <section class="trabajo-card" id="trabajo-card" aria-labelledby="h-trabajo" hidden>
-            <div><h2 id="h-trabajo">Mi negocio</h2><p id="trabajo-txt"></p></div>
-            <button class="btn primary" type="button" id="trabajo-btn">Abrir</button>
-          </section>
-        </div>
-      </div>
-      <div class="ana-grid">
-        <section class="panel ana-cat" aria-labelledby="h-cat">
-          <div class="panel-head"><h2 id="h-cat">Ejecución por categoría</h2></div>
-          <p class="hint">La barra muestra el gasto real frente a lo planeado, en el color de cada categoría. El porcentaje se pone ámbar desde el 90 % y la barra, roja al pasarse. En ahorro, llegar al 100 % es la meta.</p>
-          <div class="cat-list" id="cat-list"></div>
+          <h2 class="an-t">¿Cómo va cada cosa?</h2>
+          <ul class="an-lista" id="an-lista"></ul>
+          <button class="link-btn an-todas" type="button" id="an-todas" aria-expanded="false" aria-controls="an-lista" hidden></button>
+          <p class="an-nota" id="an-nota" hidden>Lo que te pasaste en una categoría lo puedes compensar con lo que te sobra en otra.</p>
         </section>
-          <section class="panel" aria-labelledby="h-rule">
-            <div class="panel-head"><h2 id="h-rule">Regla 50/30/20</h2></div>
-            <p class="hint">Referencia sobre tus ingresos reales: 50 % necesidades, 30 % gustos, 20 % ahorro. La línea marca la meta.</p>
-            <div class="rule" id="rule"></div>
-            <p class="rule-legend" id="rule-legend"></p>
-          </section>
-          <section class="panel" aria-labelledby="h-hist">
-            <div class="panel-head">
-              <h2 id="h-hist">Historial</h2>
-              <span class="chip premium lock-tag" data-premium-chip>Premium</span>
-            </div>
-            <div id="hist-body"></div>
-          </section>
-          <section class="panel" aria-labelledby="h-ia" id="sec-ia" hidden>
-            <div class="panel-head">
-              <h2 id="h-ia">Tu asesor</h2>
-              <span class="chip premium lock-tag" data-premium-chip>Premium</span>
-            </div>
-            <div id="ia-body"></div>
-          </section>
+        <section class="notas-vista" id="notas-vista" aria-labelledby="h-notas-vista" hidden>
+          <div class="nv-head">
+            <h2 id="h-notas-vista">Tus notas de <span id="nv-mes"></span></h2>
+            <button class="btn sm" type="button" id="nv-agregar">+ Nota</button>
+          </div>
+          <ul class="nv-lista" id="nv-lista"></ul>
+          <button class="link-btn nv-todas" type="button" id="nv-todas" hidden></button>
+          <div class="nv-pasado" id="nv-pasado" hidden></div>
+        </section>
+        <section class="quincena" id="quincena" aria-labelledby="qn-t" hidden>
+          <svg class="qn-anillo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="qn-bg"/><circle cx="32" cy="32" r="27" class="qn-fg" id="qn-fg"/><text x="32" y="38" text-anchor="middle" id="qn-n"></text></svg>
+          <div class="qn-txt"><h2 id="qn-t"></h2><p id="qn-s"></p></div>
+          <div class="qn-elige" id="qn-elige" hidden role="group" aria-label="¿Cuándo te pagan?">
+            <button type="button" class="pick" data-pago="15,30">El 15 y el 30</button>
+            <button type="button" class="pick" data-pago="30">El 30</button>
+            <button type="button" class="pick" data-pago="1">El 1</button>
+            <button type="button" class="pick" data-pago="otro">Otro día</button>
+            <button type="button" class="link-btn" data-pago="0">No me interesa</button>
+          </div>
+        </section>
+        <section class="trabajo-card" id="trabajo-card" aria-labelledby="h-trabajo" hidden>
+          <div><h2 id="h-trabajo">Mi negocio</h2><p id="trabajo-txt"></p></div>
+          <button class="btn primary" type="button" id="trabajo-btn">Abrir</button>
+        </section>
+        <section class="panel" aria-labelledby="h-ia" id="sec-ia" hidden>
+          <div class="panel-head">
+            <h2 id="h-ia">Tu asesor</h2>
+            <span class="chip premium lock-tag" data-premium-chip>Premium</span>
+          </div>
+          <div id="ia-body"></div>
+        </section>
+        <section class="preg-card" id="preg-card" aria-labelledby="h-preg">
+          <div class="preg-head"><span class="preg-ic" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span><h2 id="h-preg">Pregúntale a Finti</h2></div>
+          <form class="preg-ini" id="preg-ini-form">
+            <label for="preg-ini" class="sr-only">Escribe tu pregunta</label>
+            <input id="preg-ini" class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="¿Cuánto gasté en comida este mes?">
+            <button class="btn primary" type="submit" aria-label="Preguntar"><svg class="ic"><use href="#i-right"/></svg></button>
+          </form>
+          <div class="preg-ej" id="preg-ej"><button type="button">¿Me alcanza para algo de $ 200.000?</button><button type="button">¿En qué gasto más?</button><button type="button">¿Qué tengo que pagar esta semana?</button></div>
+        </section>
       </div>
+      <div class="cta-parte an-dos" id="an-graficas" role="tabpanel" aria-labelledby="an-tab-graficas" hidden>
+        <section class="panel pron" id="pron" aria-labelledby="pron-t" hidden>
+          <div class="panel-head"><h2 id="pron-t">Pronóstico del mes</h2><button class="link-btn" type="button" id="pron-ysi">¿Y si…?</button></div>
+          <p class="pron-frase" id="pron-frase"></p>
+          <div class="pron-graf">
+            <svg id="pron-svg" viewBox="0 0 320 150" role="img" aria-label=""></svg>
+            <div class="pron-tip" id="pron-tip" hidden></div>
+          </div>
+          <p class="pron-ley" aria-hidden="true"><span><i class="pl-real"></i>Lo gastado</span><span><i class="pl-proy"></i>Si sigues así</span><span><i class="pl-ing"></i>Lo que entra</span></p>
+        </section>
+        <section class="panel" aria-labelledby="h-donut">
+          <div class="panel-head"><h2 id="h-donut">¿En qué se va tu plata?</h2><span class="hint" id="donut-hint">Toca una categoría</span></div>
+          <div class="seg donut-modo" id="donut-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="true">Esta semana</button><button type="button" data-dm="mes" aria-pressed="false">Este mes</button></div>
+          <div class="donut-wrap">
+            <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Distribución del gasto real por categoría"></svg>
+            <div class="donut-center" aria-hidden="true"><span id="donut-k">Gastado</span><b id="donut-v">$ 0</b><span id="donut-p"></span></div>
+          </div>
+          <div class="donut-legend" id="donut-legend"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-rule">
+          <div class="panel-head"><h2 id="h-rule">Regla 50/30/20</h2></div>
+          <p class="hint">Referencia sobre tus ingresos reales: 50 % necesidades, 30 % gustos, 20 % ahorro. La línea marca la meta.</p>
+          <div class="rule" id="rule"></div>
+          <p class="rule-legend" id="rule-legend"></p>
+        </section>
+        <section class="panel" aria-labelledby="h-hist">
+          <div class="panel-head">
+            <h2 id="h-hist">Historial</h2>
+            <span class="chip premium lock-tag" data-premium-chip>Premium</span>
+          </div>
+          <div id="hist-body"></div>
+        </section>
+      </div>
+      <div class="cta-parte" id="an-habitos" role="tabpanel" aria-labelledby="an-tab-habitos" hidden>
+        <div class="home-grid">
+          <div class="col">
+            <section class="panel score-card" aria-labelledby="h-score">
+              <div class="panel-head"><h2 id="h-score">Salud financiera</h2><span class="chip" id="score-chip"></span></div>
+              <div class="score-row">
+                <svg class="ring" viewBox="0 0 120 120" role="img" id="score-svg" aria-label="">
+                  <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                  <circle cx="60" cy="60" r="50" class="ring-fg" id="score-arc"/>
+                  <text x="60" y="58" text-anchor="middle" class="ring-num" id="score-num">0</text>
+                  <text x="60" y="78" text-anchor="middle" class="ring-of">de 100</text>
+                </svg>
+                <ul class="tips" id="score-tips"></ul>
+              </div>
+            </section>
+            <section class="tu-dia" id="tu-dia" aria-labelledby="tu-dia-t" hidden>
+              <div class="td-head"><h2 id="tu-dia-t">Tu día</h2><span class="td-total" id="td-total"></span></div>
+              <ol class="td-linea" id="td-linea"></ol>
+            </section>
+            <section class="panel" aria-labelledby="h-rachas">
+              <div class="panel-head"><h2 id="h-rachas">Tus rachas</h2><span class="hint" id="logros-count"></span></div>
+              <div class="streaks" id="rachas"></div>
+              <div class="logros" id="logros" aria-label="Logros"></div>
+            </section>
+          </div>
+          <div class="col">
+            <section class="panel notas-panel" aria-labelledby="h-notas">
+              <div class="panel-head"><h2 id="h-notas">Notas del mes</h2><span class="hint" id="notas-hint"></span></div>
+              <div class="nota-tipos" id="nota-tipos" role="group" aria-label="Tipo de nota">
+                <button type="button" data-tipo-nota="logro" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> Logro</button>
+                <button type="button" data-tipo-nota="alerta" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Alerta</button>
+                <button type="button" data-tipo-nota="recordatorio" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> Recordatorio</button>
+                <button type="button" data-tipo-nota="idea" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Idea</button>
+              </div>
+              <div class="nota-nueva">
+                <label for="f-nota-nueva" class="sr-only">Nueva nota</label>
+                <input id="f-nota-nueva" class="field" type="text" maxlength="300" autocomplete="off" placeholder="Ej.: Este mes no pedí domicilios entre semana.">
+                <button class="btn primary" type="button" id="btn-nota">Agregar</button>
+              </div>
+              <div class="notas-lista" id="notas-lista"></div>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
 

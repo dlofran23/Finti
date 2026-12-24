@@ -25,9 +25,9 @@
       { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: Se copia tu lista con lo planeado y lo real arranca en cero." }
     ] },
     { id: "notas", t: "Notas del mes", d: "Logros, alertas, recordatorios e ideas.", ic: "i-edit", pasos: [
-      { vista: "analisis", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
+      { vista: "habitos", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
       { sel: "#nota-tipos", t: "El tipo", x: "Un logro para celebrar, una alerta, un recordatorio o una idea. Las alertas y los recordatorios salen primero." },
-      { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". Arriba, en esta misma sección, verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
+      { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". En Resumen verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
     ] },
     { id: "bancos", t: "Conectar tu banco", d: "Que tus gastos lleguen solos.", ic: "i-wallet", pasos: [
       { vista: "mi-plata", sel: "#h-auto", panel: true, t: "Registro automático", x: "Tus compras y pagos llegan desde los avisos de tus bancos y tus facturas electrónicas. Nunca pedimos tus claves." },
@@ -45,17 +45,18 @@
       { vista: "inicio", sel: "#h-pagos", panel: true, t: "En Inicio", x: "Aquí ves tus próximos pagos y cuánto te falta pagar este mes." }
     ] },
     { id: "metas", t: "Metas y deudas", d: "Ahorra para lo que quieres y sal de deudas.", ic: "i-target", pasos: [
-      { vista: "metas", sel: "#h-metas", panel: true, t: "Metas de ahorro", x: "Ponle nombre, valor y fecha a lo que quieres. Te digo cuánto apartar al mes." },
-      { sel: "#h-reto", panel: true, t: "Reto de las 52 semanas", x: "Un ahorro que crece cada semana. Es gratis y se vuelve costumbre." },
-      { sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
+      { vista: "mis-metas", sel: "#h-metas", panel: true, t: "Metas de ahorro", x: "Ponle nombre, valor y fecha a lo que quieres. Te digo cuánto apartar al mes. Con \"Editar\" anotas lo que vas ahorrando." },
+      { vista: "retos", sel: "#h-reto", panel: true, t: "Reto de las 52 semanas", x: "Un ahorro que crece cada semana. Es gratis y se vuelve costumbre." },
+      { vista: "deudas", sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "analisis", sel: "#h-cat", panel: true, t: "Ejecución por categoría", x: "Cada categoría frente a lo planeado, en su color: El porcentaje se pone ámbar desde el 90 % y la barra, roja al pasarte." },
-      { sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
-      { sel: ["#sec-ia", "#h-hist"], panel: true, t: "Historial y asesor", x: "Con Premium ves tus meses anteriores y un asesor que simula tu futuro y te da ideas con tus números." }
+      { vista: "resumen", sel: "#an-estado", t: "Así va tu mes", x: "Lo que entra, lo que llevas gastado, lo que planeaste y con cuánto cerrarías el mes si sigues así." },
+      { sel: "#an-lista", t: "¿Cómo va cada cosa?", x: "Cada categoría frente a lo planeado: Bien, Ojo, Listo o Te pasaste. Toca una y te muestro sus gastos." },
+      { vista: "graficas", sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
+      { sel: "#h-hist", panel: true, t: "Historial", x: "Con Premium comparas tus meses anteriores. En Resumen, tu asesor simula tu futuro y te da ideas con tus números." }
     ] },
     { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
-      { vista: "analisis", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
+      { vista: "resumen", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
       { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },

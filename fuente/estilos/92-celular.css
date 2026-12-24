@@ -10,7 +10,6 @@
   .month-nav .link-btn .lbl, #btn-premium .lbl { display: none; }
   .month-nav .link-btn { font-size: var(--t-3xl); line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); padding: 0; }
   #btn-premium { width: 38px; height: 38px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; }
-  .summary .tile .sub { display: none; }
   #btn-premium { padding: 7px 12px; font-size: var(--t-sm); }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; max-width: none; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; gap: 0;
     background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
@@ -23,12 +22,6 @@
   .fab span { display: none; }
   .fab .ic { width: 26px; height: 26px; }
   .toasts { bottom: calc(150px + env(safe-area-inset-bottom)); }
-  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .tile { padding: 10px 9px; gap: 2px; }
-  .tile .label { font-size: var(--t-xs); line-height: 1.25; }
-  .tile .value { font-size: clamp(13px, 3.9vw, 17px); letter-spacing: -0.02em; white-space: nowrap; }
-  .tile .sub { font-size: var(--t-2xs); }
-  .hero { padding: 18px; border-radius: var(--r-xl); }
   .score-row { gap: 12px; }
   .ring { width: 104px; height: 104px; }
   .donut-legend { gap: 8px; }

@@ -1,0 +1,18 @@
+
+/* =================== Metas y Análisis en pestañas (24 de diciembre de 2026) =================== */
+:is([data-view="metas"], [data-view="analisis"]) .vista-cab { margin-bottom: 0; }
+/* Dos columnas en el computador: Gráficas y Retos */
+@media (min-width: 1024px) {
+  .an-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto) 1fr; align-items: start; }
+  .an-dos > * { grid-column: 1; }
+  .an-dos > :is(#rm-panel, [aria-labelledby="h-donut"]) { grid-column: 2; grid-row: 1 / span 4; }
+}
+/* Una meta muestra lo que importa; sus campos se abren con "Editar" */
+.goal .goal-fields[hidden] { display: none; }
+.goal-ed { justify-self: start; min-height: 40px; }
+.goal-borrar { grid-column: 1 / -1; justify-self: start; min-height: 40px; color: var(--bad); }
+/* Reto de las 52 semanas: aire entre la explicación, la base y el botón */
+#reto-body { display: grid; gap: 14px; } #reto-body > * { margin: 0; } #reto-go { justify-self: start; min-height: 44px; }
+
+/* La nota del pie y los enlaces legales salen en Inicio y en Ajustes; en las demás pantallas solo alargaban la página */
+body:not([data-vista="inicio"]):not([data-vista="ajustes"]) :is(#foot-note, #foot-legal) { display: none; }

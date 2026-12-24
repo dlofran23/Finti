@@ -28,7 +28,7 @@
 @keyframes nocheTitila { to { opacity: .2; } }
 
 /* ---------- Tarjetas de vidrio ---------- */
-:root[data-modo-oscuro] .panel, :root[data-modo-oscuro] .tile, :root[data-modo-oscuro] .acct, :root[data-modo-oscuro] .bill, :root[data-modo-oscuro] .goal,
+:root[data-modo-oscuro] .panel, :root[data-modo-oscuro] .acct, :root[data-modo-oscuro] .bill, :root[data-modo-oscuro] .goal,
 :root[data-modo-oscuro] .rm-card, :root[data-modo-oscuro] .rm-nuevo, :root[data-modo-oscuro] .calpag, :root[data-modo-oscuro] .an-cat {
   background: var(--noche-vidrio), rgba(14,18,38,.62); border-color: transparent; box-shadow: var(--noche-filo), var(--noche-sombra); }
 :root[data-modo-oscuro] .panel { border-radius: var(--r-xl); }
@@ -53,14 +53,13 @@
 :root[data-modo-oscuro] .field:focus { border-color: color-mix(in srgb, var(--accent) 70%, #fff); box-shadow: inset 0 1px 3px rgba(0,0,0,.5), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 
 /* ---------- Barras de avance que brillan ---------- */
-:root[data-modo-oscuro] .fill, :root[data-modo-oscuro] .hero-fill { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--c, var(--accent)) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.4); }
+:root[data-modo-oscuro] .fill { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--c, var(--accent)) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.4); }
 :root[data-modo-oscuro] .bar { background: rgba(0,0,0,.35); box-shadow: inset 0 1px 3px rgba(0,0,0,.6); }
 
 /* ---------- La cifra principal de cada pantalla, con destello dorado ---------- */
-:root[data-modo-oscuro] .tile .value, :root[data-modo-oscuro] .hero-amount, :root[data-modo-oscuro] #donut-v {
+:root[data-modo-oscuro] #donut-v {
   background: linear-gradient(100deg, #fff 0%, #fff 40%, #FFE8A8 50%, #fff 60%, #fff 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: nocheBrilloCifra 6s ease-in-out infinite; }
-:root[data-modo-oscuro] .tile .value.neg { background: none; color: var(--bad); animation: none; }
 @keyframes nocheBrilloCifra { 0%, 65% { background-position: 100% 0; } 100% { background-position: -50% 0; } }
 
 /* ---------- Ventanas: vidrio oscuro con filo de luz ---------- */
@@ -80,7 +79,7 @@
 
 /* Con "reducir movimiento", el fondo y las cifras se quedan quietos */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-modo-oscuro] body::before, :root[data-modo-oscuro] body::after, :root[data-modo-oscuro] .tile .value, :root[data-modo-oscuro] .hero-amount, :root[data-modo-oscuro] #donut-v { animation: none; transform: none; }
+  :root[data-modo-oscuro] body::before, :root[data-modo-oscuro] body::after, :root[data-modo-oscuro] #donut-v { animation: none; transform: none; }
 }
 
 /* ---------- Íconos de categoría con más relieve (28 de noviembre de 2026) ----------

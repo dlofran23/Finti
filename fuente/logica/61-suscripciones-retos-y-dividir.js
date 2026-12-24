@@ -85,7 +85,7 @@
   var RETOS = {
     domicilios: { t: "Semana sin domicilios", d: 7, txt: "7 días sin pedir domicilios. Cocinar en casa rinde más.", modo: "sin", re: /domicilio|rappi|ifood|didi food|uber eats|merqueo|picap/ },
     antojos: { t: "Antojos con tope", d: 7, txt: "Esta semana, máximo $ 30.000 en antojos y salidas.", modo: "tope", tope: 30000, cats: ["ocio", "mecato"], re: /mecato|antojo|helado|postre|dulce|snack|onces|cafe|tinto|cerveza|trago/ },
-    guarda: { t: "Guarda $ 5.000 al día", d: 30, txt: "30 días guardando $ 5.000. Al final tienes $ 150.000.", modo: "check", meta: 5000 },
+    guarda: { t: "Guarda $ 5.000 al día", d: 30, txt: "30 días guardando $\u00a05.000. Al final tienes $\u00a0150.000.", modo: "check", meta: 5000 },
     dias: { t: "4 días sin gastar", d: 14, txt: "En dos semanas, 4 días sin gastar nada.", modo: "dias", meta: 4 }
   };
   function retoFin(r) { var f = parseD(r.ini); f.setDate(f.getDate() + RETOS[r.tipo].d - 1); return f; }

@@ -299,19 +299,7 @@
   }
 
   function renderInicio(t) {
-    var hero = $("t-hero"), ing = t.ingReal;
     renderSaludo(t, renderHoy(t));
-    hero.classList.toggle("neg", t.saldo < 0);
-    $("hero-month").textContent = monthLabel(state.mes);
-    animateNumber($("hero-saldo"), t.saldo, money);
-    $("hero-sub").textContent = ing > 0 ? "Ingresaron " + money(ing) + " y llevas gastado " + money(t.gasReal) + "." : "Registra tus ingresos para ver cuánto te queda.";
-    var usado = ing > 0 ? Math.min(t.gasReal / ing, 1) : 0, plan = t.ingPlan > 0 ? Math.min(t.gasPlan / t.ingPlan, 1) : 0;
-    $("hero-fill").style.width = (usado * 100).toFixed(1) + "%";
-    $("hero-fill").style.transition = reduceMotion ? "none" : "width .7s cubic-bezier(.2,.8,.2,1)";
-    $("hero-mark").style.left = "calc(" + (plan * 100).toFixed(1) + "% - 1px)";
-    $("hero-bar-wrap").setAttribute("aria-label", "Has gastado el " + pctf(usado) + " de tus ingresos; lo planeado era el " + pctf(plan));
-    $("hero-chips").innerHTML = "<span>Gastado " + pctf(ing > 0 ? t.gasReal / ing : 0) + "</span><span>Ahorro " + pctf(ing > 0 ? t.ahorro / ing : 0) + "</span><span>Planeado " + money(t.ingPlan - t.gasPlan) + "</span>";
-
     var p = puntaje(t);
     var arc = $("score-arc"), C = 314.16;
     arc.style.transition = reduceMotion ? "none" : "stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1), stroke .3s";
@@ -325,7 +313,6 @@
     renderNudge();
 
     renderDonut(t);
-    renderWatch(t);
     renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnSimple(t);
     if (!$("carta").dataset.forzada) renderCarta(false);
   }
@@ -459,8 +446,7 @@
   }
   var mostrarTodasCat = false;
   // Análisis en palabras sencillas: cómo va el mes, una frase y cada categoría con Bien, Ojo, Listo o Te pasaste (ícono y palabra, nunca solo color).
-  var anDetalle = false;
-  try { anDetalle = localStorage.getItem("fintelligente-an-detalle") === "1"; } catch (e) {}
+  var anTodas = false;
   function renderAnSimple(t) {
     var sec = $("an-simple"); if (!sec) return;
     var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2), actual = state.mes === k;
@@ -477,6 +463,7 @@
     // Las tres cifras del mes y el ritmo: cuánto del plan llevas frente a cuánto del mes ha pasado.
     $("an-dia").textContent = actual ? "Día " + hoy.getDate() + " de " + dias : "";
     $("an-entra").textContent = money(entra); $("an-gasto").textContent = money(gasto); $("an-plan").textContent = money(t.gasPlan);
+    $("an-queda-f").hidden = !(t.ingReal > 0); $("an-queda").textContent = money(t.saldo);
     var usado = t.gasPlan > 0 ? gasto / t.gasPlan : 0;
     $("an-ritmo").hidden = !(t.gasPlan > 0);
     if (t.gasPlan > 0) {
@@ -489,27 +476,23 @@
     }
     var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
       .filter(function (x) { return x.plan > 0 || x.real > 0; })
-      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }).slice(0, 6);
+      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }), total = lista.length;
+    if (!anTodas) lista = lista.slice(0, 6);
+    $("an-todas").hidden = total <= 6; $("an-todas").textContent = anTodas ? "Ver menos" : "Ver las " + total; $("an-todas").setAttribute("aria-expanded", String(anTodas));
     var OK = "M5 12.5l4.5 4.5L19 7.5", OJO = "M12 7v6M12 17h.01", MAS = "M12 5v14M5 12h14";
     $("an-lista").innerHTML = lista.length ? lista.map(function (x) {
       var r = x.plan > 0 ? x.real / x.plan : 0, q = x.plan - x.real, est, ic, tx, cls;
       if (!(x.plan > 0)) { est = "Sin plan"; ic = MAS; cls = "nada"; tx = "Llevas " + money(x.real) + ". Ponle un plan y te aviso."; }
-      else if (r > 1) { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
+      else if (r > 1.0005 && x.c.group !== "aho") { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
       else if (r >= 0.999) { est = "Listo"; ic = OK; cls = "listo"; tx = x.c.group === "aho" ? "¡Ya guardaste lo de este mes!" : "Ya está completo este mes."; }
       else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + ". Mejor con calma esta semana."; }
       else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + "."; }
       var barra = x.plan > 0 ? '<span class="an-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span>' : "";
-      return '<li class="an-fila" data-est="' + cls + '"' + (r > 1 ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></li>";
+      return '<li><button type="button" class="an-fila" data-cat="' + esc(x.c.id) + '" data-est="' + cls + '"' + (r > 1 && x.c.group !== "aho" ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></button></li>";
     }).join("") : '<li class="an-vacio">Cuando anotes tus gastos, aquí verás cómo va cada cosa.</li>';
-    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan; });
-    var v = document.querySelector('[data-view="analisis"]'); if (v) v.classList.toggle("con-detalle", anDetalle);
-    $("an-detalle").setAttribute("aria-expanded", String(anDetalle)); $("an-detalle").textContent = anDetalle ? "Ocultar el detalle" : "Ver el detalle con gráficas";
+    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan && x.c.group !== "aho"; });
   }
-  $("an-detalle").addEventListener("click", function () {
-    anDetalle = !anDetalle; try { localStorage.setItem("fintelligente-an-detalle", anDetalle ? "1" : "0"); } catch (e) {}
-    vibrar(8); renderAnSimple(totalsOf(cur()));
-    if (anDetalle) { var z = $("an-detalle-zona"); if (z) z.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
-  });
+  $("an-todas").addEventListener("click", function () { anTodas = !anTodas; vibrar(8); renderAnSimple(totalsOf(cur())); });
   $("ct-todas").addEventListener("click", function () { mostrarTodasCat = !mostrarTodasCat; recompute(); });
   $("ct-grid").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   function abrirCategoria(id, desde) {
@@ -559,21 +542,9 @@
     }
   }
   $("cd-anotar").addEventListener("click", function () { var c = catById(cdCat); closeDlg("dlg-cat"); abrirCharla(); });
-  // En Análisis, cada categoría también abre su detalle
-  $("cat-list").addEventListener("click", function (e) { var d = e.target.closest("[data-cat]"); if (d) abrirCategoria(d.dataset.cat, d); });
-  $("cat-list").addEventListener("keydown", function (e) { var d = e.target.closest("[data-cat]"); if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirCategoria(d.dataset.cat, d); } });
-
-  function renderWatch(t) {
-    var rows = Object.keys(t.byCat).map(function (id) { var x = t.byCat[id], c = catById(id) || { name: "Otros", group: "gus" }; return { id: id, c: c, plan: x.plan, real: x.real, r: x.plan ? x.real / x.plan : 0 }; })
-      .filter(function (x) { return x.plan > 0 && x.c.group !== "aho" && x.r >= 0.75; }).sort(function (a, b) { return b.r - a.r; }).slice(0, 4);
-    $("watch-list").innerHTML = rows.length ? rows.map(function (x) {
-      var cls = x.r > 1 ? "bad" : x.r >= 0.9 ? "warn" : "";
-      return '<div class="watch-row">' + catIcon(x.id) + '<div><div class="top"><b>' + esc(x.c.name) + '</b><span class="' + (x.r > 1 ? "neg" : "") + '">' +
-        (x.r > 1 ? "Pasado por " + money(x.real - x.plan) : "Quedan " + money(x.plan - x.real)) + '</span></div><div class="bar"><div class="fill ' + cls + '" style="width:' + Math.min(x.r * 100, 100).toFixed(1) + '%"></div></div></div></div>';
-    }).join("") : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Todo bajo control: Ninguna categoría pasa del 75 % de lo planeado.</div>';
-  }
+  // En Análisis, cada categoría también abre su detalle, con el foco y el teclado de un botón normal
+  $("an-lista").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) irAConTransicion(g.dataset.goto, e.clientX || null, e.clientY || null); });
-  document.addEventListener("click", function (e) { var g = e.target.closest("[data-ir-sel]"); if (!g) return; var x = document.querySelector(g.dataset.irSel); if (x) x.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
 
   // --- Notas del mes: tarjetas por tipo ---
   var TIPOS_NOTA = { logro: { e: icono("i-trophy"), n: "Logro" }, alerta: { e: icono("i-alert"), n: "Alerta" }, recordatorio: { e: icono("i-pin"), n: "Recordatorio" }, idea: { e: icono("i-bulb"), n: "Idea" }, nota: { e: icono("i-note"), n: "Nota" } };
@@ -637,7 +608,7 @@
     }).join("");
   }
   function irANotas(enfocar) {
-    var p = document.querySelector(".notas-panel");
+    var p = document.querySelector(".notas-panel"); abrirPestana("an-habitos");   // la lista completa está en Hábitos (logica/84)
     p.scrollIntoView({ behavior: "smooth", block: "start" });
     p.classList.remove("resaltar"); void p.offsetWidth; p.classList.add("resaltar");
     if (enfocar) setTimeout(function () { $("f-nota-nueva").focus({ preventScroll: true }); }, 450);

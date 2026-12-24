@@ -20,7 +20,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(await p.$eval('[data-view="inicio"]', (x) => x.classList.contains('entra-izq') || x.classList.contains('entra-vt') || document.documentElement.classList.contains('con-vt')), 'y al volver, también con su transición');
 
   // Detalle de categoría
-  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-detalle').click(); }); await p.waitForTimeout(500);   // la dona vive en Análisis
+  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-tab-graficas').click(); }); await p.waitForTimeout(500);   // la dona vive en Análisis
   await p.click('#donut-legend button[data-id="alimentacion"]'); await p.waitForTimeout(500);
   ok(await p.isVisible('#dlg-cat') && await p.textContent('#cd-t') === 'Alimentación', 'tocar una tarjeta abre el detalle de su categoría');
   ok(/\$/.test(await p.textContent('#cd-real')) && /planeados|sin plan/.test(await p.textContent('#cd-plan')), 'muestra lo gastado contra lo planeado');
@@ -28,9 +28,9 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(await p.$$eval('#cd-filas .cd-fila', (l) => l.length) >= 1, 'lista en qué se fue');
   ok(await p.textContent('#donut-k') === 'Alimentación', 'y la resalta entre las barras');
   await p.click('#dlg-cat [data-close]'); await p.waitForTimeout(200);
-  await p.evaluate(() => (document.querySelector('#tabs [data-tab="analisis"]').click(), document.getElementById('an-detalle').getAttribute('aria-expanded') === 'true' || document.getElementById('an-detalle').click())); await p.waitForTimeout(200);
-  await p.click('#cat-list [data-cat="vivienda"]'); await p.waitForTimeout(400);
-  ok(await p.textContent('#cd-t') === 'Vivienda', 'en Análisis cada categoría también abre su detalle');
+  await p.click('#an-tab-resumen'); await p.waitForTimeout(200);
+  await p.click('#an-lista [data-cat="vivienda"]'); await p.waitForTimeout(400);
+  ok(await p.textContent('#cd-t') === 'Vivienda', 'en Resumen cada categoría también abre su detalle');
   await p.click('#dlg-cat [data-close]'); await p.evaluate(() => document.querySelector('#tabs [data-tab="inicio"]').click());
 
   // Por confirmar con gestos

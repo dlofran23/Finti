@@ -72,7 +72,7 @@
   function ingIcon() { return ficha("ingreso", "#1f9d6a"); }
 
   // --- Cifras que caben: con la letra ancha de títulos, una cifra larga se encoge un poco en vez de salirse de su tarjeta ---
-  var CIFRAS = ".tile .value, .hero-amount, .hoy-v, .stk b, .acct .bal, .donut-legend .ct-v";
+  var CIFRAS = ".hoy-v, .stk b, .acct .bal, .donut-legend .ct-v";
   // Por velocidad, se ajustan en lote: primero se escribe, luego se mide todo de una vez (un solo cálculo de la página)
   // y al final se escriben los tamaños. Medir y escribir cifra por cifra obligaba a recalcular la página en cada una.
   function ajustarLote(l) {

@@ -25,7 +25,7 @@
 
 /* 2. Los datos se llenan al llegar: barras de avance al abrir una pestaña y al arrancar la app */
 @keyframes vivoLlena { from { transform: scaleX(0); } }
-:is(.view.entra-der, .view.entra-izq, .view.entra-vt, body.vivo-arranque .view) :is(.fill, .hero-fill, #hoy-fill, .pf-uso > i) {
+:is(.view.entra-der, .view.entra-izq, .view.entra-vt, body.vivo-arranque .view) :is(.fill, #hoy-fill, .pf-uso > i) {
   transform-origin: left center; animation: vivoLlena .9s var(--curva-salida) .15s both;
 }
 

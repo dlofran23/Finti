@@ -37,10 +37,11 @@ async function abrir(b, fecha) {
   await p.click('#carta-ok'); await p.waitForTimeout(100);
   ok(!(await p.isVisible('#carta')), 'Gracias guarda la carta');
   // Como el prototipo, Tu día y el pronóstico están en Análisis
-  await p.evaluate(() => (document.querySelector('#tabs [data-tab="analisis"]').click(), document.getElementById('an-detalle').getAttribute('aria-expanded') === 'true' || document.getElementById('an-detalle').click())); await p.waitForTimeout(300);
-  ok(await p.isVisible('#tu-dia'), 'Tu día está en Análisis');
+  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-tab-habitos').click(); }); await p.waitForTimeout(300);
+  ok(await p.isVisible('#tu-dia'), 'Tu día está en Análisis, en Hábitos');
   const linea = await p.textContent('#td-linea');
   ok(/8:00 a\. m\./.test(linea) && /Bus al trabajo/.test(linea) && /Venta de postres/.test(linea), 'Tu día muestra lo de hoy en orden, con la hora');
+  await p.click('#an-tab-graficas'); await p.waitForTimeout(200);
   ok(await p.isVisible('#pron') && /(cierras el mes con|te faltarían)/.test(await p.textContent('#pron-frase')), 'el pronóstico dice cómo cierra el mes');
   await p.click('#pron-ysi'); await p.waitForTimeout(200);
   ok(await p.isVisible('#dlg-ysi'), '¿Y si…? se abre desde el pronóstico');

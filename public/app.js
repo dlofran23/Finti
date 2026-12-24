@@ -1064,22 +1064,6 @@
 
   function recompute() {
     var t = totalsOf(cur());
-    var pk = hasPremium() ? prevKey() : null, pt = pk ? totalsOf(state.meses[pk]) : null;
-    $("s-ing").textContent = money(t.ingReal);
-    $("s-ing-sub").textContent = "Planeado " + money(t.ingPlan);
-    $("s-gas").textContent = money(t.gasReal);
-    if (pt && pt.gasReal > 0) {
-      var ch = t.gasReal / pt.gasReal - 1;
-      $("s-gas-sub").innerHTML = '<span class="cmp ' + (ch > 0 ? "neg" : "pos") + '">' + (ch > 0 ? "▲ " : "▼ ") + pctf(Math.abs(ch)) + "</span> vs " + esc(monthLabel(pk).toLowerCase());
-    } else {
-      $("s-gas-sub").textContent = t.ingReal > 0 ? pctf(t.gasReal / t.ingReal) + " de tus ingresos" : "Planeado " + money(t.gasPlan);
-    }
-    $("s-saldo").textContent = money(t.saldo);
-    $("s-saldo-sub").textContent = "Planeado " + money(t.ingPlan - t.gasPlan);
-    $("t-saldo").classList.toggle("neg", t.saldo < 0);
-    $("s-ahorro").textContent = t.ingReal > 0 ? pctf(t.ahorro / t.ingReal) : "–";
-    $("s-ahorro-sub").textContent = money(t.ahorro) + " (ahorro + saldo libre)";
-
     $("ft-ing-plan").textContent = money(t.ingPlan);
     $("ft-ing-real").textContent = money(t.ingReal);
     $("ft-ing-diff").innerHTML = diffHtml(t.ingReal - t.ingPlan);
@@ -1088,26 +1072,8 @@
     $("ft-gas-diff").innerHTML = diffHtml(t.gasPlan - t.gasReal);
     renderPpResumen(t);
 
-    // Categorías
     var seen = {}, list = [];
     cats().concat(state.categorias).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; list.push(c); } });
-    var html = list.filter(function (c) { var x = t.byCat[c.id]; return x && (x.plan || x.real); }).map(function (c) {
-      var x = t.byCat[c.id];
-      var ratio = x.plan > 0 ? x.real / x.plan : (x.real > 0 ? Infinity : 0);
-      var cls, chip;
-      if (x.plan === 0) { cls = "bad"; chip = '<span class="chip none">Sin plan</span>'; }
-      else if (c.group === "aho") { cls = ratio >= 1 ? "" : "warn"; chip = '<span class="chip ' + (ratio >= 1 ? "ok" : "warn") + '">' + pctf(ratio) + "</span>"; }
-      else if (ratio > 1) { cls = "bad"; chip = '<span class="chip bad">Excedido ' + pctf(ratio - 1) + "</span>"; }
-      else if (ratio >= 0.9) { cls = "warn"; chip = '<span class="chip warn">' + pctf(ratio) + "</span>"; }
-      else { cls = ""; chip = '<span class="chip ok">' + pctf(ratio) + "</span>"; }
-      var w = Math.min(isFinite(ratio) ? ratio : 1, 1) * 100;
-      if (cls === "warn") cls = "";   // el color de la categoría se mantiene; el porcentaje en ámbar avisa
-      return '<div class="cat" role="button" tabindex="0" data-cat="' + esc(c.id) + '" style="--c:' + catColor(c.id) + '"><div class="cat-top">' + catIcon(c.id) + '<span class="cat-name">' + esc(c.name) + "</span>" + chip + "</div>" +
-        '<div class="bar" role="img" aria-label="' + esc(c.name) + ": " + money(x.real) + " de " + money(x.plan) + '"><div class="fill ' + cls + '" style="width:' + w.toFixed(1) + '%"></div></div>' +
-        '<div class="cat-nums">' + money(x.real) + " de " + money(x.plan) + "</div></div>";
-    }).join("");
-    $("cat-list").innerHTML = html || '<p class="empty">Agrega gastos para ver la ejecución por categoría.</p>';
-
     // 50/30/20
     var base = t.ingReal || t.ingPlan;
     $("rule").innerHTML = [
@@ -1167,13 +1133,13 @@
   $("hist-body").addEventListener("keydown", function (e) { var tr = e.target.closest("tr[data-mes]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); switchMonth(tr.dataset.mes); } });
 
   // ===================== Metas =====================
-  var jarVisto = {};
+  var jarVisto = {}, metaEdita = "";   // metaEdita: la meta que tiene sus campos abiertos (uno a la vez)
   function renderMetas() {
     var body = $("metas-body");
     // Gratis: 1 meta (decisión del dueño, 17 de noviembre de 2026). Las demás quedan guardadas y vuelven con Premium.
     var visibles = hasPremium() ? state.metas : state.metas.slice(0, 1), ocultas = state.metas.length - visibles.length;
     var falta = 0, nM = 0; visibles.forEach(function (g) { if (g.objetivo > 0) { nM++; falta += Math.max(0, g.objetivo - g.ahorrado); } });
-    $("mt-resumen").textContent = nM ? (falta ? "Te faltan " + money(falta) + (nM > 1 ? " entre todas" : "") : "¡Cumpliste " + (nM > 1 ? "todas tus metas" : "tu meta") + "!") : "Tus metas, el reto de las 52 semanas y tu plan para salir de deudas.";
+    $("mt-resumen").textContent = nM ? (falta ? "Te faltan " + money(falta) + (nM > 1 ? " entre todas" : "") : "¡Cumpliste " + (nM > 1 ? "todas tus metas" : "tu meta") + "!") : "Tus metas, tus retos de ahorro y tu plan para salir de deudas.";
     var nk = nowKey();
     body.innerHTML = '<div class="goals">' + (visibles.length ? visibles.map(function (g) {
       var ratio = g.objetivo > 0 ? g.ahorrado / g.objetivo : 0, done = g.objetivo > 0 && g.ahorrado >= g.objetivo;
@@ -1195,16 +1161,20 @@
         '<path class="jar-borde" d="M14 16h28a5 5 0 0 1 5 5v31a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8V21a5 5 0 0 1 5-5z"/><rect class="jar-tapa" x="16" y="7" width="24" height="7" rx="2.5"/>' +
         (nueva && pc > 0 ? '<circle class="jar-moneda" cx="28" cy="0" r="4.5"/>' : "") +
         "</svg>";
-      // Arriba lo que importa: el nombre, cuánto llevas de cuánto, la barra y cuánto ahorrar al mes; abajo, los campos para editar.
+      // Lo que importa: el nombre, cuánto llevas de cuánto, la barra y cuánto ahorrar al mes. Los campos se abren con "Editar"
+      // (una meta sin valor los trae abiertos, porque es lo primero que falta).
       var cifra = g.objetivo > 0 ? '<b>' + money(g.ahorrado) + "</b> de " + money(g.objetivo) : g.ahorrado > 0 ? "<b>" + money(g.ahorrado) + "</b> ahorrados" : "Sin objetivo todavía";
-      return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<div class="goal-cab"><input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta"><span class="goal-cifra">' + cifra + "</span></div>" + delBtn(g.nombre) + "</div>" +
+      var abierta = metaEdita === g.id || !g.objetivo, fid = "gf-" + jid;
+      return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<div class="goal-cab"><input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta"><span class="goal-cifra">' + cifra + "</span></div></div>" +
         '<div class="goal-avance"><div class="bar" role="img" aria-label="' + pctf(Math.min(ratio, 1)) + ' completado"><div class="fill' + (done ? " done" : "") + '" style="width:' + (Math.min(ratio, 1) * 100).toFixed(1) + '%"></div></div><span class="goal-pc">' + pctf(Math.min(ratio, 1)) + "</span></div>" +
         '<div class="goal-note">' + note + "</div>" +
-        '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
+        (g.objetivo ? '<button class="btn sm goal-ed" type="button" data-edita aria-expanded="' + abierta + '" aria-controls="' + fid + '" aria-label="' + (abierta ? "Cerrar la edición de " : "Editar ") + esc(g.nombre) + '">' + (abierta ? "Listo" : "Editar") + "</button>" : "") +
+        '<div class="goal-fields" id="' + fid + '"' + (abierta ? "" : " hidden") + '><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
         '<label>Ahorrado<input class="field" data-f="ahorrado" type="text" inputmode="numeric" autocomplete="off" value="' + (g.ahorrado ? "$ " + fmtMiles(g.ahorrado) : "") + '" placeholder="$ 0"></label>' +
-        '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label></div></div>';
+        '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label>' +
+        '<button class="btn sm goal-borrar" type="button" data-del aria-label="Borrar la meta ' + esc(g.nombre) + '">Borrar meta</button></div></div>';
     }).join("") : '<p class="empty">Aún no tienes metas.</p>') + '</div>' +
-      (ocultas > 0 ? '<div class="metas-mas">' + "" + "<p>" + (ocultas === 1 ? "Tu otra meta sigue guardada." : "Tus otras " + ocultas + " metas siguen guardadas.") + ' Con Premium las ves y las sigues.</p><button class="btn premium-btn" type="button" data-premium-metas>Ver Premium</button></div>' : "") +
+      (ocultas > 0 ? '<div class="metas-mas">' + "" + "<p>" + (ocultas === 1 ? "Tu otra meta sigue guardada." : "Tus otras " + ocultas + " metas siguen guardadas.") + (ocultas === 1 ? " Con Premium la ves y la sigues." : " Con Premium las ves y las sigues.") + '</p><button class="btn premium-btn" type="button" data-premium-metas>Ver Premium</button></div>' : "") +
       '<button class="add-btn" type="button" id="add-meta">+ Agregar meta</button>';
   }
   $("metas-body").addEventListener("change", onMetaInput);
@@ -1216,6 +1186,7 @@
     if (f === "nombre") { g.nombre = t.value.slice(0, 60); changed(); return; }
     if (f === "fecha") g.fecha = validKey(t.value) ? t.value : "";
     else g[f] = Math.max(0, parseMonto(t.value));   // los montos se ven con puntos ($ 6.000.000), 10-dic-2026
+    metaEdita = g.id;   // al ponerle valor a una meta nueva, sus campos siguen abiertos
     changed(); renderMetas();
     if (!antesCumplida && g.objetivo > 0 && g.ahorrado >= g.objetivo) { celebrar(); toast("¡Meta cumplida: <b>" + esc(g.nombre || "tu meta") + "</b>!"); }
     var again = $("metas-body").querySelector('.goal[data-id="' + g.id + '"] [data-f="' + f + '"]'); if (again) again.focus();
@@ -1226,8 +1197,14 @@
       // Gratis: 1 meta (decisión del dueño, 17 de noviembre de 2026). Quien ya tenía más las conserva.
       if (!hasPremium() && state.metas.length >= 1) { openPremium("Con Finti gratis tienes 1 meta. Con Premium tienes todas las que quieras."); return; }
       var g = { id: rid("m"), nombre: "Nueva meta", objetivo: 0, ahorrado: 0, fecha: addMonths(nowKey(), 6) };
-      state.metas.push(g); changed(); renderMetas();
+      metaEdita = g.id; state.metas.push(g); changed(); renderMetas();
       var el = $("metas-body").querySelector('.goal[data-id="' + g.id + '"] [data-f="nombre"]'); if (el) { el.focus(); el.select(); }
+      return;
+    }
+    var ed = e.target.closest("[data-edita]");
+    if (ed) {
+      var idE = ed.closest(".goal").dataset.id; metaEdita = metaEdita === idE ? "" : idE; vibrar(8); renderMetas();
+      var otra = $("metas-body").querySelector('.goal[data-id="' + idE + '"] [data-edita]'); if (otra) otra.focus();
       return;
     }
     var b = e.target.closest("[data-del]"); if (!b) return;
@@ -2833,7 +2810,7 @@
   function ingIcon() { return ficha("ingreso", "#1f9d6a"); }
 
   // --- Cifras que caben: con la letra ancha de títulos, una cifra larga se encoge un poco en vez de salirse de su tarjeta ---
-  var CIFRAS = ".tile .value, .hero-amount, .hoy-v, .stk b, .acct .bal, .donut-legend .ct-v";
+  var CIFRAS = ".hoy-v, .stk b, .acct .bal, .donut-legend .ct-v";
   // Por velocidad, se ajustan en lote: primero se escribe, luego se mide todo de una vez (un solo cálculo de la página)
   // y al final se escriben los tamaños. Medir y escribir cifra por cifra obligaba a recalcular la página en cada una.
   function ajustarLote(l) {
@@ -3194,19 +3171,7 @@
   }
 
   function renderInicio(t) {
-    var hero = $("t-hero"), ing = t.ingReal;
     renderSaludo(t, renderHoy(t));
-    hero.classList.toggle("neg", t.saldo < 0);
-    $("hero-month").textContent = monthLabel(state.mes);
-    animateNumber($("hero-saldo"), t.saldo, money);
-    $("hero-sub").textContent = ing > 0 ? "Ingresaron " + money(ing) + " y llevas gastado " + money(t.gasReal) + "." : "Registra tus ingresos para ver cuánto te queda.";
-    var usado = ing > 0 ? Math.min(t.gasReal / ing, 1) : 0, plan = t.ingPlan > 0 ? Math.min(t.gasPlan / t.ingPlan, 1) : 0;
-    $("hero-fill").style.width = (usado * 100).toFixed(1) + "%";
-    $("hero-fill").style.transition = reduceMotion ? "none" : "width .7s cubic-bezier(.2,.8,.2,1)";
-    $("hero-mark").style.left = "calc(" + (plan * 100).toFixed(1) + "% - 1px)";
-    $("hero-bar-wrap").setAttribute("aria-label", "Has gastado el " + pctf(usado) + " de tus ingresos; lo planeado era el " + pctf(plan));
-    $("hero-chips").innerHTML = "<span>Gastado " + pctf(ing > 0 ? t.gasReal / ing : 0) + "</span><span>Ahorro " + pctf(ing > 0 ? t.ahorro / ing : 0) + "</span><span>Planeado " + money(t.ingPlan - t.gasPlan) + "</span>";
-
     var p = puntaje(t);
     var arc = $("score-arc"), C = 314.16;
     arc.style.transition = reduceMotion ? "none" : "stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1), stroke .3s";
@@ -3220,7 +3185,6 @@
     renderNudge();
 
     renderDonut(t);
-    renderWatch(t);
     renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnSimple(t);
     if (!$("carta").dataset.forzada) renderCarta(false);
   }
@@ -3354,8 +3318,7 @@
   }
   var mostrarTodasCat = false;
   // Análisis en palabras sencillas: cómo va el mes, una frase y cada categoría con Bien, Ojo, Listo o Te pasaste (ícono y palabra, nunca solo color).
-  var anDetalle = false;
-  try { anDetalle = localStorage.getItem("fintelligente-an-detalle") === "1"; } catch (e) {}
+  var anTodas = false;
   function renderAnSimple(t) {
     var sec = $("an-simple"); if (!sec) return;
     var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2), actual = state.mes === k;
@@ -3372,6 +3335,7 @@
     // Las tres cifras del mes y el ritmo: cuánto del plan llevas frente a cuánto del mes ha pasado.
     $("an-dia").textContent = actual ? "Día " + hoy.getDate() + " de " + dias : "";
     $("an-entra").textContent = money(entra); $("an-gasto").textContent = money(gasto); $("an-plan").textContent = money(t.gasPlan);
+    $("an-queda-f").hidden = !(t.ingReal > 0); $("an-queda").textContent = money(t.saldo);
     var usado = t.gasPlan > 0 ? gasto / t.gasPlan : 0;
     $("an-ritmo").hidden = !(t.gasPlan > 0);
     if (t.gasPlan > 0) {
@@ -3384,27 +3348,23 @@
     }
     var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
       .filter(function (x) { return x.plan > 0 || x.real > 0; })
-      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }).slice(0, 6);
+      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }), total = lista.length;
+    if (!anTodas) lista = lista.slice(0, 6);
+    $("an-todas").hidden = total <= 6; $("an-todas").textContent = anTodas ? "Ver menos" : "Ver las " + total; $("an-todas").setAttribute("aria-expanded", String(anTodas));
     var OK = "M5 12.5l4.5 4.5L19 7.5", OJO = "M12 7v6M12 17h.01", MAS = "M12 5v14M5 12h14";
     $("an-lista").innerHTML = lista.length ? lista.map(function (x) {
       var r = x.plan > 0 ? x.real / x.plan : 0, q = x.plan - x.real, est, ic, tx, cls;
       if (!(x.plan > 0)) { est = "Sin plan"; ic = MAS; cls = "nada"; tx = "Llevas " + money(x.real) + ". Ponle un plan y te aviso."; }
-      else if (r > 1) { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
+      else if (r > 1.0005 && x.c.group !== "aho") { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
       else if (r >= 0.999) { est = "Listo"; ic = OK; cls = "listo"; tx = x.c.group === "aho" ? "¡Ya guardaste lo de este mes!" : "Ya está completo este mes."; }
       else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + ". Mejor con calma esta semana."; }
       else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + "."; }
       var barra = x.plan > 0 ? '<span class="an-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span>' : "";
-      return '<li class="an-fila" data-est="' + cls + '"' + (r > 1 ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></li>";
+      return '<li><button type="button" class="an-fila" data-cat="' + esc(x.c.id) + '" data-est="' + cls + '"' + (r > 1 && x.c.group !== "aho" ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></button></li>";
     }).join("") : '<li class="an-vacio">Cuando anotes tus gastos, aquí verás cómo va cada cosa.</li>';
-    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan; });
-    var v = document.querySelector('[data-view="analisis"]'); if (v) v.classList.toggle("con-detalle", anDetalle);
-    $("an-detalle").setAttribute("aria-expanded", String(anDetalle)); $("an-detalle").textContent = anDetalle ? "Ocultar el detalle" : "Ver el detalle con gráficas";
+    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan && x.c.group !== "aho"; });
   }
-  $("an-detalle").addEventListener("click", function () {
-    anDetalle = !anDetalle; try { localStorage.setItem("fintelligente-an-detalle", anDetalle ? "1" : "0"); } catch (e) {}
-    vibrar(8); renderAnSimple(totalsOf(cur()));
-    if (anDetalle) { var z = $("an-detalle-zona"); if (z) z.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
-  });
+  $("an-todas").addEventListener("click", function () { anTodas = !anTodas; vibrar(8); renderAnSimple(totalsOf(cur())); });
   $("ct-todas").addEventListener("click", function () { mostrarTodasCat = !mostrarTodasCat; recompute(); });
   $("ct-grid").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   function abrirCategoria(id, desde) {
@@ -3454,21 +3414,9 @@
     }
   }
   $("cd-anotar").addEventListener("click", function () { var c = catById(cdCat); closeDlg("dlg-cat"); abrirCharla(); });
-  // En Análisis, cada categoría también abre su detalle
-  $("cat-list").addEventListener("click", function (e) { var d = e.target.closest("[data-cat]"); if (d) abrirCategoria(d.dataset.cat, d); });
-  $("cat-list").addEventListener("keydown", function (e) { var d = e.target.closest("[data-cat]"); if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirCategoria(d.dataset.cat, d); } });
-
-  function renderWatch(t) {
-    var rows = Object.keys(t.byCat).map(function (id) { var x = t.byCat[id], c = catById(id) || { name: "Otros", group: "gus" }; return { id: id, c: c, plan: x.plan, real: x.real, r: x.plan ? x.real / x.plan : 0 }; })
-      .filter(function (x) { return x.plan > 0 && x.c.group !== "aho" && x.r >= 0.75; }).sort(function (a, b) { return b.r - a.r; }).slice(0, 4);
-    $("watch-list").innerHTML = rows.length ? rows.map(function (x) {
-      var cls = x.r > 1 ? "bad" : x.r >= 0.9 ? "warn" : "";
-      return '<div class="watch-row">' + catIcon(x.id) + '<div><div class="top"><b>' + esc(x.c.name) + '</b><span class="' + (x.r > 1 ? "neg" : "") + '">' +
-        (x.r > 1 ? "Pasado por " + money(x.real - x.plan) : "Quedan " + money(x.plan - x.real)) + '</span></div><div class="bar"><div class="fill ' + cls + '" style="width:' + Math.min(x.r * 100, 100).toFixed(1) + '%"></div></div></div></div>';
-    }).join("") : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Todo bajo control: Ninguna categoría pasa del 75 % de lo planeado.</div>';
-  }
+  // En Análisis, cada categoría también abre su detalle, con el foco y el teclado de un botón normal
+  $("an-lista").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) irAConTransicion(g.dataset.goto, e.clientX || null, e.clientY || null); });
-  document.addEventListener("click", function (e) { var g = e.target.closest("[data-ir-sel]"); if (!g) return; var x = document.querySelector(g.dataset.irSel); if (x) x.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
 
   // --- Notas del mes: tarjetas por tipo ---
   var TIPOS_NOTA = { logro: { e: icono("i-trophy"), n: "Logro" }, alerta: { e: icono("i-alert"), n: "Alerta" }, recordatorio: { e: icono("i-pin"), n: "Recordatorio" }, idea: { e: icono("i-bulb"), n: "Idea" }, nota: { e: icono("i-note"), n: "Nota" } };
@@ -3532,7 +3480,7 @@
     }).join("");
   }
   function irANotas(enfocar) {
-    var p = document.querySelector(".notas-panel");
+    var p = document.querySelector(".notas-panel"); abrirPestana("an-habitos");   // la lista completa está en Hábitos (logica/84)
     p.scrollIntoView({ behavior: "smooth", block: "start" });
     p.classList.remove("resaltar"); void p.offsetWidth; p.classList.add("resaltar");
     if (enfocar) setTimeout(function () { $("f-nota-nueva").focus({ preventScroll: true }); }, 450);
@@ -5045,7 +4993,7 @@
   var RETOS = {
     domicilios: { t: "Semana sin domicilios", d: 7, txt: "7 días sin pedir domicilios. Cocinar en casa rinde más.", modo: "sin", re: /domicilio|rappi|ifood|didi food|uber eats|merqueo|picap/ },
     antojos: { t: "Antojos con tope", d: 7, txt: "Esta semana, máximo $ 30.000 en antojos y salidas.", modo: "tope", tope: 30000, cats: ["ocio", "mecato"], re: /mecato|antojo|helado|postre|dulce|snack|onces|cafe|tinto|cerveza|trago/ },
-    guarda: { t: "Guarda $ 5.000 al día", d: 30, txt: "30 días guardando $ 5.000. Al final tienes $ 150.000.", modo: "check", meta: 5000 },
+    guarda: { t: "Guarda $ 5.000 al día", d: 30, txt: "30 días guardando $\u00a05.000. Al final tienes $\u00a0150.000.", modo: "check", meta: 5000 },
     dias: { t: "4 días sin gastar", d: 14, txt: "En dos semanas, 4 días sin gastar nada.", modo: "dias", meta: 4 }
   };
   function retoFin(r) { var f = parseD(r.ini); f.setDate(f.getDate() + RETOS[r.tipo].d - 1); return f; }
@@ -10254,7 +10202,7 @@
     var apodo = raApodo(); if (!apodo) return; var b = this; b.disabled = true; $("rt-msg").textContent = "Creando el reto…";
     raApi({ accion: "crear", tipo: raTipo, apodo: apodo, hoy: hoyStr() }).then(function (j) {
       var l = raMios(); l.push({ codigo: j.codigo, pid: j.pid, token: j.token, tipo: raTipo, apodo: apodo }); raGuardar(l);
-      closeDlg("dlg-reto"); raRefrescar(); irA("metas"); raCompartir(j.codigo); metrica("reto_amigos", "una");
+      closeDlg("dlg-reto"); raRefrescar(); irA("retos"); raCompartir(j.codigo); metrica("reto_amigos", "una");
     }, function (e) { $("rt-msg").textContent = e.message; }).then(function () { b.disabled = false; });
   });
   $("rt-unirme").addEventListener("click", function () {
@@ -10263,7 +10211,7 @@
     c = "RETO-" + c; if (raMios().some(function (x) { return x.codigo === c; })) { $("rt-msg").textContent = "Ya estás en ese reto."; return; }
     raApi({ accion: "unirse", codigo: c, apodo: apodo, hoy: hoyStr() }).then(function (j) {
       var l = raMios(); l.push({ codigo: c, pid: j.pid, token: j.token, tipo: j.tipo, apodo: apodo }); raGuardar(l);
-      closeDlg("dlg-reto"); irA("metas"); raRefrescar(); toast("¡Te uniste al reto!");
+      closeDlg("dlg-reto"); irA("retos"); raRefrescar(); toast("¡Te uniste al reto!");
     }, function (e) { $("rt-msg").textContent = e.message; });
   });
   $("ra-lista").addEventListener("click", function (e) {
@@ -10273,9 +10221,9 @@
     if (e.target.closest("[data-ra-marcar]")) raApi({ accion: "marcar", codigo: c, pid: r.pid, token: r.token, hoy: hoyStr() }).then(function (j) { raCache[c] = j; renderRetosAmigos(); sonar("meta"); toast("¡Un día más! Sigue así."); }, function (er) { toast(esc(er.message)); });
   });
   $("ra-nuevo").addEventListener("click", function () { abrirReto(""); });
-  $("btn-retos-menu").addEventListener("click", function () { cerrarMenu(); irA("metas"); raRefrescar(); setTimeout(function () { document.querySelector(".retos-amigos").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, 60); });
+  $("btn-retos-menu").addEventListener("click", function () { cerrarMenu(); irA("retos"); raRefrescar(); setTimeout(function () { document.querySelector(".retos-amigos").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, 60); });
   if (raMios().length) setTimeout(raRefrescar, 2500);
-  (function () { var m = /^#reto=(RETO-[A-Za-z0-9]{6})$/.exec(location.hash || ""); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(function () { irA("metas"); abrirReto(m[1].toUpperCase()); }, 900); } })();
+  (function () { var m = /^#reto=(RETO-[A-Za-z0-9]{6})$/.exec(location.hash || ""); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(function () { irA("retos"); abrirReto(m[1].toUpperCase()); }, 900); } })();
 
   // ===================== Inicio con ánimo, Tu día, pronóstico, ¿Y si…?, carta del domingo y temporada =====================
   function horaTxt(h) { if (!(h >= 0)) return ""; if (h === 12) return "12:00 m."; var x = h % 12 || 12; return x + ":00 " + (h < 12 ? "a. m." : "p. m."); }
@@ -14479,28 +14427,39 @@
   $("pf-cel").addEventListener("click", function (e) { var b = e.target.closest("[data-pf]"); if (b) pfAbrir(b.dataset.lista, b.dataset.pf); });
   $("pf-add-gas").addEventListener("click", function () { pfAbrir("gastos", ""); });
   $("pf-add-ing").addEventListener("click", function () { pfAbrir("ingresos", ""); });
-  // ===================== Cuentas en tres pestañas (24 de diciembre de 2026) =====================
-  // Cuentas mezclaba seis temas en una sola página de casi seis pantallas. Ahora son tres pestañas: "Mi plata" (cuánto hay
-  // y en qué cuentas), "Por pagar" (cuentas por pagar, calendario, suscripciones y lo de cada año) y "Te deben".
-  // El resto de la app llega a la pestaña que toca con irA("por-pagar"), irA("te-deben") o irA("mi-plata").
+  // ===================== Pantallas en tres pestañas (24 de diciembre de 2026) =====================
+  // Cuentas, Metas y Análisis mezclaban varios temas en páginas de hasta ocho pantallas. Ahora cada una tiene tres pestañas:
+  //   Cuentas: "Mi plata" (cuánto hay y en qué cuentas), "Por pagar" (cuentas, calendario, suscripciones y lo de cada año) y "Te deben".
+  //   Metas: "Mis metas" (con el ahorro por redondeo), "Retos" (52 semanas, retos de ahorro y con amigos) y "Deudas".
+  //   Análisis: "Resumen" (el mes en palabras, tus notas más importantes y el asesor), "Gráficas" y "Hábitos" (salud, rachas, tu día y todas las notas).
+  // El resto de la app llega a la pestaña que toca con su nombre: irA("por-pagar"), irA("retos"), irA("habitos")…
+  var PESTANAS = {
+    "mi-plata": ["cuentas", "cta-plata"], "por-pagar": ["cuentas", "cta-pagar"], "te-deben": ["cuentas", "cta-deben"],
+    "mis-metas": ["metas", "mt-metas"], "retos": ["metas", "mt-retos"], "deudas": ["metas", "mt-deudas"],
+    "resumen": ["analisis", "an-resumen"], "graficas": ["analisis", "an-graficas"], "habitos": ["analisis", "an-habitos"]
+  };
   function vistaDe(v) {
-    var t = { "mi-plata": "plata", "por-pagar": "pagar", "te-deben": "deben" }[v];
-    if (t) { ctaTab(t); return "cuentas"; }
+    var p = Object.prototype.hasOwnProperty.call(PESTANAS, v) && PESTANAS[v];
+    if (p) { abrirPestana(p[1]); return p[0]; }
     return VIEWS.indexOf(v) < 0 ? "inicio" : v;
   }
-  function ctaTab(t, foco) {
-    [].forEach.call($("cta-tabs").querySelectorAll("[data-cta]"), function (b) {
-      var si = b.dataset.cta === t;
+  function pestanasDe(el) { return [].slice.call(el.closest(".cta-tabs").querySelectorAll('[role="tab"]')); }
+  // Muestra la parte con ese id y esconde las otras dos de su pantalla
+  function abrirPestana(parte, foco) {
+    pestanasDe(document.querySelector('.cta-tabs [aria-controls="' + parte + '"]')).forEach(function (b) {
+      var id = b.getAttribute("aria-controls"), si = id === parte;
       b.setAttribute("aria-selected", String(si)); b.tabIndex = si ? 0 : -1;
-      $("cta-" + b.dataset.cta).hidden = !si;
+      $(id).hidden = !si;
       if (si && foco) b.focus();
     });
   }
-  $("cta-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-cta]"); if (b) { vibrar(8); ctaTab(b.dataset.cta); } });
-  $("cta-tabs").addEventListener("keydown", function (e) {
-    var l = [].slice.call($("cta-tabs").querySelectorAll("[data-cta]")), i = l.indexOf(document.activeElement); if (i < 0) return;
-    var j = { ArrowRight: (i + 1) % l.length, ArrowLeft: (i + l.length - 1) % l.length, Home: 0, End: l.length - 1 }[e.key]; if (j == null) return;
-    e.preventDefault(); ctaTab(l[j].dataset.cta, true);
+  [].forEach.call(document.querySelectorAll(".cta-tabs"), function (tabs) {
+    tabs.addEventListener("click", function (e) { var b = e.target.closest('[role="tab"]'); if (b) { vibrar(8); abrirPestana(b.getAttribute("aria-controls")); } });
+    tabs.addEventListener("keydown", function (e) {
+      var l = pestanasDe(tabs), i = l.indexOf(document.activeElement); if (i < 0) return;
+      var j = { ArrowRight: (i + 1) % l.length, ArrowLeft: (i + l.length - 1) % l.length, Home: 0, End: l.length - 1 }[e.key]; if (j == null) return;
+      e.preventDefault(); abrirPestana(l[j].getAttribute("aria-controls"), true);
+    });
   });
 
   // Calendario, suscripciones y lo de cada año se abren al tocarlos; cerrados dicen lo esencial en una línea.
@@ -14545,9 +14504,9 @@
       { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: Se copia tu lista con lo planeado y lo real arranca en cero." }
     ] },
     { id: "notas", t: "Notas del mes", d: "Logros, alertas, recordatorios e ideas.", ic: "i-edit", pasos: [
-      { vista: "analisis", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
+      { vista: "habitos", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
       { sel: "#nota-tipos", t: "El tipo", x: "Un logro para celebrar, una alerta, un recordatorio o una idea. Las alertas y los recordatorios salen primero." },
-      { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". Arriba, en esta misma sección, verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
+      { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". En Resumen verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
     ] },
     { id: "bancos", t: "Conectar tu banco", d: "Que tus gastos lleguen solos.", ic: "i-wallet", pasos: [
       { vista: "mi-plata", sel: "#h-auto", panel: true, t: "Registro automático", x: "Tus compras y pagos llegan desde los avisos de tus bancos y tus facturas electrónicas. Nunca pedimos tus claves." },
@@ -14565,17 +14524,18 @@
       { vista: "inicio", sel: "#h-pagos", panel: true, t: "En Inicio", x: "Aquí ves tus próximos pagos y cuánto te falta pagar este mes." }
     ] },
     { id: "metas", t: "Metas y deudas", d: "Ahorra para lo que quieres y sal de deudas.", ic: "i-target", pasos: [
-      { vista: "metas", sel: "#h-metas", panel: true, t: "Metas de ahorro", x: "Ponle nombre, valor y fecha a lo que quieres. Te digo cuánto apartar al mes." },
-      { sel: "#h-reto", panel: true, t: "Reto de las 52 semanas", x: "Un ahorro que crece cada semana. Es gratis y se vuelve costumbre." },
-      { sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
+      { vista: "mis-metas", sel: "#h-metas", panel: true, t: "Metas de ahorro", x: "Ponle nombre, valor y fecha a lo que quieres. Te digo cuánto apartar al mes. Con \"Editar\" anotas lo que vas ahorrando." },
+      { vista: "retos", sel: "#h-reto", panel: true, t: "Reto de las 52 semanas", x: "Un ahorro que crece cada semana. Es gratis y se vuelve costumbre." },
+      { vista: "deudas", sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "analisis", sel: "#h-cat", panel: true, t: "Ejecución por categoría", x: "Cada categoría frente a lo planeado, en su color: El porcentaje se pone ámbar desde el 90 % y la barra, roja al pasarte." },
-      { sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
-      { sel: ["#sec-ia", "#h-hist"], panel: true, t: "Historial y asesor", x: "Con Premium ves tus meses anteriores y un asesor que simula tu futuro y te da ideas con tus números." }
+      { vista: "resumen", sel: "#an-estado", t: "Así va tu mes", x: "Lo que entra, lo que llevas gastado, lo que planeaste y con cuánto cerrarías el mes si sigues así." },
+      { sel: "#an-lista", t: "¿Cómo va cada cosa?", x: "Cada categoría frente a lo planeado: Bien, Ojo, Listo o Te pasaste. Toca una y te muestro sus gastos." },
+      { vista: "graficas", sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
+      { sel: "#h-hist", panel: true, t: "Historial", x: "Con Premium comparas tus meses anteriores. En Resumen, tu asesor simula tu futuro y te da ideas con tus números." }
     ] },
     { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
-      { vista: "analisis", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
+      { vista: "resumen", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
       { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },

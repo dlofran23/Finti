@@ -59,11 +59,11 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   // Metas como alcancías
   await p.evaluate(() => document.querySelector('#tabs [data-tab="metas"]').click()); await p.waitForTimeout(900);
   ok((await p.$$eval('#metas-body .goal-jar', (l) => l.length)) >= 1 && await p.$eval('#metas-body .goal-jar .jar-ola', (x) => getComputedStyle(x).animationName === 'jarOla'), 'cada meta es una alcancía que se llena con una ola');
-  // La meta se lee de un vistazo: cuánto llevas de cuánto, la barra con su porcentaje y cuánto ahorrar al mes, antes de los campos
+  // La meta se lee de un vistazo: cuánto llevas de cuánto, la barra con su porcentaje y cuánto ahorrar al mes; los campos esperan en "Editar"
   const meta = await p.evaluate(() => { const g = document.querySelector('#metas-body .goal'); if (!g) return null; const y = (q) => { const e = g.querySelector(q); return e ? e.getBoundingClientRect().top : -1; };
-    return { cifra: (g.querySelector('.goal-cifra') || {}).textContent || '', pc: (g.querySelector('.goal-pc') || {}).textContent || '', orden: y('.goal-cifra') < y('.goal-avance') && y('.goal-avance') < y('.goal-note') && y('.goal-note') < y('.goal-fields'),
+    return { cifra: (g.querySelector('.goal-cifra') || {}).textContent || '', pc: (g.querySelector('.goal-pc') || {}).textContent || '', orden: y('.goal-cifra') < y('.goal-avance') && y('.goal-avance') < y('.goal-note') && y('.goal-note') < y('.goal-ed') && g.querySelector('.goal-fields').hidden,
       nombre: (() => { const n = g.querySelector('.name'); return n.scrollWidth <= n.clientWidth + 1; })() }; });
-  ok(meta && /\$\s?[\d.]+ de \$\s?[\d.]+/.test(meta.cifra.replace(/\u00a0/g, ' ')) && /%/.test(meta.pc) && meta.orden, 'la meta muestra cuánto llevas de cuánto, el porcentaje y el plan antes de los campos: ' + (meta && meta.cifra));
+  ok(meta && /\$\s?[\d.]+ de \$\s?[\d.]+/.test(meta.cifra.replace(/\u00a0/g, ' ')) && /%/.test(meta.pc) && meta.orden, 'la meta muestra cuánto llevas de cuánto, el porcentaje y el plan, con los campos guardados en "Editar": ' + (meta && meta.cifra));
   ok(meta && meta.nombre, 'el nombre de la meta cabe completo');
   await p.screenshot({ path: path.join(CAPTURAS, 'finti-metas.png') });
 
@@ -82,7 +82,7 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   ok((await p.textContent('#mv-t')) === 'Movimientos' && await p.isVisible('#mv-resumen') && !(await p.isVisible('#h-gas')) && !(await p.isVisible('#example-notice')) && !(await p.isVisible('.title-row')), 'Movimientos: título y resumen, sin la tabla del presupuesto ni el aviso del ejemplo');
   await p.evaluate(() => document.querySelector('#tabs [data-tab="metas"]').click()); await p.waitForTimeout(700);
   ok((await p.textContent('#mt-t')) === 'Metas' && (await p.textContent('#mt-resumen')).length > 10 && !(await p.isVisible('.title-row')), 'Metas: título y resumen, sin "Presupuesto de"');
-  ok(await p.evaluate(() => { const v = document.querySelector('[data-view="metas"]'); const y = (q) => v.querySelector(q).getBoundingClientRect().top; return y('#h-metas') < y('#h-alcancia') && y('#h-metas') < y('#h-retos-a'); }), 'las metas van primero; el redondeo y los retos, después');
+  ok(await p.evaluate(() => { const v = document.querySelector('[data-view="metas"]'); const y = (q) => v.querySelector(q).getBoundingClientRect().top; return y('#h-metas') < y('#h-alcancia'); }) && !(await p.isVisible('#h-retos-a')) && !(await p.isVisible('#h-deudas')), 'las metas van primero y el redondeo después; los retos y las deudas, en sus pestañas');
   await p.evaluate(() => document.querySelector('#tabs [data-tab="presupuesto"]').click()); await p.waitForTimeout(700);
   ok(await p.isVisible('#pf-cel') && !(await p.isVisible('#h-gas')) && (await p.$$eval('#pf-gastos .pf-fila', (l) => l.length)) >= 3 && await p.isVisible('.title-row') && (await p.getAttribute('#barra-mas', 'aria-current')) === 'page', 'Tu presupuesto en el celular tiene una fila por concepto y el título; en la barra queda marcado Más');
   // Arriba, cuánto de lo que entra tiene destino: lo libre (o lo que falta) sale de lo planeado y cambia al editar

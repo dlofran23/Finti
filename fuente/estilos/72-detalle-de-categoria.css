@@ -31,8 +31,6 @@
 .cd-f { color: var(--muted); font-size: var(--t-sm); }
 .cd-acc { margin-top: 16px; display: flex; }
 .cd-acc .btn { display: inline-flex; align-items: center; gap: 6px; }
-.cat[data-cat] { cursor: pointer; border-radius: var(--r-md); }
-.cat[data-cat]:hover { background: color-mix(in srgb, var(--c) 6%, transparent); }
 /* Transiciones entre pestañas, estilo premium (19 de noviembre de 2026). Curva de iOS (.32,.72,0,1), sin rebotes.
    Con View Transitions (Chrome, Android, Safari 18): la pestaña que sale se hunde (más pequeña, borrosa y apagada) y la
    que entra llega de lado, enfocándose, mientras sus bloques suben en cascada. La barra de arriba y la de abajo no se

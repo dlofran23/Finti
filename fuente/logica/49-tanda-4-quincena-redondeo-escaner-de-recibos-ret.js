@@ -195,7 +195,7 @@
     var apodo = raApodo(); if (!apodo) return; var b = this; b.disabled = true; $("rt-msg").textContent = "Creando el reto…";
     raApi({ accion: "crear", tipo: raTipo, apodo: apodo, hoy: hoyStr() }).then(function (j) {
       var l = raMios(); l.push({ codigo: j.codigo, pid: j.pid, token: j.token, tipo: raTipo, apodo: apodo }); raGuardar(l);
-      closeDlg("dlg-reto"); raRefrescar(); irA("metas"); raCompartir(j.codigo); metrica("reto_amigos", "una");
+      closeDlg("dlg-reto"); raRefrescar(); irA("retos"); raCompartir(j.codigo); metrica("reto_amigos", "una");
     }, function (e) { $("rt-msg").textContent = e.message; }).then(function () { b.disabled = false; });
   });
   $("rt-unirme").addEventListener("click", function () {
@@ -204,7 +204,7 @@
     c = "RETO-" + c; if (raMios().some(function (x) { return x.codigo === c; })) { $("rt-msg").textContent = "Ya estás en ese reto."; return; }
     raApi({ accion: "unirse", codigo: c, apodo: apodo, hoy: hoyStr() }).then(function (j) {
       var l = raMios(); l.push({ codigo: c, pid: j.pid, token: j.token, tipo: j.tipo, apodo: apodo }); raGuardar(l);
-      closeDlg("dlg-reto"); irA("metas"); raRefrescar(); toast("¡Te uniste al reto!");
+      closeDlg("dlg-reto"); irA("retos"); raRefrescar(); toast("¡Te uniste al reto!");
     }, function (e) { $("rt-msg").textContent = e.message; });
   });
   $("ra-lista").addEventListener("click", function (e) {
@@ -214,7 +214,7 @@
     if (e.target.closest("[data-ra-marcar]")) raApi({ accion: "marcar", codigo: c, pid: r.pid, token: r.token, hoy: hoyStr() }).then(function (j) { raCache[c] = j; renderRetosAmigos(); sonar("meta"); toast("¡Un día más! Sigue así."); }, function (er) { toast(esc(er.message)); });
   });
   $("ra-nuevo").addEventListener("click", function () { abrirReto(""); });
-  $("btn-retos-menu").addEventListener("click", function () { cerrarMenu(); irA("metas"); raRefrescar(); setTimeout(function () { document.querySelector(".retos-amigos").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, 60); });
+  $("btn-retos-menu").addEventListener("click", function () { cerrarMenu(); irA("retos"); raRefrescar(); setTimeout(function () { document.querySelector(".retos-amigos").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, 60); });
   if (raMios().length) setTimeout(raRefrescar, 2500);
-  (function () { var m = /^#reto=(RETO-[A-Za-z0-9]{6})$/.exec(location.hash || ""); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(function () { irA("metas"); abrirReto(m[1].toUpperCase()); }, 900); } })();
+  (function () { var m = /^#reto=(RETO-[A-Za-z0-9]{6})$/.exec(location.hash || ""); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(function () { irA("retos"); abrirReto(m[1].toUpperCase()); }, 900); } })();
 

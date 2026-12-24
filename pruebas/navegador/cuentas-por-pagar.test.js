@@ -60,7 +60,7 @@ const ok = (c, m) => { if (!c) { console.log('FALLA:', m); process.exitCode = 1;
   ok(await p.isHidden('#nudge'), 'el recordatorio desaparece tras registrar');
   ok((await p.textContent('#rachas')).includes('1'), 'la racha arranca');
   // Reto 52 semanas
-  await p.click('#tabs [data-tab="metas"]'); await p.click('#reto-go'); await p.click('#reto-grid [data-sem="1"]'); await p.waitForTimeout(150);
+  await p.click('#tabs [data-tab="metas"]'); await p.click('#mt-tab-retos'); await p.click('#reto-go'); await p.click('#reto-grid [data-sem="1"]'); await p.waitForTimeout(150);
   ok((await T(p, '#reto-body')).includes('Llevas $ 5.000'), 'reto de 52 semanas suma');
   // Avisos: .ics, push y correo bloqueado sin Premium
   await p.click('#btn-mas'); await p.click('#btn-avisos-menu'); await p.waitForTimeout(300);

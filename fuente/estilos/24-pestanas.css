@@ -11,14 +11,5 @@
 .view { display: grid; gap: 20px; animation: fadeUp .28s ease backwards; }
 .view[hidden] { display: none; }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
-/* Análisis: la ejecución por categoría y el asesor van a todo el ancho; la regla 50/30/20 y el historial, lado a lado
-   y de la misma altura. Así no quedan huecos, haya pocas o muchas categorías. */
-.ana-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
-.ana-grid > .ana-cat, .ana-grid > #sec-ia { grid-column: 1 / -1; }
-.ana-grid > .panel { align-content: start; }
-.ana-cat .cat-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap: 32px; }
 .panel { border-radius: var(--r-lg); padding: 18px; box-shadow: var(--elev-1); }
-.tile { border-radius: var(--r-lg); transition: transform .2s ease, box-shadow .2s ease; }
-.tile:hover { transform: translateY(-2px); box-shadow: var(--elev-2); }
-.summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 

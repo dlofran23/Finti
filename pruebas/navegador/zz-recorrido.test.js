@@ -61,7 +61,7 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   });
   // 4. ¿En qué se va tu plata?
   await grabar('s4', async () => {
-    await p.evaluate(() => { location.hash = '#analisis'; }); await esp(700); await p.evaluate(() => document.getElementById('an-detalle').click()); await esp(400);
+    await p.evaluate(() => { location.hash = '#analisis'; }); await esp(700); await p.evaluate(() => document.getElementById('an-tab-graficas').click()); await esp(400);
     await p.evaluate(() => { const r = document.getElementById('h-donut').getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - 90, behavior: 'smooth' }); }); await esp(1500);
     await tocar('#donut-modo [data-dm="semana"]'); await esp(1600);
     await tocar('#donut-modo [data-dm="mes"]'); await esp(1800);

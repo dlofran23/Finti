@@ -65,7 +65,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   ok(st.movs.length === movsAntes + 1 && st.movs[st.movs.length - 1].m === 30000, 'y tu parte queda anotada como gasto');
 
   // Retos de ahorro
-  await pestana(p, 'metas'); await esp(400);
+  await pestana(p, 'metas'); await p.click('#mt-tab-retos'); await esp(400);
   ok(await p.isVisible('#rm-panel') && (await p.$$('#rm-lista [data-rm-nuevo]')).length === 4, 'hay 4 retos de ahorro para empezar');
   await p.click('#rm-lista [data-rm-nuevo="guarda"]'); await esp(300);
   ok(/Llevas \$ 0 guardados/.test(await T(p, '#rm-lista')), 'el reto empieza en cero');
@@ -75,7 +75,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   ok(/Vas 1 día de 7 sin domicilios/.test(await T(p, '#rm-lista')), 'la semana sin domicilios cuenta los días');
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('presupuesto-web-sin-cuenta')); s.movs.push({ id: 'v9', f: '2026-11-20', h: 12, t: 'g', cat: 'alimentacion', c: 'Rappi almuerzo', m: 25000, com: 'Rappi' }); localStorage.setItem('presupuesto-web-sin-cuenta', JSON.stringify(s)); });
   await p.reload({ waitUntil: 'networkidle' }); await esp(900); await sinGuiado(p);
-  await pestana(p, 'metas'); await esp(400);
+  await pestana(p, 'metas'); await p.click('#mt-tab-retos'); await esp(400);
   ok(/Hubo un domicilio el 20 de noviembre/.test(await T(p, '#rm-lista')) && /Volver a empezar/.test(await T(p, '#rm-lista')), 'un domicilio rompe el reto, sin regañar, y deja volver a empezar');
 
   ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.join(' | ') : ''));

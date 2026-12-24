@@ -1,20 +1,22 @@
-/* Análisis: lo sencillo primero; el detalle con gráficas a un toque */
-.an-simple { display: grid; gap: 12px; margin-bottom: 16px; }
+/* Análisis, Resumen: lo sencillo primero; las gráficas y los hábitos van en sus pestañas (149) */
+.an-simple { display: grid; gap: 12px; }
 .an-estado { position: relative; overflow: hidden; border-radius: var(--r-2xl); padding: 22px; color: #fff; display: grid; gap: 6px;
   background: radial-gradient(130% 120% at 0% 0%, var(--fuerte-luz) 0%, var(--fuerte) 48%, var(--fuerte-2) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 24px 44px -22px var(--sombra-acento); }
 .an-k { font-size: var(--t-base); font-weight: 600; opacity: .94; }
 .an-v { font-size: var(--t-5xl); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; padding-right: 96px; }
 .an-frase { margin: 0; font-family: var(--font-voz); font-weight: 600; font-size: var(--t-2xl); line-height: 1.3; letter-spacing: -0.01em; max-width: 34ch; }
 .an-t { font-size: var(--t-xl); margin: 8px 2px 0; }
-.an-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.an-fila { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line); }
+.an-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); overflow: hidden; }
+.an-lista li + li { border-top: 1px solid var(--line); }
+.an-fila { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.an-fila:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.an-fila:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.an-todas { justify-self: start; min-height: 44px; }
 .an-txt { flex: 1; min-width: 0; display: grid; gap: 2px; } .an-txt b { font-size: var(--t-lg); } .an-txt small { font-size: var(--t-md); color: var(--muted); line-height: 1.35; }
 .an-est { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--r-md); font-size: var(--t-sm); font-weight: 700; flex: none; background: color-mix(in srgb, var(--ink) 7%, var(--surface)); color: var(--ink); }
 .an-est svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .an-fila[data-est="ojo"] .an-est { background: var(--warn-soft); color: color-mix(in srgb, var(--warn) 55%, var(--ink)); }
-.an-vacio { color: var(--muted); padding: 8px 2px; }
-.an-mas { min-height: 52px; border-radius: var(--r-2xl); justify-content: center; font-weight: 600; }
-.view[data-view="analisis"]:not(.con-detalle) #an-detalle-zona :is(#t-hero, .summary, #pron, #tu-dia, .score-card, #rachas, #watch-list, .ana-cat, #rule, #hist-body, #sec-ia, [aria-labelledby="h-donut"], [aria-labelledby="h-rachas"], [aria-labelledby="h-watch"], [aria-labelledby="h-rule"], [aria-labelledby="h-hist"]) { display: none !important; }
+.an-vacio { color: var(--muted); padding: 16px; }
 .metas-mas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-xl); border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); margin: 10px 0; }
 .metas-mas p { flex: 1 1 180px; margin: 0; font-size: var(--t-md); color: var(--muted); }
 
@@ -40,11 +42,10 @@
 .an-fila[data-pasada] .an-barra i { background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, color-mix(in srgb, var(--bad) 65%, transparent) 6px 10px); }
 .an-nota { margin: 0 2px; font-size: var(--t-sm); color: var(--muted); }
 
-/* En el computador: el estado del mes a la izquierda (fijo al bajar) y las categorías en dos columnas a la derecha */
+/* En el computador: el estado del mes a la izquierda y las categorías a la derecha */
 @media (min-width: 1024px) {
-  .an-simple { grid-template-columns: minmax(300px, 4fr) minmax(0, 7fr); column-gap: 20px; align-items: start; }
-  .an-simple > .an-estado { grid-column: 1; grid-row: 1 / span 5; position: sticky; top: 76px; }
+  .an-simple { grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 20px; align-items: start; }
+  .an-simple > .an-estado { grid-column: 1; grid-row: 1 / span 4; }
   .an-simple > :not(.an-estado) { grid-column: 2; }
-  .an-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .an-t { margin-top: 0; }
 }
