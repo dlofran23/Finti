@@ -7,6 +7,7 @@
 
 /* Premium en la barra lateral, de noche: dorado sobre oscuro. El beige apagado parecía un botón desactivado. */
 :root[data-modo-oscuro] .lat-premium { background: linear-gradient(180deg, #ffd873, #f2b632); border-color: transparent; color: #2b1d00; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+html:not(#_) .lat-premium .star { color: inherit; }
 
 @media (max-width: 760px) {
   /* "Hoy puedes gastar" volvió a tener fondo en la noche, así que necesita aire por dentro */

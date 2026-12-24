@@ -1783,7 +1783,7 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
 ## Una interfaz más corta (24 de diciembre de 2026)
 
 Cuatro pantallas del celular eran demasiado largas o repetían lo mismo. En 390 px de ancho y con los datos de ejemplo,
-Tu presupuesto pasó de 4.936 a 2.623 px de alto, Cuentas de 4.901 a 1.288 e Inicio de 2.867 a 1.786.
+Tu presupuesto pasó de 4.936 a 2.623 px de alto, Cuentas de 4.901 a 1.244 por pestaña como máximo e Inicio de 2.867 a 1.786.
 
 - **Tu presupuesto en el celular** (`fuente/logica/83-presupuesto-en-el-celular.js`, `146-…css`): hasta 760 px, las tablas
   (`.pf-tabla`) se ocultan y en su lugar va `#pf-cel`: una fila `.pf-fila` por concepto, agrupada en Necesidades, Gustos
