@@ -1738,6 +1738,34 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   charla es la misma de "¿Cómo cierro el mes?" y de Análisis. No se guarda nada nuevo. Prueba:
   `pruebas/navegador/asesor-preguntando.test.js`.
 
+## Pregúntale entiende frases largas (18 de diciembre de 2026)
+
+El dueño pidió que la persona pueda escribir frases largas, como le habla a un amigo, y que Finti la entienda, piense
+antes de responder y le conteste con sus números. Va en `fuente/logica/78-preguntale-entiende-frases-largas.js`, que
+envuelve `prResponder` por fuera de todo (después de la charla del archivo 77) y `prConCifra`.
+
+- **Cuándo actúa**: Solo con frases de 8 palabras o más (`PR_LARGA_MIN`). Lo corto sigue igual que antes.
+- **Señales** (`prLSenales`): Montos dichos en palabras con `prFormaComun` ("cien mil", "un millón doscientos"), un mes
+  ("en junio", "el otro semestre", "Semana Santa"), una persona ("mi mamá"), si menciona la quincena y cómo se siente.
+- **Ideas** (`PR_IDEAS`): Lista ordenada de la más específica a la más general. Cada una es `[nombre, ¿es su caso?,
+  respuesta]`: Le presté plata, crédito para pagar la tarjeta (compara tasas), CDT o deuda, la deuda no baja, gasto
+  inesperado, me subieron un gasto fijo (de qué gustos sacarlo), compra grande sin endeudarse, vivir juntos o solo,
+  carro, ahorrar para algo, la plata se me desaparece, en qué se me va, frente al mes pasado, puntaje y cierre
+  explicados, gasté demasiado en algo, cuánto me queda en una categoría, perdí la cuenta, plan para el próximo año,
+  ingresos variables y "por dónde empiezo" (abre la charla del archivo 77 en "¿Qué te importa más ahora?").
+  Muchas ideas reutilizan una respuesta que Pregúntale ya sabe dar (`prLSeguir`) y le suman lo que falta.
+- **Lo que entendió**: Cada respuesta empieza con `<p class="pr-entendi">Entendí: …</p>`, pequeña y gris; la cifra grande
+  sigue siendo la respuesta.
+- **Datos que faltan**: Si la idea necesita un dato (cuánto cuesta el viaje, qué tasa ofrecen, cuánto fue el gasto),
+  lo pregunta y deja `PR.larga` para el mensaje siguiente ("$ 500.000", "al 20 %"). Dura un solo mensaje y solo en memoria.
+- **Si ninguna idea encaja**: Responde como siempre; si eso no sirve (no entendió, o salió la ayuda o "Crea tu cuenta"),
+  prueba las partes de la frase, de la última a la primera ("…, ¿qué me recomiendas?"). Si la persona dice cómo se
+  siente, Finti lo reconoce antes de los números.
+- **Pruebas**: Cuarto examen en `pruebas/navegador/preguntale-frases-examen4.js` (63 casos: 40 escritos antes de tocar
+  nada, 21 de 40 bien antes del cambio; 17 que no se vieron al escribir las ideas; 6 conversaciones con el dato que
+  falta), medido en `preguntale-frases.test.js` con el mismo mínimo de 97 %. Detalle:
+  `BASE=… node pruebas/navegador/preguntale-frases-medir.js --examen4 --detalle`.
+- También: Pregúntale acepta hasta 400 caracteres (antes 200) y "15,3 veces más" va con coma decimal.
 ## Tu asesor (Análisis) también empieza preguntando (18 de diciembre de 2026)
 
 - `calcularAsesor` (`18-asesor-predictivo.js`) ya no pinta todo de una vez. Arma cada parte con la pregunta que la abre
@@ -1748,6 +1776,97 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
   "¿Y si…?" (`#ase-cond`) salen con el camino, y "¿Cómo calculamos?" cuando ya se ve alguna parte.
 - "Así cierras el mes" usa `prCierreUno`, la misma cifra de Pregúntale y de Análisis (antes salía de `cierreMes` y
   podía decir lo contrario). Estilos en `140-el-asesor-empieza-preguntando.css`. Prueba: `pagos.test.js`.
+
+## Pregúntale conversa (18 de diciembre de 2026)
+
+A "¿cómo estás?" Finti respondía "esa no la entendí". El dueño pidió que entienda ese tipo de conversación en general.
+Va en `fuente/logica/79-preguntale-conversa.js`, que envuelve `prResponder` por fuera del archivo 78.
+
+- `PR_SOCIAL`: Temas con su expresión (sobre la frase sin tildes, con "q", "k", "cmo" y letras repetidas arregladas),
+  varias respuestas que se turnan y sus botones: Saludo (con "¡Buenas noches!" si así saludó), cómo estás, "bien y tú",
+  quién eres, de dónde eres, qué haces, risas, chistes (propios, de plata), cumplidos, quejas, cómo se siente,
+  despedidas, "¿estás ahí?", "tengo una pregunta", "no, gracias" y "ok".
+- Si Finti preguntó "¿Y tú cómo estás?", entiende la respuesta (bien, más o menos, mal) con `PR.social`; si es "mal",
+  pregunta si es por la plata. Después de un chiste, "otro" cuenta otro.
+- Saludo con pregunta ("hola, ¿cómo estás? ¿Cuánto puedo gastar hoy?"): Saluda en una línea pequeña (`.pr-entendi`) y
+  responde la pregunta con el texto original, sin el saludo.
+- Mientras Finti espera algo (la charla del 77, un monto, el dato de una frase larga), lo corto ("bien", "sí", "ok")
+  va a esa conversación y no a la charla social.
+- Pruebas: Quinto examen `pruebas/navegador/preguntale-frases-examen5.js` (119 casos), en `preguntale-frases.test.js`.
+
+## Pregúntale entiende por el sentido, en el teléfono (18 de diciembre de 2026)
+
+El dueño eligió un modelo pequeño que corre en el teléfono (sin IA externa). Va en
+`fuente/logica/80-preguntale-sentido-en-el-telefono.js`, por fuera del archivo 79.
+
+- **El modelo**: Vectores estáticos por palabra (el de una frase es el promedio, de largo 1). Sale de
+  potion-multilingual-128M (MinishLab, MIT) con `herramientas/modelo-sentido.py`: Palabras en español (wordfreq y las
+  de la app), PCA y int8 con una escala por palabra. Archivos: `public/modelos/sentido-es-v1.json` (`{ v, dims,
+  palabras }`) y `.bin` (Float32 escalas, luego Int8 vectores), más `LICENCIAS.txt`. El script necesita red hacia
+  huggingface.co y `pip install model2vec wordfreq scikit-learn numpy`.
+- **Cuándo baja**: Al abrir Pregúntale (1,5 s después), una sola vez por sesión y no si el teléfono pide ahorrar datos.
+  `public/sw.js` guarda `/modelos/` primero en la copia (como las letras). Si no baja, queda en "falta" y todo sigue igual.
+- **Cuándo actúa**: Solo si la respuesta de siempre es "no la entendí" (o la ayuda o "Crea tu cuenta" con 4 palabras o
+  más). Compara la frase con `PR_SENTIDO_EJ` (preguntas que Pregúntale ya responde, con otras formas de decirlas); si la
+  más parecida pasa `PR_SENTIDO_UMBRAL` y le saca `PR_SENTIDO_MARGEN` a la siguiente, la responde con
+  "Entendí que preguntas: …". Nada de lo escrito sale del teléfono: Solo se piden los dos archivos del modelo.
+- **Pruebas**: `pruebas/navegador/preguntale-sentido.test.js` prueba el mecanismo con un modelo de juguete servido por la
+  prueba. La calidad con el modelo real se mide con las baterías de frases cuando el modelo esté en `public/modelos/`.
+
+## Pregúntale, más pulido (21 de diciembre de 2026)
+
+El dueño pidió seguir puliendo Pregúntale. Con 65 frases nuevas salieron mal unas 22; los arreglos van en
+`fuente/logica/81-preguntale-mas-pulido.js`, que envuelve `prResponder` por fuera del archivo 80 (y va después de él en
+`plantilla.html`, igual que 78, 79 y 80 van después de `78-herramientas-y-ajustes.js`).
+
+- `PU_CASOS`: `[nombre, ¿es su caso?, respuesta]`, mirados antes que todo lo demás. Leen la frase con los montos en
+  cifras (`prFormaComun`) y, cuando el corrector estorba, sin corregir. Una respuesta puede devolver `{ reescribir }`
+  para pasarle a Pregúntale otra forma de la misma pregunta ("¿y si gasto 20 % menos en salidas?" pasa como "si recorto
+  salidas un 20 %"). La intención queda como `pulido:<nombre>`.
+- Lo que cubre: Una deuda o una prima dichas con pregunta ya no abren Cuéntame un gasto; ¿y si me suben el sueldo?;
+  "tengo 50 lucas hasta el 30" (días hasta la fecha, sin contar ese día, y los pagos que vencen antes); el costo de un
+  hábito diario; perdí el trabajo y cuánto aguanto sin trabajo (`prColchon`, cesantías, caja de compensación);
+  endeudarse para algo (cuota a 12 meses con la tasa de su deuda más cara o una de referencia del 25 % E. A., y la regla
+  del 30 %); descuentos de salud y pensión (4 % y 4 %, y el fondo de solidaridad desde 4 `SMMLV`); el mes en una frase;
+  plata en pareja; pagar deudas más rápido (con `simulate` y $ 100.000 más al mes); gastos raros (las alertas);
+  qué recortar y cómo bajar una categoría (`PU_TIPS`); "olvídalo".
+- Seguimientos según la intención anterior: "¿por qué tan poquito?" explica `hoyPuedes`, "no, me refiero a la semana"
+  cambia el periodo, "¿y si invito a mi novia?" piensa en el doble. Lo que falta por saber (el valor de la prima, el
+  precio del café, cuánto cuesta el plan) se espera en `PR.pulido`.
+- `PR_R.consejo` muestra un consejo a la vez con el botón "Otro consejo" (`PR.consejos`).
+- El aviso "Por ahora uso los números del ejemplo" sale una vez por conversación: `prConCifra` lo quita si ya está en
+  `#pr-log`.
+- `prComercio` nombra un comercio con la palabra sola si sale en movimientos con nombres distintos ("Rappi", no "Rappi
+  hamburguesa"); "No tengo gastos anotados ayer" en vez de "No encontré gastos en total ayer".
+- Pruebas: Sexto examen `pruebas/navegador/preguntale-frases-examen6.js` (52 casos), en `preguntale-frases.test.js`, y
+  `pruebas/navegador/preguntale-pulido.test.js` en la pantalla de verdad.
+
+## Pregúntale entiende más cosas (24 de diciembre de 2026)
+
+Segunda ronda: Con otras 65 frases salieron mal unas 30. Los arreglos van en
+`fuente/logica/82-preguntale-entiende-mas-cosas.js`, después de 81: Sus casos (`PU_CASOS2`) se ponen al principio de
+`PU_CASOS`, así que usan la misma envoltura, `PR.pulido` y los ayudantes de 81. Solo miran frases de hasta 13 palabras:
+Las más largas cuentan una situación y las piensa 78 con sus planes.
+
+- Un día puntual ("¿cuánto gasté el 6 de diciembre?", con los movimientos de ese día); la tarjeta: Día de corte
+  (`tjTextoCiclo`, o pedir que lo ponga en Cuentas) y cuánto se debe (plan de deudas y saldo de la cuenta, avisando si no
+  coinciden); intereses del mes y lo que cobra el banco (4x1000 con `calcGmf`).
+- Enero (pagos mensuales con día y lo de cada año que vence en enero, con `caPlan`) y el SOAT, el predial o la matrícula.
+- El arriendo frente a lo que entra (tope del 30 %), qué porcentaje se va en una categoría, el gasto fijo más grande
+  (filas con día), el ahorro del año, la regla 50/30/20 con sus números, cómo armar un presupuesto.
+- Una categoría por dentro (filas del presupuesto y movimientos) y sus seguimientos: "¿eso es mucho?" (frente al plan,
+  al mes pasado y a lo que entra), "¿cuánto es eso al año?", "¿y al día?", "dame más detalle"; "¿y después?" tras "¿En
+  qué gasto más?"; "¿En qué gasté menos?".
+- Metas por nombre, la que más pide y "¿me puedo ir de vacaciones?"; "me alcanza para un viaje de 2 millones en junio"
+  (`prLPlan`); "quiero comprar un carro" (la idea `carro` de 78); "voy a recibir 2 millones el 30"; "¿gané menos que el
+  mes pasado?"; "ahorra por mí"; "no quiero ahorrar, quiero disfrutar".
+- Algunas se pasan a otra forma que ya funcionaba (`{ reescribir }`): "¿Me fue bien en noviembre?", "¿cuánto me queda
+  después del arriendo?", "¿cuánto me va a llegar de prima?".
+- Arreglos en otros archivos: Los ingresos de un mes que ya pasó dicen "te entraron" y "Fueron $ X menos de lo que
+  esperabas" (43); comparar una categoría con el mes pasado ya no dice "en total" (43) y "comparado con el mes pasado
+  cómo voy en comida" compara esa categoría (78); "Comprarla" y "Tenerla" para una moto (78).
+- Pruebas: Séptimo examen `pruebas/navegador/preguntale-frases-examen7.js` (74 casos; la mitad dichos con otras
+  palabras que el motor no había visto), en `preguntale-frases.test.js`.
 
 ## Volver sin culpa (12 de diciembre de 2026)
 

@@ -56,7 +56,12 @@
     for (var i = state.movs.length - 1; i >= 0; i--) {
       var nom = state.movs[i].c || ""; if (!nom || vistos[nom]) continue; vistos[nom] = 1;
       var w = nrm(nom).split(" ").filter(function (x) { return x.length > 3 && PR_PARE.indexOf(" " + x + " ") < 0; })[0];
-      if (w && !PR_SIN.alimentacion.split("|").concat(PR_SIN.transporte.split("|")).some(function (s) { return s === w; }) && new RegExp("\\b" + w + "\\b").test(t)) return { nombre: nom, clave: w };
+      if (w && !PR_SIN.alimentacion.split("|").concat(PR_SIN.transporte.split("|")).some(function (s) { return s === w; }) && new RegExp("\\b" + w + "\\b").test(t)) {
+        // Si la palabra sale en movimientos con nombres distintos ("Rappi hamburguesa", "Domicilio Rappi"), el nombre es la palabra sola
+        var otros = state.movs.some(function (x) { return x.c && x.c !== nom && new RegExp("\\b" + w + "\\b").test(nrm(x.c)); });
+        var sola = nom.split(/\s+/).filter(function (x) { return nrm(x) === w; })[0];
+        return { nombre: otros && sola ? cap(sola) : nom, clave: w };
+      }
     }
     return null;
   }
