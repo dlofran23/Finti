@@ -34,9 +34,9 @@
     if (visible) {
       if (typeof cuenta !== "undefined" && cuenta) {
         var u = cuenta.usuario;
-        c.innerHTML = '<span class="avatar" aria-hidden="true">' + esc(iniciales(u)) + '</span><span class="acct-name"><b>' + esc(u.nombre || u.correo) + '</b><span class="' + (cuenta.sucio ? "" : "ok") + '">' + (cuenta.sucio ? "Cambios por copiar" : "Guardado en la nube") + "</span></span>";
+        pintarSiCambio(c, '<span class="avatar" aria-hidden="true">' + caraHtml(u) + '</span><span class="acct-name"><b>' + esc(u.nombre || u.correo) + '</b><span class="' + (cuenta.sucio ? "" : "ok") + '">' + (cuenta.sucio ? "Cambios por copiar" : "Guardado en la nube") + "</span></span>");
       } else {
-        c.innerHTML = '<span class="avatar" aria-hidden="true"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="acct-name"><b>Guardar en la nube</b><span>Con Google o tu correo</span></span>';
+        pintarSiCambio(c, '<span class="avatar" aria-hidden="true"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="acct-name"><b>Guardar en la nube</b><span>Con Google o tu correo</span></span>');
       }
     }
     $("lat-premium-t").textContent = hasPremium() ? "Premium activo" : "Premium";

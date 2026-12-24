@@ -44,6 +44,10 @@ const base = { iss: "https://accounts.google.com", aud: deps.env.GOOGLE_CLIENT_I
 x = await C.entrarConGoogle(deps, { consentimiento: CONS, credencial: jwt(base), dispositivo: "Computador", ip: "5" });
 ok(x.status === 200 && x.body.usuario.nombre === "Laura Gómez" && !x.body.nuevo && x.body.usuario.google, "Google entra a la misma cuenta");
 const tok2 = x.body.token;
+ok(x.body.usuario.foto === "", "sin foto en Google, la cuenta queda sin foto");
+{ const FOTO = "https://lh3.googleusercontent.com/a/laura=s96-c", y = await C.entrarConGoogle(deps, { consentimiento: CONS, credencial: jwt({ ...base, picture: FOTO }), dispositivo: "Foto", ip: "5" });
+  ok(y.body.usuario.foto === FOTO, "la cuenta que empezó con código recibe la foto al entrar con Google");
+  const s = await C.sesionDe(deps, "Bearer " + y.body.token); await C.salir(deps, s); }
 ok((await C.entrarConGoogle(deps, { consentimiento: CONS, credencial: jwt({ ...base, aud: "otro" }), ip: "5" })).status === 401, "Google aud incorrecto");
 ok((await C.entrarConGoogle(deps, { consentimiento: CONS, credencial: jwt({ ...base, exp: ahoraS - 600 }), ip: "5" })).status === 401, "Google vencido");
 ok((await C.entrarConGoogle(deps, { consentimiento: CONS, credencial: jwt({ ...base, email_verified: false }), ip: "5" })).status === 401, "Google correo sin verificar");

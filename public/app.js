@@ -5974,6 +5974,20 @@
     var n = String((u && (u.nombre || u.correo)) || "?").trim(), p = n.split(/[\s@._-]+/).filter(Boolean);
     return ((p[0] || "?").charAt(0) + (u && u.nombre && p[1] ? p[1].charAt(0) : "")).toUpperCase();
   }
+  // La foto de la cuenta de Google, encima de las iniciales: si no carga (sin internet o la cambió), se quita y quedan las iniciales.
+  // Solo se acepta la dirección de fotos de Google. El tamaño va al final (=s96-c): se pide a 192 px para que se vea nítida.
+  function fotoDe(u) {
+    var f = String((u && u.foto) || "");
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>]+$/i.test(f)) return "";
+    return f.replace(/=s\d+(-c)?$/, "=s192-c");
+  }
+  function caraHtml(u) {
+    var f = fotoDe(u);
+    return esc(iniciales(u)) + (f ? '<img class="cara-foto" src="' + esc(f) + '" alt="" referrerpolicy="no-referrer" decoding="async" draggable="false">' : "");
+  }
+  document.addEventListener("error", function (e) { var i = e.target; if (i && i.classList && i.classList.contains("cara-foto")) i.remove(); }, true);
+  // Se vuelve a pintar solo si cambió, para que la foto no parpadee cada vez que se guarda algo.
+  function pintarSiCambio(el, html) { if (el._pintado !== html) { el._pintado = html; el.innerHTML = html; } }
   function primerNombre(u) { return String((u && u.nombre) || "").split(" ")[0]; }
   function haceCuanto(t) {
     if (!t) return "";
@@ -6375,7 +6389,7 @@
     var u = cuenta.usuario, n = primerNombre(u);
     ctaPaso("listo");
     $("cta-listo-t").textContent = n ? "¡Listo, " + n + "!" : "¡Listo!";
-    $("cta-listo-card").innerHTML = '<div class="acct-who"><span class="avatar" aria-hidden="true">' + esc(iniciales(u)) + '</span><div class="acct-name"><b>' + esc(u.nombre || u.correo) + "</b><span>" + esc(u.nombre ? u.correo : (u.google ? "Cuenta de Google" : "Entraste con tu correo")) + "</span></div></div>" +
+    $("cta-listo-card").innerHTML = '<div class="acct-who"><span class="avatar" aria-hidden="true">' + caraHtml(u) + '</span><div class="acct-name"><b>' + esc(u.nombre || u.correo) + "</b><span>" + esc(u.nombre ? u.correo : (u.google ? "Cuenta de Google" : "Entraste con tu correo")) + "</span></div></div>" +
       '<div class="acct-row"><span>Copia en la nube</span>' + (cuenta.sucio ? '<span class="pill-warn">Pendiente</span>' : '<span class="pill-ok">Al día · ' + esc(haceCuanto(cuenta.actualizado) || "ahora") + "</span>") + "</div>" +
       '<div class="acct-row"><span>Datos guardados</span><b>' + esc(resumenDatos()) + "</b></div>";
     $("cta-listo-dev").innerHTML = '<div class="dev"><svg class="ic" aria-hidden="true"><use href="#i-' + (/android|iphone/i.test(nombreDispositivo()) ? "phone" : "monitor") + '"/></svg><div class="acct-name"><b>Este dispositivo</b><span>' + esc(nombreDispositivo()) + " · ahora</span></div></div>" +
@@ -6563,7 +6577,7 @@
   function renderPerfil() {
     if (!cuenta) return;
     var u = cuenta.usuario;
-    $("perfil-who").innerHTML = '<span class="avatar" aria-hidden="true">' + esc(iniciales(u)) + '</span><div class="acct-name"><b>' + esc(u.nombre || u.correo) + "</b><span>" + esc(u.nombre ? u.correo + (u.google ? " · con Google" : "") : (u.google ? "Cuenta de Google" : "Entraste con tu correo")) + "</span></div>" +
+    $("perfil-who").innerHTML = '<span class="avatar" aria-hidden="true">' + caraHtml(u) + '</span><div class="acct-name"><b>' + esc(u.nombre || u.correo) + "</b><span>" + esc(u.nombre ? u.correo + (u.google ? " · con Google" : "") : (u.google ? "Cuenta de Google" : "Entraste con tu correo")) + "</span></div>" +
       (hasPremium() ? '<span class="pill-gold">★ Premium</span>' : "");
     var ok = !cuenta.sucio;
     $("perfil-est").textContent = ok ? "Todo guardado" : "Cambios por copiar";
@@ -6641,10 +6655,10 @@
     var activo = ctaCfg.cuentas && (ctaCfg.google || ctaCfg.correo), btn = $("btn-cuenta");
     btn.hidden = !activo && !cuenta;
     if (cuenta) {
-      btn.classList.add("on"); btn.innerHTML = esc(iniciales(cuenta.usuario)) + '<span class="dot" aria-hidden="true"></span>';
+      btn.classList.add("on"); pintarSiCambio(btn, caraHtml(cuenta.usuario) + '<span class="dot" aria-hidden="true"></span>');
       btn.setAttribute("aria-label", "Tu cuenta: " + (cuenta.usuario.nombre || cuenta.usuario.correo)); btn.title = "Tu cuenta";
     } else {
-      btn.classList.remove("on"); btn.innerHTML = '<svg class="ic"><use href="#i-user"/></svg><span class="dot" aria-hidden="true"></span>';
+      btn.classList.remove("on"); pintarSiCambio(btn, '<svg class="ic"><use href="#i-user"/></svg><span class="dot" aria-hidden="true"></span>');
       btn.setAttribute("aria-label", "Guardar en la nube"); btn.title = "Guarda tu presupuesto en la nube";
     }
     var snooze = 0; try { snooze = +localStorage.getItem(AVISO_CTA_KEY) || 0; } catch (e) {}
@@ -6912,9 +6926,9 @@
     if (visible) {
       if (typeof cuenta !== "undefined" && cuenta) {
         var u = cuenta.usuario;
-        c.innerHTML = '<span class="avatar" aria-hidden="true">' + esc(iniciales(u)) + '</span><span class="acct-name"><b>' + esc(u.nombre || u.correo) + '</b><span class="' + (cuenta.sucio ? "" : "ok") + '">' + (cuenta.sucio ? "Cambios por copiar" : "Guardado en la nube") + "</span></span>";
+        pintarSiCambio(c, '<span class="avatar" aria-hidden="true">' + caraHtml(u) + '</span><span class="acct-name"><b>' + esc(u.nombre || u.correo) + '</b><span class="' + (cuenta.sucio ? "" : "ok") + '">' + (cuenta.sucio ? "Cambios por copiar" : "Guardado en la nube") + "</span></span>");
       } else {
-        c.innerHTML = '<span class="avatar" aria-hidden="true"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="acct-name"><b>Guardar en la nube</b><span>Con Google o tu correo</span></span>';
+        pintarSiCambio(c, '<span class="avatar" aria-hidden="true"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="acct-name"><b>Guardar en la nube</b><span>Con Google o tu correo</span></span>');
       }
     }
     $("lat-premium-t").textContent = hasPremium() ? "Premium activo" : "Premium";

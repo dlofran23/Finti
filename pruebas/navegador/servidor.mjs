@@ -35,9 +35,9 @@ const cfg = P.leerConfig(env);
 const cuentasDeps = { env: { LICENSE_SECRET: "s3cr3t", GOOGLE_CLIENT_ID: "cliente-prueba" }, jwks: [gjwk], correoListo: true,
   stores: { usuarios: memStore(), sesiones: memStore(), codigos: memStore(), datos: memStore(), limites: memStore() },
   enviarCorreo: async (m) => { correosCuenta.push(m); return true; } };
-function tokenGoogle(email, name) { const t = Math.floor(Date.now() / 1000);
+function tokenGoogle(email, name, picture) { const t = Math.floor(Date.now() / 1000);
   const h = Buffer.from(JSON.stringify({ alg: "RS256", kid: "prueba" })).toString("base64url");
-  const p = Buffer.from(JSON.stringify({ iss: "accounts.google.com", aud: "cliente-prueba", sub: "g-" + email, email, email_verified: true, name, exp: t + 600, iat: t })).toString("base64url");
+  const p = Buffer.from(JSON.stringify({ iss: "accounts.google.com", aud: "cliente-prueba", sub: "g-" + email, email, email_verified: true, name, picture, exp: t + 600, iat: t })).toString("base64url");
   return h + "." + p + "." + cryptoN.sign("RSA-SHA256", Buffer.from(h + "." + p), gkeys.privateKey).toString("base64url"); }
 export const transacciones = new Map(); // id -> transacción simulada de Wompi
 const fetchFn = async (u) => { const id = decodeURIComponent(u.split("/").pop()); const t = transacciones.get(id); return { ok: !!t, json: async () => ({ data: t }) }; };
@@ -84,7 +84,7 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/api/bandeja/llave") return send(await B.cambiarLlave({ stores: bstores, body: JSON.parse(body || "{}") }));
   if (url.pathname === "/api/config") return send({ status: 200, body: { mudarA, precioCOP: cfg.precioCOP, pruebas: cfg.pruebas, listo: true, entradaDominio: "entrada.fintelligente.co", atajoIos: "https://www.icloud.com/shortcuts/prueba123abc", sitio: `http://localhost:${port}`, vapidPublicKey: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", correo: true, cuentas: true, googleClientId: "cliente-prueba", correoLogin: true } });
   if (url.pathname === "/__correos") return send({ status: 200, body: correosCuenta });
-  if (url.pathname === "/__google-token") return send({ status: 200, body: { credential: tokenGoogle(url.searchParams.get("email"), url.searchParams.get("nombre") || "") } });
+  if (url.pathname === "/__google-token") return send({ status: 200, body: { credential: tokenGoogle(url.searchParams.get("email"), url.searchParams.get("nombre") || "", url.searchParams.get("foto") || undefined) } });
   if (url.pathname === "/api/cuenta/google-redirect" && req.method === "POST") {
     const f = new URLSearchParams(body), g = /(?:^|;\s*)g_csrf_token=([^;]+)/.exec(req.headers.cookie || "");
     const x = await CU.entrarConGoogleRedireccion(cuentasDeps, { credencial: f.get("credential"), csrfCuerpo: f.get("g_csrf_token"), csrfCookie: g && decodeURIComponent(g[1]), dispositivo: "iPhone", ip: "127.0.0.1", consentimiento: CU.consentimientoDeCookie(req.headers.cookie) });

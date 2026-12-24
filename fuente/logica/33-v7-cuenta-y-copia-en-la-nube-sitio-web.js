@@ -24,6 +24,20 @@
     var n = String((u && (u.nombre || u.correo)) || "?").trim(), p = n.split(/[\s@._-]+/).filter(Boolean);
     return ((p[0] || "?").charAt(0) + (u && u.nombre && p[1] ? p[1].charAt(0) : "")).toUpperCase();
   }
+  // La foto de la cuenta de Google, encima de las iniciales: si no carga (sin internet o la cambió), se quita y quedan las iniciales.
+  // Solo se acepta la dirección de fotos de Google. El tamaño va al final (=s96-c): se pide a 192 px para que se vea nítida.
+  function fotoDe(u) {
+    var f = String((u && u.foto) || "");
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>]+$/i.test(f)) return "";
+    return f.replace(/=s\d+(-c)?$/, "=s192-c");
+  }
+  function caraHtml(u) {
+    var f = fotoDe(u);
+    return esc(iniciales(u)) + (f ? '<img class="cara-foto" src="' + esc(f) + '" alt="" referrerpolicy="no-referrer" decoding="async" draggable="false">' : "");
+  }
+  document.addEventListener("error", function (e) { var i = e.target; if (i && i.classList && i.classList.contains("cara-foto")) i.remove(); }, true);
+  // Se vuelve a pintar solo si cambió, para que la foto no parpadee cada vez que se guarda algo.
+  function pintarSiCambio(el, html) { if (el._pintado !== html) { el._pintado = html; el.innerHTML = html; } }
   function primerNombre(u) { return String((u && u.nombre) || "").split(" ")[0]; }
   function haceCuanto(t) {
     if (!t) return "";
