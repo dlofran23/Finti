@@ -11,7 +11,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   // para que todos queden por delante, sin importar qué día corra la prueba.
   const real = new Date(); await c.clock.setFixedTime(new Date(real.getFullYear(), real.getMonth(), 2, 10, 0));
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(BASE + '/#cuentas', { waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+  await p.goto(BASE + '/#por-pagar', { waitUntil: 'networkidle' }); await p.waitForTimeout(900);
 
   // ---------- Calendario de pagos ----------
   ok(await p.isVisible('#calpag'), 'Cuentas por pagar muestra el calendario del mes');

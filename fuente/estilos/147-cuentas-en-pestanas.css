@@ -1,0 +1,62 @@
+
+/* =================== Cuentas en tres pestañas (24 de diciembre de 2026) =================== */
+[data-view="cuentas"] .vista-cab { margin-bottom: 0; }
+.cta-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 460px; padding: 4px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--surface); }
+.cta-tabs button { min-height: 44px; padding: 6px 8px; border: 0; border-radius: var(--r-full); background: transparent; color: var(--muted); font: inherit; font-size: var(--t-base); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.cta-tabs button[aria-selected="true"] { background: var(--fuerte, var(--accent)); color: #fff; }
+.cta-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cta-parte { display: grid; gap: 20px; min-width: 0; } .cta-parte[hidden] { display: none; }
+.cta-cifra { display: grid; gap: 2px; } .cta-cifra[hidden] { display: none; }
+.cta-cifra span, .cta-cifra small { font-size: var(--t-base); color: var(--muted); }
+.cta-cifra b { font-family: var(--font-display); font-size: var(--t-5xl); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cta-cifra b.neg { color: var(--bad); }
+
+/* Mi plata: la pila y, con "Editar", el formulario de la cuenta de adelante */
+.cta-dinero, #cuentas-body { display: grid; gap: 16px; min-width: 0; }
+#cuentas-body .billetera { margin: 0; }
+.cta-otras, .cta-acc { display: flex; flex-wrap: wrap; gap: 8px; }
+.cta-acc .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.cta-acc .btn .ic { width: 17px; height: 17px; flex: none; } .cta-acc .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accts { grid-template-columns: minmax(0, 1fr); }
+.accts:empty, .accts:not([data-abierta]), .acct:not(.sel) { display: none; }
+.acct { padding: 16px; gap: 12px; } .acct .field { min-height: 44px; }
+
+#porpagar-body { display: grid; gap: 12px; }
+/* Por pagar: el valor y cuándo vence van en la misma línea, y "Pagar" al lado */
+.bill .nm > span { white-space: normal; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.bill .nm .chip { padding: 0; border: 0; background: none; font-size: inherit; font-weight: 600; } .bill .nm .chip.none { color: inherit; font-weight: 400; }
+.cta-lado { display: grid; gap: 12px; align-content: start; min-width: 0; } .cta-cols { display: grid; gap: 12px; min-width: 0; }
+.cta-plega { padding: 6px 14px; } .cta-plega[hidden] { display: none; }
+.cta-plega:not(.abierto) > .cta-cuerpo { display: none; }
+.cta-plega > .cta-cuerpo { padding: 4px 0 12px; margin: 0; }
+.panel h2.cta-h { margin: 0; padding: 0; border-left: 0; }
+.cta-mas { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cta-mas:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.cta-ico { --c: var(--accent); display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--c) 18%, var(--surface)); color: var(--c); } .cta-ico .ic { width: 20px; height: 20px; }
+.cta-mas-t { display: grid; gap: 2px; min-width: 0; } .cta-mas-t b { font-size: var(--t-base); font-weight: 600; letter-spacing: 0; } .cta-mas-t small { font-size: var(--t-sm); font-weight: 400; letter-spacing: 0; color: var(--muted); } .cta-mas-t small:empty { display: none; }
+.cta-flecha { width: 18px; height: 18px; color: var(--muted); transition: transform var(--mov-rapido, .2s) ease; } .cta-plega.abierto .cta-flecha { transform: rotate(90deg); }
+:root .cta-cal.cta-cal .calpag { border: 0; box-shadow: none; background: none; }
+
+@media (max-width: 760px) {
+  .cta-parte { gap: 16px; }
+  .bills { gap: 0; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); overflow: hidden; }
+  #cta-pagar .bills:empty { display: none; }
+  #cta-pagar .cta-cols > .panel { padding: 0; border: 0; background: none; box-shadow: none; }
+  #cta-pagar .bill, :root[data-modo-oscuro] #cta-pagar .bill { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 12px 12px; }
+  #cta-pagar .bill + .bill, :root[data-modo-oscuro] #cta-pagar .bill + .bill { border-top: 1px solid var(--line); }
+  #cta-pagar .bill-row { grid-template-columns: 46px minmax(0, 1fr) auto; }
+  #cta-pagar .bill .act { grid-column: auto; flex-wrap: nowrap; gap: 2px; }
+  #cta-pagar .bill .act .btn { min-height: 40px; padding: 6px 14px; font-size: var(--t-md); }
+  #cta-pagar .bill .nm b { white-space: normal; font-size: var(--t-base); line-height: 1.25; }
+  .bl-mas { display: none; }
+}
+@media (min-width: 1024px) {
+  #cta-plata { grid-template-columns: minmax(0, 1fr); }
+  #cuentas-body { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  #cuentas-body > :not(.accts) { grid-column: 1; }
+  #cuentas-body > .accts { display: grid; grid-column: 2; grid-row: 1 / span 4; } #cuentas-body > .accts:empty { display: none; }
+  #cta-editar { display: none; }
+  .cta-cols { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+  /* El calendario siempre a la vista, al lado de las cuentas */
+  .cta-cal > .cta-mas { display: none; } .cta-cal:not(.abierto) > .calpag:not([hidden]) { display: block; }
+}

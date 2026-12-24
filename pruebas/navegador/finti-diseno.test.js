@@ -23,11 +23,11 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   await p.waitForSelector('#arranque', { state: 'detached', timeout: 4000 }).catch(() => {});   // se ve al menos 1,9 s: el punto firma la F
   ok(!(await p.$('#arranque')), 'la pantalla de carga se va sola al cargar');
 
-  // Tarjetas de color por categoría en el Inicio
-  ok(await p.isVisible('#cat-tarjetas') && (await p.$$eval('#ct-grid .ct-carta', (l) => l.length)) >= 2, 'el Inicio muestra tarjetas de color por categoría');
-  ok(await p.$eval('#ct-grid .ct-carta', (x) => /[Qq]uedan|Te pasaste|Gastaste|completo/.test(x.textContent)), 'cada tarjeta dice cuánto queda o cuánto se pasó');
-  await p.click('#ct-grid .ct-carta'); await p.waitForTimeout(500);
-  ok(await p.isVisible('#dlg-cat'), 'tocar una tarjeta abre el detalle de la categoría');
+  // Una sola lista de gastos en el Inicio
+  ok(await p.isVisible('#cat-tarjetas') && (await p.$$eval('#ct-grid .pf-fila[data-cat]', (l) => l.length)) >= 1, 'el Inicio muestra cómo van los gastos, una fila por categoría');
+  ok(await p.$eval('#ct-grid .pf-fila[data-cat]', (x) => /[Qq]uedan|Te pasaste|Gastaste|Sin plan|Completo/.test(x.textContent)), 'cada fila dice cuánto queda o cuánto se pasó');
+  await p.click('#ct-grid .pf-fila[data-cat]'); await p.waitForTimeout(500);
+  ok(await p.isVisible('#dlg-cat'), 'tocar una fila abre el detalle de la categoría');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 
   // Movimientos por día: vacío con la F, luego con lo anotado
@@ -57,13 +57,13 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
   ok(guardado === 'gimnasio', 'el ícono elegido se guarda: ' + guardado);
 
   // Metas como alcancías
-  await p.click('#barra [data-ir="metas"]'); await p.waitForTimeout(900);
+  await p.evaluate(() => document.querySelector('#tabs [data-tab="metas"]').click()); await p.waitForTimeout(900);
   ok((await p.$$eval('#metas-body .goal-jar', (l) => l.length)) >= 1 && await p.$eval('#metas-body .goal-jar .jar-ola', (x) => getComputedStyle(x).animationName === 'jarOla'), 'cada meta es una alcancía que se llena con una ola');
-  // La meta se lee de un vistazo: cuánto llevas de cuánto, la barra con su porcentaje y cuánto ahorrar al mes, antes de los campos
+  // La meta se lee de un vistazo: cuánto llevas de cuánto, la barra con su porcentaje y cuánto ahorrar al mes; los campos esperan en "Editar"
   const meta = await p.evaluate(() => { const g = document.querySelector('#metas-body .goal'); if (!g) return null; const y = (q) => { const e = g.querySelector(q); return e ? e.getBoundingClientRect().top : -1; };
-    return { cifra: (g.querySelector('.goal-cifra') || {}).textContent || '', pc: (g.querySelector('.goal-pc') || {}).textContent || '', orden: y('.goal-cifra') < y('.goal-avance') && y('.goal-avance') < y('.goal-note') && y('.goal-note') < y('.goal-fields'),
+    return { cifra: (g.querySelector('.goal-cifra') || {}).textContent || '', pc: (g.querySelector('.goal-pc') || {}).textContent || '', orden: y('.goal-cifra') < y('.goal-avance') && y('.goal-avance') < y('.goal-note') && y('.goal-note') < y('.goal-ed') && g.querySelector('.goal-fields').hidden,
       nombre: (() => { const n = g.querySelector('.name'); return n.scrollWidth <= n.clientWidth + 1; })() }; });
-  ok(meta && /\$\s?[\d.]+ de \$\s?[\d.]+/.test(meta.cifra.replace(/\u00a0/g, ' ')) && /%/.test(meta.pc) && meta.orden, 'la meta muestra cuánto llevas de cuánto, el porcentaje y el plan antes de los campos: ' + (meta && meta.cifra));
+  ok(meta && /\$\s?[\d.]+ de \$\s?[\d.]+/.test(meta.cifra.replace(/\u00a0/g, ' ')) && /%/.test(meta.pc) && meta.orden, 'la meta muestra cuánto llevas de cuánto, el porcentaje y el plan, con los campos guardados en "Editar": ' + (meta && meta.cifra));
   ok(meta && meta.nombre, 'el nombre de la meta cabe completo');
   await p.screenshot({ path: path.join(CAPTURAS, 'finti-metas.png') });
 
@@ -72,31 +72,32 @@ const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/ /g, ' 
 
   // Como el prototipo: Inicio corto, Movimientos con filtros, Metas con resumen y el presupuesto aparte
   await p.click('#barra [data-ir="inicio"]'); await p.waitForTimeout(700);
-  const orden = await p.evaluate(() => ['#hoy-card', '#hoy-registrar', '#h-donut', '#h-pagos', '#cat-tarjetas', '#hist-play'].map((q) => { const e = document.querySelector(q); return e && e.offsetParent !== null || (e && getComputedStyle(e).position === 'fixed') ? e.getBoundingClientRect().top + scrollY : -1; }));
-  ok(orden.slice(0, 5).every((y, i, a) => y >= 0 && (i === 0 || y > a[i - 1])), 'Inicio en el orden del prototipo: hoy, cuéntame, en qué se va, próximos pagos y categorías (' + orden.map(Math.round) + ')');
+  const orden = await p.evaluate(() => ['#hoy-card', '#hoy-registrar', '#cat-tarjetas', '#h-pagos', '#hist-play'].map((q) => { const e = document.querySelector(q); return e && e.offsetParent !== null || (e && getComputedStyle(e).position === 'fixed') ? e.getBoundingClientRect().top + scrollY : -1; }));
+  ok(orden.slice(0, 5).every((y, i, a) => y >= 0 && (i === 0 || y > a[i - 1])), 'Inicio en orden: hoy, cuéntame, cómo van tus gastos, próximos pagos y tu mes contado (' + orden.map(Math.round) + ')');
   ok(await p.evaluate(() => !document.querySelector('[data-view="inicio"] #pron, [data-view="inicio"] #tu-dia, [data-view="inicio"] .score-card, [data-view="inicio"] .notas-panel') && !!document.querySelector('[data-view="analisis"] #pron') && !!document.querySelector('[data-view="analisis"] .notas-panel')), 'lo demás de Inicio pasó a Análisis');
   ok(await p.$eval('#hist-play', (e) => !e.hidden && getComputedStyle(e).position !== 'fixed'), 'Tu mes contado va en su lugar, sin tapar "Hoy puedes gastar" (oscuro premium, 10-dic-2026)');
   ok(/^Cuéntame un gasto/.test(await p.textContent('#hoy-registrar')), 'Cuéntame un gasto está en Inicio, como una caja para escribir');
   ok(!(await p.isVisible('.title-row')), 'sin "Presupuesto de" arriba');
   await p.click('#barra [data-ir="movimientos"]'); await p.waitForTimeout(700);
   ok((await p.textContent('#mv-t')) === 'Movimientos' && await p.isVisible('#mv-resumen') && !(await p.isVisible('#h-gas')) && !(await p.isVisible('#example-notice')) && !(await p.isVisible('.title-row')), 'Movimientos: título y resumen, sin la tabla del presupuesto ni el aviso del ejemplo');
-  await p.click('#barra [data-ir="metas"]'); await p.waitForTimeout(700);
+  await p.evaluate(() => document.querySelector('#tabs [data-tab="metas"]').click()); await p.waitForTimeout(700);
   ok((await p.textContent('#mt-t')) === 'Metas' && (await p.textContent('#mt-resumen')).length > 10 && !(await p.isVisible('.title-row')), 'Metas: título y resumen, sin "Presupuesto de"');
-  ok(await p.evaluate(() => { const v = document.querySelector('[data-view="metas"]'); const y = (q) => v.querySelector(q).getBoundingClientRect().top; return y('#h-metas') < y('#h-alcancia') && y('#h-metas') < y('#h-retos-a'); }), 'las metas van primero; el redondeo y los retos, después');
+  ok(await p.evaluate(() => { const v = document.querySelector('[data-view="metas"]'); const y = (q) => v.querySelector(q).getBoundingClientRect().top; return y('#h-metas') < y('#h-alcancia'); }) && !(await p.isVisible('#h-retos-a')) && !(await p.isVisible('#h-deudas')), 'las metas van primero y el redondeo después; los retos y las deudas, en sus pestañas');
   await p.evaluate(() => document.querySelector('#tabs [data-tab="presupuesto"]').click()); await p.waitForTimeout(700);
-  ok(await p.isVisible('#h-ing') && await p.isVisible('#h-gas') && await p.isVisible('.title-row') && (await p.getAttribute('#barra-mas', 'aria-current')) === 'page', 'Tu presupuesto tiene ingresos, gastos y el título; en la barra queda marcado Más');
+  ok(await p.isVisible('#pf-cel') && !(await p.isVisible('#h-gas')) && (await p.$$eval('#pf-gastos .pf-fila', (l) => l.length)) >= 3 && await p.isVisible('.title-row') && (await p.getAttribute('#barra-mas', 'aria-current')) === 'page', 'Tu presupuesto en el celular tiene una fila por concepto y el título; en la barra queda marcado Más');
   // Arriba, cuánto de lo que entra tiene destino: lo libre (o lo que falta) sale de lo planeado y cambia al editar
   const pp = () => p.evaluate(() => ({ k: document.getElementById('pp-k').textContent, v: document.getElementById('pp-v').textContent.replace(/\u00a0/g, ' '),
     seg: document.querySelectorAll('#pp-reparto i').length, ley: document.getElementById('pp-ley').textContent, ent: document.getElementById('pp-entra').textContent.replace(/\u00a0/g, ' ') }));
   const pp0 = await pp();
   ok(await p.isVisible('#pp-resumen') && /\$ \d/.test(pp0.ent) && pp0.seg >= 2 && /Necesidades \d+ %/.test(pp0.ley), 'Tu presupuesto empieza con lo que entra, lo planeado y el reparto: ' + pp0.k + ' ' + pp0.v);
-  const ingPlan = await p.$('#tb-ing tr:first-child input[data-f="plan"]'), antes = await ingPlan.inputValue();
-  await ingPlan.fill('99999999'); await p.waitForTimeout(300);
+  const antes = await p.evaluate(() => { document.querySelector('#pf-ingresos .pf-fila').click(); return document.getElementById('pf-plan').value; });
+  const planear = async (v) => { if (!(await p.isVisible('#dlg-fila'))) await p.click('#pf-ingresos .pf-fila >> nth=0'); await p.fill('#pf-plan', v); await p.click('#pf-form [type="submit"]'); await p.waitForTimeout(400); };
+  await planear('99999999');
   const pp1 = await pp();
   ok(pp1.k === 'Sin asignar' && pp1.v !== pp0.v, 'al subir lo que entra, crece lo sin asignar: ' + pp1.v);
-  await ingPlan.fill('1'); await p.waitForTimeout(300);
+  await planear('1');
   ok((await pp()).k === 'Falta por cubrir', 'si lo planeado pasa de lo que entra, dice cuánto falta por cubrir');
-  await ingPlan.fill(antes); await p.waitForTimeout(300);
+  await planear(antes);
   await p.click('#barra [data-ir="inicio"]'); await p.waitForTimeout(500);
 
   // Letras dentro de la app: nada se pide a Google y Plus Jakarta Sans está cargada

@@ -23,7 +23,7 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await p.evaluate(() => document.documentElement.classList.contains('con-vt')), 'volver a Inicio también abre con el círculo');
   await esp(900);
   // Toques seguidos: la segunda transición reemplaza a la primera sin romper nada
-  await p.tap('#barra [data-ir="metas"]'); await esp(80); await p.tap('#barra [data-ir="movimientos"]'); await esp(1000);
+  await p.tap('#barra [data-ir="preguntale"]'); await esp(80); await p.tap('#barra [data-ir="movimientos"]'); await esp(1000);
   ok(await p.evaluate(() => document.body.dataset.vista === 'movimientos' && !document.querySelector('[data-view="movimientos"]').hidden && !document.documentElement.classList.contains('con-vt')), 'dos toques seguidos terminan en la última pestaña');
   // Deslizar con el dedo: a mitad y suelto despacio vuelve; completo cambia; en el borde frena y no cambia
   const cdp = await c.newCDPSession(p);
@@ -38,20 +38,20 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await p.evaluate(() => document.body.dataset.vista) === 'inicio', 'deslizar a la derecha vuelve a Inicio');
   await deslizar(60, 360, 200);
   ok(await p.evaluate(() => document.body.dataset.vista === 'inicio' && !document.querySelector('.view.arrastra')), 'en el borde (Inicio) frena y no cambia');
-  await p.evaluate(() => document.querySelector('#barra [data-ir="metas"]').click()); await esp(900);
+  await p.evaluate(() => document.querySelector('#barra [data-ir="movimientos"]').click()); await esp(900);
   await p.evaluate(() => { document.getElementById('btn-menu').click(); }); await esp(400);
-  await deslizar(340, 40, 300);
-  ok(await p.evaluate(() => document.body.dataset.vista) === 'metas', 'con el menú abierto no se desliza la página');
+  await deslizar(60, 360, 300);
+  ok(await p.evaluate(() => document.body.dataset.vista) === 'movimientos', 'con el menú abierto no se desliza la página');
   await p.evaluate(() => { const b = document.getElementById('lat-cerrar'); if (b) b.click(); }); await esp(300);
   // Desde el código la vista cambia al instante (el código siguiente la encuentra lista)
-  ok(await p.evaluate(() => { location.hash = '#cuentas'; return true; }), 'cambio por enlace');
-  await esp(200); ok(await p.isVisible('#tedeben-panel'), 'un enlace a Cuentas la muestra enseguida');
+  ok(await p.evaluate(() => { location.hash = '#te-deben'; return true; }), 'cambio por enlace');
+  await esp(200); ok(await p.isVisible('#tedeben-panel'), 'un enlace a Te deben abre Cuentas en esa pestaña enseguida');
   await c.close();
   // Con "reducir movimiento": inmediato
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', isMobile: true, hasTouch: true });
   const p2 = await c2.newPage(); await p2.goto(BASE, { waitUntil: 'networkidle' }); await esp(800);
-  await p2.tap('#barra [data-ir="metas"]'); await esp(30);
-  ok(await p2.evaluate(() => !document.documentElement.classList.contains('con-vt') && !document.querySelector('[data-view="metas"]').hidden), 'con reducir movimiento el cambio es inmediato');
+  await p2.tap('#barra [data-ir="movimientos"]'); await esp(30);
+  ok(await p2.evaluate(() => !document.documentElement.classList.contains('con-vt') && !document.querySelector('[data-view="movimientos"]').hidden), 'con reducir movimiento el cambio es inmediato');
   ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close(); console.log(fallas ? fallas + ' fallas' : 'todo bien'); process.exit(fallas ? 1 : 0);
 })();

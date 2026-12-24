@@ -1,10 +1,8 @@
 /* La pantalla de cuenta lleva la banda azul de Inicio, con texto blanco */
 #dlg-bienvenida .bienv-top { flex: none; background: radial-gradient(90% 70% at 100% 0%, rgba(140,170,255,.55) 0%, rgba(140,170,255,0) 60%), linear-gradient(170deg, #4a74ff 0%, #2e5bff 40%, #2149e6 72%, #1838b8 100%); color: #fff; }
 #dlg-bienvenida .bienv-top .bienv-brand .logo { color: #1838b8; }
-.tile .value, .hero-amount, .hoy-v, .stk b, .acct .bal { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: clip; }
+.hoy-v, .stk b, .acct .bal { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: clip; }
 .acct .bar .fill { background: var(--c); }
-.net { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.net .tile .value { font-size: var(--t-2xl); }
 .chips-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips-row button { display: inline-flex; gap: 6px; align-items: center; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--r-full); padding: 6px 12px; font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
 .chips-row button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
@@ -48,7 +46,6 @@
   .bill .act { grid-column: 1 / -1; justify-content: space-between; }
   .bill-edit { grid-template-columns: 1fr 1fr; }
   .bill-edit .wide { grid-column: 1 / -1; }
-  .net { grid-template-columns: minmax(0, 1fr); }
   .tabs button { min-width: 56px; padding: 6px 6px; }
   .nudge { flex-wrap: wrap; }
   .nudge-a { width: 100%; justify-content: flex-start; }

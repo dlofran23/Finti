@@ -7,19 +7,19 @@
 .donut-wrap .donut-center #donut-k { order: 0; width: 100%; font-weight: 700; letter-spacing: .02em; }
 .donut-wrap .donut-center #donut-p { order: 2; }
 
-.donut-legend.barras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 12px; justify-content: stretch; }
-.donut-legend.barras button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; min-height: 0; padding: 12px 14px; border-radius: var(--r-lg); text-align: left;
-  border: 1px solid color-mix(in srgb, var(--c) 18%, var(--line)); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 10%, var(--surface)), var(--surface) 70%);
+.donut-legend.barras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; justify-content: stretch; }
+.donut-legend.barras button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; min-height: 0; padding: 12px 8px; border-radius: 0; text-align: left; border: 0; background: transparent;
   animation: vivoSube .42s var(--curva-salida) both; animation-delay: calc(min(var(--i, 0), 8) * 45ms); }
+.donut-legend.barras button + button { border-top: 1px solid var(--line); }
 .donut-legend.barras button::before { display: none; }
-.donut-legend.barras button.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 14px 26px -18px var(--c); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 20%, var(--surface)), var(--surface) 80%); }
+.donut-legend.barras button.on { background: color-mix(in srgb, var(--c) 12%, transparent); box-shadow: inset 3px 0 0 var(--c); }
 .donut-legend.barras.con-sel button:not(.on) { opacity: .55; }
 .donut-legend.barras .br-cab { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .donut-legend.barras .cat-ic { display: grid; width: 30px; height: 30px; border-radius: var(--r-sm); }
 .donut-legend.barras .nm { display: block; font-size: var(--t-base); font-weight: 700; color: var(--text); }
 .donut-legend.barras .ct-v { display: block; font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
 .donut-legend.barras .br-fila { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 10px; align-items: center; }
-.donut-legend.barras .br-pista { display: block; height: 12px; border-radius: var(--r-sm); overflow: hidden; background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+.donut-legend.barras .br-pista { display: block; height: 8px; border-radius: var(--r-sm); overflow: hidden; background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
 .donut-legend.barras .br-pista i { display: block; height: 100%; width: var(--w); border-radius: var(--r-sm); position: relative; overflow: hidden;
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--c) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.45);
   transform-origin: left center; animation: vivoLlena .9s var(--curva-salida) both; animation-delay: calc(.1s + min(var(--i, 0), 8) * 60ms); }

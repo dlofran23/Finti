@@ -28,10 +28,12 @@ const ok = (c, m) => { if (!c) { console.log('FALLA:', m); process.exitCode = 1;
   ok(await p.isVisible('#nudge'), 'el recordatorio de las 7:30 p. m. aparece');
   // Cuentas de dinero
   await p.click('#tabs [data-tab="cuentas"]');
+  await p.click('[data-bt="a2"]', { position: { x: 60, y: 8 } }); await p.click('#cta-editar'); await p.waitForTimeout(200);   // elegir Nequi en la pila y abrir sus datos
   const nequi = p.locator('.acct[data-id="a2"] [data-f="saldo"]');
   await nequi.fill('500000'); await nequi.press('Tab'); await p.waitForTimeout(150);
   ok((await T(p, '#cuentas-body')).includes('$ 500.000'), 'saldo de Nequi editable');
   // Pagar el arriendo con monto propio desde Nequi
+  await p.evaluate(() => { location.hash = '#por-pagar'; }); await p.waitForTimeout(300);
   const arr = p.locator('#porpagar-body .bill', { hasText: 'Arriendo' }).first();
   await arr.locator('[data-editar]').first().click();
   const monto = p.locator('#porpagar-body .bill', { hasText: 'Arriendo' }).locator('[data-f="monto"]'); await monto.fill('1100000'); await monto.press('Tab'); await p.waitForTimeout(150);
@@ -58,7 +60,7 @@ const ok = (c, m) => { if (!c) { console.log('FALLA:', m); process.exitCode = 1;
   ok(await p.isHidden('#nudge'), 'el recordatorio desaparece tras registrar');
   ok((await p.textContent('#rachas')).includes('1'), 'la racha arranca');
   // Reto 52 semanas
-  await p.click('#tabs [data-tab="metas"]'); await p.click('#reto-go'); await p.click('#reto-grid [data-sem="1"]'); await p.waitForTimeout(150);
+  await p.click('#tabs [data-tab="metas"]'); await p.click('#mt-tab-retos'); await p.click('#reto-go'); await p.click('#reto-grid [data-sem="1"]'); await p.waitForTimeout(150);
   ok((await T(p, '#reto-body')).includes('Llevas $ 5.000'), 'reto de 52 semanas suma');
   // Avisos: .ics, push y correo bloqueado sin Premium
   await p.click('#btn-mas'); await p.click('#btn-avisos-menu'); await p.waitForTimeout(300);

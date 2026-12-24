@@ -43,8 +43,6 @@ input[type="color"] { width: 52px; height: 38px; border: 1px solid var(--line); 
   .main { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
-  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile .value { font-size: var(--t-2xl); }
   .title-input { font-size: var(--t-3xl); }
 }
 @media (max-width: 400px) {

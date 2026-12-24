@@ -115,6 +115,6 @@
     else if (k === "=otra") c = { nombre: q || "Otra cuenta", tipo: tc ? "tarjeta" : "otra" };
     else { var bk = bancoPorId(k); c = { nombre: bk.n + (tc && bk.tipo !== "tarjeta" ? " · Tarjeta" : ""), tipo: tc ? "tarjeta" : bk.tipo, banco: bk.id }; }
     c.id = rid("a"); c.saldo = 0; c.cupo = 0;
-    state.cuentas.push(c); billeteraSel = c.id; closeDlg("dlg-bancos"); vibrar(10); changed(); renderCuentas(); checkLogros();
+    state.cuentas.push(c); billeteraSel = c.id; cuentaAbierta = true; closeDlg("dlg-bancos"); vibrar(10); changed(); renderCuentas(); checkLogros();
     var el = $("cuentas-body").querySelector('.acct[data-id="' + c.id + '"] [data-f="saldo"]'); if (el) { el.focus(); el.select(); }
   });

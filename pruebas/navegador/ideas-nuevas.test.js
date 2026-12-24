@@ -30,7 +30,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
       ], prefs: { diasPago: [15, 30] } }));
   });
   await p.goto(BASE + '/#inicio', { waitUntil: 'networkidle' }); await esp(1000); await sinGuiado(p);
-  await pestana(p, 'cuentas'); await esp(400);
+  await p.evaluate(() => { location.hash = '#por-pagar'; }); await esp(400); await p.click('#subs-ver'); await esp(200);
 
   // Suscripciones
   ok(await p.isVisible('#subs-panel'), 'hay una sección Tus suscripciones');
@@ -46,11 +46,13 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   st = await estado(p);
   ok(st.porPagar.some((x) => x.nombre === 'Spotify' && x.cat === 'suscripciones') && await p.evaluate(() => document.activeElement && document.activeElement.dataset.f === 'monto'), 'agregar Spotify deja lista la casilla del valor');
 
-  // Calendario: días de pago
+  // Calendario: días de pago (plegado en el celular)
+  await p.click('#calpag-ver'); await esp(200);
   ok(await p.$$eval('#calpag-grid .cp-dia.paga', (l) => l.map((x) => x.dataset.dia).join()) === '2026-11-15,2026-11-30', 'el calendario marca los días en que te pagan');
   ok(/Te pagan el 15 y el 30/.test(await T(p, '#calpag-res')), 'y lo dice abajo');
 
   // Dividir una cuenta
+  await p.evaluate(() => { location.hash = '#te-deben'; }); await esp(400);
   await p.click('#td-dividir'); await esp(300);
   ok(await p.isVisible('#dlg-dividir'), 'Te deben tiene Dividir una cuenta');
   await p.fill('#dv-concepto', 'la cena'); await p.fill('#dv-total', '120.000'); await p.fill('#dv-quien', 'Ana, Luis y Carlos'); await esp(100);
@@ -63,7 +65,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   ok(st.movs.length === movsAntes + 1 && st.movs[st.movs.length - 1].m === 30000, 'y tu parte queda anotada como gasto');
 
   // Retos de ahorro
-  await pestana(p, 'metas'); await esp(400);
+  await pestana(p, 'metas'); await p.click('#mt-tab-retos'); await esp(400);
   ok(await p.isVisible('#rm-panel') && (await p.$$('#rm-lista [data-rm-nuevo]')).length === 4, 'hay 4 retos de ahorro para empezar');
   await p.click('#rm-lista [data-rm-nuevo="guarda"]'); await esp(300);
   ok(/Llevas \$ 0 guardados/.test(await T(p, '#rm-lista')), 'el reto empieza en cero');
@@ -73,7 +75,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   ok(/Vas 1 día de 7 sin domicilios/.test(await T(p, '#rm-lista')), 'la semana sin domicilios cuenta los días');
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('presupuesto-web-sin-cuenta')); s.movs.push({ id: 'v9', f: '2026-11-20', h: 12, t: 'g', cat: 'alimentacion', c: 'Rappi almuerzo', m: 25000, com: 'Rappi' }); localStorage.setItem('presupuesto-web-sin-cuenta', JSON.stringify(s)); });
   await p.reload({ waitUntil: 'networkidle' }); await esp(900); await sinGuiado(p);
-  await pestana(p, 'metas'); await esp(400);
+  await pestana(p, 'metas'); await p.click('#mt-tab-retos'); await esp(400);
   ok(/Hubo un domicilio el 20 de noviembre/.test(await T(p, '#rm-lista')) && /Volver a empezar/.test(await T(p, '#rm-lista')), 'un domicilio rompe el reto, sin regañar, y deja volver a empezar');
 
   ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.join(' | ') : ''));

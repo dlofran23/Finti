@@ -14,13 +14,13 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
 
   // ---------- Modo discreto ----------
   await p.click('#btn-discreto'); await p.waitForTimeout(300);
-  const blur = await p.$eval('#hero-saldo', (e) => getComputedStyle(e).filter);
+  const blur = await p.$eval('#an-gasto', (e) => getComputedStyle(e).filter);
   ok(/blur/.test(blur) && (await p.getAttribute('#btn-discreto', 'aria-pressed')) === 'true', 'el ojo oculta las cifras (' + blur + ')');
-  ok(/blur/.test(await p.$eval('#s-ing', (e) => getComputedStyle(e).filter)), 'también el resumen');
+  ok(/blur/.test(await p.$eval('#an-entra', (e) => getComputedStyle(e).filter)), 'también el resumen');
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1000);
-  ok(/blur/.test(await p.$eval('#hero-saldo', (e) => getComputedStyle(e).filter)), 'se recuerda al volver a abrir');
+  ok(/blur/.test(await p.$eval('#an-gasto', (e) => getComputedStyle(e).filter)), 'se recuerda al volver a abrir');
   await p.click('#btn-discreto'); await p.waitForTimeout(200);
-  ok(!/blur/.test(await p.$eval('#hero-saldo', (e) => getComputedStyle(e).filter)), 'se vuelve a mostrar');
+  ok(!/blur/.test(await p.$eval('#an-gasto', (e) => getComputedStyle(e).filter)), 'se vuelve a mostrar');
 
   // ---------- PIN ----------
   await p.evaluate(() => document.getElementById('btn-privado-menu').click()); await p.waitForTimeout(300);
@@ -33,7 +33,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const guardado = await p.evaluate(() => localStorage.getItem('fintelligente-pin'));
   ok(/Listo/.test(await p.textContent('#priv-msg')) && guardado && !guardado.includes('2580'), 'guarda el PIN solo como huella');
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
-  ok(await p.isVisible('#bloqueo') && (await p.evaluate(() => getComputedStyle(document.querySelector('.hero')).visibility)) === 'hidden', 'al abrir pide el PIN y no deja ver nada');
+  ok(await p.isVisible('#bloqueo') && (await p.evaluate(() => getComputedStyle(document.getElementById('hoy-card')).visibility)) === 'hidden', 'al abrir pide el PIN y no deja ver nada');
   await p.fill('#bloq-pin', '1357'); await p.waitForTimeout(900);
   ok(/PIN incorrecto/.test(await p.textContent('#bloq-msg')) && await p.isVisible('#bloqueo'), 'un PIN equivocado no entra');
   await p.screenshot({ path: path.join(CAPTURAS, 'bloqueo.png') });
@@ -56,7 +56,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const inf = await p.textContent('#informe');
   ok((await p.evaluate(() => window.__impreso)) === 1 && /Gastos por categoría/.test(inf) && /Metas de ahorro/.test(inf) && /Salud financiera/.test(inf), 'el informe se arma y abre la impresión');
   await p.emulateMedia({ media: 'print' });
-  ok(await p.isVisible('#informe') && !(await p.isVisible('#t-hero')), 'al imprimir solo sale el informe');
+  ok(await p.isVisible('#informe') && !(await p.isVisible('#hoy-card')), 'al imprimir solo sale el informe');
   await p.emulateMedia({ media: 'screen' });
   ok(!(await p.isVisible('#informe')), 'en pantalla el informe no se ve');
 
@@ -75,7 +75,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ];
   for (let i = 0; i < 8; i++) movs.push({ id: 'a' + i, f: dia(1, 1 + i), t: 'g', cat: 'alimentacion', c: 'Tienda', m: 20000 + i * 1000 });
   movs.push({ id: 'big', f: hd(2), t: 'g', cat: 'alimentacion', c: 'Almacén', m: 480000 });
-  await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-tab-habitos').click(); }); await p.waitForTimeout(300);
   await p.fill('#f-nota-nueva', 'para guardar'); await p.click('#btn-nota'); await p.waitForTimeout(500);
   await p.evaluate(() => document.querySelector('#tabs [data-tab="inicio"]').click()); await p.waitForTimeout(300);
   await p.evaluate((movs) => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.meses) { v.movs = movs; v.ejemplo = false; localStorage.setItem(k, JSON.stringify(v)); } } catch (e) {} } }, movs);

@@ -1,5 +1,5 @@
 /* Modo discreto, bloqueo e informe */
-body.discreto .cifra, body.discreto td.num input, body.discreto td.num, body.discreto .donut, body.discreto canvas, body.discreto .chart svg, body.discreto .hero-bar { filter: blur(7px); transition: filter .15s; }
+body.discreto .cifra, body.discreto td.num input, body.discreto td.num, body.discreto .donut, body.discreto canvas, body.discreto .chart svg { filter: blur(7px); transition: filter .15s; }
 body.discreto .cifra:active { filter: none; }
 #btn-discreto[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .bloqueo { display: none; position: fixed; inset: 0; z-index: 300; background: var(--bg); place-items: center; padding: 24px; }

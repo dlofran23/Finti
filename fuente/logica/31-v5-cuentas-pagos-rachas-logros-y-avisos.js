@@ -28,9 +28,14 @@
     return M("#5b606e", "#fff", "linear-gradient(135deg, #8a90a0, #5b606e)", "#ffffff", "rgba(0,0,0,.35)", clase);
   }
   var billeteraSel = "";
+  // La pila muestra seis; si la elegida es otra, entra en el último lugar (las demás van en botones, debajo de la pila)
+  function pilaCuentas() {
+    var l = state.cuentas.slice(0, 6), s = cuentaById(billeteraSel);
+    return s && l.indexOf(s) < 0 ? l.slice(0, 5).concat([s]) : l;
+  }
   function renderBilletera() {
     if (!state.cuentas.length) return "";
-    var l = state.cuentas.slice(0, 6), sel = l.some(function (c) { return c.id === billeteraSel; }) ? billeteraSel : l[0].id, i0 = l.findIndex(function (c) { return c.id === sel; });
+    var l = pilaCuentas(), sel = l.some(function (c) { return c.id === billeteraSel; }) ? billeteraSel : l[0].id, i0 = l.findIndex(function (c) { return c.id === sel; });
     var paso = 44, alto = 214 + paso * (l.length - 1);
     return '<div class="billetera" style="--alto:' + alto + 'px" role="group" aria-label="Tus cuentas">' + l.map(function (c, i) {
       var pos = (i - i0 + l.length) % l.length, m = marcaCuenta(c), tj = c.tipo === "tarjeta", t = tipoCuenta(c.tipo);
@@ -162,18 +167,17 @@
         '<button class="btn primary" type="button" data-nuevo-pago>+ Agregar cuenta por pagar</button></div>';
       return;
     }
-    var list = pagosOrdenados().filter(function (x) { return !x.e.pagado; }).slice(0, 4);
+    var list = pagosOrdenados().filter(function (x) { return !x.e.pagado; }).slice(0, 3);
     var mes = d0(), fin = new Date(mes.getFullYear(), mes.getMonth() + 1, 0), falta = 0, n = 0;
     state.porPagar.forEach(function (b) { var e = estadoPago(b); if (!e.pagado && e.due <= fin) { falta += b.monto; n++; } });
     body.innerHTML = (n ? '<div class="bill-sum"><span>Te faltan <b>' + money(falta) + "</b> en " + plural(n, "pago") + " este mes</span></div>" : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Estás al día con los pagos de este mes.</div>') +
       '<div class="bills">' + list.map(billRowHtml).join("") + "</div>";
   }
+  // Inicio: una fila por pago, y toda la fila abre "Pagar"
   function billRowHtml(x) {
-    var b = x.b, e = x.e, d = e.pagado ? (e.prox || e.due) : e.due;
-    var sub = money(b.monto) + " · " + (e.pagado ? "Próximo: " + cap(fechaCorta(d)) : freqTxt(b));
-    return '<div class="bill' + (!e.pagado && e.dias < 0 ? " vencido" : "") + '" data-id="' + esc(b.id) + '" style="' + colorPago(b) + '"><div class="bill-row">' + calBox(d) +
-      '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + esc(sub) + '</span></span><span class="act">' + chipPago(e, b) +
-      (e.pagado ? "" : '<button class="btn primary" type="button" data-pagar="' + esc(b.id) + '">Pagar</button>') + "</span></div></div>";
+    var b = x.b, e = x.e;
+    return '<button type="button" class="bill pago-fila' + (e.dias < 0 ? " vencido" : "") + '" data-pagar="' + esc(b.id) + '" style="' + colorPago(b) + '">' + calBox(e.due) +
+      '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b>" + chipPago(e, b) + '</span><span class="pago-m"><b class="cifra">' + money(b.monto) + '</b><small>Pagar</small></span></button>';
   }
 
   // --- Calendario de pagos: el mes con un punto de color por pago, tocar un día filtra la lista ---
@@ -236,7 +240,9 @@
     var conDia = cur().gastos.filter(function (r) { return r.dia > 0 && !state.porPagar.some(function (b) { return normal(b.nombre) === normal(r.concepto); }); });
     var list = pagosOrdenados(), pagado = 0, falta = 0, mes = d0(), fin = new Date(mes.getFullYear(), mes.getMonth() + 1, 0);
     list.forEach(function (x) { if (x.e.pagado && x.e.due.getMonth() === mes.getMonth()) pagado += x.b.monto; else if (!x.e.pagado && x.e.due <= fin) falta += x.b.monto; });
-    var html = list.length && !calDia ? '<div class="bill-sum"><span>Por pagar este mes: <b>' + money(falta) + '</b></span><span>Ya pagado: <b>' + money(pagado) + "</b></span></div>" : "";
+    $("cta-falta").hidden = !list.length;
+    $("cta-falta").innerHTML = "<span>" + (falta > 0 ? "Te falta pagar este mes" : "Pagos de este mes") + "</span><b>" + (falta > 0 ? money(falta) : "Estás al día") + "</b>" + (pagado > 0 ? "<small>Ya pagaste " + money(pagado) + ".</small>" : "");
+    var html = "";
     if (calDia) {
       var dd = parseD(calDia);
       list = list.filter(function (x) { var v = venceEnMes(x.b, calDia.slice(0, 7)); return v && v.d.getDate() === dd.getDate(); });
@@ -244,15 +250,15 @@
     }
     html += '<div class="bills">' + list.map(function (x) {
       var b = x.b, e = x.e, d = e.pagado ? (e.prox || e.due) : e.due, abierto = editPago === b.id;
-      var sub = money(b.monto) + " · " + freqTxt(b) + (b.cuenta && cuentaById(b.cuenta) ? " · " + cuentaById(b.cuenta).nombre : "");
+      var sub = freqTxt(b) + (b.cuenta && cuentaById(b.cuenta) ? " · " + cuentaById(b.cuenta).nombre : "");
       var out = '<div class="bill' + (!e.pagado && e.dias < 0 ? " vencido" : "") + '" data-id="' + esc(b.id) + '" style="' + colorPago(b) + '"><div class="bill-row">' + calBox(d) +
-        '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + esc(sub) + '</span></span><span class="act">' + chipPago(e, b) +
+        '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + money(b.monto) + " · " + chipPago(e, b) + '<span class="bl-mas"> · ' + esc(sub) + '</span></span></span><span class="act">' +
         (e.pagado ? '<button class="link-btn" type="button" data-despagar="' + esc(b.id) + '">Deshacer</button>' : '<button class="btn primary" type="button" data-pagar="' + esc(b.id) + '">Pagar</button>') +
         '<button class="icon-btn" type="button" data-editar="' + esc(b.id) + '" aria-expanded="' + abierto + '" aria-label="Editar ' + esc(b.nombre) + '" title="Editar"><svg class="ic" style="width:16px;height:16px"><use href="#i-edit"/></svg></button></span></div>';
       if (abierto) {
         out += '<div class="bill-edit">' +
           '<label class="wide">Nombre<input class="field" data-f="nombre" value="' + esc(b.nombre) + '" maxlength="60"></label>' +
-          '<label>Monto<input class="field" data-f="monto" type="number" inputmode="numeric" min="0" step="1000" value="' + b.monto + '"></label>' +
+          '<label>Monto<input class="field money" data-f="monto" type="text" inputmode="numeric" autocomplete="off" value="' + miles(b.monto) + '"></label>' +
           '<label>Se repite<select class="field" data-f="f">' + [["mensual", "Cada mes"], ["anual", "Cada año"], ["unica", "Una sola vez"]].map(function (o) { return '<option value="' + o[0] + '"' + (b.f === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
           (b.f === "mensual" ? '<label>Día de pago<input class="field" data-f="dia" type="number" inputmode="numeric" min="1" max="31" value="' + b.dia + '"></label>' :
             '<label>Fecha<input class="field" data-f="fecha" type="date" value="' + esc(b.fecha) + '"></label>') +
@@ -273,7 +279,7 @@
   function nuevoPago() {
     var b = { id: rid("p"), nombre: "Nueva cuenta", monto: 0, f: "mensual", dia: Math.min(new Date().getDate() + 1, 28), fecha: "", cat: "servicios", cuenta: "", aviso: 2, creado: hoyStr(), pagos: {} };
     state.porPagar.push(b); editPago = b.id; changed();
-    irA("cuentas"); renderPorPagar(); renderPagos();
+    irA("por-pagar"); renderPorPagar(); renderPagos();
     var el = $("porpagar-body").querySelector('.bill[data-id="' + b.id + '"] [data-f="nombre"]'); if (el) { el.focus(); el.select(); }
   }
   document.addEventListener("click", function (e) {
@@ -311,7 +317,7 @@
     var f = t.dataset.f;
     if (f === "nombre") { b.nombre = t.value.slice(0, 60); changed(); return; }
     if (e.type === "input") return;
-    if (f === "monto") b.monto = Math.max(0, Math.round(num(t.value)));
+    if (f === "monto") b.monto = parseMonto(t.value);
     else if (f === "dia") b.dia = clamp(Math.round(num(t.value)) || 1, 1, 31);
     else if (f === "aviso") b.aviso = clamp(+t.value || 0, 0, 15);
     else if (f === "fecha") b.fecha = parseD(t.value) ? t.value : "";
@@ -322,6 +328,19 @@
   }
   $("porpagar-body").addEventListener("input", onPagoInput);
   $("porpagar-body").addEventListener("change", onPagoInput);
+  // Los campos con puntos en vivo cambian su texto desde el código, y Safari entonces no siempre avisa con "change" al
+  // salir del campo: al perder el foco se revisa y se guarda lo que haya quedado sin guardar.
+  function guardarMontoAlSalir(caja, tarjeta, buscar, pintar) {
+    caja.addEventListener("focusout", function (e) {
+      var t = e.target; if (!t.classList || !t.classList.contains("money")) return;
+      var card = t.closest(tarjeta), x = card && buscar(card.dataset.id), f = t.dataset.f; if (!x || !(f in x)) return;
+      var v = t.dataset.signo ? montoSigno(t.value) : parseMonto(t.value); if (v === x[f]) return;
+      x[f] = v; if (f === "saldo") x.ini = true;
+      changed(); setTimeout(pintar, 0);
+    });
+  }
+  guardarMontoAlSalir($("porpagar-body"), ".bill", function (id) { return state.porPagar.find(function (x) { return x.id === id; }); }, function () { renderV5(); });
+  guardarMontoAlSalir($("cuentas-body"), ".acct", cuentaById, function () { renderCuentas(); });
 
   // --- Pagar ---
   var pagarId = null, pagarCuenta = "";
@@ -379,26 +398,31 @@
   });
 
   // --- Cuentas de dinero ---
+  var cuentaAbierta = false;   // en el celular, el formulario de la cuenta de adelante se abre con "Editar"
   function renderCuentas() {
     var body = $("cuentas-body"), disp = 0, deuda = 0;
     state.cuentas.forEach(function (c) { if (c.tipo === "tarjeta") deuda += c.saldo; else disp += c.saldo; });
-    var html = state.cuentas.length ? '<div class="net"><div class="tile"><span class="label">Dinero disponible</span><span class="value">' + money(disp) + '</span></div>' +
-      '<div class="tile"><span class="label">Deuda en tarjetas</span><span class="value' + (deuda > 0 ? " neg" : "") + '">' + money(deuda) + '</span></div>' +
-      '<div class="tile"><span class="label">Neto</span><span class="value' + (disp - deuda < 0 ? " neg" : "") + '">' + money(disp - deuda) + "</span></div></div>" : "";
-    if (CON_3D) html = renderBilletera() + html;
-    html += '<div class="accts">' + state.cuentas.map(function (c) {
+    // Primero cuánto tienes; luego la pila, y solo se abre para editar la cuenta que está adelante
+    $("cta-disponible").hidden = !state.cuentas.length;
+    $("cta-disponible").innerHTML = "<span>Tienes disponible</span><b" + (disp < 0 ? ' class="neg"' : "") + ">" + money(disp) + "</b><small>" +
+      (deuda > 0 ? "Debes " + money(deuda) + " en tarjetas. Neto: " + money(disp - deuda) + "." : "En " + plural(state.cuentas.length, "cuenta") + ".") + "</small>";
+    var act = cuentaById(billeteraSel) || state.cuentas[0], pila = CON_3D ? pilaCuentas() : [], html = CON_3D ? renderBilletera() : "";
+    var otras = state.cuentas.filter(function (c) { return pila.indexOf(c) < 0; });
+    if (otras.length) html += '<div class="cta-otras" role="group" aria-label="Tus otras cuentas">' + otras.map(function (c) { return '<button type="button" class="chip-btn" data-bt="' + esc(c.id) + '" aria-pressed="' + (c === act) + '">' + esc(c.nombre) + " · " + money(c.saldo) + "</button>"; }).join("") + "</div>";
+    html += '<div class="cta-acc">' + (act ? '<button class="btn" type="button" id="cta-editar" aria-expanded="' + cuentaAbierta + '" aria-controls="cta-form"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span>' + (cuentaAbierta ? "Cerrar" : "Editar " + esc(act.nombre)) + "</span></button>" : "") +
+      '<button class="btn" type="button" id="add-cuenta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Agregar cuenta</span></button></div>';
+    html += '<div class="accts" id="cta-form"' + (cuentaAbierta ? ' data-abierta="1"' : "") + ">" + state.cuentas.map(function (c) {
       var t = tipoCuenta(c.tipo), tj = c.tipo === "tarjeta", uso = tj && c.cupo > 0 ? c.saldo / c.cupo : 0;
-      return '<div class="acct" data-id="' + esc(c.id) + '" style="--c:' + colorCuenta(c) + '"><div class="acct-top">' + acctIcon(c) +
+      return '<div class="acct' + (c === act ? " sel" : "") + '" data-id="' + esc(c.id) + '" style="--c:' + colorCuenta(c) + '"><div class="acct-top">' + acctIcon(c) +
         '<input class="field name" data-f="nombre" value="' + esc(c.nombre) + '" maxlength="40" aria-label="Nombre de la cuenta">' + delBtn(c.nombre) + "</div>" +
         '<div class="bal">' + (c.ini || c.saldo >= 0 ? money(c.saldo) : '<small class="bal-sin">Pon cuánto tenías para ver tu saldo</small>') + "</div>" +
         '<div class="two"><label>Tipo<select class="field" data-f="tipo">' + TIPOS_CUENTA.map(function (o) { return '<option value="' + o.id + '"' + (c.tipo === o.id ? " selected" : "") + ">" + o.name + "</option>"; }).join("") + "</select></label>" +
-        "<label>" + (tj ? "Deuda usada" : "Saldo") + '<input class="field" data-f="saldo" type="number" inputmode="numeric" step="1000" value="' + c.saldo + '"></label></div>' +
-        (tj ? '<label>Cupo total<input class="field" data-f="cupo" type="number" inputmode="numeric" min="0" step="100000" value="' + c.cupo + '"></label>' +
+        "<label>" + (tj ? "Deuda usada" : "Saldo") + '<input class="field money" data-f="saldo" data-signo="1" type="text" inputmode="numeric" autocomplete="off" value="' + milesSigno(c.saldo) + '"></label></div>' +
+        (tj ? '<label>Cupo total<input class="field money" data-f="cupo" type="text" inputmode="numeric" autocomplete="off" value="' + miles(c.cupo) + '"></label>' +
           (c.cupo > 0 ? '<div class="bar" role="img" aria-label="Usas el ' + pctf(Math.min(uso, 1)) + ' del cupo"><div class="fill" style="width:' + (Math.min(uso, 1) * 100).toFixed(1) + '%"></div></div><span class="hint">Usas el ' + pctf(uso) + " del cupo" + (uso > 0.3 ? ": Intenta bajar del 30 %." : ".") + "</span>" : "") : "") +
         "</div>";
     }).join("") + "</div>";
     if (!state.cuentas.length) html += '<p class="empty">Agrega dónde tienes tu plata para ver tu dinero disponible en un solo lugar.</p>';
-    html += '<button class="add-btn" type="button" id="add-cuenta">+ Agregar cuenta</button>';
     body.innerHTML = html;
   }
   function onCuentaInput(e) {
@@ -407,7 +431,7 @@
     var f = t.dataset.f;
     if (f === "nombre") { c.nombre = t.value.slice(0, 40); var bb = bancoPorId(c.banco); if (c.banco && (!bb || !bb.re.test(" " + bkNrm(c.nombre) + " "))) delete c.banco; changed(); return; }
     if (e.type === "input") return;
-    if (f === "tipo") c.tipo = t.value; else if (f === "saldo") { c.saldo = Math.round(num(t.value)); c.ini = true; } else if (f === "cupo") c.cupo = Math.max(0, Math.round(num(t.value)));
+    if (f === "tipo") c.tipo = t.value; else if (f === "saldo") { c.saldo = montoSigno(t.value); c.ini = true; } else if (f === "cupo") c.cupo = parseMonto(t.value);
     changed(); renderCuentas(); checkLogros();
     var again = $("cuentas-body").querySelector('.acct[data-id="' + c.id + '"] [data-f="' + f + '"]'); if (again) again.focus();
   }
@@ -416,11 +440,12 @@
   $("cuentas-body").addEventListener("change", onCuentaInput);
   $("cuentas-body").addEventListener("click", function (e) {
     if (e.target.closest("#add-cuenta")) { abrirBancos(); return; }
+    if (e.target.closest("#cta-editar")) { cuentaAbierta = !cuentaAbierta; vibrar(8); renderCuentas(); $("cta-editar").focus(); return; }
     var b = e.target.closest("[data-del]"); if (!b) return;
     var id = b.closest(".acct").dataset.id;
     state.cuentas = state.cuentas.filter(function (x) { return x.id !== id; });
     state.porPagar.forEach(function (p) { if (p.cuenta === id) p.cuenta = ""; });
-    changed(); renderCuentas();
+    cuentaAbierta = false; changed(); renderCuentas();
   });
 
   // --- Rachas ---
@@ -680,7 +705,7 @@
     try { localStorage.setItem(PAGOS_KEY, h); } catch (e) {}
     var x = lst[0], txt = x.e.dias < 0 ? "<b>" + esc(x.b.nombre) + "</b> está vencido." : x.e.dias === 0 ? "Hoy vence <b>" + esc(x.b.nombre) + "</b>." :
       "<b>" + esc(x.b.nombre) + "</b> vence " + (x.e.dias === 1 ? "mañana" : "en " + x.e.dias + " días") + ".";
-    toast(txt + (x.b.monto > 0 ? " " + money(x.b.monto) : "") + (lst.length > 1 ? ", y " + plural(lst.length - 1, "pago") + " más." : ""), { action: "Ver", ms: 8000, onAction: function () { irA("cuentas"); } });
+    toast(txt + (x.b.monto > 0 ? " " + money(x.b.monto) : "") + (lst.length > 1 ? ", y " + plural(lst.length - 1, "pago") + " más." : ""), { action: "Ver", ms: 8000, onAction: function () { irA("por-pagar"); } });
   }
 
   // --- Reto de las 52 semanas ---
