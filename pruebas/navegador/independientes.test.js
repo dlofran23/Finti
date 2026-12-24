@@ -8,13 +8,15 @@ const BASE = process.env.BASE;
 let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m); if (!c) fallas++; };
 const T = async (p, sel) => ((await p.textContent(sel)) || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
 const estado = (p) => p.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.meses) return v; } catch (e) {} } return null; });
+// La app lee sus datos de IndexedDB al abrir y en un equipo lento tarda más que una espera fija: hasta que termine, muestra el ejemplo.
+const cargada = async (p) => { await p.waitForSelector('body:not(.loading)'); await p.waitForTimeout(1200); };
 const mesDe = (s) => s.meses[s.mes];
 
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const c = await b.newContext({ viewport: { width: 400, height: 860 }, isMobile: true, hasTouch: true });
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(1600);
+  await p.goto(BASE, { waitUntil: 'networkidle' }); await cargada(p);
 
   // ---------- Plantillas ----------
   if (!(await p.isVisible('#dlg-inicio'))) { await p.evaluate(() => document.getElementById('btn-plantilla-menu').click()); await p.waitForTimeout(300); }
@@ -33,7 +35,7 @@ const mesDe = (s) => s.meses[s.mes];
 
   // Un gasto real que se debe conservar al rehacer
   await p.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.meses) { const g = v.meses[v.mes].gastos.find((x) => x.cat === 'alimentacion'); g.real = 321000; localStorage.setItem(k, JSON.stringify(v)); } } catch (e) {} } });
-  await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+  await p.reload({ waitUntil: 'networkidle' }); await cargada(p);
   await p.evaluate(() => document.getElementById('btn-plantilla-menu').click()); await p.waitForTimeout(300);
   ok(await p.isVisible('#dlg-inicio') && (await T(p, '#inicio-omitir')) === 'Cerrar' && /Rehagamos/.test(await T(p, '#inicio-t')) && await p.isVisible('#inicio-ingreso'), '"Rehacer mi presupuesto" abre el inicio directo en la cifra, con Cerrar');
   ok((await p.getAttribute('[data-perfil="familia"]', 'aria-checked')) === 'true', 'recuerda la plantilla elegida');
@@ -57,7 +59,7 @@ const mesDe = (s) => s.meses[s.mes];
       v.meses[v.mes].ingresos[0].real = 2700000;
       localStorage.setItem(k, JSON.stringify(v)); } } catch (e) {} }
   });
-  await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+  await p.reload({ waitUntil: 'networkidle' }); await cargada(p);
   await p.evaluate(() => document.getElementById('btn-indep-menu').click()); await p.waitForTimeout(300);
   const su = await T(p, '#ind-sueldo-res');
   ok(await p.isVisible('#dlg-indep') && /\$ 1\.500\.000/.test(su), 'propone un sueldo fijo con los meses flojos: ' + su.slice(0, 60));
