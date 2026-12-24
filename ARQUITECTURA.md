@@ -1777,3 +1777,16 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
 - Pruebas: `pruebas/navegador/abrir-opcion.js` (`abrirOpcion(p, id)`) llega a una opción como la persona: abre el menú,
   la pantalla donde vive y su tarjeta; lo usan `menu-lateral.js` y las pruebas que antes tocaban el menú.
   `barra-lateral.test.js` revisa las 10 opciones, que Premium se vea sin desplazar y que las tarjetas abran su ventana.
+
+## La foto de Google en tu cuenta (24 de diciembre de 2026)
+
+- El servidor ya guardaba la dirección de la foto (`picture` del token de Google, `foto` en el usuario; está en la
+  política de datos, numeral 4). Ahora se muestra encima de las iniciales en el botón de la cuenta, el menú lateral, la
+  ventana "¡Listo!" y Tu cuenta: `caraHtml(u)` en `33-v7-cuenta-y-copia-en-la-nube-sitio-web.js`, estilo `.cara-foto`.
+- Solo se aceptan direcciones de `*.googleusercontent.com`, se piden a 192 px y sin `Referer`. La foto no se copia al
+  servidor: la descarga el navegador. Si no carga (sin internet, o la persona la cambió), se quita y quedan las iniciales;
+  la dirección se renueva cada vez que se entra con Google.
+- Quien entró con código por correo ve la foto cuando entra con Google con ese mismo correo (es la misma cuenta).
+- `pintarSiCambio(el, html)` evita que la foto parpadee: `renderCuentaUI()` corre con cada guardado.
+- Apple no entrega foto: Sign in with Apple solo permite pedir el nombre y el correo (`scope`: `name email`).
+- Prueba: `pruebas/navegador/foto-perfil.test.js`.
