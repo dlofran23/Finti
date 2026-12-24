@@ -468,7 +468,7 @@
     try { history.replaceState(null, "", location.pathname + location.search + "#inicio"); } catch (e) {}
     setTimeout(function () {
       if (accion === "dudas") return abrirDudas();
-      if (accion === "preste" || accion === "mepagaron") { irA("cuentas", true); return abrirDeuda(accion === "preste" ? "preste" : "pago"); }
+      if (accion === "preste" || accion === "mepagaron") { irA("te-deben", true); return abrirDeuda(accion === "preste" ? "preste" : "pago"); }
       if (accion !== "charla") return abrirEfectivo(accion);
       var para = ""; try { para = sessionStorage.getItem("fintelligente-voz-para") || ""; sessionStorage.removeItem("fintelligente-voz-para"); } catch (e) {}
       if (dicho && (para === "preguntas" || vistaActual === "preguntale")) return vistaActual !== "preguntale" ? abrirPreguntas(dicho) : prPreguntar(dicho);   // el micrófono de Pregúntale

@@ -28,7 +28,7 @@
   // El círculo nace en (x, y), donde tocó la persona. Los cambios desde el código siguen con irA(), al instante.
   var vtCorriendo = null;
   function irAConTransicion(v, x, y, desde) {
-    if (VIEWS.indexOf(v) < 0) v = "inicio";
+    v = vistaDe(v);
     if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(v);
     if (vtCorriendo) { try { vtCorriendo.skipTransition(); } catch (e) {} }
     var W = window.innerWidth, H = window.innerHeight;
@@ -55,11 +55,11 @@
     }
   }
 
-  // Deslizar con el dedo entre Inicio, Movimientos y Metas (celular): la página sigue al dedo, la de al lado entra encima
+  // Deslizar con el dedo entre Inicio y Movimientos (celular): la página sigue al dedo, la de al lado entra encima
   // con sombra y la que se va se queda atrás y se apaga. Al soltar decide por distancia o por velocidad; se puede soltar
-  // a medias y vuelve. En los bordes (Inicio a la izquierda, Metas a la derecha) frena como una goma.
+  // a medias y vuelve. En los bordes (Inicio a la izquierda, Movimientos a la derecha) frena como una goma.
   (function () {
-    var ORDEN = ["inicio", "movimientos", "metas"], g = null;
+    var ORDEN = ["inicio", "movimientos"], g = null;
     var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .donut, .pr-pron";
     function hoja(v) { return document.querySelector('.view[data-view="' + v + '"]'); }
     function puede(e) {
@@ -149,7 +149,7 @@
   })();
 
   function irA(v, noHash, enVT, sinAnim) {
-    if (VIEWS.indexOf(v) < 0) v = "inicio";
+    v = vistaDe(v);   // "por-pagar" y "te-deben" son pestañas de Cuentas (logica/84)
     // Al salir de Pregúntale se apaga el micrófono; al entrar, Finti abre con el panorama de tus números
     if (vistaActual === "preguntale" && v !== "preguntale") vozCancelar();
     if (v === "preguntale") setTimeout(prEntrar, 0);
@@ -165,11 +165,11 @@
     try { window.scrollTo({ top: 0, behavior: reduceMotion || enVT || sinAnim ? "instant" : "smooth" }); } catch (e) {}
   }
   $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-tab]"); if (b) irAConTransicion(b.dataset.tab, e.clientX || null, e.clientY || null); });
-  // Barra de abajo (celular): Inicio, Movimientos, registrar, Metas y Más (el menú con Cuentas, Análisis y lo demás)
+  // Barra de abajo (celular): Inicio, Movimientos, registrar, Pregúntale y Más (el menú con Metas, Cuentas, Análisis y lo demás)
   function pintarBarra(v) {
     var activo = null;
     [].forEach.call(document.querySelectorAll("#barra [data-ir]"), function (b) {
-      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "preguntale" || v === "presupuesto" || v === "herramientas" || v === "ajustes"));
+      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "metas" || v === "cuentas" || v === "analisis" || v === "presupuesto" || v === "herramientas" || v === "ajustes"));
       if (es) { b.setAttribute("aria-current", "page"); activo = b; } else b.removeAttribute("aria-current");
     });
     var luz = $("barra-luz"); if (!luz || !activo) return;
@@ -212,6 +212,8 @@
   $("mes-next").addEventListener("click", function () { var ks = monthKeys(), i = ks.indexOf(state.mes); if (i < ks.length - 1) switchMonth(ks[i + 1]); });
   function renderMonthNav() {
     var ks = monthKeys(), i = ks.indexOf(state.mes);
+    // En el celular el mes solo se ve donde cambia algo, o si estás mirando un mes que no es el de hoy (estilos/148)
+    document.body.classList.toggle("mes-de-hoy", state.mes === nowKey());
     $("mes-prev").disabled = i <= 0; $("mes-next").disabled = i >= ks.length - 1;
   }
 

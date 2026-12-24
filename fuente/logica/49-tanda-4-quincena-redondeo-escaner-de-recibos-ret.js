@@ -125,7 +125,7 @@
     if (RC.empresa) { var em = rcEmpresas(); em[RC.empresa] = nombre; try { localStorage.setItem("fintelligente-empresas", JSON.stringify(em)); } catch (er) {} }
     var f = RC.fecha || hoyStr(), dup = state.porPagar.find(function (b) { return b.f === "unica" && b.fecha === f && b.monto === RC.valor && b.nombre === nombre; });
     if (!dup) state.porPagar.push({ id: rid("p"), nombre: nombre, monto: RC.valor, f: "unica", dia: parseD(f).getDate(), fecha: f, cat: "servicios", cuenta: "", aviso: 2, creado: hoyStr(), pagos: {} });
-    changed(); closeDlg("dlg-recibo"); irA("cuentas"); renderAll();
+    changed(); closeDlg("dlg-recibo"); irA("por-pagar"); renderAll();
     toast(dup ? "Ese recibo ya estaba en tus cuentas por pagar." : "Listo: " + esc(nombre) + " por " + money(RC.valor) + (RC.fecha ? ", hasta el " + fechaLarga(parseD(RC.fecha), true) : "") + ".");
   });
 

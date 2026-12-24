@@ -30,7 +30,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
       ], prefs: { diasPago: [15, 30] } }));
   });
   await p.goto(BASE + '/#inicio', { waitUntil: 'networkidle' }); await esp(1000); await sinGuiado(p);
-  await pestana(p, 'cuentas'); await esp(400);
+  await p.evaluate(() => { location.hash = '#por-pagar'; }); await esp(400); await p.click('#subs-ver'); await esp(200);
 
   // Suscripciones
   ok(await p.isVisible('#subs-panel'), 'hay una sección Tus suscripciones');
@@ -46,11 +46,13 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   st = await estado(p);
   ok(st.porPagar.some((x) => x.nombre === 'Spotify' && x.cat === 'suscripciones') && await p.evaluate(() => document.activeElement && document.activeElement.dataset.f === 'monto'), 'agregar Spotify deja lista la casilla del valor');
 
-  // Calendario: días de pago
+  // Calendario: días de pago (plegado en el celular)
+  await p.click('#calpag-ver'); await esp(200);
   ok(await p.$$eval('#calpag-grid .cp-dia.paga', (l) => l.map((x) => x.dataset.dia).join()) === '2026-11-15,2026-11-30', 'el calendario marca los días en que te pagan');
   ok(/Te pagan el 15 y el 30/.test(await T(p, '#calpag-res')), 'y lo dice abajo');
 
   // Dividir una cuenta
+  await p.evaluate(() => { location.hash = '#te-deben'; }); await esp(400);
   await p.click('#td-dividir'); await esp(300);
   ok(await p.isVisible('#dlg-dividir'), 'Te deben tiene Dividir una cuenta');
   await p.fill('#dv-concepto', 'la cena'); await p.fill('#dv-total', '120.000'); await p.fill('#dv-quien', 'Ana, Luis y Carlos'); await esp(100);

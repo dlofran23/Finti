@@ -23,7 +23,7 @@
 :root[data-modo-oscuro] body::after { display: none; }
 
 /* ---------- Tarjetas ---------- */
-:root[data-modo-oscuro] :is(.panel, .tile, .acct, .bill, .goal, .rm-card, .rm-nuevo, .calpag, .ct-carta.ct-fila, .an-cat, .nudge, .hist-play, .notas-vista) {
+:root[data-modo-oscuro] :is(.panel, .tile, .acct, .bill, .goal, .rm-card, .rm-nuevo, .calpag, .an-cat, .nudge, .hist-play, .notas-vista) {
   background: var(--surface); border: 1px solid var(--p-borde); box-shadow: var(--p-filo); }
 :root[data-modo-oscuro] .panel { border-radius: var(--r-xl); }
 :root[data-modo-oscuro] .panel h2 { border-left: 0; padding-left: 0; text-shadow: none; }
@@ -51,7 +51,7 @@
 
 /* ---------- Barras: finas y sin brillo ---------- */
 :root[data-modo-oscuro] :is(.fill, .hero-fill) { box-shadow: none; }
-:root[data-modo-oscuro] :is(.bar, .ct-barra) { background: #1c212c; box-shadow: none; }
+:root[data-modo-oscuro] .bar { background: #1c212c; box-shadow: none; }
 
 /* ---------- Ventanas ---------- */
 :root[data-modo-oscuro] .dlg { background: var(--surface); border: 1px solid rgba(255,255,255,.08); box-shadow: var(--elev-hoja); }

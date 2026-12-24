@@ -62,7 +62,7 @@
     $("subs-anual").hidden = !(anual > 0); $("subs-anual").textContent = money(anual) + " al año";
   }
   function subsEditar(b, campo) {
-    editPago = b.id; irA("cuentas"); renderPorPagar(); renderPagos();
+    editPago = b.id; irA("por-pagar"); renderPorPagar(); renderPagos();
     var el = $("porpagar-body").querySelector('.bill[data-id="' + b.id + '"] [data-f="' + campo + '"]');
     if (el) { el.scrollIntoView({ block: "center" }); el.focus(); if (el.select) el.select(); }
   }

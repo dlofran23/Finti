@@ -56,18 +56,19 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   await grabar('s3', async () => {
     await esp(700);
     await tocar('#barra [data-ir="movimientos"]'); await esp(1600);
-    await tocar('#barra [data-ir="metas"]'); await esp(1600);
+    await tocar('#barra [data-ir="preguntale"]'); await esp(1600);
     await tocar('#barra [data-ir="inicio"]'); await esp(1500);
   });
   // 4. ¿En qué se va tu plata?
   await grabar('s4', async () => {
+    await p.evaluate(() => { location.hash = '#analisis'; }); await esp(700); await p.evaluate(() => document.getElementById('an-detalle').click()); await esp(400);
     await p.evaluate(() => { const r = document.getElementById('h-donut').getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - 90, behavior: 'smooth' }); }); await esp(1500);
     await tocar('#donut-modo [data-dm="semana"]'); await esp(1600);
     await tocar('#donut-modo [data-dm="mes"]'); await esp(1800);
   });
   // 5. Te deben
   await grabar('s5', async () => {
-    await p.evaluate(() => { location.hash = '#cuentas'; }); await esp(700);
+    await p.evaluate(() => { location.hash = '#te-deben'; }); await esp(700);
     await p.evaluate(() => { const r = document.getElementById('tedeben-panel').getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - 140, behavior: 'smooth' }); }); await esp(1300);
     await tocar('#td-preste'); await esp(900);
     await p.type('#dd-quien', 'Caro', { delay: 70 }); await p.type('#dd-monto', '50000', { delay: 70 }); await esp(500);

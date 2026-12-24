@@ -20,6 +20,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(await p.$eval('[data-view="inicio"]', (x) => x.classList.contains('entra-izq') || x.classList.contains('entra-vt') || document.documentElement.classList.contains('con-vt')), 'y al volver, también con su transición');
 
   // Detalle de categoría
+  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-detalle').click(); }); await p.waitForTimeout(500);   // la dona vive en Análisis
   await p.click('#donut-legend button[data-id="alimentacion"]'); await p.waitForTimeout(500);
   ok(await p.isVisible('#dlg-cat') && await p.textContent('#cd-t') === 'Alimentación', 'tocar una tarjeta abre el detalle de su categoría');
   ok(/\$/.test(await p.textContent('#cd-real')) && /planeados|sin plan/.test(await p.textContent('#cd-plan')), 'muestra lo gastado contra lo planeado');

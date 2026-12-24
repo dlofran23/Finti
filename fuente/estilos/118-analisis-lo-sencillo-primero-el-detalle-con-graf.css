@@ -14,7 +14,7 @@
 .an-fila[data-est="ojo"] .an-est { background: var(--warn-soft); color: color-mix(in srgb, var(--warn) 55%, var(--ink)); }
 .an-vacio { color: var(--muted); padding: 8px 2px; }
 .an-mas { min-height: 52px; border-radius: var(--r-2xl); justify-content: center; font-weight: 600; }
-.view[data-view="analisis"]:not(.con-detalle) #an-detalle-zona :is(#t-hero, .summary, #pron, #tu-dia, .score-card, #rachas, #watch-list, .ana-cat, #rule, #hist-body, #sec-ia, [aria-labelledby="h-rachas"], [aria-labelledby="h-watch"], [aria-labelledby="h-rule"], [aria-labelledby="h-hist"]) { display: none !important; }
+.view[data-view="analisis"]:not(.con-detalle) #an-detalle-zona :is(#t-hero, .summary, #pron, #tu-dia, .score-card, #rachas, #watch-list, .ana-cat, #rule, #hist-body, #sec-ia, [aria-labelledby="h-donut"], [aria-labelledby="h-rachas"], [aria-labelledby="h-watch"], [aria-labelledby="h-rule"], [aria-labelledby="h-hist"]) { display: none !important; }
 .metas-mas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-xl); border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); margin: 10px 0; }
 .metas-mas p { flex: 1 1 180px; margin: 0; font-size: var(--t-md); color: var(--muted); }
 

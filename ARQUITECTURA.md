@@ -671,7 +671,7 @@ ni "M" junto a cifras, porcentaje con espacio, sin punto después de ? o !, tild
   trabajo, celular, bebé, lavandería, celebraciones). `adivinarIcono(nombre)` lo elige por el nombre; se cambia en
   Categorías propias (`categorias[].ic`). `iconoDeCat(id)` decide el ícono en toda la app.
 - Barra de abajo (`#barra`, solo hasta 760 px): Inicio, Movimientos, registrar (botón central, `#barra-registrar`), Metas
-  y Más (abre el menú lateral; queda marcado en Cuentas y Análisis). La luz de la pestaña (`#barra-luz`) se mueve con
+  y Más (abre el menú lateral; queda marcado en Metas, Cuentas y Análisis; desde el 24 de diciembre de 2026, Pregúntale ocupa el lugar de Metas). La luz de la pestaña (`#barra-luz`) se mueve con
   resorte; se mide con `getBoundingClientRect` después de dos cuadros. En celular se ocultan ☰ y + de arriba.
   `navigator.vibrate` corto al tocar (respeta sonidos apagados). La barra sube si aparece la marca de Netlify.
 - Inicio: "Tus categorías" (`renderTarjetasCat`), tarjetas del color de cada categoría con lo que queda o cuánto se pasó;
@@ -723,7 +723,7 @@ El prototipo interactivo aprobado ("Prototipo de la nueva identidad", lienzo de 
 - **Inicio** en el orden del prototipo: saludo, Hoy puedes gastar, "Cuéntame un gasto" como caja para escribir (`#hoy-registrar`,
   clase `ini-cuentame`), ¿En qué se va tu plata?, Próximos pagos (tarjetas que se deslizan de lado), Por confirmar (tarjeta punteada),
   Tus categorías y Tu mes contado (`#hist-play`), que en el celular flota sobre la barra de abajo como un reproductor y muestra el
-  avance del mes; antes del día 20 avisa cuándo estará listo. Los avisos condicionales (carta, recordatorios, alertas) siguen ahí.
+  avance del mes; antes del día 20 avisa cuándo estará listo. El orden de hoy está en "Una interfaz más corta". Los avisos condicionales (carta, recordatorios, alertas) siguen ahí.
 - **Análisis** recibe lo que salió de Inicio, en `.home-grid.mes-grid`: disponible (`#t-hero`), resumen, pronóstico, Tu día, quincena,
   notas, salud financiera, rachas y logros, Ojo con estas, Pregúntale y Mi negocio. Luego, lo de siempre (`.ana-grid`).
 - **Movimientos**: título, resumen (`#mv-resumen`) y filtros por categoría (`#mv-filtros`, `pdFiltro` en `renderPorDia()`); la
@@ -1249,6 +1249,8 @@ panel). `legal/datos.json` tiene `"trasladoTerminado": true`: la política ya no
 
 ## ¿En qué se va tu plata? con barras horizontales (28 de noviembre de 2026)
 
+_Desde el 24 de diciembre de 2026 este panel vive en Análisis, en "Ver el detalle"._
+
 - La dona se cambió por barras: `renderDonut` (archivo 29) pinta en `#donut-legend.barras` una fila por categoría con
   ícono, nombre, monto, una barra de su color y el porcentaje del total. La más grande ocupa todo el ancho (`--w`) y las
   demás van en proporción. Si la categoría tiene plan, dice "de $ … planeados" o "Te pasaste $ …" (barra con rayas).
@@ -1531,7 +1533,7 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   "Hoy puedes gastar" a debajo de Cuéntame y Pregúntale, y la prima entró a la fila de un aviso a la vez
   (`AVISOS_ORDEN`). En 390 × 844 la cifra y los dos botones quedan arriba del pliegue.
 - **Próximos pagos:** las tarjetas se detienen enteras (scroll-snap) y el borde derecho se desvanece.
-- **"Ojo con estas" en Inicio** (`renderTarjetasCat`, en `29-sonidos-y-vibracion-por-momento.js`): Muestra solo las
+- **"Ojo con estas" en Inicio** (la reemplazó "¿Cómo van tus gastos?" el 24 de diciembre de 2026; `renderTarjetasCat`, en `29-sonidos-y-vibracion-por-momento.js`): Muestra solo las
   categorías con presupuesto que se pasaron o van del 85 % al 99 %, más el gasto sin presupuesto. "Ver todas" abre la
   lista completa con el título "Tus categorías"; si ninguna pide atención, sale "Todas van bien".
 - **Análisis (11 de diciembre de 2026):** La tarjeta "Así va tu mes" (`renderAnSimple`) muestra el día del mes, lo
@@ -1777,3 +1779,29 @@ de Tus suscripciones. Prueba: `pruebas/navegador/cada-ano.test.js`. Gratis y sin
 - Pruebas: `pruebas/navegador/abrir-opcion.js` (`abrirOpcion(p, id)`) llega a una opción como la persona: abre el menú,
   la pantalla donde vive y su tarjeta; lo usan `menu-lateral.js` y las pruebas que antes tocaban el menú.
   `barra-lateral.test.js` revisa las 10 opciones, que Premium se vea sin desplazar y que las tarjetas abran su ventana.
+
+## Una interfaz más corta (24 de diciembre de 2026)
+
+Cuatro pantallas del celular eran demasiado largas o repetían lo mismo. En 390 px de ancho y con los datos de ejemplo,
+Tu presupuesto pasó de 4.936 a 2.623 px de alto, Cuentas de 4.901 a 1.288 e Inicio de 2.867 a 1.786.
+
+- **Tu presupuesto en el celular** (`fuente/logica/83-presupuesto-en-el-celular.js`, `146-…css`): hasta 760 px, las tablas
+  (`.pf-tabla`) se ocultan y en su lugar va `#pf-cel`: una fila `.pf-fila` por concepto, agrupada en Necesidades, Gustos
+  y Ahorro, con lo real, lo planeado y cuánto queda. Tocar una fila abre la hoja `#dlg-fila`
+  (`fuente/pantallas/19-editar-un-concepto.html`), que guarda solo con "Guardar"; Eliminar se puede deshacer. En el
+  computador siguen las tablas. Las dos se pintan siempre y el estilo decide cuál se ve.
+- **Cuentas en tres pestañas** (`84-cuentas-en-pestanas.js`, `147-…css`): Mi plata, Por pagar y Te deben. `vistaDe(v)`
+  traduce los enlaces `#mi-plata`, `#por-pagar` y `#te-deben` a la pantalla `cuentas` con su pestaña; el aviso de una
+  cuenta por pagar abre `/#por-pagar`. En Mi plata, la pila muestra la cuenta elegida y "Editar" (`#cta-editar`) abre su
+  formulario; las que no caben en la pila (más de 6) van en `.cta-otras`. En Por pagar, el calendario, las
+  suscripciones y Lo de cada año se abren al tocar su título en el celular (`ctaPlegar`) y van a la derecha en el
+  computador.
+- **Inicio** (`renderTarjetasCat` en el archivo 29, `148-…css`): Una sola lista, "¿Cómo van tus gastos?" (`#ct-grid`), con
+  hasta 5 categorías que se pasaron o van al 85 % o más (si no hay, las 3 en que más se gastó) y "Las otras N van bien". La
+  barra mide el uso de lo planeado. Ahorrar de más nunca cuenta como pasarse. La dona pasó a Análisis.
+- **Barra de abajo**: Inicio, Movimientos, Cuéntame, Pregúntale y Más. Deslizar con el dedo pasa solo entre Inicio y
+  Movimientos. En el celular, la fila de arriba solo lleva el selector del mes, y se oculta en las pantallas que no
+  dependen del mes mientras se mira el mes actual (`body.mes-de-hoy`). Premium se abre desde Más.
+- **Montos con puntos**: los saldos, cupos y valores de las cuentas por pagar usan `input.money`. `data-signo="1"` deja
+  escribir un saldo negativo; se lee con `montoSigno()`.
+- Prueba: `pruebas/navegador/interfaz-corta.test.js`.

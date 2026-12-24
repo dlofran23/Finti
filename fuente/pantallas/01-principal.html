@@ -221,8 +221,8 @@
     </div>
 
     <div id="example-notice" class="notice">
-      <span><b>Estás viendo un ejemplo.</b> Arma tu presupuesto en 4 pasos (toma un minuto) o pon estos montos en cero y conserva la lista de conceptos.</span>
-      <span class="notice-acc"><button id="nudge-inicio-si" class="btn primary" type="button">Armar mi presupuesto</button><button id="btn-zero" class="btn" type="button">Poner montos en cero</button></span>
+      <span><b>Estás viendo un ejemplo.</b> <span class="aviso-mas">Arma tu presupuesto en 4 pasos (toma un minuto) o pon estos montos en cero y conserva la lista de conceptos.</span></span>
+      <span class="notice-acc"><button id="nudge-inicio-si" class="btn primary" type="button">Armar <span class="aviso-mas">mi presupuesto</span><span class="aviso-corto">el mío</span></button><button id="btn-zero" class="btn" type="button">Poner montos en cero</button></span>
     </div>
 
     <!-- ============ INICIO ============ -->
@@ -241,7 +241,7 @@
         </div>
         <span class="nieve" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </section>
-      <!-- Como el prototipo: lo de hoy, cuéntame, en qué se va, próximos pagos, por confirmar, categorías y tu mes contado. Lo demás está en Análisis. -->
+      <!-- Como el prototipo: lo de hoy, cuéntame, cómo van tus gastos, próximos pagos, por confirmar y tu mes contado. Lo demás está en Análisis. -->
       <div class="home-grid">
         <div class="col">
           <article class="hoy-card" id="hoy-card" aria-labelledby="hoy-k" hidden>
@@ -312,21 +312,17 @@
               <li class="nota">El ícono empieza vacío: Lo que tienes aquí no pasa solo. Para llevar tus datos, crea tu cuenta primero y entra con ella en el ícono.</li>
             </ol>
           </section>
-          <section class="panel" aria-labelledby="h-donut">
-            <div class="panel-head"><h2 id="h-donut">¿En qué se va tu plata?</h2><span class="hint" id="donut-hint">Toca una categoría</span></div>
-            <div class="seg donut-modo" id="donut-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="true">Esta semana</button><button type="button" data-dm="mes" aria-pressed="false">Este mes</button></div>
-            <div class="donut-wrap">
-              <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Distribución del gasto real por categoría"></svg>
-              <div class="donut-center" aria-hidden="true"><span id="donut-k">Gastado</span><b id="donut-v">$ 0</b><span id="donut-p"></span></div>
-            </div>
-            <div class="donut-legend" id="donut-legend"></div>
+          <!-- Una sola lista de gastos: primero las que se pasaron o casi, contra lo planeado. "¿En qué se va tu plata?" está en Análisis. -->
+          <section class="panel cat-tarjetas" id="cat-tarjetas" aria-labelledby="ct-t" hidden>
+            <div class="panel-head"><h2 id="ct-t">¿Cómo van tus gastos?</h2><button class="link-btn" type="button" id="ct-todas" aria-expanded="false" aria-controls="ct-grid">Ver todas</button></div>
+            <div class="pf-lista" id="ct-grid"></div>
           </section>
         </div>
         <div class="col">
           <section class="panel" aria-labelledby="h-pagos">
             <div class="panel-head">
               <h2 id="h-pagos">Próximos pagos</h2>
-              <button class="link-btn" type="button" data-goto="cuentas">Ver todos</button>
+              <button class="link-btn" type="button" data-goto="por-pagar">Ver todos</button>
             </div>
             <div id="pagos-body"></div>
           </section>
@@ -344,10 +340,6 @@
             <h2 id="h-alertas">Para revisar</h2>
             <ul class="alertas-lista" id="alertas-lista"></ul>
             <button class="link-btn" type="button" id="alertas-mas" hidden></button>
-          </section>
-          <section class="cat-tarjetas" id="cat-tarjetas" aria-labelledby="ct-t" hidden>
-            <div class="ct-head"><h2 id="ct-t">Tus categorías</h2><button class="link-btn" type="button" id="ct-todas">Ver todas</button></div>
-            <div class="ct-grid" id="ct-grid"></div>
           </section>
           <button class="hist-play" type="button" id="hist-play" hidden>
             <span class="hp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
@@ -386,7 +378,20 @@
           <div><dt>Llevas gastado</dt><dd id="pp-real">$ 0</dd></div>
         </dl>
       </section>
-      <section class="panel" aria-labelledby="h-ing">
+      <!-- En el celular: una fila por concepto, y tocarla abre la hoja para editarla (logica/83). En el computador, las tablas. -->
+      <div class="pf-cel" id="pf-cel">
+        <section class="pf-parte" id="pf-parte-gastos" aria-labelledby="pf-h-gas">
+          <div class="pf-head"><h2 id="pf-h-gas">Gastos</h2><button class="link-btn" type="button" data-clic="btn-cats">Categorías propias</button></div>
+          <div id="pf-gastos"></div>
+          <button class="add-btn" type="button" id="pf-add-gas">+ Agregar gasto</button>
+        </section>
+        <section class="pf-parte" id="pf-parte-ingresos" aria-labelledby="pf-h-ing">
+          <div class="pf-head"><h2 id="pf-h-ing">Ingresos</h2></div>
+          <div id="pf-ingresos"></div>
+          <button class="add-btn" type="button" id="pf-add-ing">+ Agregar ingreso</button>
+        </section>
+      </div>
+      <section class="panel pf-tabla" aria-labelledby="h-ing">
         <div class="panel-head">
           <h2 id="h-ing">Ingresos</h2>
           <p class="hint">Salario, honorarios, ventas, arriendos recibidos…</p>
@@ -400,7 +405,7 @@
         </div>
         <button class="add-btn" type="button" id="add-ing">+ Agregar ingreso</button>
       </section>
-      <section class="panel" aria-labelledby="h-gas">
+      <section class="panel pf-tabla" aria-labelledby="h-gas">
         <div class="panel-head">
           <h2 id="h-gas">Gastos</h2>
           <button class="link-btn" type="button" id="btn-cats">Categorías propias</button>
@@ -470,53 +475,76 @@
 
     <!-- ============ CUENTAS ============ -->
     <section class="view" data-view="cuentas" aria-label="Cuentas" hidden>
-      <section class="panel" aria-labelledby="h-auto">
-        <div class="panel-head"><h2 id="h-auto">Registro automático</h2><span class="chip free">Sin claves del banco</span></div>
-        <div class="auto-card"><span class="em" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span>
-          <p class="hint" style="margin:0">Tus compras, pagos y transferencias llegan solos desde los avisos de tus bancos y tus facturas electrónicas. Tú solo los confirmas con un toque. Nunca pedimos tus claves.</p></div>
-        <div class="cal-links"><button class="btn primary" type="button" data-open-fuentes>Conectar bancos</button><button class="btn" type="button" id="btn-bandeja-cuentas">Por confirmar</button></div>
-      </section>
-      <section class="panel" aria-labelledby="h-porpagar">
-        <div class="panel-head">
-          <h2 id="h-porpagar">Cuentas por pagar</h2>
-          <button class="link-btn" type="button" data-open-avisos><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bell"/></svg> Avisos</button>
-        </div>
-        <p class="hint">Arriendo, servicios, tarjetas, créditos, el SOAT… Te avisamos antes de que venzan y, al pagar, se suman solos a tus gastos.</p>
-        <div class="calpag" id="calpag" hidden>
-          <div class="calpag-head">
-            <button class="icon-btn" type="button" id="calpag-ant" aria-label="Mes anterior"><svg class="ic"><use href="#i-left"/></svg></button>
-            <b id="calpag-mes" aria-live="polite"></b>
-            <button class="icon-btn" type="button" id="calpag-sig" aria-label="Mes siguiente"><svg class="ic"><use href="#i-right"/></svg></button>
+      <!-- Tres pestañas en vez de una página larga (logica/84): Mi plata, Por pagar y Te deben. -->
+      <div class="vista-cab"><h2 class="vista-titulo" id="cta-t">Cuentas</h2></div>
+      <div class="cta-tabs" id="cta-tabs" role="tablist" aria-labelledby="cta-t" data-no-deslizar>
+        <button type="button" role="tab" id="cta-tab-plata" data-cta="plata" aria-controls="cta-plata" aria-selected="true">Mi plata</button>
+        <button type="button" role="tab" id="cta-tab-pagar" data-cta="pagar" aria-controls="cta-pagar" aria-selected="false" tabindex="-1">Por pagar</button>
+        <button type="button" role="tab" id="cta-tab-deben" data-cta="deben" aria-controls="cta-deben" aria-selected="false" tabindex="-1">Te deben</button>
+      </div>
+      <div class="cta-parte" id="cta-plata" role="tabpanel" aria-labelledby="cta-tab-plata">
+        <section class="cta-dinero" aria-labelledby="h-cuentas">
+          <h2 id="h-cuentas" class="sr-only">Cuentas de dinero</h2>
+          <div class="cta-cifra" id="cta-disponible" hidden></div>
+          <div id="cuentas-body"></div>
+        </section>
+        <section class="panel cta-auto" aria-labelledby="h-auto">
+          <div class="panel-head"><h2 id="h-auto">Registro automático</h2><span class="chip free">Sin claves del banco</span></div>
+          <p class="hint">Tus compras y pagos llegan solos desde los avisos de tus bancos y tus facturas electrónicas. Tú los confirmas con un toque.</p>
+          <div class="cal-links"><button class="btn primary" type="button" data-open-fuentes>Conectar bancos</button><button class="btn" type="button" id="btn-bandeja-cuentas">Por confirmar</button></div>
+        </section>
+      </div>
+      <div class="cta-parte" id="cta-pagar" role="tabpanel" aria-labelledby="cta-tab-pagar" hidden>
+        <div class="cta-cifra" id="cta-falta" hidden></div>
+        <div class="cta-cols">
+          <section class="panel" aria-labelledby="h-porpagar">
+            <div class="panel-head">
+              <h2 id="h-porpagar">Cuentas por pagar</h2>
+              <button class="link-btn" type="button" data-open-avisos><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bell"/></svg> Avisos</button>
+            </div>
+            <div id="porpagar-body"></div>
+          </section>
+          <div class="cta-lado">
+            <section class="panel cta-plega cta-cal" id="calpag-panel" aria-label="Calendario de pagos">
+              <button type="button" class="cta-mas" id="calpag-ver" aria-expanded="false" aria-controls="calpag"><span class="cta-ico" aria-hidden="true"><svg class="ic"><use href="#i-cal"/></svg></span><span class="cta-mas-t"><b>Ver el calendario</b><small>Tus pagos del mes, día por día</small></span><svg class="ic cta-flecha" aria-hidden="true"><use href="#i-right"/></svg></button>
+            <div class="calpag cta-cuerpo" id="calpag" hidden>
+              <div class="calpag-head">
+                <button class="icon-btn" type="button" id="calpag-ant" aria-label="Mes anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+                <b id="calpag-mes" aria-live="polite"></b>
+                <button class="icon-btn" type="button" id="calpag-sig" aria-label="Mes siguiente"><svg class="ic"><use href="#i-right"/></svg></button>
+              </div>
+              <div class="calpag-dias" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+              <div class="calpag-grid" id="calpag-grid"></div>
+              <div class="calpag-res" id="calpag-res"></div>
+              <div id="calpag-aviso"></div>
+            </div>
+            </section>
+            <section class="panel cta-plega" aria-labelledby="h-subs" id="subs-panel">
+              <h2 class="cta-h"><button type="button" class="cta-mas" id="subs-ver" aria-expanded="false" aria-controls="subs-cuerpo"><span class="cta-ico" style="--c:#2fbf71" aria-hidden="true"><svg class="ic"><use href="#c-suscripciones"/></svg></span><span class="cta-mas-t"><b id="h-subs">Tus suscripciones</b><small id="subs-res"></small></span><svg class="ic cta-flecha" aria-hidden="true"><use href="#i-right"/></svg></button></h2>
+              <div class="cta-cuerpo" id="subs-cuerpo">
+                <p class="hint">Netflix, Spotify, el gimnasio… Te aviso antes de que te cobren y ves cuánto suman al año. <span class="chip" id="subs-anual" hidden></span></p>
+                <div id="subs-body"></div>
+              </div>
+            </section>
+            <section class="panel cta-plega" aria-labelledby="h-cadaano" id="cadaano-panel">
+              <h2 class="cta-h"><button type="button" class="cta-mas" id="cadaano-ver" aria-expanded="false" aria-controls="cadaano-cuerpo"><span class="cta-ico" style="--c:#ffb020" aria-hidden="true"><svg class="ic"><use href="#c-transporte"/></svg></span><span class="cta-mas-t"><b id="h-cadaano">Lo de cada año</b><small id="cadaano-res"></small></span><svg class="ic cta-flecha" aria-hidden="true"><use href="#i-right"/></svg></button></h2>
+              <div class="cta-cuerpo" id="cadaano-cuerpo">
+                <p class="hint">SOAT, predial, matrícula, regalos de diciembre… Lo reparto en los meses que faltan para que no te coja de sorpresa. <span class="chip" id="cadaano-chip" hidden></span></p>
+                <div id="cadaano-body"></div>
+              </div>
+            </section>
           </div>
-          <div class="calpag-dias" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-          <div class="calpag-grid" id="calpag-grid"></div>
-          <div class="calpag-res" id="calpag-res"></div>
-          <div id="calpag-aviso"></div>
         </div>
-        <div id="porpagar-body"></div>
-      </section>
-      <section class="panel" aria-labelledby="h-subs" id="subs-panel">
-        <div class="panel-head"><h2 id="h-subs">Tus suscripciones</h2><span class="chip" id="subs-anual" hidden></span></div>
-        <p class="hint">Netflix, Spotify, el gimnasio… Te aviso antes de que te cobren y ves cuánto suman al año.</p>
-        <div id="subs-body"></div>
-      </section>
-      <section class="panel" aria-labelledby="h-cadaano" id="cadaano-panel">
-        <div class="panel-head"><h2 id="h-cadaano">Lo de cada año</h2><span class="chip" id="cadaano-chip" hidden></span></div>
-        <p class="hint">SOAT, predial, matrícula, regalos de diciembre… Lo reparto en los meses que faltan para que no te coja de sorpresa.</p>
-        <div id="cadaano-body"></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tedeben" id="tedeben-panel">
-        <div class="panel-head"><h2 id="h-tedeben">Te deben</h2><span class="chip" id="tedeben-total"></span></div>
-        <div class="td-acc"><button class="btn" type="button" id="td-dividir"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg> Dividir una cuenta</button><button class="btn" type="button" id="td-preste"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Le presté</button><button class="btn" type="button" id="td-pagaron"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Me pagaron</button></div>
-        <div class="td-dichos" id="tedeben-dichos"></div>
-        <div class="tedeben" id="tedeben-lista"></div>
-        <p class="hint">También se anota cuando le cuentas a Cuéntame que algo era compartido o que prestaste plata. Lo encuentras igual al dejar el dedo sobre el ícono de Finti.</p>
-      </section>
-      <section class="panel" aria-labelledby="h-cuentas">
-        <div class="panel-head"><h2 id="h-cuentas">Cuentas de dinero</h2></div>
-        <p class="hint">Bancos, Nequi, Daviplata, efectivo y tarjetas. Al registrar un gasto puedes elegir de qué cuenta salió y el saldo se actualiza solo.</p>
-        <div id="cuentas-body"></div>
-      </section>
+      </div>
+      <div class="cta-parte" id="cta-deben" role="tabpanel" aria-labelledby="cta-tab-deben" hidden>
+        <section class="panel" aria-labelledby="h-tedeben" id="tedeben-panel">
+          <div class="panel-head"><h2 id="h-tedeben">Te deben</h2><span class="chip" id="tedeben-total"></span></div>
+          <div class="td-acc"><button class="btn" type="button" id="td-dividir"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg> Dividir una cuenta</button><button class="btn" type="button" id="td-preste"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Le presté</button><button class="btn" type="button" id="td-pagaron"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Me pagaron</button></div>
+          <div class="td-dichos" id="tedeben-dichos"></div>
+          <div class="tedeben" id="tedeben-lista"></div>
+          <p class="hint">También se anota cuando le cuentas a Cuéntame que algo era compartido o que prestaste plata. Lo encuentras igual al dejar el dedo sobre el ícono de Finti.</p>
+        </section>
+      </div>
     </section>
 
     <!-- ============ ANÁLISIS ============ -->
@@ -602,6 +630,15 @@
               <button type="button" class="pick" data-pago="otro">Otro día</button>
               <button type="button" class="link-btn" data-pago="0">No me interesa</button>
             </div>
+          </section>
+          <section class="panel" aria-labelledby="h-donut">
+            <div class="panel-head"><h2 id="h-donut">¿En qué se va tu plata?</h2><span class="hint" id="donut-hint">Toca una categoría</span></div>
+            <div class="seg donut-modo" id="donut-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="true">Esta semana</button><button type="button" data-dm="mes" aria-pressed="false">Este mes</button></div>
+            <div class="donut-wrap">
+              <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Distribución del gasto real por categoría"></svg>
+              <div class="donut-center" aria-hidden="true"><span id="donut-k">Gastado</span><b id="donut-v">$ 0</b><span id="donut-p"></span></div>
+            </div>
+            <div class="donut-legend" id="donut-legend"></div>
           </section>
           <section class="notas-vista" id="notas-vista" aria-labelledby="h-notas-vista" hidden>
             <div class="nv-head">
@@ -777,7 +814,7 @@
     <button type="button" data-ir="inicio" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-f-inicio"/></svg><span>Inicio</span></button>
     <button type="button" data-ir="movimientos"><svg class="ic" aria-hidden="true"><use href="#i-f-movs"/></svg><span>Movimientos</span></button>
     <button type="button" class="barra-reg" id="barra-registrar" aria-label="Registrar un gasto o ingreso"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
-    <button type="button" data-ir="metas"><svg class="ic" aria-hidden="true"><use href="#i-f-metas"/></svg><span>Metas</span></button>
+    <button type="button" data-ir="preguntale"><svg class="ic" aria-hidden="true"><use href="#i-chispa"/></svg><span>Pregúntale</span></button>
     <button type="button" data-ir="mas" id="barra-mas" aria-controls="lateral" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-f-mas"/></svg><span>Más</span><b class="barra-n" id="barra-n" hidden></b></button>
   </nav>
   <button class="fab" type="button" id="fab-add" aria-haspopup="dialog" aria-label="Registrar un gasto o ingreso"><svg class="ic"><use href="#i-plus"/></svg><span>Registrar</span></button>

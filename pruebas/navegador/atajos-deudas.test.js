@@ -15,7 +15,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const say = async (t) => { await p.fill('#ch-input', t); await p.press('#ch-input', 'Enter'); await p.waitForTimeout(260); };
 
   // ---------- Te deben vacío: igual muestra los atajos ----------
-  await p.evaluate(() => { location.hash = '#cuentas'; }); await p.waitForTimeout(400);
+  await p.evaluate(() => { location.hash = '#te-deben'; }); await p.waitForTimeout(400);
   ok(await p.isVisible('#td-preste') && await p.isDisabled('#td-pagaron'), 'Te deben vacío: Le presté está listo y Me pagaron espera a que alguien deba');
   ok(/Nadie te debe/.test(await p.textContent('#tedeben-lista')), 'dice que nadie te debe');
 
@@ -49,7 +49,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
 
   // ---------- Lo que llega del atajo del iPhone ----------
   await p.evaluate(() => localStorage.setItem('fintelligente-dichos', JSON.stringify([{ id: 'y1', t: 'le presté 20 mil a Caro' }])));
-  await p.goto(BASE + '/#cuentas', { waitUntil: 'networkidle' }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+  await p.goto(BASE + '/#te-deben', { waitUntil: 'networkidle' }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
   ok(/Llegó del atajo/.test(await p.textContent('#tedeben-dichos')) && /Caro/.test(await p.textContent('#tedeben-dichos')), 'un préstamo que llegó del atajo queda por anotar en Te deben');
   await p.click('#tedeben-dichos [data-dicho="y1"]'); await p.waitForTimeout(700);
   ok(await p.isVisible('#dlg-charla') && /Caro/.test(await ultimo()), 'Anotar lo pasa a Cuéntame');

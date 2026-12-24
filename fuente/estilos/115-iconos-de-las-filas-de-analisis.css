@@ -1,0 +1,2 @@
+/* Análisis: el ícono de cada fila */
+.an-fila .cat-ic { width: 44px; height: 44px; border-radius: var(--r-md); flex: none; }
