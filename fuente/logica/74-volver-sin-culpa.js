@@ -48,7 +48,7 @@
     var b = e.target.closest("[data-volver]"); if (!b) return;
     var k = b.dataset.volver; volverHecho[k] = 1; vibrar(8);
     if (k === "bandeja") abrirBandeja();
-    else if (k === "pagos") irA("cuentas");
+    else if (k === "pagos") irA("por-pagar");
     else if (k === "efectivo") abrirCharla();
     else if (k === "cuadre") abrirCharla("cuadrar mi billetera");
     renderVolver();

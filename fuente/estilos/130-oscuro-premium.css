@@ -23,15 +23,11 @@
 :root[data-modo-oscuro] body::after { display: none; }
 
 /* ---------- Tarjetas ---------- */
-:root[data-modo-oscuro] :is(.panel, .tile, .acct, .bill, .goal, .rm-card, .rm-nuevo, .calpag, .ct-carta.ct-fila, .an-cat, .nudge, .hist-play, .notas-vista) {
+:root[data-modo-oscuro] :is(.panel, .acct, .bill, .goal, .rm-card, .rm-nuevo, .calpag, .nudge, .hist-play, .notas-vista) {
   background: var(--surface); border: 1px solid var(--p-borde); box-shadow: var(--p-filo); }
 :root[data-modo-oscuro] .panel { border-radius: var(--r-xl); }
 :root[data-modo-oscuro] .panel h2 { border-left: 0; padding-left: 0; text-shadow: none; }
 :root[data-modo-oscuro] .notas-vista { border-left-width: 1px; }
-
-/* ---------- Cifras: blancas y con números parejos (sin destello dorado) ---------- */
-:root[data-modo-oscuro] :is(.tile .value, .hero-amount, #donut-v) { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); animation: none; font-variant-numeric: tabular-nums; }
-:root[data-modo-oscuro] .tile .value.neg { color: var(--bad); }
 
 /* ---------- Botones ---------- */
 :root[data-modo-oscuro] :is(.btn.primary, #noche-id[data-a][data-b]) { background: var(--p-azul); color: #fff; border-color: transparent;
@@ -50,8 +46,8 @@
 :root[data-modo-oscuro] .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
 /* ---------- Barras: finas y sin brillo ---------- */
-:root[data-modo-oscuro] :is(.fill, .hero-fill) { box-shadow: none; }
-:root[data-modo-oscuro] :is(.bar, .ct-barra) { background: #1c212c; box-shadow: none; }
+:root[data-modo-oscuro] .fill { box-shadow: none; }
+:root[data-modo-oscuro] .bar { background: #1c212c; box-shadow: none; }
 
 /* ---------- Ventanas ---------- */
 :root[data-modo-oscuro] .dlg { background: var(--surface); border: 1px solid rgba(255,255,255,.08); box-shadow: var(--elev-hoja); }
@@ -99,9 +95,7 @@
   :root[data-modo-oscuro] .barra-luz.viaja { animation: none; }
 }
 
-/* ---------- Los otros paneles azules, igual que "Hoy puedes gastar" (Análisis y Lista de mercado) ---------- */
-:root[data-modo-oscuro] :is(.an-estado, .lm-total) { color: #fff; border: 0; border-radius: var(--r-xl);
+/* ---------- El panel azul de Lista de mercado, igual que "Hoy puedes gastar" ---------- */
+:root[data-modo-oscuro] .lm-total { color: #fff; border: 0; border-radius: var(--r-xl);
   background: radial-gradient(120% 90% at 85% 0%, #2b4bc4 0%, #142463 45%, #0e1530 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 20px 40px -24px rgba(30,60,200,.8); }
-:root[data-modo-oscuro] .an-estado .marca-agua { display: none; }
-:root[data-modo-oscuro] .an-estado :is(.an-k, .an-frase) { color: #bfd0ff; }

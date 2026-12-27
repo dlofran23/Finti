@@ -24,6 +24,6 @@
 @media (max-width: 760px) { .notas-lista { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 1080px) {
-  .home-grid, .ana-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

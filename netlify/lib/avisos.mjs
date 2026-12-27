@@ -133,7 +133,7 @@ export function planificar(perfil, now) {
       due.sort((a, b) => a.e.dias - b.e.dias);
       const x = due[0];
       out.push({
-        tipo: "pagos", claves: due.map((d) => d.clave), url: "/#cuentas",
+        tipo: "pagos", claves: due.map((d) => d.clave), url: "/#por-pagar",
         titulo: due.length === 1 ? `${x.p.n} ${cuando(x.e.dias)}` : `Tienes ${due.length} pagos cerca`,
         cuerpo: due.map((d) => `${d.p.n}: ${pesos(d.p.m)}, ${cuando(d.e.dias)}.`).join(" "),
         lista: due.map((d) => ({ n: d.p.n, m: d.p.m, txt: cuando(d.e.dias) })),

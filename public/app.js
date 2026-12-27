@@ -859,16 +859,20 @@
   }
   function miles(v) { v = Math.max(0, Math.round(+v || 0)); return v ? new Intl.NumberFormat("es-CO").format(v) : "0";
   }
+  // El saldo de una cuenta puede estar en rojo: con data-signo el campo acepta y conserva el menos (-500.000).
+  function milesSigno(v) { return (Math.round(+v || 0) < 0 ? "-" : "") + miles(Math.abs(+v || 0)); }
+  function montoSigno(v) { return (/^\s*-/.test(v) ? -1 : 1) * parseMonto(String(v).replace(/-/g, "")); }
   // Mientras se escribe un monto, los puntos de miles aparecen solos (1.000.000) y el cursor se queda después del mismo
   // dígito, así se puede corregir en la mitad. Vale para todo input.money (ingresos, gastos, deudas, pagos, cuentas).
   function montoEnVivo(t) {
     var v = t.value, pos = t.selectionStart == null ? v.length : t.selectionStart;
     var antes = v.slice(0, pos).replace(/\D/g, "").replace(/^0+(?=\d)/, "").length;
     var dig = v.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 13);
-    var nuevo = dig ? new Intl.NumberFormat("es-CO").format(+dig) : "";
+    var menos = t.dataset.signo && /^\s*-/.test(v) ? "-" : "";
+    var nuevo = menos + (dig ? new Intl.NumberFormat("es-CO").format(+dig) : "");
     if (nuevo === v) return;
     t.value = nuevo;
-    var i = 0, vistos = 0;
+    var i = menos && pos > 0 ? 1 : 0, vistos = 0;
     while (i < nuevo.length && vistos < antes) { if (/\d/.test(nuevo[i])) vistos++; i++; }
     try { if (document.activeElement === t) t.setSelectionRange(i, i); } catch (e) {}
   }
@@ -1060,22 +1064,6 @@
 
   function recompute() {
     var t = totalsOf(cur());
-    var pk = hasPremium() ? prevKey() : null, pt = pk ? totalsOf(state.meses[pk]) : null;
-    $("s-ing").textContent = money(t.ingReal);
-    $("s-ing-sub").textContent = "Planeado " + money(t.ingPlan);
-    $("s-gas").textContent = money(t.gasReal);
-    if (pt && pt.gasReal > 0) {
-      var ch = t.gasReal / pt.gasReal - 1;
-      $("s-gas-sub").innerHTML = '<span class="cmp ' + (ch > 0 ? "neg" : "pos") + '">' + (ch > 0 ? "▲ " : "▼ ") + pctf(Math.abs(ch)) + "</span> vs " + esc(monthLabel(pk).toLowerCase());
-    } else {
-      $("s-gas-sub").textContent = t.ingReal > 0 ? pctf(t.gasReal / t.ingReal) + " de tus ingresos" : "Planeado " + money(t.gasPlan);
-    }
-    $("s-saldo").textContent = money(t.saldo);
-    $("s-saldo-sub").textContent = "Planeado " + money(t.ingPlan - t.gasPlan);
-    $("t-saldo").classList.toggle("neg", t.saldo < 0);
-    $("s-ahorro").textContent = t.ingReal > 0 ? pctf(t.ahorro / t.ingReal) : "–";
-    $("s-ahorro-sub").textContent = money(t.ahorro) + " (ahorro + saldo libre)";
-
     $("ft-ing-plan").textContent = money(t.ingPlan);
     $("ft-ing-real").textContent = money(t.ingReal);
     $("ft-ing-diff").innerHTML = diffHtml(t.ingReal - t.ingPlan);
@@ -1083,45 +1071,6 @@
     $("ft-gas-real").textContent = money(t.gasReal);
     $("ft-gas-diff").innerHTML = diffHtml(t.gasPlan - t.gasReal);
     renderPpResumen(t);
-
-    // Categorías
-    var seen = {}, list = [];
-    cats().concat(state.categorias).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; list.push(c); } });
-    var html = list.filter(function (c) { var x = t.byCat[c.id]; return x && (x.plan || x.real); }).map(function (c) {
-      var x = t.byCat[c.id];
-      var ratio = x.plan > 0 ? x.real / x.plan : (x.real > 0 ? Infinity : 0);
-      var cls, chip;
-      if (x.plan === 0) { cls = "bad"; chip = '<span class="chip none">Sin plan</span>'; }
-      else if (c.group === "aho") { cls = ratio >= 1 ? "" : "warn"; chip = '<span class="chip ' + (ratio >= 1 ? "ok" : "warn") + '">' + pctf(ratio) + "</span>"; }
-      else if (ratio > 1) { cls = "bad"; chip = '<span class="chip bad">Excedido ' + pctf(ratio - 1) + "</span>"; }
-      else if (ratio >= 0.9) { cls = "warn"; chip = '<span class="chip warn">' + pctf(ratio) + "</span>"; }
-      else { cls = ""; chip = '<span class="chip ok">' + pctf(ratio) + "</span>"; }
-      var w = Math.min(isFinite(ratio) ? ratio : 1, 1) * 100;
-      if (cls === "warn") cls = "";   // el color de la categoría se mantiene; el porcentaje en ámbar avisa
-      return '<div class="cat" role="button" tabindex="0" data-cat="' + esc(c.id) + '" style="--c:' + catColor(c.id) + '"><div class="cat-top">' + catIcon(c.id) + '<span class="cat-name">' + esc(c.name) + "</span>" + chip + "</div>" +
-        '<div class="bar" role="img" aria-label="' + esc(c.name) + ": " + money(x.real) + " de " + money(x.plan) + '"><div class="fill ' + cls + '" style="width:' + w.toFixed(1) + '%"></div></div>' +
-        '<div class="cat-nums">' + money(x.real) + " de " + money(x.plan) + "</div></div>";
-    }).join("");
-    $("cat-list").innerHTML = html || '<p class="empty">Agrega gastos para ver la ejecución por categoría.</p>';
-
-    // 50/30/20
-    var base = t.ingReal || t.ingPlan;
-    $("rule").innerHTML = [
-      { name: "Necesidades", val: t.byGroup.nec, target: 0.5, over: true },
-      { name: "Gustos", val: t.byGroup.gus, target: 0.3, over: true },
-      { name: "Ahorro", val: t.ahorro, target: 0.2, over: false }
-    ].map(function (r) {
-      var share = base > 0 ? r.val / base : 0;
-      var ok = r.over ? share <= r.target : share >= r.target;
-      var chip = base > 0 ? '<span class="chip ' + (ok ? "ok" : "warn") + '">' + (ok ? "En meta" : (r.over ? "Por encima" : "Por debajo")) + "</span>" : "";
-      return '<div class="rule-row"><div class="rule-top"><b>' + r.name + " " + chip + "</b><span>" + pctf(share) + " · meta " + pctf(r.target) + "</span></div>" +
-        '<div class="rule-bar" role="img" aria-label="' + r.name + ": " + pctf(share) + " de los ingresos, meta " + pctf(r.target) + '">' +
-        '<div class="fill" style="width:' + Math.min(share * 100, 100).toFixed(1) + '%"></div><div class="target" style="left:calc(' + (r.target * 100) + '% - 1px)"></div></div>' +
-        '<div class="cat-nums">' + money(r.val) + "</div></div>";
-    }).join("");
-    var names = { nec: [], gus: [], aho: [] };
-    list.forEach(function (c) { names[c.group].push(c.name.toLowerCase()); });
-    $("rule-legend").textContent = "Necesidades: " + names.nec.join(", ") + ". Gustos: " + names.gus.join(", ") + ". Ahorro: " + names.aho.join(", ") + ", más el saldo que quede libre.";
 
     renderPagos();
     renderHist();
@@ -1163,13 +1112,13 @@
   $("hist-body").addEventListener("keydown", function (e) { var tr = e.target.closest("tr[data-mes]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); switchMonth(tr.dataset.mes); } });
 
   // ===================== Metas =====================
-  var jarVisto = {};
+  var jarVisto = {}, metaEdita = "";   // metaEdita: la meta que tiene sus campos abiertos (uno a la vez)
   function renderMetas() {
     var body = $("metas-body");
     // Gratis: 1 meta (decisión del dueño, 17 de noviembre de 2026). Las demás quedan guardadas y vuelven con Premium.
     var visibles = hasPremium() ? state.metas : state.metas.slice(0, 1), ocultas = state.metas.length - visibles.length;
     var falta = 0, nM = 0; visibles.forEach(function (g) { if (g.objetivo > 0) { nM++; falta += Math.max(0, g.objetivo - g.ahorrado); } });
-    $("mt-resumen").textContent = nM ? (falta ? "Te faltan " + money(falta) + (nM > 1 ? " entre todas" : "") : "¡Cumpliste " + (nM > 1 ? "todas tus metas" : "tu meta") + "!") : "Tus metas, el reto de las 52 semanas y tu plan para salir de deudas.";
+    $("mt-resumen").textContent = nM ? (falta ? "Te faltan " + money(falta) + (nM > 1 ? " entre todas" : "") : "¡Cumpliste " + (nM > 1 ? "todas tus metas" : "tu meta") + "!") : "Tus metas, tus retos de ahorro y tu plan para salir de deudas.";
     var nk = nowKey();
     body.innerHTML = '<div class="goals">' + (visibles.length ? visibles.map(function (g) {
       var ratio = g.objetivo > 0 ? g.ahorrado / g.objetivo : 0, done = g.objetivo > 0 && g.ahorrado >= g.objetivo;
@@ -1191,16 +1140,20 @@
         '<path class="jar-borde" d="M14 16h28a5 5 0 0 1 5 5v31a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8V21a5 5 0 0 1 5-5z"/><rect class="jar-tapa" x="16" y="7" width="24" height="7" rx="2.5"/>' +
         (nueva && pc > 0 ? '<circle class="jar-moneda" cx="28" cy="0" r="4.5"/>' : "") +
         "</svg>";
-      // Arriba lo que importa: el nombre, cuánto llevas de cuánto, la barra y cuánto ahorrar al mes; abajo, los campos para editar.
+      // Lo que importa: el nombre, cuánto llevas de cuánto, la barra y cuánto ahorrar al mes. Los campos se abren con "Editar"
+      // (una meta sin valor los trae abiertos, porque es lo primero que falta).
       var cifra = g.objetivo > 0 ? '<b>' + money(g.ahorrado) + "</b> de " + money(g.objetivo) : g.ahorrado > 0 ? "<b>" + money(g.ahorrado) + "</b> ahorrados" : "Sin objetivo todavía";
-      return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<div class="goal-cab"><input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta"><span class="goal-cifra">' + cifra + "</span></div>" + delBtn(g.nombre) + "</div>" +
+      var abierta = metaEdita === g.id || !g.objetivo, fid = "gf-" + jid;
+      return '<div class="goal' + (done ? " cumplida" : "") + '" data-id="' + esc(g.id) + '"><div class="goal-top">' + anillo + '<div class="goal-cab"><input class="field name" data-f="nombre" value="' + esc(g.nombre) + '" aria-label="Nombre de la meta"><span class="goal-cifra">' + cifra + "</span></div></div>" +
         '<div class="goal-avance"><div class="bar" role="img" aria-label="' + pctf(Math.min(ratio, 1)) + ' completado"><div class="fill' + (done ? " done" : "") + '" style="width:' + (Math.min(ratio, 1) * 100).toFixed(1) + '%"></div></div><span class="goal-pc">' + pctf(Math.min(ratio, 1)) + "</span></div>" +
         '<div class="goal-note">' + note + "</div>" +
-        '<div class="goal-fields"><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
+        (g.objetivo ? '<button class="btn sm goal-ed" type="button" data-edita aria-expanded="' + abierta + '" aria-controls="' + fid + '" aria-label="' + (abierta ? "Cerrar la edición de " : "Editar ") + esc(g.nombre) + '">' + (abierta ? "Listo" : "Editar") + "</button>" : "") +
+        '<div class="goal-fields" id="' + fid + '"' + (abierta ? "" : " hidden") + '><label>Objetivo<input class="field" data-f="objetivo" type="text" inputmode="numeric" autocomplete="off" value="' + (g.objetivo ? "$ " + fmtMiles(g.objetivo) : "") + '" placeholder="$ 0"></label>' +
         '<label>Ahorrado<input class="field" data-f="ahorrado" type="text" inputmode="numeric" autocomplete="off" value="' + (g.ahorrado ? "$ " + fmtMiles(g.ahorrado) : "") + '" placeholder="$ 0"></label>' +
-        '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label></div></div>';
+        '<label>Fecha límite<input class="field" data-f="fecha" type="month" value="' + esc(g.fecha) + '"></label>' +
+        '<button class="btn sm goal-borrar" type="button" data-del aria-label="Borrar la meta ' + esc(g.nombre) + '">Borrar meta</button></div></div>';
     }).join("") : '<p class="empty">Aún no tienes metas.</p>') + '</div>' +
-      (ocultas > 0 ? '<div class="metas-mas">' + "" + "<p>" + (ocultas === 1 ? "Tu otra meta sigue guardada." : "Tus otras " + ocultas + " metas siguen guardadas.") + ' Con Premium las ves y las sigues.</p><button class="btn premium-btn" type="button" data-premium-metas>Ver Premium</button></div>' : "") +
+      (ocultas > 0 ? '<div class="metas-mas">' + "" + "<p>" + (ocultas === 1 ? "Tu otra meta sigue guardada." : "Tus otras " + ocultas + " metas siguen guardadas.") + (ocultas === 1 ? " Con Premium la ves y la sigues." : " Con Premium las ves y las sigues.") + '</p><button class="btn premium-btn" type="button" data-premium-metas>Ver Premium</button></div>' : "") +
       '<button class="add-btn" type="button" id="add-meta">+ Agregar meta</button>';
   }
   $("metas-body").addEventListener("change", onMetaInput);
@@ -1212,6 +1165,7 @@
     if (f === "nombre") { g.nombre = t.value.slice(0, 60); changed(); return; }
     if (f === "fecha") g.fecha = validKey(t.value) ? t.value : "";
     else g[f] = Math.max(0, parseMonto(t.value));   // los montos se ven con puntos ($ 6.000.000), 10-dic-2026
+    metaEdita = g.id;   // al ponerle valor a una meta nueva, sus campos siguen abiertos
     changed(); renderMetas();
     if (!antesCumplida && g.objetivo > 0 && g.ahorrado >= g.objetivo) { celebrar(); toast("¡Meta cumplida: <b>" + esc(g.nombre || "tu meta") + "</b>!"); }
     var again = $("metas-body").querySelector('.goal[data-id="' + g.id + '"] [data-f="' + f + '"]'); if (again) again.focus();
@@ -1222,8 +1176,14 @@
       // Gratis: 1 meta (decisión del dueño, 17 de noviembre de 2026). Quien ya tenía más las conserva.
       if (!hasPremium() && state.metas.length >= 1) { openPremium("Con Finti gratis tienes 1 meta. Con Premium tienes todas las que quieras."); return; }
       var g = { id: rid("m"), nombre: "Nueva meta", objetivo: 0, ahorrado: 0, fecha: addMonths(nowKey(), 6) };
-      state.metas.push(g); changed(); renderMetas();
+      metaEdita = g.id; state.metas.push(g); changed(); renderMetas();
       var el = $("metas-body").querySelector('.goal[data-id="' + g.id + '"] [data-f="nombre"]'); if (el) { el.focus(); el.select(); }
+      return;
+    }
+    var ed = e.target.closest("[data-edita]");
+    if (ed) {
+      var idE = ed.closest(".goal").dataset.id; metaEdita = metaEdita === idE ? "" : idE; vibrar(8); renderMetas();
+      var otra = $("metas-body").querySelector('.goal[data-id="' + idE + '"] [data-edita]'); if (otra) otra.focus();
       return;
     }
     var b = e.target.closest("[data-del]"); if (!b) return;
@@ -2829,7 +2789,7 @@
   function ingIcon() { return ficha("ingreso", "#1f9d6a"); }
 
   // --- Cifras que caben: con la letra ancha de títulos, una cifra larga se encoge un poco en vez de salirse de su tarjeta ---
-  var CIFRAS = ".tile .value, .hero-amount, .hoy-v, .stk b, .acct .bal, .donut-legend .ct-v";
+  var CIFRAS = ".hoy-v, .stk b, .acct .bal";
   // Por velocidad, se ajustan en lote: primero se escribe, luego se mide todo de una vez (un solo cálculo de la página)
   // y al final se escriben los tamaños. Medir y escribir cifra por cifra obligaba a recalcular la página en cada una.
   function ajustarLote(l) {
@@ -3121,8 +3081,7 @@
     return { score: score, label: label, cls: cls, tips: tips.slice(0, 3) };
   }
 
-  // --- Inicio: tarjeta principal, puntaje, dona y alertas ---
-  var donutSel = null;
+  // --- Inicio: tarjeta principal, puntaje y alertas ---
   // --- Hoy puedes gastar: lo que queda del día a día (gastos sin día fijo, sin ahorro) repartido en los días que faltan ---
   function hoyPuedes(t) {
     var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2);
@@ -3190,19 +3149,7 @@
   }
 
   function renderInicio(t) {
-    var hero = $("t-hero"), ing = t.ingReal;
     renderSaludo(t, renderHoy(t));
-    hero.classList.toggle("neg", t.saldo < 0);
-    $("hero-month").textContent = monthLabel(state.mes);
-    animateNumber($("hero-saldo"), t.saldo, money);
-    $("hero-sub").textContent = ing > 0 ? "Ingresaron " + money(ing) + " y llevas gastado " + money(t.gasReal) + "." : "Registra tus ingresos para ver cuánto te queda.";
-    var usado = ing > 0 ? Math.min(t.gasReal / ing, 1) : 0, plan = t.ingPlan > 0 ? Math.min(t.gasPlan / t.ingPlan, 1) : 0;
-    $("hero-fill").style.width = (usado * 100).toFixed(1) + "%";
-    $("hero-fill").style.transition = reduceMotion ? "none" : "width .7s cubic-bezier(.2,.8,.2,1)";
-    $("hero-mark").style.left = "calc(" + (plan * 100).toFixed(1) + "% - 1px)";
-    $("hero-bar-wrap").setAttribute("aria-label", "Has gastado el " + pctf(usado) + " de tus ingresos; lo planeado era el " + pctf(plan));
-    $("hero-chips").innerHTML = "<span>Gastado " + pctf(ing > 0 ? t.gasReal / ing : 0) + "</span><span>Ahorro " + pctf(ing > 0 ? t.ahorro / ing : 0) + "</span><span>Planeado " + money(t.ingPlan - t.gasPlan) + "</span>";
-
     var p = puntaje(t);
     var arc = $("score-arc"), C = 314.16;
     arc.style.transition = reduceMotion ? "none" : "stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1), stroke .3s";
@@ -3215,202 +3162,42 @@
     renderRachas();
     renderNudge();
 
-    renderDonut(t);
-    renderWatch(t);
-    renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnSimple(t);
+    renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnalisis(t);
     if (!$("carta").dataset.forzada) renderCarta(false);
   }
 
-  var donutYaPintado = false;
-  // "¿En qué se va tu plata?": esta semana o este mes. Desde el 28 de noviembre de 2026 se ve como barras horizontales
-  // (una por categoría, con monto y porcentaje); el anillo SVG se sigue armando pero queda oculto por estilo.
-  // Si la persona no ha elegido, se muestra la semana cuando ya tiene gastos esta semana; si no, el mes.
-  var donutModo = (function () { try { return localStorage.getItem("fintelligente-donut") || ""; } catch (e) { return ""; } })();
-  function byCatSemana() {
-    var ini = lunesDe(new Date()), r = {};
-    state.movs.forEach(function (x) { if (x.t !== "g") return; var f = parseD(x.f); if (!f || f < ini) return; (r[x.cat] = r[x.cat] || { real: 0, plan: 0 }).real += x.m; });
-    return r;
-  }
-  function renderDonut(t) {
-    var sem = byCatSemana(), modo = donutModo || (Object.keys(sem).length ? "semana" : "mes");
-    var semana = modo === "semana", fuente = semana ? sem : t.byCat;
-    Array.prototype.forEach.call($("donut-modo").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.dm === modo); });
-    var items = Object.keys(fuente).map(function (id) { return { id: id, v: fuente[id].real, plan: semana ? 0 : fuente[id].plan, c: catById(id) || { name: "Otros" } }; })
-      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var total = items.reduce(function (s, x) { return s + x.v; }, 0);
-    if (items.length > 7) {
-      var rest = items.slice(6).reduce(function (s, x) { return s + x.v; }, 0);
-      items = items.slice(0, 6).concat([{ id: "__otras", v: rest, plan: 0, c: { name: "Otras" } }]);
-    }
-    // Geometría: anillo con puntas redondeadas, aplastado en vertical (vista casi de frente) y con 7 capas de grosor
-    var R = 80, C = 2 * Math.PI * R, SW = 24, GAP = items.length > 1 ? 4 : 0, off = 0, SQ = 1, CAPAS = 0, PASO = 2;   // plana: el grosor en 3D no gustó (19 de noviembre de 2026)
-    var animar = !donutYaPintado && !reduceMotion && total > 0;
-    var trozos = items.map(function (x) {
-      var len = total ? x.v / total * C : 0, col = x.id === "__otras" ? "#8e8aa0" : catColor(x.id);
-      var redondo = items.length > 1 && len - GAP - SW > 1, dib = redondo ? len - GAP - SW : Math.max(len - GAP, 0.5), ini = redondo ? off + GAP / 2 + SW / 2 : off + GAP / 2;
-      if (items.length === 1) { dib = C; ini = 0; redondo = false; }
-      var mid = (off + len / 2) / R - Math.PI / 2, sel = donutSel === x.id;
-      off += len;
-      return { x: x, col: col, dib: dib, ini: ini, redondo: redondo, dx: sel ? Math.cos(mid) * 10 : 0, dy: sel ? Math.sin(mid) * 10 - 14 : 0 };
-    });
-    function capa(dy, lado) {
-      return '<g transform="translate(0 ' + dy + ') translate(100 100) scale(1 ' + SQ + ') translate(-100 -100)">' +
-        (!lado && !total ? '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="' + SW + '" opacity=".6"/>' : "") +
-        trozos.map(function (z) {
-          var cls = donutSel ? (donutSel === z.x.id ? " on" : " dim") : "";
-          if (!CAPAS) { z.dy = donutSel === z.x.id ? z.dy + 14 : 0; }   // plana: la porción elegida solo sale hacia afuera
-          return '<g class="trozo' + cls + '" style="transform:translate(' + z.dx.toFixed(1) + "px," + z.dy.toFixed(1) + 'px)"><circle class="' + (lado ? "lado" : "seg") + '" data-id="' + z.x.id + '" cx="100" cy="100" r="' + R +
-            '" stroke="' + z.col + '"' + (lado ? ' style="stroke:color-mix(in oklab,' + z.col + " " + (58 + dy * 1.5) + '%,#000)"' : "") + ' stroke-width="' + SW + '" stroke-linecap="' + (z.redondo ? "round" : "butt") +
-            '" stroke-dasharray="' + (animar ? "0 " + C.toFixed(2) : z.dib.toFixed(2) + " " + (C - z.dib).toFixed(2)) + '" data-dib="' + z.dib.toFixed(2) + '" stroke-dashoffset="' + (-z.ini).toFixed(2) +
-            '" transform="rotate(-90 100 100)">' + (lado ? "" : "<title>" + esc(z.x.c.name) + ": " + money(z.x.v) + "</title>") + "</circle></g>";
-        }).join("") + "</g>";
-    }
-    var svg = CAPAS ? '<defs><radialGradient id="donut-sombra"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="donut-brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-      '<ellipse cx="100" cy="' + (100 + CAPAS * PASO + 8) + '" rx="100" ry="60" fill="url(#donut-sombra)"/>' : "";
-    for (var k = CAPAS; k >= 1; k--) svg += capa(k * PASO, true);
-    svg += capa(0, false);
-    // Brillo de la cara de arriba: un aro de luz suave sobre la mitad de atrás
-    if (total && CAPAS) svg += '<g transform="translate(100 100) scale(1 ' + SQ + ') translate(-100 -100)" pointer-events="none"><circle cx="100" cy="100" r="' + (R + SW / 2 - 3) + '" fill="none" stroke="url(#donut-brillo)" stroke-width="3" opacity=".9"/></g>';
-    $("donut").innerHTML = svg;
-    $("donut").setAttribute("aria-label", (semana ? "Gasto de esta semana" : "Gasto del mes") + " por categoría");
-    if (total > 0) donutYaPintado = true;
-    if (animar) requestAnimationFrame(function () { requestAnimationFrame(function () {
-      Array.prototype.forEach.call($("donut").querySelectorAll("circle[data-dib]"), function (c) { var d = +c.dataset.dib; c.setAttribute("stroke-dasharray", d.toFixed(2) + " " + (C - d).toFixed(2)); });
-    }); });
-    var sel = items.find(function (x) { return x.id === donutSel; });
-    $("donut-k").textContent = sel ? sel.c.name : semana ? "Esta semana" : "Este mes";
-    $("donut-v").textContent = money(sel ? sel.v : total);
-    $("donut-p").textContent = sel && total ? pctf(sel.v / total) + " del total" : (items.length ? plural(items.length, "categoría") : semana ? "Sin gastos esta semana" : "Sin gastos aún");
-    $("donut-legend").classList.toggle("con-sel", !!sel);
-    // Barras horizontales (28 de noviembre de 2026): cada categoría en una fila con su monto y su porcentaje del total.
-    // La barra más larga es la categoría que más se lleva; las demás, en proporción a ella.
-    var mayor = items.length ? items[0].v : 0;
-    $("donut-legend").classList.add("barras");
-    $("donut-legend").innerHTML = items.map(function (x, i) {
-      var otras = x.id === "__otras", col = otras ? "#8e8aa0" : catColor(x.id);
-      var icon = otras ? '<span class="cat-ic"><svg class="ic"><use href="#c-otros"/></svg></span>' : catIcon(x.id);
-      var r = x.plan > 0 ? x.v / x.plan : 0, pc = pctf(total ? x.v / total : 0);
-      var pie = x.plan > 0 ? (r > 1 ? '<small class="neg">Te pasaste ' + money(x.v - x.plan) + "</small>" : "<small>de " + money(x.plan) + " planeados</small>") : "<small>" + (otras ? "Varias categorías" : semana ? "Esta semana" : "Sin plan") + "</small>";
-      return '<button type="button" data-id="' + x.id + '" class="' + (donutSel === x.id ? "on" : "") + (r > 1 ? " pasada" : "") + '" style="--c:' + col + ";--w:" + (mayor ? Math.max(3, x.v / mayor * 100) : 0).toFixed(1) + "%;--i:" + i + '" aria-pressed="' + (donutSel === x.id) + '"' +
-        ' aria-label="' + esc(x.c.name) + ": " + money(x.v) + ", " + pc + ' del total">' +
-        '<span class="br-cab">' + icon + '<span class="nm">' + esc(x.c.name) + '</span><b class="ct-v cifra">' + money(x.v) + "</b></span>" +
-        '<span class="br-fila"><span class="br-pista" aria-hidden="true"><i></i></span><span class="pc">' + pc + "</span></span>" + pie + "</button>";
-    }).join("");
-  }
-  function pickDonut(id) {
-    donutSel = donutSel === id ? null : id; renderDonut(totalsOf(cur()));
-    // Cada categoría tiene su nota (escala pentatónica, siempre suena bien junta)
-    if (donutSel) { var ids = Array.prototype.map.call($("donut-legend").querySelectorAll("button[data-id]"), function (x) { return x.dataset.id; }); sonar("nota", Math.max(0, ids.indexOf(id))); }
-  }
-  $("donut").addEventListener("click", function (e) { var s = e.target.closest(".seg"); if (s) pickDonut(s.dataset.id); });
-  $("donut-modo").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-dm]"); if (!b || b.getAttribute("aria-pressed") === "true") return;
-    donutModo = b.dataset.dm; donutSel = null; donutYaPintado = false;
-    try { localStorage.setItem("fintelligente-donut", donutModo); } catch (er) {}
-    renderDonut(totalsOf(cur()));
-  });
-  // Tocar una tarjeta: se resalta en el anillo y se abre su detalle, creciendo desde la tarjeta
-  $("donut-legend").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-id]"); if (!b) return;
-    var id = b.dataset.id;
-    if (donutSel !== id) pickDonut(id);
-    if (id !== "__otras") abrirCategoria(id, b);
-  });
   var cdCat = "";
   // Inicio: una tarjeta de color por categoría, como en el prototipo (las que tienen plan o gasto este mes)
   // Tinta con mejor contraste sobre el color de la categoría (oscura o blanca)
   function tintaPara(hex) { var L = luminance(hex), blanco = 1.05 / (L + 0.05), oscuro = (L + 0.05) / (luminance("#14121f") + 0.05); return oscuro >= blanco ? "#14121f" : "#ffffff"; }
-  // Si ni la tinta oscura ni la blanca se leen bien (4,5 : 1), oscurece un poco el fondo de la tarjeta
-  function fondoLegible(hex) {
-    var c = hex;
-    for (var k = 0; k < 12; k++) {
-      var L = luminance(c), oscuro = (L + 0.05) / (luminance("#14121f") + 0.05), blanco = 1.05 / (L + 0.05);
-      if (Math.max(oscuro, blanco) >= 4.6) return c;
-      c = "#" + [1, 3, 5].map(function (i) { var v = Math.round(parseInt(hex.substr(i, 2), 16) * (1 - (k + 1) * 0.05)); return ("0" + v.toString(16)).slice(-2); }).join("");
-    }
-    return c;
-  }
+  // "¿Cómo van tus gastos?" (24 de diciembre de 2026): una sola lista en Inicio. Primero las categorías que piden atención
+  // (pasadas, casi al límite o sin plan) y, en una línea, cuántas van bien; "Ver todas" abre la lista completa. Cada barra
+  // mide lo gastado contra lo planeado. El mapa del gasto ("¿En qué se va tu plata?") está en Análisis (logica/85).
   function renderTarjetasCat(t) {
     var sec = $("cat-tarjetas"); if (!sec) return;
-    var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
+    var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, cat: c.id, plan: x.plan, real: x.real }; })
       .filter(function (x) { return x.plan > 0 || x.real > 0; })
       .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 0) - (a.plan > 0 ? a.real / a.plan : 0) || b.real - a.real; });
     sec.hidden = !lista.length;
-    // Rediseño (10 de diciembre de 2026): "¿En qué se va tu plata?" ya muestra todas las categorías; aquí quedan solo
-    // las que piden atención (pasadas, casi al límite o sin plan) y "Ver todas" abre la lista completa.
-    var ojo = lista.filter(function (x) { var r = x.plan > 0 ? x.real / x.plan : 0; return x.plan > 0 ? r > 1 || (r >= 0.85 && r < 1) : x.real > 0; });
-    var max = 6, mostrar = mostrarTodasCat ? lista : ojo.slice(0, max);
-    $("ct-t").textContent = mostrarTodasCat || !ojo.length ? "Tus categorías" : "Ojo con estas";
-    $("ct-todas").hidden = !mostrarTodasCat && ojo.length === lista.length && lista.length <= max;
-    $("ct-todas").textContent = mostrarTodasCat ? "Ver menos" : "Ver todas (" + lista.length + ")";
-    if (!mostrar.length) { $("ct-grid").innerHTML = '<p class="ct-bien">Todas van bien: Ninguna categoría se pasó ni está cerca del límite.</p>'; return; }
-    $("ct-grid").innerHTML = mostrar.map(function (x, i) {
-      var col = fondoLegible(catColor(x.c.id)), tinta = tintaPara(col), r = x.plan > 0 ? x.real / x.plan : 0;
-      var linea = !(x.plan > 0) ? "Gastaste " + money(x.real) : r > 1 ? "Te pasaste " + money(x.real - x.plan) : r >= 1 ? "Ya está completo"
-        : r >= 0.85 ? "Casi al límite: Quedan " + money(x.plan - x.real) : "Vas bien: Quedan " + money(x.plan - x.real);
-      if (CON_3D) return '<button type="button" class="ct-carta ct-fila' + (r > 1 ? " pasada" : r >= 0.85 ? " justa" : "") + '" data-cat="' + esc(x.c.id) + '" style="--c:' + catColor(x.c.id) + ";--i:" + i + '" aria-label="' + esc(x.c.name) + ": " + linea + '">' +
-        catIcon(x.c.id) + '<span class="ct-txt"><span class="ct-n">' + esc(x.c.name) + '</span><span class="ct-l">' + linea + "</span>" +
-        '<span class="ct-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span></span></button>';
-      return '<button type="button" class="ct-carta' + (r > 1 ? " pasada" : "") + '" data-cat="' + esc(x.c.id) + '" style="--c:' + col + ";--t:" + tinta + ";--i:" + i + '" aria-label="' + esc(x.c.name) + ": " + linea + '">' +
-        '<svg class="ct-fondo" aria-hidden="true"><use href="#c-' + iconoDeCat(x.c.id) + '"/></svg>' +
-        '<span class="ct-n">' + esc(x.c.name) + '</span><span class="ct-l">' + linea + '</span>' +
-        '<span class="ct-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span></button>';
-    }).join("");
+    var pide = function (x) { var r = x.plan > 0 ? x.real / x.plan : 0; return x.c.group !== "aho" && (x.plan > 0 ? r > 1 || (r >= 0.85 && r < 1) : x.real > 0); };
+    var ojo = lista.filter(pide), max = 5;
+    // Si ninguna pide atención, se ven las tres en las que más se gasta
+    var corta = ojo.length ? ojo.slice(0, max) : lista.slice().sort(function (a, b) { return b.real - a.real; }).slice(0, 3);
+    var mostrar = mostrarTodasCat ? lista : corta, resto = lista.length - mostrar.length;
+    $("ct-todas").hidden = !mostrarTodasCat && !resto;
+    $("ct-todas").textContent = mostrarTodasCat ? "Ver menos" : "Ver las " + lista.length;
+    $("ct-todas").setAttribute("aria-expanded", String(mostrarTodasCat));
+    $("ct-grid").innerHTML = mostrar.map(function (x) {
+      var e = pfEstado(x, true), r = x.plan > 0 ? Math.min(1, x.real / x.plan) : 0, de = x.plan > 0 ? "de " + money(x.plan) : "sin plan";
+      return '<button type="button" class="pf-fila" data-cat="' + esc(x.cat) + '" style="--c:' + catColor(x.cat) + '" aria-label="' + esc(x.c.name) + ": " + money(x.real) + " " + de + ". " + esc(e.t) + '">' + catIcon(x.cat) +
+        '<span class="pf-txt"><b>' + esc(x.c.name) + '</b><small class="' + e.c + '">' + esc(e.t) + "</small></span>" +
+        '<span class="pf-num"><b class="cifra">' + money(x.real) + "</b><small>" + de + "</small></span>" +
+        '<span class="pf-uso" aria-hidden="true"><i class="' + (e.c === "mal" ? "pasado" : "") + '" style="width:' + (r * 100).toFixed(1) + '%"></i></span></button>';
+    }).join("") + (resto && !mostrarTodasCat ? '<div class="pf-fila pf-bien">' + '<span class="cat-ic" style="--c:#2fbf71" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>' +
+      '<span class="pf-txt"><b>' + (ojo.length > max ? "Otras " + resto + " categorías" : !ojo.length ? "Todas van bien" : resto === 1 ? "La otra va bien" : "Las otras " + resto + " van bien") + "</b><small>" +
+      (ojo.length > max ? "Míralas en \"Ver las " + lista.length + "\"" : "Dentro de lo planeado") + "</small></span></div>" : "");
   }
   var mostrarTodasCat = false;
-  // Análisis en palabras sencillas: cómo va el mes, una frase y cada categoría con Bien, Ojo, Listo o Te pasaste (ícono y palabra, nunca solo color).
-  var anDetalle = false;
-  try { anDetalle = localStorage.getItem("fintelligente-an-detalle") === "1"; } catch (e) {}
-  function renderAnSimple(t) {
-    var sec = $("an-simple"); if (!sec) return;
-    var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2), actual = state.mes === k;
-    var dias = new Date(+state.mes.slice(0, 4), +state.mes.slice(5, 7), 0).getDate(), avance = actual ? hoy.getDate() / dias : 1;
-    var entra = t.ingReal > 0 ? Math.max(t.ingReal, t.ingPlan) : t.ingPlan, gasto = t.gasReal;
-    // Mismo pronóstico de la gráfica del detalle, para que las dos cifras coincidan.
-    var P = actual ? pronostico(t) : null;
-    var sobra = P && P.d >= 3 ? redondeoMil(P.cierre) : redondeoMil(entra - Math.max(gasto, actual ? t.gasPlan : gasto)), estado, frase;
-    if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
-    else if (sobra >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, al final del mes te sobran unos " + money(sobra) + "." : "Cerraste el mes con unos " + money(Math.max(0, entra - gasto)) + " de sobra."; }
-    else if (sobra >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen: Unos " + money(sobra) + "." : "Cerraste el mes justo."; }
-    else { estado = "Ojo"; frase = actual ? "A este ritmo te faltarían unos " + money(-sobra) + ". Te ayudo a ajustar lo que queda." : "Ese mes gastaste " + money(-sobra) + " más de lo que entró."; }
-    $("an-v").textContent = estado; $("an-frase").textContent = frase; $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : "bien";
-    // Las tres cifras del mes y el ritmo: cuánto del plan llevas frente a cuánto del mes ha pasado.
-    $("an-dia").textContent = actual ? "Día " + hoy.getDate() + " de " + dias : "";
-    $("an-entra").textContent = money(entra); $("an-gasto").textContent = money(gasto); $("an-plan").textContent = money(t.gasPlan);
-    var usado = t.gasPlan > 0 ? gasto / t.gasPlan : 0;
-    $("an-ritmo").hidden = !(t.gasPlan > 0);
-    if (t.gasPlan > 0) {
-      $("an-ritmo-fill").style.width = Math.min(100, usado * 100).toFixed(1) + "%";
-      $("an-ritmo-fill").className = usado > 1 ? "pasado" : usado > avance + 0.1 && actual ? "rapido" : "";
-      $("an-ritmo-hoy").hidden = !actual; $("an-ritmo-hoy").style.left = (avance * 100).toFixed(1) + "%";
-      var rt = actual ? "Llevas el " + Math.round(usado * 100) + " % de lo planeado y va el " + Math.round(avance * 100) + " % del mes."
-        : "Gastaste el " + Math.round(usado * 100) + " % de lo planeado.";
-      $("an-ritmo-t").textContent = rt; $("an-ritmo-barra").setAttribute("aria-label", rt);
-    }
-    var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
-      .filter(function (x) { return x.plan > 0 || x.real > 0; })
-      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }).slice(0, 6);
-    var OK = "M5 12.5l4.5 4.5L19 7.5", OJO = "M12 7v6M12 17h.01", MAS = "M12 5v14M5 12h14";
-    $("an-lista").innerHTML = lista.length ? lista.map(function (x) {
-      var r = x.plan > 0 ? x.real / x.plan : 0, q = x.plan - x.real, est, ic, tx, cls;
-      if (!(x.plan > 0)) { est = "Sin plan"; ic = MAS; cls = "nada"; tx = "Llevas " + money(x.real) + ". Ponle un plan y te aviso."; }
-      else if (r > 1) { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
-      else if (r >= 0.999) { est = "Listo"; ic = OK; cls = "listo"; tx = x.c.group === "aho" ? "¡Ya guardaste lo de este mes!" : "Ya está completo este mes."; }
-      else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + ". Mejor con calma esta semana."; }
-      else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + "."; }
-      var barra = x.plan > 0 ? '<span class="an-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span>' : "";
-      return '<li class="an-fila" data-est="' + cls + '"' + (r > 1 ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></li>";
-    }).join("") : '<li class="an-vacio">Cuando anotes tus gastos, aquí verás cómo va cada cosa.</li>';
-    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan; });
-    var v = document.querySelector('[data-view="analisis"]'); if (v) v.classList.toggle("con-detalle", anDetalle);
-    $("an-detalle").setAttribute("aria-expanded", String(anDetalle)); $("an-detalle").textContent = anDetalle ? "Ocultar el detalle" : "Ver el detalle con gráficas";
-  }
-  $("an-detalle").addEventListener("click", function () {
-    anDetalle = !anDetalle; try { localStorage.setItem("fintelligente-an-detalle", anDetalle ? "1" : "0"); } catch (e) {}
-    vibrar(8); renderAnSimple(totalsOf(cur()));
-    if (anDetalle) { var z = $("an-detalle-zona"); if (z) z.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
-  });
   $("ct-todas").addEventListener("click", function () { mostrarTodasCat = !mostrarTodasCat; recompute(); });
   $("ct-grid").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   function abrirCategoria(id, desde) {
@@ -3460,21 +3247,8 @@
     }
   }
   $("cd-anotar").addEventListener("click", function () { var c = catById(cdCat); closeDlg("dlg-cat"); abrirCharla(); });
-  // En Análisis, cada categoría también abre su detalle
-  $("cat-list").addEventListener("click", function (e) { var d = e.target.closest("[data-cat]"); if (d) abrirCategoria(d.dataset.cat, d); });
-  $("cat-list").addEventListener("keydown", function (e) { var d = e.target.closest("[data-cat]"); if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirCategoria(d.dataset.cat, d); } });
-
-  function renderWatch(t) {
-    var rows = Object.keys(t.byCat).map(function (id) { var x = t.byCat[id], c = catById(id) || { name: "Otros", group: "gus" }; return { id: id, c: c, plan: x.plan, real: x.real, r: x.plan ? x.real / x.plan : 0 }; })
-      .filter(function (x) { return x.plan > 0 && x.c.group !== "aho" && x.r >= 0.75; }).sort(function (a, b) { return b.r - a.r; }).slice(0, 4);
-    $("watch-list").innerHTML = rows.length ? rows.map(function (x) {
-      var cls = x.r > 1 ? "bad" : x.r >= 0.9 ? "warn" : "";
-      return '<div class="watch-row">' + catIcon(x.id) + '<div><div class="top"><b>' + esc(x.c.name) + '</b><span class="' + (x.r > 1 ? "neg" : "") + '">' +
-        (x.r > 1 ? "Pasado por " + money(x.real - x.plan) : "Quedan " + money(x.plan - x.real)) + '</span></div><div class="bar"><div class="fill ' + cls + '" style="width:' + Math.min(x.r * 100, 100).toFixed(1) + '%"></div></div></div></div>';
-    }).join("") : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Todo bajo control: Ninguna categoría pasa del 75 % de lo planeado.</div>';
-  }
+  // En Análisis, cada categoría también abre su detalle, con el foco y el teclado de un botón normal
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) irAConTransicion(g.dataset.goto, e.clientX || null, e.clientY || null); });
-  document.addEventListener("click", function (e) { var g = e.target.closest("[data-ir-sel]"); if (!g) return; var x = document.querySelector(g.dataset.irSel); if (x) x.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
 
   // --- Notas del mes: tarjetas por tipo ---
   var TIPOS_NOTA = { logro: { e: icono("i-trophy"), n: "Logro" }, alerta: { e: icono("i-alert"), n: "Alerta" }, recordatorio: { e: icono("i-pin"), n: "Recordatorio" }, idea: { e: icono("i-bulb"), n: "Idea" }, nota: { e: icono("i-note"), n: "Nota" } };
@@ -3538,7 +3312,7 @@
     }).join("");
   }
   function irANotas(enfocar) {
-    var p = document.querySelector(".notas-panel");
+    var p = document.querySelector(".notas-panel"); location.hash = "notas"; irA("notas", true);   // la lista completa tiene su página en Análisis (logica/84)
     p.scrollIntoView({ behavior: "smooth", block: "start" });
     p.classList.remove("resaltar"); void p.offsetWidth; p.classList.add("resaltar");
     if (enfocar) setTimeout(function () { $("f-nota-nueva").focus({ preventScroll: true }); }, 450);
@@ -3619,8 +3393,8 @@
   // El círculo nace en (x, y), donde tocó la persona. Los cambios desde el código siguen con irA(), al instante.
   var vtCorriendo = null;
   function irAConTransicion(v, x, y, desde) {
-    if (VIEWS.indexOf(v) < 0) v = "inicio";
-    if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(v);
+    var pide = v; v = vistaDe(v);   // "habitos" es una página de Análisis: se conserva el nombre pedido para abrirla
+    if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(pide);
     if (vtCorriendo) { try { vtCorriendo.skipTransition(); } catch (e) {} }
     var W = window.innerWidth, H = window.innerHeight;
     if (x == null) { x = W / 2; y = H - 40; }
@@ -3633,25 +3407,25 @@
     try {
       var t = vtCorriendo = document.startViewTransition(function () {
         if (lbl) lbl.classList.remove("vt-titulo");
-        irA(v, false, true);
+        irA(pide, false, true);
         if (lbl && tit) tit.classList.add("vt-titulo");
       });
       t.finished.then(fin, fin);
       // Si otra transición la reemplaza, el navegador rechaza estas promesas: no es un error
       if (t.ready) t.ready.catch(function () {}); if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
-    } catch (e) { fin(); irA(v); }
+    } catch (e) { fin(); irA(pide); }
     function fin() {
       if (lbl) lbl.classList.remove("vt-titulo"); if (tit) tit.classList.remove("vt-titulo");
       if (vtCorriendo === t) { vtCorriendo = null; root.classList.remove("con-vt"); vibrar(6); }
     }
   }
 
-  // Deslizar con el dedo entre Inicio, Movimientos y Metas (celular): la página sigue al dedo, la de al lado entra encima
+  // Deslizar con el dedo entre Inicio y Movimientos (celular): la página sigue al dedo, la de al lado entra encima
   // con sombra y la que se va se queda atrás y se apaga. Al soltar decide por distancia o por velocidad; se puede soltar
-  // a medias y vuelve. En los bordes (Inicio a la izquierda, Metas a la derecha) frena como una goma.
+  // a medias y vuelve. En los bordes (Inicio a la izquierda, Movimientos a la derecha) frena como una goma.
   (function () {
-    var ORDEN = ["inicio", "movimientos", "metas"], g = null;
-    var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .donut, .pr-pron";
+    var ORDEN = ["inicio", "movimientos"], g = null;
+    var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .pr-pron";
     function hoja(v) { return document.querySelector('.view[data-view="' + v + '"]'); }
     function puede(e) {
       if (window.innerWidth > 760 || e.touches.length !== 1 || vtCorriendo) return false;
@@ -3740,7 +3514,7 @@
   })();
 
   function irA(v, noHash, enVT, sinAnim) {
-    if (VIEWS.indexOf(v) < 0) v = "inicio";
+    v = vistaDe(v);   // "por-pagar" y "te-deben" son pestañas de Cuentas (logica/84)
     // Al salir de Pregúntale se apaga el micrófono; al entrar, Finti abre con el panorama de tus números
     if (vistaActual === "preguntale" && v !== "preguntale") vozCancelar();
     if (v === "preguntale") setTimeout(prEntrar, 0);
@@ -3756,11 +3530,11 @@
     try { window.scrollTo({ top: 0, behavior: reduceMotion || enVT || sinAnim ? "instant" : "smooth" }); } catch (e) {}
   }
   $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-tab]"); if (b) irAConTransicion(b.dataset.tab, e.clientX || null, e.clientY || null); });
-  // Barra de abajo (celular): Inicio, Movimientos, registrar, Metas y Más (el menú con Cuentas, Análisis y lo demás)
+  // Barra de abajo (celular): Inicio, Movimientos, registrar, Pregúntale y Más (el menú con Metas, Cuentas, Análisis y lo demás)
   function pintarBarra(v) {
     var activo = null;
     [].forEach.call(document.querySelectorAll("#barra [data-ir]"), function (b) {
-      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "cuentas" || v === "analisis" || v === "preguntale" || v === "presupuesto" || v === "herramientas" || v === "ajustes"));
+      var es = b.dataset.ir === v || (b.dataset.ir === "mas" && (v === "metas" || v === "cuentas" || v === "analisis" || v === "presupuesto" || v === "herramientas" || v === "ajustes"));
       if (es) { b.setAttribute("aria-current", "page"); activo = b; } else b.removeAttribute("aria-current");
     });
     var luz = $("barra-luz"); if (!luz || !activo) return;
@@ -3803,6 +3577,8 @@
   $("mes-next").addEventListener("click", function () { var ks = monthKeys(), i = ks.indexOf(state.mes); if (i < ks.length - 1) switchMonth(ks[i + 1]); });
   function renderMonthNav() {
     var ks = monthKeys(), i = ks.indexOf(state.mes);
+    // En el celular el mes solo se ve donde cambia algo, o si estás mirando un mes que no es el de hoy (estilos/148)
+    document.body.classList.toggle("mes-de-hoy", state.mes === nowKey());
     $("mes-prev").disabled = i <= 0; $("mes-next").disabled = i >= ks.length - 1;
   }
 
@@ -3977,9 +3753,14 @@
     return M("#5b606e", "#fff", "linear-gradient(135deg, #8a90a0, #5b606e)", "#ffffff", "rgba(0,0,0,.35)", clase);
   }
   var billeteraSel = "";
+  // La pila muestra seis; si la elegida es otra, entra en el último lugar (las demás van en botones, debajo de la pila)
+  function pilaCuentas() {
+    var l = state.cuentas.slice(0, 6), s = cuentaById(billeteraSel);
+    return s && l.indexOf(s) < 0 ? l.slice(0, 5).concat([s]) : l;
+  }
   function renderBilletera() {
     if (!state.cuentas.length) return "";
-    var l = state.cuentas.slice(0, 6), sel = l.some(function (c) { return c.id === billeteraSel; }) ? billeteraSel : l[0].id, i0 = l.findIndex(function (c) { return c.id === sel; });
+    var l = pilaCuentas(), sel = l.some(function (c) { return c.id === billeteraSel; }) ? billeteraSel : l[0].id, i0 = l.findIndex(function (c) { return c.id === sel; });
     var paso = 44, alto = 214 + paso * (l.length - 1);
     return '<div class="billetera" style="--alto:' + alto + 'px" role="group" aria-label="Tus cuentas">' + l.map(function (c, i) {
       var pos = (i - i0 + l.length) % l.length, m = marcaCuenta(c), tj = c.tipo === "tarjeta", t = tipoCuenta(c.tipo);
@@ -4111,18 +3892,17 @@
         '<button class="btn primary" type="button" data-nuevo-pago>+ Agregar cuenta por pagar</button></div>';
       return;
     }
-    var list = pagosOrdenados().filter(function (x) { return !x.e.pagado; }).slice(0, 4);
+    var list = pagosOrdenados().filter(function (x) { return !x.e.pagado; }).slice(0, 3);
     var mes = d0(), fin = new Date(mes.getFullYear(), mes.getMonth() + 1, 0), falta = 0, n = 0;
     state.porPagar.forEach(function (b) { var e = estadoPago(b); if (!e.pagado && e.due <= fin) { falta += b.monto; n++; } });
     body.innerHTML = (n ? '<div class="bill-sum"><span>Te faltan <b>' + money(falta) + "</b> en " + plural(n, "pago") + " este mes</span></div>" : '<div class="all-good"><svg class="ic"><use href="#c-ahorro"/></svg>Estás al día con los pagos de este mes.</div>') +
       '<div class="bills">' + list.map(billRowHtml).join("") + "</div>";
   }
+  // Inicio: una fila por pago, y toda la fila abre "Pagar"
   function billRowHtml(x) {
-    var b = x.b, e = x.e, d = e.pagado ? (e.prox || e.due) : e.due;
-    var sub = money(b.monto) + " · " + (e.pagado ? "Próximo: " + cap(fechaCorta(d)) : freqTxt(b));
-    return '<div class="bill' + (!e.pagado && e.dias < 0 ? " vencido" : "") + '" data-id="' + esc(b.id) + '" style="' + colorPago(b) + '"><div class="bill-row">' + calBox(d) +
-      '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + esc(sub) + '</span></span><span class="act">' + chipPago(e, b) +
-      (e.pagado ? "" : '<button class="btn primary" type="button" data-pagar="' + esc(b.id) + '">Pagar</button>') + "</span></div></div>";
+    var b = x.b, e = x.e;
+    return '<button type="button" class="bill pago-fila' + (e.dias < 0 ? " vencido" : "") + '" data-pagar="' + esc(b.id) + '" style="' + colorPago(b) + '">' + calBox(e.due) +
+      '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b>" + chipPago(e, b) + '</span><span class="pago-m"><b class="cifra">' + money(b.monto) + '</b><small>Pagar</small></span></button>';
   }
 
   // --- Calendario de pagos: el mes con un punto de color por pago, tocar un día filtra la lista ---
@@ -4185,7 +3965,9 @@
     var conDia = cur().gastos.filter(function (r) { return r.dia > 0 && !state.porPagar.some(function (b) { return normal(b.nombre) === normal(r.concepto); }); });
     var list = pagosOrdenados(), pagado = 0, falta = 0, mes = d0(), fin = new Date(mes.getFullYear(), mes.getMonth() + 1, 0);
     list.forEach(function (x) { if (x.e.pagado && x.e.due.getMonth() === mes.getMonth()) pagado += x.b.monto; else if (!x.e.pagado && x.e.due <= fin) falta += x.b.monto; });
-    var html = list.length && !calDia ? '<div class="bill-sum"><span>Por pagar este mes: <b>' + money(falta) + '</b></span><span>Ya pagado: <b>' + money(pagado) + "</b></span></div>" : "";
+    $("cta-falta").hidden = !list.length;
+    $("cta-falta").innerHTML = "<span>" + (falta > 0 ? "Te falta pagar este mes" : "Pagos de este mes") + "</span><b>" + (falta > 0 ? money(falta) : "Estás al día") + "</b>" + (pagado > 0 ? "<small>Ya pagaste " + money(pagado) + ".</small>" : "");
+    var html = "";
     if (calDia) {
       var dd = parseD(calDia);
       list = list.filter(function (x) { var v = venceEnMes(x.b, calDia.slice(0, 7)); return v && v.d.getDate() === dd.getDate(); });
@@ -4193,15 +3975,15 @@
     }
     html += '<div class="bills">' + list.map(function (x) {
       var b = x.b, e = x.e, d = e.pagado ? (e.prox || e.due) : e.due, abierto = editPago === b.id;
-      var sub = money(b.monto) + " · " + freqTxt(b) + (b.cuenta && cuentaById(b.cuenta) ? " · " + cuentaById(b.cuenta).nombre : "");
+      var sub = freqTxt(b) + (b.cuenta && cuentaById(b.cuenta) ? " · " + cuentaById(b.cuenta).nombre : "");
       var out = '<div class="bill' + (!e.pagado && e.dias < 0 ? " vencido" : "") + '" data-id="' + esc(b.id) + '" style="' + colorPago(b) + '"><div class="bill-row">' + calBox(d) +
-        '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + esc(sub) + '</span></span><span class="act">' + chipPago(e, b) +
+        '<span class="nm"><b>' + esc(b.nombre || "Sin nombre") + "</b><span>" + money(b.monto) + " · " + chipPago(e, b) + '<span class="bl-mas"> · ' + esc(sub) + '</span></span></span><span class="act">' +
         (e.pagado ? '<button class="link-btn" type="button" data-despagar="' + esc(b.id) + '">Deshacer</button>' : '<button class="btn primary" type="button" data-pagar="' + esc(b.id) + '">Pagar</button>') +
         '<button class="icon-btn" type="button" data-editar="' + esc(b.id) + '" aria-expanded="' + abierto + '" aria-label="Editar ' + esc(b.nombre) + '" title="Editar"><svg class="ic" style="width:16px;height:16px"><use href="#i-edit"/></svg></button></span></div>';
       if (abierto) {
         out += '<div class="bill-edit">' +
           '<label class="wide">Nombre<input class="field" data-f="nombre" value="' + esc(b.nombre) + '" maxlength="60"></label>' +
-          '<label>Monto<input class="field" data-f="monto" type="number" inputmode="numeric" min="0" step="1000" value="' + b.monto + '"></label>' +
+          '<label>Monto<input class="field money" data-f="monto" type="text" inputmode="numeric" autocomplete="off" value="' + miles(b.monto) + '"></label>' +
           '<label>Se repite<select class="field" data-f="f">' + [["mensual", "Cada mes"], ["anual", "Cada año"], ["unica", "Una sola vez"]].map(function (o) { return '<option value="' + o[0] + '"' + (b.f === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
           (b.f === "mensual" ? '<label>Día de pago<input class="field" data-f="dia" type="number" inputmode="numeric" min="1" max="31" value="' + b.dia + '"></label>' :
             '<label>Fecha<input class="field" data-f="fecha" type="date" value="' + esc(b.fecha) + '"></label>') +
@@ -4222,7 +4004,7 @@
   function nuevoPago() {
     var b = { id: rid("p"), nombre: "Nueva cuenta", monto: 0, f: "mensual", dia: Math.min(new Date().getDate() + 1, 28), fecha: "", cat: "servicios", cuenta: "", aviso: 2, creado: hoyStr(), pagos: {} };
     state.porPagar.push(b); editPago = b.id; changed();
-    irA("cuentas"); renderPorPagar(); renderPagos();
+    irA("por-pagar"); renderPorPagar(); renderPagos();
     var el = $("porpagar-body").querySelector('.bill[data-id="' + b.id + '"] [data-f="nombre"]'); if (el) { el.focus(); el.select(); }
   }
   document.addEventListener("click", function (e) {
@@ -4260,7 +4042,7 @@
     var f = t.dataset.f;
     if (f === "nombre") { b.nombre = t.value.slice(0, 60); changed(); return; }
     if (e.type === "input") return;
-    if (f === "monto") b.monto = Math.max(0, Math.round(num(t.value)));
+    if (f === "monto") b.monto = parseMonto(t.value);
     else if (f === "dia") b.dia = clamp(Math.round(num(t.value)) || 1, 1, 31);
     else if (f === "aviso") b.aviso = clamp(+t.value || 0, 0, 15);
     else if (f === "fecha") b.fecha = parseD(t.value) ? t.value : "";
@@ -4271,6 +4053,19 @@
   }
   $("porpagar-body").addEventListener("input", onPagoInput);
   $("porpagar-body").addEventListener("change", onPagoInput);
+  // Los campos con puntos en vivo cambian su texto desde el código, y Safari entonces no siempre avisa con "change" al
+  // salir del campo: al perder el foco se revisa y se guarda lo que haya quedado sin guardar.
+  function guardarMontoAlSalir(caja, tarjeta, buscar, pintar) {
+    caja.addEventListener("focusout", function (e) {
+      var t = e.target; if (!t.classList || !t.classList.contains("money")) return;
+      var card = t.closest(tarjeta), x = card && buscar(card.dataset.id), f = t.dataset.f; if (!x || !(f in x)) return;
+      var v = t.dataset.signo ? montoSigno(t.value) : parseMonto(t.value); if (v === x[f]) return;
+      x[f] = v; if (f === "saldo") x.ini = true;
+      changed(); setTimeout(pintar, 0);
+    });
+  }
+  guardarMontoAlSalir($("porpagar-body"), ".bill", function (id) { return state.porPagar.find(function (x) { return x.id === id; }); }, function () { renderV5(); });
+  guardarMontoAlSalir($("cuentas-body"), ".acct", cuentaById, function () { renderCuentas(); });
 
   // --- Pagar ---
   var pagarId = null, pagarCuenta = "";
@@ -4328,26 +4123,31 @@
   });
 
   // --- Cuentas de dinero ---
+  var cuentaAbierta = false;   // en el celular, el formulario de la cuenta de adelante se abre con "Editar"
   function renderCuentas() {
     var body = $("cuentas-body"), disp = 0, deuda = 0;
     state.cuentas.forEach(function (c) { if (c.tipo === "tarjeta") deuda += c.saldo; else disp += c.saldo; });
-    var html = state.cuentas.length ? '<div class="net"><div class="tile"><span class="label">Dinero disponible</span><span class="value">' + money(disp) + '</span></div>' +
-      '<div class="tile"><span class="label">Deuda en tarjetas</span><span class="value' + (deuda > 0 ? " neg" : "") + '">' + money(deuda) + '</span></div>' +
-      '<div class="tile"><span class="label">Neto</span><span class="value' + (disp - deuda < 0 ? " neg" : "") + '">' + money(disp - deuda) + "</span></div></div>" : "";
-    if (CON_3D) html = renderBilletera() + html;
-    html += '<div class="accts">' + state.cuentas.map(function (c) {
+    // Primero cuánto tienes; luego la pila, y solo se abre para editar la cuenta que está adelante
+    $("cta-disponible").hidden = !state.cuentas.length;
+    $("cta-disponible").innerHTML = "<span>Tienes disponible</span><b" + (disp < 0 ? ' class="neg"' : "") + ">" + money(disp) + "</b><small>" +
+      (deuda > 0 ? "Debes " + money(deuda) + " en tarjetas. Neto: " + money(disp - deuda) + "." : "En " + plural(state.cuentas.length, "cuenta") + ".") + "</small>";
+    var act = cuentaById(billeteraSel) || state.cuentas[0], pila = CON_3D ? pilaCuentas() : [], html = CON_3D ? renderBilletera() : "";
+    var otras = state.cuentas.filter(function (c) { return pila.indexOf(c) < 0; });
+    if (otras.length) html += '<div class="cta-otras" role="group" aria-label="Tus otras cuentas">' + otras.map(function (c) { return '<button type="button" class="chip-btn" data-bt="' + esc(c.id) + '" aria-pressed="' + (c === act) + '">' + esc(c.nombre) + " · " + money(c.saldo) + "</button>"; }).join("") + "</div>";
+    html += '<div class="cta-acc">' + (act ? '<button class="btn" type="button" id="cta-editar" aria-expanded="' + cuentaAbierta + '" aria-controls="cta-form"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span>' + (cuentaAbierta ? "Cerrar" : "Editar " + esc(act.nombre)) + "</span></button>" : "") +
+      '<button class="btn" type="button" id="add-cuenta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Agregar cuenta</span></button></div>';
+    html += '<div class="accts" id="cta-form"' + (cuentaAbierta ? ' data-abierta="1"' : "") + ">" + state.cuentas.map(function (c) {
       var t = tipoCuenta(c.tipo), tj = c.tipo === "tarjeta", uso = tj && c.cupo > 0 ? c.saldo / c.cupo : 0;
-      return '<div class="acct" data-id="' + esc(c.id) + '" style="--c:' + colorCuenta(c) + '"><div class="acct-top">' + acctIcon(c) +
+      return '<div class="acct' + (c === act ? " sel" : "") + '" data-id="' + esc(c.id) + '" style="--c:' + colorCuenta(c) + '"><div class="acct-top">' + acctIcon(c) +
         '<input class="field name" data-f="nombre" value="' + esc(c.nombre) + '" maxlength="40" aria-label="Nombre de la cuenta">' + delBtn(c.nombre) + "</div>" +
         '<div class="bal">' + (c.ini || c.saldo >= 0 ? money(c.saldo) : '<small class="bal-sin">Pon cuánto tenías para ver tu saldo</small>') + "</div>" +
         '<div class="two"><label>Tipo<select class="field" data-f="tipo">' + TIPOS_CUENTA.map(function (o) { return '<option value="' + o.id + '"' + (c.tipo === o.id ? " selected" : "") + ">" + o.name + "</option>"; }).join("") + "</select></label>" +
-        "<label>" + (tj ? "Deuda usada" : "Saldo") + '<input class="field" data-f="saldo" type="number" inputmode="numeric" step="1000" value="' + c.saldo + '"></label></div>' +
-        (tj ? '<label>Cupo total<input class="field" data-f="cupo" type="number" inputmode="numeric" min="0" step="100000" value="' + c.cupo + '"></label>' +
+        "<label>" + (tj ? "Deuda usada" : "Saldo") + '<input class="field money" data-f="saldo" data-signo="1" type="text" inputmode="numeric" autocomplete="off" value="' + milesSigno(c.saldo) + '"></label></div>' +
+        (tj ? '<label>Cupo total<input class="field money" data-f="cupo" type="text" inputmode="numeric" autocomplete="off" value="' + miles(c.cupo) + '"></label>' +
           (c.cupo > 0 ? '<div class="bar" role="img" aria-label="Usas el ' + pctf(Math.min(uso, 1)) + ' del cupo"><div class="fill" style="width:' + (Math.min(uso, 1) * 100).toFixed(1) + '%"></div></div><span class="hint">Usas el ' + pctf(uso) + " del cupo" + (uso > 0.3 ? ": Intenta bajar del 30 %." : ".") + "</span>" : "") : "") +
         "</div>";
     }).join("") + "</div>";
     if (!state.cuentas.length) html += '<p class="empty">Agrega dónde tienes tu plata para ver tu dinero disponible en un solo lugar.</p>';
-    html += '<button class="add-btn" type="button" id="add-cuenta">+ Agregar cuenta</button>';
     body.innerHTML = html;
   }
   function onCuentaInput(e) {
@@ -4356,7 +4156,7 @@
     var f = t.dataset.f;
     if (f === "nombre") { c.nombre = t.value.slice(0, 40); var bb = bancoPorId(c.banco); if (c.banco && (!bb || !bb.re.test(" " + bkNrm(c.nombre) + " "))) delete c.banco; changed(); return; }
     if (e.type === "input") return;
-    if (f === "tipo") c.tipo = t.value; else if (f === "saldo") { c.saldo = Math.round(num(t.value)); c.ini = true; } else if (f === "cupo") c.cupo = Math.max(0, Math.round(num(t.value)));
+    if (f === "tipo") c.tipo = t.value; else if (f === "saldo") { c.saldo = montoSigno(t.value); c.ini = true; } else if (f === "cupo") c.cupo = parseMonto(t.value);
     changed(); renderCuentas(); checkLogros();
     var again = $("cuentas-body").querySelector('.acct[data-id="' + c.id + '"] [data-f="' + f + '"]'); if (again) again.focus();
   }
@@ -4365,11 +4165,12 @@
   $("cuentas-body").addEventListener("change", onCuentaInput);
   $("cuentas-body").addEventListener("click", function (e) {
     if (e.target.closest("#add-cuenta")) { abrirBancos(); return; }
+    if (e.target.closest("#cta-editar")) { cuentaAbierta = !cuentaAbierta; vibrar(8); renderCuentas(); $("cta-editar").focus(); return; }
     var b = e.target.closest("[data-del]"); if (!b) return;
     var id = b.closest(".acct").dataset.id;
     state.cuentas = state.cuentas.filter(function (x) { return x.id !== id; });
     state.porPagar.forEach(function (p) { if (p.cuenta === id) p.cuenta = ""; });
-    changed(); renderCuentas();
+    cuentaAbierta = false; changed(); renderCuentas();
   });
 
   // --- Rachas ---
@@ -4629,7 +4430,7 @@
     try { localStorage.setItem(PAGOS_KEY, h); } catch (e) {}
     var x = lst[0], txt = x.e.dias < 0 ? "<b>" + esc(x.b.nombre) + "</b> está vencido." : x.e.dias === 0 ? "Hoy vence <b>" + esc(x.b.nombre) + "</b>." :
       "<b>" + esc(x.b.nombre) + "</b> vence " + (x.e.dias === 1 ? "mañana" : "en " + x.e.dias + " días") + ".";
-    toast(txt + (x.b.monto > 0 ? " " + money(x.b.monto) : "") + (lst.length > 1 ? ", y " + plural(lst.length - 1, "pago") + " más." : ""), { action: "Ver", ms: 8000, onAction: function () { irA("cuentas"); } });
+    toast(txt + (x.b.monto > 0 ? " " + money(x.b.monto) : "") + (lst.length > 1 ? ", y " + plural(lst.length - 1, "pago") + " más." : ""), { action: "Ver", ms: 8000, onAction: function () { irA("por-pagar"); } });
   }
 
   // --- Reto de las 52 semanas ---
@@ -4934,7 +4735,7 @@
     else if (k === "=otra") c = { nombre: q || "Otra cuenta", tipo: tc ? "tarjeta" : "otra" };
     else { var bk = bancoPorId(k); c = { nombre: bk.n + (tc && bk.tipo !== "tarjeta" ? " · Tarjeta" : ""), tipo: tc ? "tarjeta" : bk.tipo, banco: bk.id }; }
     c.id = rid("a"); c.saldo = 0; c.cupo = 0;
-    state.cuentas.push(c); billeteraSel = c.id; closeDlg("dlg-bancos"); vibrar(10); changed(); renderCuentas(); checkLogros();
+    state.cuentas.push(c); billeteraSel = c.id; cuentaAbierta = true; closeDlg("dlg-bancos"); vibrar(10); changed(); renderCuentas(); checkLogros();
     var el = $("cuentas-body").querySelector('.acct[data-id="' + c.id + '"] [data-f="saldo"]'); if (el) { el.focus(); el.select(); }
   });
   // ===================== Suscripciones, retos de ahorro, dividir una cuenta y días de pago =====================
@@ -5001,7 +4802,7 @@
     $("subs-anual").hidden = !(anual > 0); $("subs-anual").textContent = money(anual) + " al año";
   }
   function subsEditar(b, campo) {
-    editPago = b.id; irA("cuentas"); renderPorPagar(); renderPagos();
+    editPago = b.id; irA("por-pagar"); renderPorPagar(); renderPagos();
     var el = $("porpagar-body").querySelector('.bill[data-id="' + b.id + '"] [data-f="' + campo + '"]');
     if (el) { el.scrollIntoView({ block: "center" }); el.focus(); if (el.select) el.select(); }
   }
@@ -5024,7 +4825,7 @@
   var RETOS = {
     domicilios: { t: "Semana sin domicilios", d: 7, txt: "7 días sin pedir domicilios. Cocinar en casa rinde más.", modo: "sin", re: /domicilio|rappi|ifood|didi food|uber eats|merqueo|picap/ },
     antojos: { t: "Antojos con tope", d: 7, txt: "Esta semana, máximo $ 30.000 en antojos y salidas.", modo: "tope", tope: 30000, cats: ["ocio", "mecato"], re: /mecato|antojo|helado|postre|dulce|snack|onces|cafe|tinto|cerveza|trago/ },
-    guarda: { t: "Guarda $ 5.000 al día", d: 30, txt: "30 días guardando $ 5.000. Al final tienes $ 150.000.", modo: "check", meta: 5000 },
+    guarda: { t: "Guarda $ 5.000 al día", d: 30, txt: "30 días guardando $\u00a05.000. Al final tienes $\u00a0150.000.", modo: "check", meta: 5000 },
     dias: { t: "4 días sin gastar", d: 14, txt: "En dos semanas, 4 días sin gastar nada.", modo: "dias", meta: 4 }
   };
   function retoFin(r) { var f = parseD(r.ini); f.setDate(f.getDate() + RETOS[r.tipo].d - 1); return f; }
@@ -5604,7 +5405,7 @@
     try { history.replaceState(null, "", location.pathname + location.search + "#inicio"); } catch (e) {}
     setTimeout(function () {
       if (accion === "dudas") return abrirDudas();
-      if (accion === "preste" || accion === "mepagaron") { irA("cuentas", true); return abrirDeuda(accion === "preste" ? "preste" : "pago"); }
+      if (accion === "preste" || accion === "mepagaron") { irA("te-deben", true); return abrirDeuda(accion === "preste" ? "preste" : "pago"); }
       if (accion !== "charla") return abrirEfectivo(accion);
       var para = ""; try { para = sessionStorage.getItem("fintelligente-voz-para") || ""; sessionStorage.removeItem("fintelligente-voz-para"); } catch (e) {}
       if (dicho && (para === "preguntas" || vistaActual === "preguntale")) return vistaActual !== "preguntale" ? abrirPreguntas(dicho) : prPreguntar(dicho);   // el micrófono de Pregúntale
@@ -8323,7 +8124,7 @@
     [/recordatorio|cuentas? por pagar|vencimiento|avis.{0,15}pago|pago.{0,15}avis/, "pagos", "En <b>Cuentas</b>, en \"Cuentas por pagar\", agregas el arriendo, los servicios o las cuotas con su día, y te aviso antes de que venzan."],
     [/excel|descarg|exportar|copiar/, "excel", "En el menú de los tres puntos tienes <b>Descargar Excel</b> y <b>Copiar para Excel</b>."],
     [/categori|(nuevo|otro|siguiente|cambiar de?) mes|presupuesto|planead|plan del mes/, "presupuesto", "En <b>Movimientos</b> están tus ingresos y gastos del mes con lo planeado y lo real. Con <b>+ Nuevo mes</b> arrancas el siguiente con la misma lista."],
-    [/premium|cuanto cuesta la app|pagar la app|codigo de regalo/, "premium", "Toca la estrella de <b>Premium</b>: Ahí ves qué incluye, el precio de pago único y, si te regalaron un código, dónde activarlo."],
+    [/premium|cuanto cuesta la app|pagar la app|codigo de regalo/, "premium", "Toca <b>Premium</b> (en el celular, dentro de Más): Ahí ves qué incluye, el precio de pago único y, si te regalaron un código, dónde activarlo."],
     [/\bcuenta\b|nube|otro (dispositivo|celular|computador)|respaldo|iniciar sesion|entrar con/, "cuenta", "Crea tu <b>cuenta</b> con tu correo para guardar tu presupuesto cifrado en la nube y abrirlo en otros dispositivos."],
     [/preguntar|preguntas|asistente|hablar contigo/, "preguntas", "Escríbeme tu pregunta aquí abajo, como se la harías a una persona. Te respondo con tus números."]
   ];
@@ -8645,8 +8446,6 @@
     prPreguntar(b.textContent);
   });
   $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; PR.ultima = null; prEntrar(); try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) {} });
-  $("preg-ini-form").addEventListener("submit", function (e) { e.preventDefault(); var v = $("preg-ini").value; $("preg-ini").value = ""; abrirPreguntas(v.trim()); });
-  $("preg-ej").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) abrirPreguntas(b.textContent); });
   $("btn-preguntas-menu").addEventListener("click", function () { abrirPreguntas(); });
   $("hoy-preguntar").addEventListener("click", function () { abrirPreguntas(); });
   // ===================== Cuéntame un gasto: registro conversado, escrito o dicho =====================
@@ -10163,7 +9962,7 @@
     if (RC.empresa) { var em = rcEmpresas(); em[RC.empresa] = nombre; try { localStorage.setItem("fintelligente-empresas", JSON.stringify(em)); } catch (er) {} }
     var f = RC.fecha || hoyStr(), dup = state.porPagar.find(function (b) { return b.f === "unica" && b.fecha === f && b.monto === RC.valor && b.nombre === nombre; });
     if (!dup) state.porPagar.push({ id: rid("p"), nombre: nombre, monto: RC.valor, f: "unica", dia: parseD(f).getDate(), fecha: f, cat: "servicios", cuenta: "", aviso: 2, creado: hoyStr(), pagos: {} });
-    changed(); closeDlg("dlg-recibo"); irA("cuentas"); renderAll();
+    changed(); closeDlg("dlg-recibo"); irA("por-pagar"); renderAll();
     toast(dup ? "Ese recibo ya estaba en tus cuentas por pagar." : "Listo: " + esc(nombre) + " por " + money(RC.valor) + (RC.fecha ? ", hasta el " + fechaLarga(parseD(RC.fecha), true) : "") + ".");
   });
 
@@ -10233,7 +10032,7 @@
     var apodo = raApodo(); if (!apodo) return; var b = this; b.disabled = true; $("rt-msg").textContent = "Creando el reto…";
     raApi({ accion: "crear", tipo: raTipo, apodo: apodo, hoy: hoyStr() }).then(function (j) {
       var l = raMios(); l.push({ codigo: j.codigo, pid: j.pid, token: j.token, tipo: raTipo, apodo: apodo }); raGuardar(l);
-      closeDlg("dlg-reto"); raRefrescar(); irA("metas"); raCompartir(j.codigo); metrica("reto_amigos", "una");
+      closeDlg("dlg-reto"); raRefrescar(); irA("retos"); raCompartir(j.codigo); metrica("reto_amigos", "una");
     }, function (e) { $("rt-msg").textContent = e.message; }).then(function () { b.disabled = false; });
   });
   $("rt-unirme").addEventListener("click", function () {
@@ -10242,7 +10041,7 @@
     c = "RETO-" + c; if (raMios().some(function (x) { return x.codigo === c; })) { $("rt-msg").textContent = "Ya estás en ese reto."; return; }
     raApi({ accion: "unirse", codigo: c, apodo: apodo, hoy: hoyStr() }).then(function (j) {
       var l = raMios(); l.push({ codigo: c, pid: j.pid, token: j.token, tipo: j.tipo, apodo: apodo }); raGuardar(l);
-      closeDlg("dlg-reto"); irA("metas"); raRefrescar(); toast("¡Te uniste al reto!");
+      closeDlg("dlg-reto"); irA("retos"); raRefrescar(); toast("¡Te uniste al reto!");
     }, function (e) { $("rt-msg").textContent = e.message; });
   });
   $("ra-lista").addEventListener("click", function (e) {
@@ -10252,9 +10051,9 @@
     if (e.target.closest("[data-ra-marcar]")) raApi({ accion: "marcar", codigo: c, pid: r.pid, token: r.token, hoy: hoyStr() }).then(function (j) { raCache[c] = j; renderRetosAmigos(); sonar("meta"); toast("¡Un día más! Sigue así."); }, function (er) { toast(esc(er.message)); });
   });
   $("ra-nuevo").addEventListener("click", function () { abrirReto(""); });
-  $("btn-retos-menu").addEventListener("click", function () { cerrarMenu(); irA("metas"); raRefrescar(); setTimeout(function () { document.querySelector(".retos-amigos").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, 60); });
+  $("btn-retos-menu").addEventListener("click", function () { cerrarMenu(); irA("retos"); raRefrescar(); setTimeout(function () { document.querySelector(".retos-amigos").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, 60); });
   if (raMios().length) setTimeout(raRefrescar, 2500);
-  (function () { var m = /^#reto=(RETO-[A-Za-z0-9]{6})$/.exec(location.hash || ""); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(function () { irA("metas"); abrirReto(m[1].toUpperCase()); }, 900); } })();
+  (function () { var m = /^#reto=(RETO-[A-Za-z0-9]{6})$/.exec(location.hash || ""); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(function () { irA("retos"); abrirReto(m[1].toUpperCase()); }, 900); } })();
 
   // ===================== Inicio con ánimo, Tu día, pronóstico, ¿Y si…?, carta del domingo y temporada =====================
   function horaTxt(h) { if (!(h >= 0)) return ""; if (h === 12) return "12:00 m."; var x = h % 12 || 12; return x + ":00 " + (h < 12 ? "a. m." : "p. m."); }
@@ -10314,45 +10113,61 @@
     state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === act) { var dd = +x.f.slice(8, 10); if (dd <= d) { porDia[dd] += x.m; conFecha += x.m; } } });
     porDia[1] += Math.max(0, t.gasReal - conFecha);
     var acum = [0], a = 0; for (var i = 1; i <= d; i++) { a += porDia[i]; acum.push(a); }
-    return { ing: ing, proy: proy, cierre: ing - proy, dias: dias, d: d, acum: acum, ritmo: ritmo, real: t.gasReal };
+    return { ing: ing, proy: proy, cierre: ing - proy, dias: dias, d: d, acum: acum, ritmo: ritmo, real: t.gasReal, flex: flexMas };
   }
+  // La gráfica de Análisis: una columna por día con lo gastado hasta ese día. Las que faltan van pálidas, hasta donde
+  // llegarías a este ritmo; lo que pasa de lo que entra va en coral. En un mes que ya pasó, todas son reales. Se dibuja al
+  // ancho que tenga en pantalla para que las letras midan siempre lo mismo.
   var PRON = null;
+  function mesCerrado(t) {
+    var p = parseKey(state.mes), n = dim(p.y, p.m), porDia = new Array(n + 1).fill(0), con = 0, a = 0, acum = [0];
+    if (!(t.gasReal > 0) || state.mes >= keyOf(new Date())) return null;
+    state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === state.mes) { porDia[+x.f.slice(8, 10)] += x.m; con += x.m; } });
+    if (!con) return null;   // sin fechas no hay nada que contar por día
+    porDia[1] += Math.max(0, t.gasReal - con);
+    for (var i = 1; i <= n; i++) { a += porDia[i]; acum.push(a); }
+    var ing = t.ingReal > 0 ? t.ingReal : t.ingPlan;
+    return { ing: ing, proy: t.gasReal, cierre: ing - t.gasReal, dias: n, d: n, acum: acum, real: t.gasReal, cerrado: true };
+  }
   function renderPron(t) {
-    var P = pronostico(t), box = $("pron"); PRON = P;
+    var P = pronostico(t) || mesCerrado(t), box = $("pron"); PRON = P;
     box.hidden = !P || P.d < 3; if (box.hidden) return;
-    $("pron-frase").innerHTML = P.cierre >= 0 ? "Si sigues a este ritmo, cierras el mes con <b>" + money(redondeoMil(P.cierre)) + "</b> disponibles."
-      : "A este ritmo te faltarían <b>" + money(redondeoMil(-P.cierre)) + "</b> al cierre. Bajar un poco el día a día lo arregla.";
-    box.dataset.tono = P.cierre >= 0 ? "bien" : "ojo";
-    var W = 320, H = 150, L = 8, R2 = 10, T = 14, B = 22, max = Math.max(P.ing, P.proy) * 1.08;
-    var X = function (dd) { return L + (dd - 0) / P.dias * (W - L - R2); }, Y = function (v) { return T + (1 - v / max) * (H - T - B); };
-    var real = P.acum.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
-    var area = real + "L" + X(P.d).toFixed(1) + " " + Y(0).toFixed(1) + "L" + X(0) + " " + Y(0).toFixed(1) + "Z";
-    var svg = '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="pr-eje"/>' +
-      '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + Y(P.ing).toFixed(1) + '" y2="' + Y(P.ing).toFixed(1) + '" class="pr-ing"/>' +
-      '<path d="' + area + '" class="pr-area"/><path d="' + real + '" class="pr-real"/>' +
-      '<path d="M' + X(P.d).toFixed(1) + " " + Y(P.real).toFixed(1) + "L" + X(P.dias).toFixed(1) + " " + Y(P.proy).toFixed(1) + '" class="pr-proy' + (P.cierre < 0 ? " ojo" : "") + '"/>' +
-      '<circle cx="' + X(P.d).toFixed(1) + '" cy="' + Y(P.real).toFixed(1) + '" r="4.5" class="pr-hoy"/>' +
-      '<circle cx="' + X(P.dias).toFixed(1) + '" cy="' + Y(P.proy).toFixed(1) + '" r="4" class="pr-fin' + (P.cierre < 0 ? " ojo" : "") + '"/>' +
-      '<text x="' + X(P.d).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="pr-tx">Hoy</text>' +
-      '<text x="' + (W - R2) + '" y="' + (H - 6) + '" text-anchor="end" class="pr-tx">Día ' + P.dias + "</text>" +
-      '<line id="pr-guia" x1="0" x2="0" y1="' + T + '" y2="' + Y(0).toFixed(1) + '" class="pr-guia" visibility="hidden"/>';
-    $("pron-svg").innerHTML = svg;
-    $("pron-svg").setAttribute("aria-label", "Llevas " + money(P.real) + " gastado al día " + P.d + ". Si sigues así, al día " + P.dias + " serían " + money(redondeoMil(P.proy)) + " de " + money(P.ing) + " que entran.");
-    PRON.X = X; PRON.Y = Y; PRON.W = W;
+    var W = Math.max(280, Math.round($("pron-svg").parentNode.clientWidth || 340)), H = W > 520 ? 250 : 196, T = 30, B = 24, max = Math.max(P.ing, P.proy, P.real);
+    var paso = W / P.dias, an = Math.min(24, paso - (paso > 16 ? 5 : 2)), X = function (dd) { return (dd - 0.5) * paso; }, Y = function (v) { return T + (1 - v / max) * (H - T - B); }, n = function (v) { return v.toFixed(1); };
+    var ojo = P.cierre < 0 ? " ojo" : "", mes = mesDeAnalisis(state.mes).slice(0, 3), yIng = Y(P.ing), yFin = Y(P.proy);
+    var tx = function (x, y, a, c, s) { return '<text x="' + n(x) + '" y="' + n(y) + '" text-anchor="' + a + '" class="pr-tx ' + c + '">' + s + "</text>"; };
+    var aca = function (dd) { return dd <= P.d ? P.acum[dd] : P.real + (P.proy - P.real) * (dd - P.d) / Math.max(1, P.dias - P.d); };
+    // Una columna por día: redondeada arriba y recta abajo; lo que pasa de lo que entra va aparte, en coral
+    var col = function (dd, de, a, c) {
+      var x = X(dd) - an / 2, y = Y(a), h = Y(de) - y, r = Math.min(4, an / 2, h);
+      return h < 0.5 ? "" : '<path class="pr-col ' + c + '" data-d="' + dd + '" d="M' + n(x) + " " + n(y + h) + "V" + n(y + r) + "q0 " + n(-r) + " " + n(r) + " " + n(-r) + "h" + n(an - 2 * r) + "q" + n(r) + " 0 " + n(r) + " " + n(r) + "V" + n(y + h) + 'Z"/>';
+    };
+    var svg = "";
+    for (var dd = 1; dd <= P.dias; dd++) {
+      var v = aca(dd), c = dd > P.d ? "pr-viene" : "";
+      svg += col(dd, 0, Math.min(v, P.ing), c); if (v > P.ing) svg += col(dd, P.ing + 2 / (H - T - B) * max, v, c + " mal");
+    }
+    svg += '<line x1="0" x2="' + W + '" y1="' + n(yIng) + '" y2="' + n(yIng) + '" class="pr-ing"/>' + tx(0, yIng - 8, "start", "pr-ti cifra", "Entra " + money(P.ing)) +
+      tx(W, ojo || yFin - yIng > 28 ? yFin - 9 : yIng - 8, "end", "pr-tf cifra" + ojo, P.cerrado ? "Gastaste " + money(P.real) : "Gastas " + money(redondeoMil(P.proy)));
+    svg += tx(0, H - 6, "start", "", "1 " + mes) + (P.d > 4 && P.dias - P.d > 5 ? tx(X(P.d), H - 6, "middle", "pr-th", "Hoy") : "") + tx(W, H - 6, "end", "", P.dias + " " + mes);
+    $("pron-svg").setAttribute("viewBox", "0 0 " + W + " " + H); $("pron-svg").innerHTML = svg;
+    $("pron-svg").setAttribute("aria-label", P.cerrado ? "Gastaste " + money(P.real) + " de " + money(P.ing) + " que entraron." : "Llevas " + money(P.real) + " gastado al día " + P.d + ". Si sigues así, al día " + P.dias + " serían " + money(redondeoMil(P.proy)) + " de " + money(P.ing) + " que entran.");
+    PRON.paso = paso; PRON.W = W; PRON.aca = aca;
   }
   (function () {
-    var svg = $("pron-svg"), tip = $("pron-tip");
+    var svg = $("pron-svg"), tip = $("pron-tip"), ancho = 0;
+    function marca(dd) { svg.querySelectorAll(".pr-col").forEach(function (c) { c.classList.toggle("ve", +c.dataset.d === dd); }); }
     function mover(e) {
-      if (!PRON || !PRON.X) return;
-      var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * PRON.W;
-      var dd = Math.max(1, Math.min(PRON.dias, Math.round((vx - 8) / (PRON.W - 18) * PRON.dias)));
-      var v = dd <= PRON.d ? PRON.acum[dd] : PRON.real + (PRON.proy - PRON.real) * (dd - PRON.d) / Math.max(1, PRON.dias - PRON.d);
-      var g = $("pr-guia"); g.setAttribute("x1", PRON.X(dd)); g.setAttribute("x2", PRON.X(dd)); g.setAttribute("visibility", "visible");
-      tip.hidden = false; tip.innerHTML = "<b>Día " + dd + "</b>" + (dd <= PRON.d ? "Llevabas " : "Irías en ") + money(redondeoMil(v));
+      if (!PRON || !PRON.paso) return;
+      var r = svg.getBoundingClientRect(), dd = Math.max(1, Math.min(PRON.dias, Math.ceil((e.clientX - r.left) / r.width * PRON.W / PRON.paso))), v = PRON.aca(dd);
+      marca(dd);
+      tip.hidden = false; tip.innerHTML = "<b>Día " + dd + '</b><span class="cifra">' + (dd <= PRON.d ? "Llevabas " : "Irías en ") + money(redondeoMil(v)) + "</span>";
       tip.style.left = Math.max(0, Math.min(r.width - 150, e.clientX - r.left - 75)) + "px";
     }
     svg.addEventListener("pointermove", mover); svg.addEventListener("pointerdown", mover);
-    svg.addEventListener("pointerleave", function () { tip.hidden = true; var g = $("pr-guia"); if (g) g.setAttribute("visibility", "hidden"); });
+    svg.addEventListener("pointerleave", function () { tip.hidden = true; marca(0); });
+    // Al abrir Análisis o girar el celular cambia el ancho: se vuelve a dibujar
+    if (window.ResizeObserver) new ResizeObserver(function (l) { var w = Math.round(l[0].contentRect.width); if (w && w !== ancho && state) { ancho = w; renderPron(totalsOf(cur())); } }).observe(svg.parentNode);
   })();
 
   // --- ¿Y si…?: recortar un gasto o hacer una compra, sin tocar los datos ---
@@ -11293,7 +11108,7 @@
   // el plan). Además, "¿qué suscripciones tengo?" cuenta también las que anotaste en Tus suscripciones.
   PR_R.premium = function () {
     PR.ctx = null;
-    return { html: "<p>Premium es un pago único, sin mensualidades: Desbloquea todo tu historial, todas las metas que quieras, el plan para salir de deudas, el asesor que simula cómo cierras el mes, categorías propias, Excel completo y los temas de color.</p><p>Toca la estrella de <b>Premium</b> arriba: Ahí ves el precio y, si te regalaron un código, dónde activarlo.</p>", guia: "premium", chips: ["¿Qué puedo preguntarte?"] };
+    return { html: "<p>Premium es un pago único, sin mensualidades: Desbloquea todo tu historial, todas las metas que quieras, el plan para salir de deudas, el asesor que simula cómo cierras el mes, categorías propias, Excel completo y los temas de color.</p><p>Toca <b>Premium</b>, que en el celular está en Más: Ahí ves el precio y, si te regalaron un código, dónde activarlo.</p>", guia: "premium", chips: ["¿Qué puedo preguntarte?"] };
   };
   // "Quiero ahorrar $ 500.000 para diciembre", "necesito juntar 2 millones en 6 meses"
   PR_R.planAhorro = function (q) {
@@ -13365,7 +13180,7 @@
     var b = e.target.closest("[data-volver]"); if (!b) return;
     var k = b.dataset.volver; volverHecho[k] = 1; vibrar(8);
     if (k === "bandeja") abrirBandeja();
-    else if (k === "pagos") irA("cuentas");
+    else if (k === "pagos") irA("por-pagar");
     else if (k === "efectivo") abrirCharla();
     else if (k === "cuadre") abrirCharla("cuadrar mi billetera");
     renderVolver();
@@ -14371,6 +14186,295 @@
     var t = e.target.closest("[data-clic]"); if (!t) return;
     var dest = $(t.dataset.clic); if (dest) dest.click();
   });
+  // ===================== Tu presupuesto en el celular: una fila por concepto (24 de diciembre de 2026) =====================
+  // En el computador siguen las tablas. En el celular esas tablas eran 5,7 pantallas de formularios abiertos: ahora cada
+  // concepto es una fila (ícono, nombre, cuánto queda, real y planeado) agrupada en Necesidades, Gustos y Ahorro, y al
+  // tocarla se abre una hoja para editarla. Nada se guarda hasta tocar "Guardar". El estilo decide cuál de las dos se ve.
+  function pfEstado(r, gasto) {
+    var q = r.plan - r.real, dia = gasto && r.dia > 0 ? " · Día " + r.dia : "";
+    if (!(r.plan > 0) && !(r.real > 0)) return { t: "Ponle un monto" + dia, c: "nada" };
+    if (!gasto) return q > 0 ? { t: r.real > 0 ? "Faltan " + money(q) : "Por llegar", c: "" } : q < 0 ? { t: r.plan > 0 ? "Entraron " + money(-q) + " más" : "Sin plan", c: "bien" } : { t: "Ya llegó", c: "bien" };
+    if (!(r.plan > 0)) return { t: "Sin plan" + dia, c: "nada" };
+    var ahorro = (catById(r.cat) || {}).group === "aho";
+    if (q < 0) return ahorro ? { t: "Guardaste " + money(-q) + " más" + dia, c: "bien" } : { t: "Te pasaste " + money(-q) + dia, c: "mal" };
+    if (q === 0) return { t: "Completo" + dia, c: "bien" };
+    return { t: (r.real > 0 ? (ahorro ? "Faltan " : "Quedan ") + money(q) : "Sin empezar") + dia, c: "" };
+  }
+  function pfFila(r, gasto) {
+    var e = pfEstado(r, gasto), uso = r.plan > 0 ? Math.min(1, r.real / r.plan) : 0, color = gasto ? catColor(r.cat) : "#2fbf71";
+    var de = r.plan > 0 ? "de " + money(r.plan) : "sin plan";
+    return '<button type="button" class="pf-fila" data-pf="' + esc(r.id) + '" data-lista="' + (gasto ? "gastos" : "ingresos") + '" style="--c:' + color + '" aria-label="Editar ' + esc(r.concepto || "Sin nombre") + ": " + money(r.real) + " " + de + ". " + esc(e.t) + '">' +
+      (gasto ? catIcon(r.cat) : ingIcon()) +
+      '<span class="pf-txt"><b>' + esc(r.concepto || "Sin nombre") + '</b><small class="' + e.c + '">' + esc(e.t) + (gasto && r.auto ? ' <svg class="ic pf-auto" aria-hidden="true"><use href="#i-zap"/></svg>' : "") + "</small></span>" +
+      '<span class="pf-num"><b class="cifra">' + money(r.real) + "</b><small>" + de + "</small></span>" +
+      '<span class="pf-uso" aria-hidden="true"><i class="' + (e.c === "mal" ? "pasado" : "") + '" style="width:' + (uso * 100).toFixed(1) + '%"></i></span></button>';
+  }
+  function pfGrupo(titulo, filas, gasto) {
+    if (!filas.length) return "";
+    var real = 0, plan = 0; filas.forEach(function (r) { real += r.real; plan += r.plan; });
+    return '<div class="pf-grupo"><div class="pf-cab"><h3>' + titulo + "</h3><span>" + money(real) + " de " + money(plan) + '</span></div><div class="pf-lista">' +
+      filas.map(function (r) { return pfFila(r, gasto); }).join("") + "</div></div>";
+  }
+  function renderPresupuestoCel() {
+    var g = $("pf-gastos"), i = $("pf-ingresos"); if (!g || !i) return;
+    var m = cur();
+    g.innerHTML = PP_GRUPOS.map(function (x) {
+      return pfGrupo(x[1], m.gastos.filter(function (r) { return (catById(r.cat) || { group: "gus" }).group === x[0]; }), true);
+    }).join("") || '<p class="empty">Agrega lo que gastas cada mes: El arriendo, el mercado, el transporte.</p>';
+    i.innerHTML = pfGrupo("Ingresos", m.ingresos, false) || '<p class="empty">Agrega lo que te entra: El salario, los honorarios, un arriendo.</p>';
+  }
+  var _recomputePf0 = recompute;
+  recompute = function () { _recomputePf0.apply(this, arguments); renderPresupuestoCel(); };
+
+  // --- La hoja para editar o agregar un concepto ---
+  var pfAct = null;   // { lista: "gastos" | "ingresos", id: "" si es nuevo }
+  function pfAbrir(lista, id) {
+    var r = id ? cur()[lista].find(function (x) { return x.id === id; }) : null, gasto = lista === "gastos";
+    if (id && !r) return;
+    pfAct = { lista: lista, id: id || "" };
+    r = r || { concepto: "", plan: 0, real: 0, cat: "otros", dia: 0 };
+    $("pf-t").textContent = (id ? "Editar " : "Agregar ") + (gasto ? "gasto" : "ingreso");
+    $("pf-nombre").value = r.concepto; $("pf-nombre").placeholder = gasto ? "Ej.: Gimnasio" : "Ej.: Salario";
+    $("pf-plan").value = r.plan ? miles(r.plan) : ""; $("pf-real").value = r.real ? miles(r.real) : "";
+    $("pf-solo-gasto").hidden = !gasto;
+    if (gasto) { $("pf-cat").innerHTML = catOptions(r.cat); $("pf-dia").value = r.dia || ""; $("pf-auto").checked = !!r.auto; }
+    $("pf-borrar").hidden = !id; $("pf-err").textContent = "";
+    openDlg("dlg-fila", id ? "#pf-t" : "#pf-nombre");
+  }
+  function pfListo() { renderGastos(); renderIngresos(); changed(); recompute(); }
+  $("pf-form").addEventListener("submit", function (e) {
+    e.preventDefault(); if (!pfAct) return;
+    var gasto = pfAct.lista === "gastos", arr = cur()[pfAct.lista], nombre = $("pf-nombre").value.trim().slice(0, 80);
+    if (!nombre) { $("pf-err").textContent = "Ponle un nombre para reconocerlo."; $("pf-nombre").focus(); return; }
+    var dia = gasto ? clamp(Math.round(num($("pf-dia").value)), 0, 31) : 0, auto = gasto && $("pf-auto").checked;
+    if (auto && !dia) { $("pf-err").textContent = "Pon el día de pago: Ese día se anota solo."; $("pf-dia").focus(); return; }
+    var r = pfAct.id ? arr.find(function (x) { return x.id === pfAct.id; }) : null, nuevo = !r;
+    if (nuevo) { r = { id: rid(gasto ? "g" : "i") }; arr.push(r); }
+    r.concepto = nombre; r.plan = parseMonto($("pf-plan").value); r.real = parseMonto($("pf-real").value);
+    if (gasto) { r.cat = $("pf-cat").value; r.dia = dia; if (auto) r.auto = true; else delete r.auto; }
+    pfListo(); closeDlg("dlg-fila"); vibrar(8); pfEnfocar(r.id);
+    if (!auto || !aplicarAutomaticos()) toast(nuevo ? "<b>" + esc(nombre) + "</b> quedó en tu presupuesto." : "<b>" + esc(nombre) + "</b> quedó guardado.");
+  });
+  $("pf-borrar").addEventListener("click", function () {
+    if (!pfAct || !pfAct.id) return;
+    var mes = state.mes, lista = pfAct.lista, arr = cur()[lista], i = arr.findIndex(function (x) { return x.id === pfAct.id; }); if (i < 0) return;
+    var r = arr.splice(i, 1)[0];
+    pfListo(); closeDlg("dlg-fila"); pfEnfocar("");
+    toast("<b>" + esc(r.concepto || "El concepto") + "</b> salió de tu presupuesto.", { action: "Deshacer", ms: 6500, onAction: function () {
+      if (!state.meses[mes]) return;
+      state.meses[mes][lista].splice(i, 0, r); pfListo();
+    } });
+  });
+  // La lista se vuelve a pintar al guardar: el foco queda en la fila editada (o en "Agregar gasto" si se eliminó)
+  function pfEnfocar(id) {
+    var el = id && document.querySelector('.pf-fila[data-pf="' + id + '"]') || $("pf-add-gas");
+    if (el && el.offsetParent) try { el.focus({ preventScroll: true }); } catch (e) {}
+  }
+  $("pf-cel").addEventListener("click", function (e) { var b = e.target.closest("[data-pf]"); if (b) pfAbrir(b.dataset.lista, b.dataset.pf); });
+  $("pf-add-gas").addEventListener("click", function () { pfAbrir("gastos", ""); });
+  $("pf-add-ing").addEventListener("click", function () { pfAbrir("ingresos", ""); });
+  // ===================== Pantallas por partes (24 de diciembre de 2026) =====================
+  // Cuentas, Metas y Análisis mezclaban varios temas en páginas de hasta ocho pantallas. Ahora Cuentas y Metas tienen tres pestañas:
+  //   Cuentas: "Mi plata" (cuánto hay y en qué cuentas), "Por pagar" (cuentas, calendario, suscripciones y lo de cada año) y "Te deben".
+  //   Metas: "Mis metas" (con el ahorro por redondeo), "Retos" (52 semanas, retos de ahorro y con amigos) y "Deudas".
+  // Análisis no lleva pestañas (26 de diciembre de 2026): es una pantalla, y desde ella se abren cuatro páginas con su botón de volver (logica/85).
+  // El resto de la app llega a la parte que toca con su nombre: irA("por-pagar"), irA("retos"), irA("habitos")…
+  var PESTANAS = {
+    "mi-plata": ["cuentas", "cta-plata"], "por-pagar": ["cuentas", "cta-pagar"], "te-deben": ["cuentas", "cta-deben"],
+    "mis-metas": ["metas", "mt-metas"], "retos": ["metas", "mt-retos"], "deudas": ["metas", "mt-deudas"],
+    "analisis": ["analisis", "an-resumen"], "habitos": ["analisis", "an-habitos"], "notas": ["analisis", "an-notas"], "historial": ["analisis", "an-historial"], "asesor": ["analisis", "an-asesor"]
+  };
+  function vistaDe(v) {
+    var p = Object.prototype.hasOwnProperty.call(PESTANAS, v) && PESTANAS[v];
+    if (p) { abrirPestana(p[1]); return p[0]; }
+    return VIEWS.indexOf(v) < 0 ? "inicio" : v;
+  }
+  function pestanasDe(el) { return [].slice.call(el.closest(".cta-tabs").querySelectorAll('[role="tab"]')); }
+  // Muestra la parte con ese id y esconde las demás de su pantalla; si la pantalla tiene pestañas, marca la que toca
+  function abrirPestana(parte, foco) {
+    var vista = $(parte).closest(".view"), b = vista.querySelector('.cta-tabs [aria-controls="' + parte + '"]');
+    [].forEach.call(vista.querySelectorAll(".cta-parte"), function (x) { x.hidden = x.id !== parte; });
+    if (!b) return;
+    pestanasDe(b).forEach(function (o) { o.setAttribute("aria-selected", String(o === b)); o.tabIndex = o === b ? 0 : -1; });
+    if (foco) b.focus();
+  }
+  [].forEach.call(document.querySelectorAll(".cta-tabs"), function (tabs) {
+    tabs.addEventListener("click", function (e) { var b = e.target.closest('[role="tab"]'); if (b) { vibrar(8); abrirPestana(b.getAttribute("aria-controls")); } });
+    tabs.addEventListener("keydown", function (e) {
+      var l = pestanasDe(tabs), i = l.indexOf(document.activeElement); if (i < 0) return;
+      var j = { ArrowRight: (i + 1) % l.length, ArrowLeft: (i + l.length - 1) % l.length, Home: 0, End: l.length - 1 }[e.key]; if (j == null) return;
+      e.preventDefault(); abrirPestana(l[j].getAttribute("aria-controls"), true);
+    });
+  });
+
+  // Calendario, suscripciones y lo de cada año se abren al tocarlos; cerrados dicen lo esencial en una línea.
+  function ctaPlegar(boton, abrir) {
+    var p = boton.closest(".cta-plega"), si = abrir == null ? !p.classList.contains("abierto") : abrir;
+    p.classList.toggle("abierto", si); boton.setAttribute("aria-expanded", String(si));
+  }
+  $("cta-pagar").addEventListener("click", function (e) { var b = e.target.closest(".cta-mas"); if (b) { vibrar(8); ctaPlegar(b); } });
+  var _renderPorPagarCta0 = renderPorPagar;
+  renderPorPagar = function () {
+    _renderPorPagarCta0.apply(this, arguments);
+    $("calpag-panel").hidden = $("calpag").hidden;
+    var n = state.porPagar.filter(esSub).length;
+    $("subs-res").textContent = (n ? n + (n === 1 ? " suscripción" : " suscripciones") + ": " + $("subs-anual").textContent : subsDet.length ? "" : "Aún no tienes") +
+      (subsDet.length ? (n ? ". " : "") + (subsDet.length === 1 ? "Encontré un pago que se repite" : "Encontré " + subsDet.length + " pagos que se repiten") : "");
+    $("cadaano-res").textContent = $("cadaano-chip").hidden ? "SOAT, predial, matrícula" : "Aparta " + $("cadaano-chip").textContent;
+  };
+  // ===================== Análisis en una sola pantalla (26 de diciembre de 2026) =====================
+  // Responde tres preguntas en orden: cómo cierra el mes (la cifra y su gráfica, que se dibuja en logica/50), en qué se va la
+  // plata (un mapa: el tamaño es cuánto, el color es si va dentro del plan) y cómo se reparte lo que entra. Salud y rachas,
+  // notas, historial y asesor tienen su propia página (PESTANAS, en logica/84) y se abren desde "Mira más a fondo".
+  function mesDeAnalisis(k) { return monthLabel(k).split(" ")[0].toLowerCase(); }
+  function renderAnalisis(t) {
+    var hoy = new Date(), actual = state.mes === keyOf(hoy), p = parseKey(state.mes), dias = dim(p.y, p.m), d = hoy.getDate();
+    // En el mes que corre cuenta también lo que falta por entrar; en uno que ya pasó, solo lo que entró
+    var entra = t.ingReal > 0 && !actual ? t.ingReal : Math.max(t.ingReal, t.ingPlan), gasto = t.gasReal, P = actual ? pronostico(t) : null;
+    // La misma cuenta de la gráfica, para que las dos digan lo mismo; en los primeros días manda el plan
+    var cierre = redondeoMil(P && P.d >= 3 ? P.cierre : entra - Math.max(gasto, actual ? t.gasPlan : gasto)), falta = -cierre, estado, frase;
+    if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
+    else if (cierre >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, esa plata te sobra el día " + dias + "." : "Esa plata te sobró."; }
+    else if (cierre >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen." : "Lo que entró alcanzó justo."; }
+    else {
+      estado = "Ojo";
+      // Solo propone un recorte diario si cabe en lo que falta del día a día
+      var porDia = d < dias ? Math.ceil(falta / (dias - d) / 1000) * 1000 : 0;
+      frase = !actual ? "Ese mes salió más de lo que entró." : "A este ritmo te faltaría esa plata el día " + dias + ". " +
+        (P && P.d >= 3 && porDia && P.flex >= falta ? "Con " + money(porDia) + " menos al día, llegas en cero." : "Miremos juntos qué se puede mover.");
+    }
+    var vacio = estado === "Empecemos";
+    $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : vacio ? "nada" : "bien";
+    $("an-k").textContent = vacio ? "Tu mes" : (actual ? "Así cerrarías " : "Así cerraste ") + mesDeAnalisis(state.mes);
+    $("an-cierre").textContent = vacio ? "Empecemos" : signed(cierre); $("an-cierre").classList.toggle("cifra", !vacio);
+    $("an-v").textContent = actual ? estado : estado === "Ojo" ? "Faltó" : estado === "Vas justo" ? "Justo" : "Bien"; $("an-v").hidden = vacio;
+    $("an-frase").textContent = frase;
+    $("an-dia").textContent = actual ? "Día " + d + " de " + dias : "";
+    var porEntrar = t.ingPlan - t.ingReal, quedan = dias - d + 1;
+    $("an-entra").textContent = money(t.ingReal); $("an-falta").textContent = !(entra > 0) ? "Sin ingresos" : porEntrar > 0 ? (actual ? "Faltan " : "Faltaron ") + money(porEntrar) : "Llegó todo";
+    $("an-gasto-k").textContent = actual ? "Has gastado" : "Gastaste"; $("an-gasto").textContent = money(gasto); $("an-plan").textContent = t.gasPlan > 0 ? "Plan: " + money(t.gasPlan) : "Sin plan";
+    $("an-queda-k").textContent = actual ? "Te queda" : "Quedó";
+    $("an-queda").textContent = money(t.saldo); $("an-dias").textContent = actual ? (quedan === 1 ? "Para hoy" : "Para " + plural(quedan, "día")) : "Al cierre";
+    $("an-cifras").hidden = vacio; $("pron-ysi").hidden = !actual || vacio;
+    renderMapa(t); renderReparto(t); renderMasAnalisis(t);
+  }
+
+  // --- El mapa de tu plata: cada cuadro es una categoría y su tamaño es lo que se lleva ---
+  var mapaModo = (function () { try { return localStorage.getItem("fintelligente-donut") === "semana" ? "semana" : "mes"; } catch (e) { return "mes"; } })();
+  var anListaAbierta = false;
+  function byCatSemana() {
+    var ini = lunesDe(new Date()), r = {};
+    state.movs.forEach(function (x) { if (x.t !== "g") return; var f = parseD(x.f); if (!f || f < ini) return; (r[x.cat] = r[x.cat] || { real: 0, plan: 0 }).real += x.m; });
+    return r;
+  }
+  // Reparte un rectángulo de ancho W y alto H en cuadros proporcionales a los valores (de mayor a menor), lo menos alargados posible
+  function cuadros(vals, W, H) {
+    var total = vals.reduce(function (s, v) { return s + v; }, 0), esc2 = W * H / total, a = vals.map(function (v) { return v * esc2; });
+    var res = [], x = 0, y = 0, w = W, h = H, i = 0;
+    var peor = function (fila, lado) { var s = fila.reduce(function (q, v) { return q + v; }, 0); return Math.max.apply(null, fila.map(function (v) { return Math.max(lado * lado * v / (s * s), s * s / (lado * lado * v)); })); };
+    while (i < a.length) {
+      var lado = Math.min(w, h), fila = [a[i++]];
+      while (i < a.length && peor(fila.concat(a[i]), lado) <= peor(fila, lado)) fila.push(a[i++]);
+      var grueso = fila.reduce(function (q, v) { return q + v; }, 0) / lado, pos = 0, alto = w >= h;
+      fila.forEach(function (v) { var l = v / grueso; res.push(alto ? { x: x, y: y + pos, w: grueso, h: l } : { x: x + pos, y: y, w: l, h: grueso }); pos += l; });
+      if (alto) { x += grueso; w -= grueso; } else { y += grueso; h -= grueso; }
+    }
+    return res;
+  }
+  // Cómo va una categoría frente a su plan: clase para el color y una frase corta
+  function vaCategoria(x) {
+    var r = x.plan > 0 ? x.real / x.plan : 0;
+    if (x.c.group === "aho") return { c: "aho", t: x.plan > x.real ? "Te faltan " + money(x.plan - x.real) : "¡Ya guardaste lo de este mes!" };
+    if (!(x.plan > 0)) return { c: "nada", t: "Sin plan" };
+    if (r > 1.0005) return { c: "mal", t: "Te pasaste " + money(x.real - x.plan), mas: x.real - x.plan };
+    return { c: "bien", t: r >= 0.999 ? "Completo" : "Te quedan " + money(x.plan - x.real) };
+  }
+  // En los cuadros angostos la cifra va corta: "$ 329 mil", "$ 1,2 M"
+  function corta(v) { return "$\u00a0" + (v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace(".", ",") + "\u00a0M" : Math.max(1, Math.round(v / 1000)) + "\u00a0mil"); }
+  function renderMapa(t) {
+    var actual = state.mes === keyOf(new Date()), semana = actual && mapaModo === "semana", fuente = semana ? byCatSemana() : t.byCat;
+    $("mapa-modo").hidden = !actual;
+    [].forEach.call($("mapa-modo").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.dm === (semana ? "semana" : "mes"))); });
+    var todas = Object.keys(fuente).map(function (id) { return { c: catById(id) || { id: id, name: "Otros", group: "gus" }, plan: fuente[id].plan, real: fuente[id].real }; })
+      .filter(function (x) { return x.real > 0 || x.plan > 0; }).sort(function (a, b) { return b.real - a.real || b.plan - a.plan; });
+    var con = todas.filter(function (x) { return x.real > 0; }), total = con.reduce(function (s, x) { return s + x.real; }, 0), ver = con;
+    // Un cuadro muy pequeño no se lee ni se toca bien: a partir del séptimo, o por debajo del 4 %, van juntos en "Otras"
+    var corte = Math.min(6, con.filter(function (x) { return x.real >= total * 0.04; }).length);
+    if (con.length > corte + 1) ver = con.slice(0, corte).concat([{ otras: con.length - corte, real: con.slice(corte).reduce(function (s, x) { return s + x.real; }, 0) }]);
+    ver = ver.slice().sort(function (a, b) { return b.real - a.real; });
+    $("mapa-v").textContent = money(total); $("mapa-k").textContent = semana ? "esta semana" : actual ? "este mes" : "en " + mesDeAnalisis(state.mes);
+    var W = 360, H = 300, q = total > 0 ? cuadros(ver.map(function (x) { return Math.max(x.real, total * 0.045); }), W, H) : [], hay = {};
+    $("mapa").classList.toggle("vacio", !ver.length);
+    $("mapa").innerHTML = ver.length ? ver.map(function (x, i) {
+      var r = q[i], v = x.otras ? { c: "nada", t: "" } : semana ? { c: x.c.group === "aho" ? "aho" : "bien", t: "" } : vaCategoria(x), pc = pctf(x.real / total), nom = x.otras ? "Otras " + x.otras : x.c.name;
+      hay[v.c] = 1;
+      return '<button type="button" class="mp ' + v.c + '" data-id="' + (x.otras ? "__otras" : esc(x.c.id)) + '" style="left:' + (r.x / W * 100).toFixed(2) + "%;top:" + (r.y / H * 100).toFixed(2) + "%;width:" + (r.w / W * 100).toFixed(2) + "%;height:" + (r.h / H * 100).toFixed(2) + '%;--i:' + i + '"' +
+        ' aria-label="' + esc(nom) + ": " + money(x.real) + ", " + pc + " del total." + (v.t ? " " + v.t + "." : "") + '"><span class="mp-in"><svg class="ic" aria-hidden="true"><use href="#c-' + (x.otras ? "otros" : iconoDeCat(x.c.id)) + '"/></svg>' +
+        '<span class="mp-n">' + esc(nom) + '</span><b class="cifra mp-v">' + money(x.real) + '</b><b class="cifra mp-corta">' + corta(x.real) + '</b><span class="mp-p">' + (v.mas ? '<i class="cifra">+' + money(v.mas) + "</i>" : pc) + "</span></span></button>";
+    }).join("") : "<p>" + (semana ? "Esta semana aún no anotas gastos." : "Cuando anotes tus gastos, aquí verás en qué se va tu plata.") + "</p>";
+    // Los colores hablan del plan del mes; en la semana no hay plan que comparar
+    $("mapa-ley").hidden = semana || !ver.length;
+    [].forEach.call($("mapa-ley").children, function (s) { s.hidden = !hay[s.className]; });
+    var lista = semana ? con : todas;
+    $("an-todas").hidden = !lista.length; $("an-todas").textContent = anListaAbierta ? "Ocultar la lista" : lista.length === 1 ? "Ver en lista" : "Ver las " + lista.length + " en lista"; $("an-todas").setAttribute("aria-expanded", String(anListaAbierta));
+    $("an-lista").hidden = !anListaAbierta || !lista.length;
+    $("an-lista").innerHTML = lista.map(function (x) {
+      var v = semana ? { c: "bien", t: pctf(x.real / total) + " de la semana" } : vaCategoria(x);
+      return '<li><button type="button" class="an-fila" data-cat="' + esc(x.c.id) + '" data-est="' + v.c + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + v.t + '</small></span><span class="an-m"><b class="cifra">' + money(x.real) + "</b><small>" +
+        (semana ? "" : x.plan > 0 ? "de " + money(x.plan) : pctf(total ? x.real / total : 0)) + "</small></span></button></li>";
+    }).join("");
+  }
+  function abrirListaAnalisis(si) { anListaAbierta = si; vibrar(8); renderMapa(totalsOf(cur())); }
+  $("mapa").addEventListener("click", function (e) {
+    var b = e.target.closest(".mp"); if (!b) return;
+    // Cada categoría tiene su nota (escala pentatónica, siempre suena bien junta)
+    sonar("nota", [].indexOf.call($("mapa").children, b));
+    if (b.dataset.id !== "__otras") { abrirCategoria(b.dataset.id, b); return; }
+    abrirListaAnalisis(true); $("an-todas").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); $("an-todas").focus({ preventScroll: true });
+  });
+  $("mapa-modo").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-dm]"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+    mapaModo = b.dataset.dm; vibrar(8);
+    try { localStorage.setItem("fintelligente-donut", mapaModo); } catch (er) {}
+    renderMapa(totalsOf(cur()));
+  });
+  $("an-todas").addEventListener("click", function () { abrirListaAnalisis(!anListaAbierta); });
+  $("an-lista").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
+
+  // --- Regla 50/30/20 en una sola barra, con la guía debajo de cada parte ---
+  function renderReparto(t) {
+    var base = t.ingReal || t.ingPlan, g = [["Necesidades", t.byGroup.nec, 0.5, "nec"], ["Gustos", t.byGroup.gus, 0.3, "gus"], ["Ahorro", Math.max(0, t.ahorro), 0.2, "aho"]]
+      .map(function (x) { var s = base > 0 ? x[1] / base : 0; return { n: x[0], v: x[1], g: x[2], c: x[3], s: s, ok: x[3] === "aho" ? s >= x[2] - 0.0005 : s <= x[2] + 0.0005 }; });
+    var suma = Math.max(1, g.reduce(function (q, x) { return q + x.s; }, 0));
+    $("rule").innerHTML = !(base > 0) ? '<p class="hint">Agrega lo que te entra y te digo cómo se reparte.</p>' :
+      '<div class="rep-barra" aria-hidden="true">' + g.map(function (x) { return x.s > 0 ? '<i class="' + x.c + '" style="width:' + (x.s / suma * 100).toFixed(1) + '%"></i>' : ""; }).join("") + "</div>" +
+      '<ul class="rep-ley">' + g.map(function (x) {
+        return '<li class="' + x.c + '"><span class="rep-n">' + x.n + "</span><b>" + pctf(x.s) + "</b><small>" + (x.c === "aho" ? "Guía: " : "Guía: Hasta ") + pctf(x.g) + (x.c === "aho" ? " o más" : "") + '</small><small class="rep-e' + (x.ok ? " ok" : "") + '">' +
+          (x.ok ? "Bien" : plural(Math.max(1, Math.round(Math.abs(x.s - x.g) * 100)), "punto") + (x.c === "aho" ? " de menos" : " de más")) + "</small></li>";
+      }).join("") + "</ul>";
+    var seen = {}, n = { nec: [], gus: [], aho: [] };
+    cats().concat(state.categorias).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; n[c.group].push(c.name.toLowerCase()); } });
+    $("rule-legend").textContent = "Necesidades: " + cap(n.nec.join(", ")) + ". Gustos: " + cap(n.gus.join(", ")) + ". Ahorro: " + cap(n.aho.join(", ")) + ", más el saldo que quede libre. Es una guía, no una obligación.";
+  }
+
+  // --- "Mira más a fondo": cada fila adelanta lo que hay adentro ---
+  function renderMasAnalisis(t) {
+    var s = puntaje(t), notas = leerNotas(cur().notas).length, meses = monthKeys().length;
+    $("an-mas-salud").textContent = "Puntaje: " + s.score + " de 100, " + s.label.toLowerCase();
+    $("an-mas-notas").textContent = notas ? plural(notas, "nota") + " este mes" : "Anota lo que quieras recordar";
+    $("an-mas-hist").textContent = meses > 1 ? "Compara tus " + meses + " meses" : "Compara un mes con otro";
+    $("an-mas-ase").textContent = "Cuánto puedes disfrutar y cómo cierras el mes";
+    $("an-ir-asesor").hidden = !IA_ON;
+  }
+  // Las páginas de Análisis entran en el historial del navegador, así "atrás" vuelve a la pantalla principal
+  var anVolverA = null;
+  document.querySelector('[data-view="analisis"]').addEventListener("click", function (e) {
+    var b = e.target.closest("[data-an-ir]"); if (!b) return;
+    var ir = b.dataset.anIr; vibrar(8);
+    if (ir !== "analisis") { anVolverA = b; location.hash = ir; setTimeout(function () { $(PESTANAS[ir][1] + "-tt").focus({ preventScroll: true }); }, 60); return; }
+    location.hash = "analisis"; var f = anVolverA; anVolverA = null;
+    if (f) setTimeout(function () { f.focus({ preventScroll: true }); f.scrollIntoView({ block: "center" }); }, 60);
+  });
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita
   // otra sección o una ventana abierta, la guía la abre y la cierra al terminar. Se marcan las guías vistas.
@@ -14380,7 +14484,7 @@
     { id: "basico", t: "Lo básico", d: "Qué ves al abrir la app y cómo moverte.", ic: "i-home", pasos: [
       { vista: "inicio", sel: "#hoy-card", t: "Hoy puedes gastar", x: "Lo que puedes gastar hoy para llegar con calma al cierre del mes. La barra muestra cuánto va del mes." },
       { sel: "#hoy-registrar", t: "Cuéntame un gasto", x: "Escríbelo como lo dirías, por ejemplo \"$ 18.000 en almuerzo\", y yo lo anoto en su categoría." },
-      { sel: ".month-nav", t: "Cambia de mes", x: "Con las flechas ves los meses anteriores. Con \"+ Nuevo mes\" arrancas el siguiente con la misma lista de conceptos." },
+      { sel: ".month-nav", t: "Cambia de mes", x: "Aquí eliges el mes que quieres ver. Con \"+ Nuevo mes\" arrancas el siguiente con la misma lista de conceptos." },
       { sel: ["#btn-menu", "#tabs"], t: "El menú", x: "Aquí están las secciones (Movimientos, Tu presupuesto, Metas, Cuentas y Análisis) y Pregúntale a Finti. Debajo, Herramientas tiene todo lo demás y Ajustes tiene los bancos, tus datos y estas guías." },
       { sel: REG_SEL, t: "Registrar", x: "El botón más importante: Anota un gasto o un ingreso en segundos." }
     ] },
@@ -14392,18 +14496,18 @@
       { sel: "#add-pegar", t: "Un truco", x: "Si te llegó un aviso del banco, pégalo aquí y lo leemos por ti." }
     ] },
     { id: "presupuesto", t: "Tu presupuesto del mes", d: "Lo planeado frente a lo real.", ic: "i-list", pasos: [
-      { vista: "presupuesto", sel: "#h-ing", panel: true, t: "Ingresos", x: "Lo que esperas recibir (planeado) y lo que de verdad te ha entrado (real)." },
-      { sel: "#h-gas", panel: true, t: "Gastos", x: "Cada concepto con su categoría. La diferencia en verde es lo que te sobra; en rojo, lo que te pasaste. En \"Día\" va la fecha de pago, si tiene." },
-      { sel: "#add-gas", t: "Agrega conceptos", x: "Suma los gastos que faltan: El gimnasio, la cuota del carro, lo que sea tuyo." },
+      { vista: "presupuesto", sel: ["#pf-h-ing", "#h-ing"], panel: true, t: "Ingresos", x: "Lo que esperas recibir (planeado) y lo que de verdad te ha entrado (real)." },
+      { sel: ["#pf-gastos .pf-lista", "#h-gas"], panel: true, t: "Gastos", x: "Cada concepto con lo que llevas y lo que planeaste. En rojo, lo que te pasaste. En el celular, toca una fila para cambiarla." },
+      { sel: ["#pf-add-gas", "#add-gas"], t: "Agrega conceptos", x: "Suma los gastos que faltan: El gimnasio, la cuota del carro, lo que sea tuyo." },
       { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: Se copia tu lista con lo planeado y lo real arranca en cero." }
     ] },
     { id: "notas", t: "Notas del mes", d: "Logros, alertas, recordatorios e ideas.", ic: "i-edit", pasos: [
-      { vista: "analisis", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
+      { vista: "notas", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
       { sel: "#nota-tipos", t: "El tipo", x: "Un logro para celebrar, una alerta, un recordatorio o una idea. Las alertas y los recordatorios salen primero." },
-      { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". Arriba, en esta misma sección, verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
+      { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". En Resumen verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
     ] },
     { id: "bancos", t: "Conectar tu banco", d: "Que tus gastos lleguen solos.", ic: "i-wallet", pasos: [
-      { vista: "cuentas", sel: "#h-auto", panel: true, t: "Registro automático", x: "Tus compras y pagos llegan desde los avisos de tus bancos y tus facturas electrónicas. Nunca pedimos tus claves." },
+      { vista: "mi-plata", sel: "#h-auto", panel: true, t: "Registro automático", x: "Tus compras y pagos llegan desde los avisos de tus bancos y tus facturas electrónicas. Nunca pedimos tus claves." },
       { sel: "[data-open-fuentes]", t: "Conectar bancos", x: "Aquí eliges cómo llegan: en Android se leen los avisos del celular; en iPhone o el computador, por correo." },
       { sel: "#btn-bandeja-cuentas", t: "Por confirmar", x: "Lo que llega espera aquí. Tú lo confirmas con un toque y se suma a tu mes." }
     ] },
@@ -14413,23 +14517,24 @@
       { sel: "#dlg-extracto .privacy", t: "Privado", x: "El archivo se lee en tu dispositivo y no se envía a ninguna parte." }
     ] },
     { id: "pagos", t: "Pagos y recordatorios", d: "Que no se te pase ninguna fecha.", ic: "i-bell", pasos: [
-      { vista: "cuentas", sel: "#h-porpagar", panel: true, t: "Cuentas por pagar", x: "Agrega el arriendo, los servicios, las cuotas o el SOAT con su fecha. Te aviso antes de que venzan y, al pagar, se suma solo a tus gastos." },
-      { sel: "#h-cuentas", panel: true, t: "Cuentas de dinero", x: "Tus bancos, Nequi, Daviplata, efectivo y tarjetas. Al registrar un gasto eliges de dónde salió y el saldo se actualiza." },
+      { vista: "por-pagar", sel: "#h-porpagar", panel: true, t: "Cuentas por pagar", x: "Agrega el arriendo, los servicios, las cuotas o el SOAT con su fecha. Te aviso antes de que venzan y, al pagar, se suma solo a tus gastos." },
+      { vista: "mi-plata", sel: "#h-cuentas", panel: true, t: "Cuentas de dinero", x: "Tus bancos, Nequi, Daviplata, efectivo y tarjetas. Al registrar un gasto eliges de dónde salió y el saldo se actualiza." },
       { vista: "inicio", sel: "#h-pagos", panel: true, t: "En Inicio", x: "Aquí ves tus próximos pagos y cuánto te falta pagar este mes." }
     ] },
     { id: "metas", t: "Metas y deudas", d: "Ahorra para lo que quieres y sal de deudas.", ic: "i-target", pasos: [
-      { vista: "metas", sel: "#h-metas", panel: true, t: "Metas de ahorro", x: "Ponle nombre, valor y fecha a lo que quieres. Te digo cuánto apartar al mes." },
-      { sel: "#h-reto", panel: true, t: "Reto de las 52 semanas", x: "Un ahorro que crece cada semana. Es gratis y se vuelve costumbre." },
-      { sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
+      { vista: "mis-metas", sel: "#h-metas", panel: true, t: "Metas de ahorro", x: "Ponle nombre, valor y fecha a lo que quieres. Te digo cuánto apartar al mes. Con \"Editar\" anotas lo que vas ahorrando." },
+      { vista: "retos", sel: "#h-reto", panel: true, t: "Reto de las 52 semanas", x: "Un ahorro que crece cada semana. Es gratis y se vuelve costumbre." },
+      { vista: "deudas", sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "analisis", sel: "#h-cat", panel: true, t: "Ejecución por categoría", x: "Cada categoría frente a lo planeado, en su color: El porcentaje se pone ámbar desde el 90 % y la barra, roja al pasarte." },
-      { sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
-      { sel: ["#sec-ia", "#h-hist"], panel: true, t: "Historial y asesor", x: "Con Premium ves tus meses anteriores y un asesor que simula tu futuro y te da ideas con tus números." }
+      { vista: "analisis", sel: "#an-estado", t: "¿Cómo cierras el mes?", x: "La cifra grande es lo que te sobraría o te faltaría si sigues así. Cada columna es lo que llevas gastado hasta ese día; las pálidas muestran para dónde vas." },
+      { sel: "#mapa", t: "El mapa de tu plata", x: "Cada cuadro es una categoría: Entre más grande, más se lleva. Toca uno y te muestro sus gastos." },
+      { sel: "#rule", t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
+      { sel: ".an-mas", t: "Mira más a fondo", x: "Aquí están tu puntaje y tus rachas, tus notas, el historial de tus meses y tu asesor. Los dos últimos vienen con Premium." }
     ] },
     { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
-      { vista: "analisis", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
-      { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
+      { vista: "preguntale", sel: "#pr-form", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
+      { sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },
     { id: "excel", t: "Tu Excel y tu respaldo", d: "Lleva tus números a donde quieras.", ic: "i-down", pasos: [
@@ -14551,7 +14656,7 @@
     var w = document.createTreeWalker($("app-raiz") || document.body, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
       var p = n.parentElement;
-      if (p && !p.classList.contains("cifra") && /\$\s?-?\d|\d\s?%|\d{1,3}(?:\.\d{3})+/.test(n.nodeValue) && !p.closest(".dlg-head, .pr-msg.yo, .bloqueo, .no-discreto, button.btn, label, .preg-ej, .pr-chips, .informe")) p.classList.add("cifra");
+      if (p && !p.classList.contains("cifra") && /\$\s?-?\d|\d\s?%|\d{1,3}(?:\.\d{3})+/.test(n.nodeValue) && !p.closest(".dlg-head, .pr-msg.yo, .bloqueo, .no-discreto, button.btn, label, .pr-chips, .informe")) p.classList.add("cifra");
     }
   }
   var marcarPend = false;

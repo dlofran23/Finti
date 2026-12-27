@@ -26,22 +26,20 @@ const esp = (ms) => new Promise((r) => setTimeout(r, ms));
   await esp(800);
   ok(await p.evaluate(() => !document.getElementById('hoy-v').classList.contains('cifra-cambia')), 'y luego vuelve a quedar quieta');
 
-  // La tarjeta flotante se aparta al bajar y vuelve al subir
+  // Tu mes contado ya no flota (24-dic-2026): va en su lugar y no se desvanece al bajar
   const hp = await p.$('#hist-play');
   if (hp && await hp.isVisible()) {
     await p.evaluate(() => window.scrollTo(0, 500)); await esp(120); await p.evaluate(() => window.scrollTo(0, 900)); await esp(450);
-    ok(await p.evaluate(() => document.body.classList.contains('va-bajando') && getComputedStyle(document.getElementById('hist-play')).opacity < 0.2), 'al bajar, la tarjeta flotante se aparta');
-    await p.evaluate(() => window.scrollTo(0, 600)); await esp(450);
-    ok(await p.evaluate(() => !document.body.classList.contains('va-bajando') && getComputedStyle(document.getElementById('hist-play')).opacity > 0.8), 'al subir, vuelve');
+    ok(await p.evaluate(() => { const e = getComputedStyle(document.getElementById('hist-play')); return e.position !== 'fixed' && e.opacity > 0.9 && e.pointerEvents !== 'none'; }), 'al bajar, Tu mes contado sigue visible en su lugar');
     await p.evaluate(() => window.scrollTo(0, 0)); await esp(300);
-  } else ok(true, 'sin tarjeta flotante en esta pantalla');
+  } else ok(true, 'sin Tu mes contado en esta pantalla');
 
   // Al cambiar de pestaña, las barras se llenan y la pestaña elegida da un saltico
-  await p.tap('#barra [data-ir="metas"]'); await esp(120);
-  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#barra [data-ir="metas"] .ic')).animationName === 'vivoRebota'), 'la pestaña elegida da un saltico');
+  await p.tap('#barra [data-ir="movimientos"]'); await esp(120);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#barra [data-ir="movimientos"] .ic')).animationName === 'vivoRebota'), 'la pestaña elegida da un saltico');
   await esp(900);
   await p.tap('#barra [data-ir="inicio"]'); await esp(250);
-  ok(await p.evaluate(() => { const f = document.querySelector('[data-view="inicio"] .ct-barra > i'); return !f || getComputedStyle(f).animationName === 'vivoLlena'; }), 'al volver a Inicio, las barras de las categorías se llenan');
+  ok(await p.evaluate(() => { const f = document.querySelector('[data-view="inicio"] .pf-uso > i'); return !f || getComputedStyle(f).animationName === 'vivoLlena'; }), 'al volver a Inicio, las barras de las categorías se llenan');
   await esp(900);
 
   // ¿Dónde compro?: esqueleto mientras busca en las tiendas, y la lista entra en cascada

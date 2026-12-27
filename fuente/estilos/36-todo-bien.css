@@ -1,0 +1,2 @@
+/* "Todo bien": La línea verde cuando no hay nada pendiente (Por confirmar, Por pagar) */
+.all-good { display: flex; gap: 10px; align-items: center; font-size: var(--t-md); color: var(--good); font-weight: 600; }

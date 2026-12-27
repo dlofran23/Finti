@@ -44,7 +44,7 @@ const salud = () => fetch(BASE + '/__salud').then((r) => r.json()).catch(() => (
   await bea.goto(enlace.replace(/^https?:\/\/[^/]+/, BASE), { waitUntil: 'networkidle' }); await bea.waitForTimeout(1000);
   ok(!/invita=/.test(bea.url()) && (await bea.evaluate(() => window.FinInvita.invitadoPor())) === s.invita.codigo, 'guarda la invitación y limpia la dirección');
   await bea.keyboard.press('Escape');
-  await bea.click('#btn-premium'); await bea.waitForTimeout(300);
+  await bea.click('#barra-mas'); await bea.waitForTimeout(300); await bea.click('#lat-premium'); await bea.waitForTimeout(300);
   ok(await bea.isVisible('#inv-de'), 'en Premium le cuenta que llegó invitada');
   await bea.fill('#f-email', 'bea@correo.com'); await bea.check('#f-acepto-compra');
   await Promise.all([bea.waitForURL(/\?id=|\/$/), bea.click('#btn-pagar')]);

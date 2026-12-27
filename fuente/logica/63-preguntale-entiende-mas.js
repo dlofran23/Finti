@@ -4,7 +4,7 @@
   // el plan). Además, "¿qué suscripciones tengo?" cuenta también las que anotaste en Tus suscripciones.
   PR_R.premium = function () {
     PR.ctx = null;
-    return { html: "<p>Premium es un pago único, sin mensualidades: Desbloquea todo tu historial, todas las metas que quieras, el plan para salir de deudas, el asesor que simula cómo cierras el mes, categorías propias, Excel completo y los temas de color.</p><p>Toca la estrella de <b>Premium</b> arriba: Ahí ves el precio y, si te regalaron un código, dónde activarlo.</p>", guia: "premium", chips: ["¿Qué puedo preguntarte?"] };
+    return { html: "<p>Premium es un pago único, sin mensualidades: Desbloquea todo tu historial, todas las metas que quieras, el plan para salir de deudas, el asesor que simula cómo cierras el mes, categorías propias, Excel completo y los temas de color.</p><p>Toca <b>Premium</b>, que en el celular está en Más: Ahí ves el precio y, si te regalaron un código, dónde activarlo.</p>", guia: "premium", chips: ["¿Qué puedo preguntarte?"] };
   };
   // "Quiero ahorrar $ 500.000 para diciembre", "necesito juntar 2 millones en 6 meses"
   PR_R.planAhorro = function (q) {

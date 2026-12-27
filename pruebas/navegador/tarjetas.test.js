@@ -25,7 +25,7 @@ const miles = (n) => '$ ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d
   });
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE + '/#inicio', { waitUntil: 'networkidle' }); await esp(1000); await sinGuiado(p);
-  await pestana(p, 'cuentas'); await esp(400);
+  await pestana(p, 'cuentas'); await esp(400); await p.click('#cta-editar'); await esp(200);
 
   // Solo la tarjeta lleva los datos nuevos
   ok(await p.$$eval('#cuentas-body .tj-datos', (l) => l.map((x) => x.dataset.tjId).join()) === 'c1', 'solo la tarjeta de crédito tiene corte, pago y tasa');

@@ -1,0 +1,44 @@
+
+/* =================== Tu presupuesto en el celular: una fila por concepto (24 de diciembre de 2026) =================== */
+.pf-cel { display: none; }
+.pf-form { display: grid; gap: 14px; }
+.pf-form label:not(.switch-row) { display: grid; gap: 6px; font-size: var(--t-sm); font-weight: 600; color: var(--muted); min-width: 0; }
+.pf-form .field { width: 100%; min-width: 0; height: 48px; font-size: var(--t-lg); color: var(--ink); }
+.pf-form .money { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pf-cat-dia { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.pf-gasto { display: grid; gap: 8px; } .pf-gasto[hidden] { display: none; }
+.pf-acc { display: flex; gap: 10px; }
+.pf-acc .btn { min-height: 48px; } .pf-acc .btn.primary { flex: 1; }
+#pf-t:focus { outline: none; }
+
+/* La fila de un gasto: ícono, nombre, estado, real y planeado, y la barra de lo usado. La usan este presupuesto y "¿Cómo van tus gastos?" en Inicio. */
+.pf-lista { border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); overflow: hidden; }
+.pf-fila { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 8px; align-items: center; width: 100%; min-height: 66px; padding: 11px 14px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pf-fila + .pf-fila { border-top: 1px solid var(--line); }
+.pf-fila:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.pf-fila:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.pf-fila .cat-ic { width: 38px; height: 38px; border-radius: var(--r-sm); }
+.pf-txt, .pf-num { display: grid; gap: 2px; min-width: 0; }
+.pf-txt b { font-size: var(--t-base); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-fila small { font-size: var(--t-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-txt small.mal { color: var(--bad); font-weight: 600; } .pf-txt small.bien { color: var(--good); }
+.pf-auto { width: 12px; height: 12px; vertical-align: -1px; color: var(--accent); }
+.pf-num { text-align: right; } .pf-num b { font-size: var(--t-base); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-uso { grid-column: 2 / -1; display: block; height: 4px; border-radius: var(--r-2xs); background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+.pf-uso i { display: block; height: 100%; border-radius: var(--r-2xs); background: var(--c); } .pf-uso i.pasado { background: var(--bad); }
+
+@media (max-width: 760px) {
+  [data-view="presupuesto"] > .pf-tabla { display: none; }
+  .pf-cel { display: grid; gap: 22px; }
+  .pf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .pf-head h2 { margin: 0; font: 700 var(--t-2xl)/1.2 var(--font-display); letter-spacing: -.02em; }
+  .pf-parte { display: grid; gap: 14px; }
+  #pf-gastos, #pf-ingresos { display: grid; gap: 18px; }
+  .pf-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 4px 8px; }
+  .pf-cab h3 { margin: 0; font-size: var(--t-md); font-weight: 700; color: var(--ink); }
+  .pf-cab span { font-size: var(--t-sm); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #pf-ingresos .pf-cab h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #pf-ingresos .pf-cab { justify-content: flex-end; margin-top: -38px; }
+}

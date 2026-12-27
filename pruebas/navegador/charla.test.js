@@ -15,12 +15,13 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(/^(Buenos días|Buenas tardes|Buenas noches)\. /.test(saludo), 'saludo según la hora y el mes: ' + saludo);
   ok(await p.isVisible('#hoy-card') && /\$/.test(await p.textContent('#hoy-v')), 'tarjeta Hoy puedes gastar con su cifra: ' + await p.textContent('#hoy-v'));
   ok(/Faltan \d+ días|Último día/.test(await p.textContent('#hoy-dias')), 'dice cuántos días faltan');
-  const tarjetas = await p.$$eval('#donut-legend button', (l) => l.map((x) => [x.dataset.id, x.style.getPropertyValue('--c'), !!x.querySelector('.ct-v')]));
-  ok(tarjetas.length >= 3 && tarjetas.every((t) => t[1] && t[2]), 'cada categoría tiene su tarjeta de color con lo gastado (' + tarjetas.length + ')');
-  ok(await p.$$eval('#donut-legend.barras button', (l) => l.length >= 2 && l.every((b) => parseFloat(b.style.getPropertyValue('--w')) > 0 && b.querySelector('.br-pista i'))), 'cada categoría es una barra horizontal con su tamaño');
-  await p.click('#donut-legend button[data-id="alimentacion"]'); await p.waitForTimeout(150);
-  if (await p.isVisible('#dlg-cat')) { await p.click('#dlg-cat [data-close]'); await p.waitForTimeout(150); }
-  ok(await p.textContent('#donut-k') === 'Alimentación' && await p.$eval('#donut-legend', (x) => x.classList.contains('con-sel')), 'tocar una barra resalta su categoría');
+  // El mapa de la plata está en Análisis
+  await p.evaluate(() => { location.hash = '#analisis'; }); await p.waitForTimeout(700);
+  ok(await p.$$eval('#mapa .mp', (l) => l.length >= 2 && l.every((b) => /\$/.test(b.querySelector('.mp-v').textContent) && parseFloat(b.style.width) > 0)), 'en Análisis cada categoría es un cuadro del mapa con su cifra');
+  await p.click('#mapa .mp[data-id="alimentacion"]'); await p.waitForTimeout(300);
+  ok(await p.isVisible('#dlg-cat') && await p.textContent('#cd-t') === 'Alimentación', 'tocar un cuadro del mapa abre su categoría');
+  await p.click('#dlg-cat [data-close]'); await p.waitForTimeout(150);
+  await p.evaluate(() => { location.hash = '#inicio'; }); await p.waitForTimeout(500);
 
   // ---------- Entender frases ----------
   const E = (t) => p.evaluate((t) => window.FinCharla.entender(t), t);

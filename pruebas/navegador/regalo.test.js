@@ -62,23 +62,21 @@ const estado = (p) => p.evaluate(() => { for (const k of Object.keys(localStorag
   // ---------- Notas a la vista ----------
   const n = await nueva({ width: 390, height: 844 });
   await n.goto(BASE, { waitUntil: 'networkidle' }); await n.waitForTimeout(1200);
-  await n.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await n.waitForTimeout(300);
+  await n.evaluate(() => { location.hash = '#notas'; }); await n.waitForTimeout(300);
   ok(await n.isHidden('#notas-vista'), 'sin notas no aparece la tarjeta');
   for (const [tipo, txt] of [['logro', 'No pedí domicilios en la semana'], ['idea', 'Llevar almuerzo los lunes'], ['alerta', 'El arriendo sube en enero'], ['recordatorio', 'Pagar el SOAT el 20']]) {
     await n.click(`#nota-tipos [data-tipo-nota="${tipo}"]`); await n.fill('#f-nota-nueva', txt); await n.click('#btn-nota');
   }
   await n.waitForTimeout(200);
-  ok(await n.isVisible('#notas-vista'), 'con notas aparece arriba en Análisis');
+  await n.click('#an-notas [data-an-ir]'); await n.waitForTimeout(200);
+  ok(await n.isVisible('#notas-vista'), 'con notas aparece en Análisis, a la vista');
   const tipos = await n.$$eval('#nv-lista li', (l) => l.map((x) => x.dataset.tipo));
   ok(tipos.join() === 'alerta,recordatorio,idea', 'muestra 3: primero la alerta y el recordatorio (' + tipos + ')');
   ok(/^Tus notas de [a-z]+/.test(await T(n, '#h-notas-vista')) && (await T(n, '#nv-todas')) === 'Ver las 4 notas', 'título del mes y enlace a todas');
-  const yVista = await n.evaluate(() => document.getElementById('notas-vista').getBoundingClientRect().top + scrollY);
-  const yDona = await n.evaluate(() => document.getElementById('h-notas').getBoundingClientRect().top + scrollY);
-  ok(yVista < yDona, 'queda antes de la lista de notas');
   await n.evaluate(() => document.getElementById('notas-vista').scrollIntoView({ block: 'center' })); await n.waitForTimeout(200);
   await n.screenshot({ path: path.join(CAPTURAS, 'notas-vista.png') });
   await n.click('#nv-agregar'); await n.waitForTimeout(800);
-  ok(await n.evaluate(() => document.activeElement.id === 'f-nota-nueva'), '"+ Nota" lleva al campo para escribir');
+  ok(await n.isVisible('.notas-panel') && await n.evaluate(() => document.activeElement.id === 'f-nota-nueva'), '"+ Nota" abre la página de notas y lleva al campo para escribir');
 
   // Recordatorios del mes pasado
   const e = await estado(n), k = e.v.mes, d = new Date(+k.slice(0, 4), +k.slice(5) - 2, 1), pk = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -88,6 +86,7 @@ const estado = (p) => p.evaluate(() => { for (const k of Object.keys(localStorag
     localStorage.setItem(k, JSON.stringify(v));
   }, { k: e.k, v: e.v, pk });
   await n.reload({ waitUntil: 'networkidle' }); await n.waitForTimeout(1200);
+  await n.evaluate(() => { location.hash = '#analisis'; }); await n.waitForTimeout(500);   // al recargar sigue en la página de notas
   const pas = await T(n, '#nv-pasado');
   ok(/Del mes pasado/.test(pas) && /Renovar la tarjeta/.test(pas) && /Vender la bicicleta/.test(pas), 'ofrece los recordatorios e ideas del mes pasado');
   ok(!/Ahorré/.test(pas) && !/SOAT/.test(pas), 'no repite logros ni lo que ya está en este mes');
