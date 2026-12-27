@@ -42,7 +42,7 @@ async function abrir(b, fecha) {
   const linea = await p.textContent('#td-linea');
   ok(/8:00 a\. m\./.test(linea) && /Bus al trabajo/.test(linea) && /Venta de postres/.test(linea), 'Tu día muestra lo de hoy en orden, con la hora');
   await p.click('#an-habitos [data-an-ir]'); await p.waitForTimeout(200);
-  ok(await p.isVisible('#pron') && /Si sigues así, al día \d+ serían/.test(await p.getAttribute('#pron-svg', 'aria-label')), 'la curva dice cómo cierra el mes');
+  ok(await p.isVisible('#pron') && /Si sigues así, al día \d+ serían/.test(await p.getAttribute('#pron-svg', 'aria-label')), 'la gráfica dice cómo cierra el mes');
   await p.click('#pron-ysi'); await p.waitForTimeout(200);
   ok(await p.isVisible('#dlg-ysi'), '¿Y si…? se abre desde Análisis');
   ok(/En un año/.test(await p.textContent('#ysi-res-r')), 'muestra cuánto se ahorra en 3, 6 y 12 meses');

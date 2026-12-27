@@ -28,7 +28,18 @@ const donde = (p) => p.evaluate(() => { const v = document.querySelector('.view:
   await ir(p, 'analisis');
   const n = (s) => p.textContent(s).then((x) => +x.replace('−', '-').replace(/[^\d-]/g, ''));
   ok(await n('#an-entra') - await n('#an-gasto') === await n('#an-queda'), 'las tres cifras cuadran: lo que entró menos lo gastado es lo que queda');
-  ok(await p.isVisible('#pron-svg .pr-real') && await p.evaluate(() => { const s = document.getElementById('pron-svg'); return Math.abs(s.viewBox.baseVal.width - s.getBoundingClientRect().width) < 2; }), 'la curva se dibuja al ancho de la pantalla');
+  ok(await p.evaluate(() => { const s = document.getElementById('pron-svg'); return Math.abs(s.viewBox.baseVal.width - s.getBoundingClientRect().width) < 2; }), 'la gráfica se dibuja al ancho de la pantalla');
+  // Una columna por día: crecen, las que faltan van pálidas, y lo que pasa de lo que entra va en coral, encima de la línea
+  const dias = await p.$$eval('#pron-svg .pr-col', (l) => l.map((x) => { const r = x.getBoundingClientRect(); return { d: +x.dataset.d, viene: /pr-viene/.test(x.getAttribute('class')), mal: /mal/.test(x.getAttribute('class')), t: r.top, b: r.bottom, h: r.height, x: r.left }; }));
+  const base = dias.filter((x) => !x.mal), hoy = new Date().getDate(), ult = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+  if (hoy >= 3) {
+    ok(base.length === ult && base.every((x, i) => x.d === i + 1 && x.viene === (x.d > hoy) && (!i || (x.h >= base[i - 1].h - 0.2 && x.x > base[i - 1].x))), 'una columna por día, que solo crece; las que faltan van pálidas');
+    const lin = await p.$eval('#pron-svg .pr-ing', (x) => x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2);
+    ok(dias.every((x) => x.mal ? x.b <= lin + 1 : x.t >= lin - 1) && (hoy < 4 || dias.some((x) => x.mal) === /^[−-]/.test(await p.textContent('#an-cierre'))), 'lo que pasa de lo que entra va aparte, encima de la línea');
+    const c1 = base[base.length - 1]; await p.mouse.move(c1.x + 3, c1.b - 5); await esp(100);
+    ok(new RegExp('^Día ' + ult).test(await p.textContent('#pron-tip')) && (await p.$$eval('#pron-svg .ve', (l) => [...new Set(l.map((x) => x.dataset.d))].join())) === String(ult), 'al tocar una columna dice su día y su cifra');
+    await p.mouse.move(2, 2); await esp(100); ok(!(await p.isVisible('#pron-tip')) && !(await p.$('#pron-svg .ve')), 'y al salir se apaga');
+  } else ok(!(await p.isVisible('#pron')), 'los dos primeros días no hay gráfica');
   // El mapa: cada cuadro mide lo que se lleva, sin montarse ni dejar huecos
   const mapa = await p.$$eval('#mapa .mp', (l) => l.map((x) => { const r = x.getBoundingClientRect(); return { id: x.dataset.id, a: r.width * r.height, w: r.width, h: r.height, l: r.left, t: r.top, v: +x.querySelector('.mp-v').textContent.replace(/\D/g, ''), cl: x.className, al: x.getAttribute('aria-label') }; }));
   const area = await p.$eval('#mapa', (x) => { const r = x.getBoundingClientRect(); return r.width * r.height; }), suma = (k) => mapa.reduce((q, x) => q + x[k], 0);

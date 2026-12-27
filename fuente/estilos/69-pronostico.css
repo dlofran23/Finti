@@ -1,10 +1,5 @@
-/* La curva del mes (Análisis). Los colores de las líneas y las letras están en 150. */
+/* La gráfica del mes (Análisis). Los colores de las columnas y las letras están en 150. */
 .pron-graf { position: relative; }
 #pron-svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
-.pr-eje { stroke: var(--line); stroke-width: 1; }
-.pr-real { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.pr-proy { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .7; }
-.pr-proy.ojo, .pr-fin.ojo { stroke: var(--bad); }
-.pr-guia { stroke: var(--muted); stroke-width: 1; opacity: .5; }
-.pron-tip { position: absolute; top: -6px; width: 150px; padding: 6px 10px; border-radius: var(--r-md); background: var(--ink); color: var(--bg); font-size: var(--t-sm); pointer-events: none; box-shadow: 0 8px 20px -10px rgba(0,0,0,.5); }
+.pron-tip { position: absolute; top: -22px; width: 150px; padding: 6px 10px; border-radius: var(--r-md); background: var(--ink); color: var(--bg); font-size: var(--t-sm); pointer-events: none; box-shadow: 0 8px 20px -10px rgba(0,0,0,.5); }
 .pron-tip b { display: block; font-size: var(--t-xs); opacity: .8; }

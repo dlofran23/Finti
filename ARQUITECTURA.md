@@ -1806,9 +1806,11 @@ Ahora es una pantalla sin pestañas (`85-analisis-en-una-pantalla.js`, estilos `
   primeros días manda el plan, y en un mes que ya pasó es lo que entró menos lo gastado. `#an-v` dice Vas bien, Vas justo u
   Ojo. Si falta plata, la frase propone cuánto bajar al día, solo cuando ese recorte cabe en lo que queda del día a día
   (`flex`). "Ya entró", "Has gastado" y "Te queda" siempre cuadran entre sí.
-- **La curva** (`renderPron`, archivo 50) se dibuja al ancho real (`ResizeObserver`), así las letras no cambian de tamaño.
-  Lleva escritos lo que entra y hasta dónde llega el gasto, sin leyenda aparte. Un mes que ya pasó muestra su curva completa
-  (`curvaCerrada`) si tiene movimientos con fecha. "Prueba un cambio" (`#pron-ysi`) abre ¿Y si…?
+- **La gráfica** (`renderPron`, archivo 50) tiene una columna por día (`.pr-col[data-d]`) con lo gastado hasta ese día. Las que
+  faltan van pálidas (`.pr-viene`) y suben hasta donde llegarías a este ritmo; lo que pasa de lo que entra va aparte, en coral
+  (`.mal`), encima de la línea verde. Reemplazó a la curva el 26 de diciembre de 2026: al dueño no le gustó. Se dibuja al ancho
+  real (`ResizeObserver`), así las letras no cambian de tamaño, y al tocar un día dice su cifra. Un mes que ya pasó muestra
+  todas sus columnas reales (`mesCerrado`) si tiene movimientos con fecha. "Prueba un cambio" (`#pron-ysi`) abre ¿Y si…?
 - **¿En qué se va tu plata?** (`renderMapa`): un mapa de cuadros. `cuadros(valores, ancho, alto)` los acomoda lo menos
   alargados posible; el tamaño es lo gastado y el color dice si va dentro del plan (azul), si se pasó (coral, y también con
   "+$ …" y en su `aria-label`) o si es ahorro (verde). Desde la séptima categoría, o por debajo del 4 %, van juntas en

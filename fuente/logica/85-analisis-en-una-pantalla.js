@@ -1,5 +1,5 @@
   // ===================== Análisis en una sola pantalla (26 de diciembre de 2026) =====================
-  // Responde tres preguntas en orden: cómo cierra el mes (la cifra y su curva, que se dibuja en logica/50), en qué se va la
+  // Responde tres preguntas en orden: cómo cierra el mes (la cifra y su gráfica, que se dibuja en logica/50), en qué se va la
   // plata (un mapa: el tamaño es cuánto, el color es si va dentro del plan) y cómo se reparte lo que entra. Salud y rachas,
   // notas, historial y asesor tienen su propia página (PESTANAS, en logica/84) y se abren desde "Mira más a fondo".
   function mesDeAnalisis(k) { return monthLabel(k).split(" ")[0].toLowerCase(); }
@@ -7,7 +7,7 @@
     var hoy = new Date(), actual = state.mes === keyOf(hoy), p = parseKey(state.mes), dias = dim(p.y, p.m), d = hoy.getDate();
     // En el mes que corre cuenta también lo que falta por entrar; en uno que ya pasó, solo lo que entró
     var entra = t.ingReal > 0 && !actual ? t.ingReal : Math.max(t.ingReal, t.ingPlan), gasto = t.gasReal, P = actual ? pronostico(t) : null;
-    // La misma cuenta de la curva, para que las dos digan lo mismo; en los primeros días manda el plan
+    // La misma cuenta de la gráfica, para que las dos digan lo mismo; en los primeros días manda el plan
     var cierre = redondeoMil(P && P.d >= 3 ? P.cierre : entra - Math.max(gasto, actual ? t.gasPlan : gasto)), falta = -cierre, estado, frase;
     if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
     else if (cierre >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, esa plata te sobra el día " + dias + "." : "Esa plata te sobró."; }

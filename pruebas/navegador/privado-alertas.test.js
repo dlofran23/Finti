@@ -17,7 +17,7 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   const blur = await p.$eval('#an-gasto', (e) => getComputedStyle(e).filter);
   ok(/blur/.test(blur) && (await p.getAttribute('#btn-discreto', 'aria-pressed')) === 'true', 'el ojo oculta las cifras (' + blur + ')');
   ok(/blur/.test(await p.$eval('#an-entra', (e) => getComputedStyle(e).filter)), 'también el resumen');
-  ok(await p.$$eval('#an-cierre, #mapa .mp b, #pron-svg .cifra', (l) => l.length > 6 && l.every((e) => /blur/.test(getComputedStyle(e).filter))), 'y el cierre, el mapa y la curva');
+  ok(await p.$$eval('#an-cierre, #mapa .mp b, #pron-svg .cifra', (l) => l.length > 6 && l.every((e) => /blur/.test(getComputedStyle(e).filter))), 'y el cierre, el mapa y la gráfica');
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1000);
   ok(/blur/.test(await p.$eval('#an-gasto', (e) => getComputedStyle(e).filter)), 'se recuerda al volver a abrir');
   await p.click('#btn-discreto'); await p.waitForTimeout(200);

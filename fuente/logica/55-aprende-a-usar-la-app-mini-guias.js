@@ -50,7 +50,7 @@
       { vista: "deudas", sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "analisis", sel: "#an-estado", t: "¿Cómo cierras el mes?", x: "La cifra grande es lo que te sobraría o te faltaría si sigues así. La curva muestra lo que llevas y, en punteado, para dónde vas." },
+      { vista: "analisis", sel: "#an-estado", t: "¿Cómo cierras el mes?", x: "La cifra grande es lo que te sobraría o te faltaría si sigues así. Cada columna es lo que llevas gastado hasta ese día; las pálidas muestran para dónde vas." },
       { sel: "#mapa", t: "El mapa de tu plata", x: "Cada cuadro es una categoría: Entre más grande, más se lleva. Toca uno y te muestro sus gastos." },
       { sel: "#rule", t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
       { sel: ".an-mas", t: "Mira más a fondo", x: "Aquí están tu puntaje y tus rachas, tus notas, el historial de tus meses y tu asesor. Los dos últimos vienen con Premium." }
