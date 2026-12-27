@@ -561,102 +561,117 @@
 
     <!-- ============ ANÁLISIS ============ -->
     <section class="view" data-view="analisis" aria-label="Análisis" hidden>
-      <!-- Tres pestañas en vez de "Ver el detalle" (logica/84): Resumen, Gráficas y Hábitos. -->
-      <div class="vista-cab"><h2 class="vista-titulo" id="an-tt">Análisis</h2></div>
-      <div class="cta-tabs" role="tablist" aria-labelledby="an-tt" data-no-deslizar>
-        <button type="button" role="tab" id="an-tab-resumen" aria-controls="an-resumen" aria-selected="true">Resumen</button>
-        <button type="button" role="tab" id="an-tab-graficas" aria-controls="an-graficas" aria-selected="false" tabindex="-1">Gráficas</button>
-        <button type="button" role="tab" id="an-tab-habitos" aria-controls="an-habitos" aria-selected="false" tabindex="-1">Hábitos</button>
-      </div>
-      <div class="cta-parte" id="an-resumen" role="tabpanel" aria-labelledby="an-tab-resumen">
-        <section class="an-simple" id="an-simple" aria-labelledby="an-k">
-          <article class="an-estado" id="an-estado">
-            <svg class="marca-agua" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.3a14.7 14.7 0 1 0 0 29.4 14.7 14.7 0 1 0 0-29.4z"/><path d="M8 20.7 16 12l8 8.7"/></svg>
-            <div class="an-top"><span class="an-k" id="an-k">Así va tu mes</span><span class="an-dia" id="an-dia"></span></div>
-            <b class="an-v" id="an-v">Vas bien</b>
-            <p class="an-frase" id="an-frase"></p>
-            <dl class="an-cifras" id="an-cifras">
-              <div><dt>Entra</dt><dd id="an-entra">$ 0</dd></div>
-              <div><dt>Llevas gastado</dt><dd id="an-gasto">$ 0</dd></div>
-              <div><dt>Planeaste gastar</dt><dd id="an-plan">$ 0</dd></div>
-              <div id="an-queda-f"><dt>Te queda de lo que ya entró</dt><dd id="an-queda">$ 0</dd></div>
-            </dl>
-            <div class="an-ritmo" id="an-ritmo" hidden>
-              <div class="an-ritmo-barra" role="img" id="an-ritmo-barra" aria-label=""><i id="an-ritmo-fill"></i><span class="an-ritmo-hoy" id="an-ritmo-hoy" title="Hoy"></span></div>
-              <p class="an-ritmo-t" id="an-ritmo-t"></p>
+      <!-- Una sola pantalla (logica/85): cómo cierra el mes, en qué se va la plata y cómo se reparte. Lo demás va en su propia página. -->
+      <div class="cta-parte an-una" id="an-resumen">
+        <div class="vista-cab"><h2 class="vista-titulo" id="an-tt">Análisis</h2><span class="an-dia" id="an-dia"></span></div>
+        <section class="an-hero" id="an-estado" aria-labelledby="an-k">
+          <h3 class="an-k" id="an-k">Así cerrarías el mes</h3>
+          <div class="an-num"><b class="an-cierre cifra" id="an-cierre">$ 0</b><span class="an-v" id="an-v">Vas bien</span></div>
+          <p class="an-frase" id="an-frase"></p>
+          <div class="pron" id="pron" hidden>
+            <div class="pron-graf">
+              <svg id="pron-svg" viewBox="0 0 320 190" role="img" aria-label=""></svg>
+              <div class="pron-tip" id="pron-tip" hidden></div>
             </div>
-          </article>
-          <h2 class="an-t">¿Cómo va cada cosa?</h2>
-          <ul class="an-lista" id="an-lista"></ul>
+          </div>
+          <dl class="an-cifras" id="an-cifras">
+            <div><dt>Ya entró</dt><dd id="an-entra">$ 0</dd><dd class="an-sub" id="an-falta"></dd></div>
+            <div><dt id="an-gasto-k">Has gastado</dt><dd id="an-gasto">$ 0</dd><dd class="an-sub" id="an-plan"></dd></div>
+            <div><dt id="an-queda-k">Te queda</dt><dd id="an-queda">$ 0</dd><dd class="an-sub" id="an-dias"></dd></div>
+          </dl>
+          <button class="btn an-ysi" type="button" id="pron-ysi"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Prueba un cambio</button>
+        </section>
+        <section class="an-mapa" aria-labelledby="h-mapa">
+          <h2 class="an-t" id="h-mapa">¿En qué se va tu plata?</h2>
+          <div class="mapa-cab"><p class="mapa-total"><b class="cifra" id="mapa-v">$ 0</b> <span id="mapa-k">este mes</span></p>
+            <div class="seg mapa-modo" id="mapa-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="false">Semana</button><button type="button" data-dm="mes" aria-pressed="true">Mes</button></div></div>
+          <div class="mapa" id="mapa"></div>
+          <p class="mapa-ley" id="mapa-ley"><span class="bien">Dentro del plan</span><span class="mal">Te pasaste</span><span class="aho">Ahorro</span></p>
           <button class="link-btn an-todas" type="button" id="an-todas" aria-expanded="false" aria-controls="an-lista" hidden></button>
-          <p class="an-nota" id="an-nota" hidden>Lo que te pasaste en una categoría lo puedes compensar con lo que te sobra en otra.</p>
+          <ul class="an-lista" id="an-lista" hidden></ul>
         </section>
-        <section class="notas-vista" id="notas-vista" aria-labelledby="h-notas-vista" hidden>
-          <div class="nv-head">
-            <h2 id="h-notas-vista">Tus notas de <span id="nv-mes"></span></h2>
-            <button class="btn sm" type="button" id="nv-agregar">+ Nota</button>
+        <section class="an-rep" aria-labelledby="h-rule">
+          <h2 class="an-t" id="h-rule">¿Cómo repartes lo que entra?</h2>
+          <div class="rule" id="rule"></div>
+          <details class="rule-det"><summary>¿Qué va en cada grupo?</summary><p class="rule-legend" id="rule-legend"></p></details>
+        </section>
+        <div class="an-resto">
+          <section class="notas-vista" id="notas-vista" aria-labelledby="h-notas-vista" hidden>
+            <div class="nv-head">
+              <h2 id="h-notas-vista">Tus notas de <span id="nv-mes"></span></h2>
+              <button class="btn sm" type="button" id="nv-agregar">+ Nota</button>
+            </div>
+            <ul class="nv-lista" id="nv-lista"></ul>
+            <button class="link-btn nv-todas" type="button" id="nv-todas" hidden></button>
+            <div class="nv-pasado" id="nv-pasado" hidden></div>
+          </section>
+          <section class="quincena" id="quincena" aria-labelledby="qn-t" hidden>
+            <svg class="qn-anillo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="qn-bg"/><circle cx="32" cy="32" r="27" class="qn-fg" id="qn-fg"/><text x="32" y="38" text-anchor="middle" id="qn-n"></text></svg>
+            <div class="qn-txt"><h2 id="qn-t"></h2><p id="qn-s"></p></div>
+            <div class="qn-elige" id="qn-elige" hidden role="group" aria-label="¿Cuándo te pagan?">
+              <button type="button" class="pick" data-pago="15,30">El 15 y el 30</button>
+              <button type="button" class="pick" data-pago="30">El 30</button>
+              <button type="button" class="pick" data-pago="1">El 1</button>
+              <button type="button" class="pick" data-pago="otro">Otro día</button>
+              <button type="button" class="link-btn" data-pago="0">No me interesa</button>
+            </div>
+          </section>
+          <section class="trabajo-card" id="trabajo-card" aria-labelledby="h-trabajo" hidden>
+            <div><h2 id="h-trabajo">Mi negocio</h2><p id="trabajo-txt"></p></div>
+            <button class="btn primary" type="button" id="trabajo-btn">Abrir</button>
+          </section>
+          <section class="hz-g an-mas" aria-labelledby="an-mas-t"><h2 class="an-t" id="an-mas-t">Mira más a fondo</h2><div class="hz-grid">
+            <button type="button" class="hz-t" data-an-ir="habitos"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><b>Salud y rachas</b><small id="an-mas-salud">Tu puntaje, tus rachas y tu día</small></button>
+            <button type="button" class="hz-t" data-an-ir="notas"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><b>Notas del mes</b><small id="an-mas-notas">Lo que quieres recordar</small></button>
+            <button type="button" class="hz-t" data-an-ir="historial"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b>Historial <span class="chip premium lock-tag" data-premium-chip>Premium</span></b><small id="an-mas-hist">Compara tus meses</small></button>
+            <button type="button" class="hz-t" data-an-ir="asesor" id="an-ir-asesor"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><b>Tu asesor <span class="chip premium lock-tag" data-premium-chip>Premium</span></b><small id="an-mas-ase">Ideas con tus números</small></button>
+          </div></section>
+        </div>
+      </div>
+      <div class="cta-parte an-pag an-dos-col" id="an-habitos" role="region" aria-labelledby="an-habitos-tt" hidden>
+        <div class="vista-cab an-atras"><button class="btn sm" type="button" data-an-ir="analisis"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Análisis</button><h2 class="vista-titulo" id="an-habitos-tt" tabindex="-1">Salud y rachas</h2></div>
+        <section class="panel score-card" aria-labelledby="h-score">
+          <div class="panel-head"><h2 id="h-score">Salud financiera</h2><span class="chip" id="score-chip"></span></div>
+          <div class="score-row">
+            <svg class="ring" viewBox="0 0 120 120" role="img" id="score-svg" aria-label="">
+              <circle cx="60" cy="60" r="50" class="ring-bg"/>
+              <circle cx="60" cy="60" r="50" class="ring-fg" id="score-arc"/>
+              <text x="60" y="58" text-anchor="middle" class="ring-num" id="score-num">0</text>
+              <text x="60" y="78" text-anchor="middle" class="ring-of">de 100</text>
+            </svg>
+            <ul class="tips" id="score-tips"></ul>
           </div>
-          <ul class="nv-lista" id="nv-lista"></ul>
-          <button class="link-btn nv-todas" type="button" id="nv-todas" hidden></button>
-          <div class="nv-pasado" id="nv-pasado" hidden></div>
         </section>
-        <section class="quincena" id="quincena" aria-labelledby="qn-t" hidden>
-          <svg class="qn-anillo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="qn-bg"/><circle cx="32" cy="32" r="27" class="qn-fg" id="qn-fg"/><text x="32" y="38" text-anchor="middle" id="qn-n"></text></svg>
-          <div class="qn-txt"><h2 id="qn-t"></h2><p id="qn-s"></p></div>
-          <div class="qn-elige" id="qn-elige" hidden role="group" aria-label="¿Cuándo te pagan?">
-            <button type="button" class="pick" data-pago="15,30">El 15 y el 30</button>
-            <button type="button" class="pick" data-pago="30">El 30</button>
-            <button type="button" class="pick" data-pago="1">El 1</button>
-            <button type="button" class="pick" data-pago="otro">Otro día</button>
-            <button type="button" class="link-btn" data-pago="0">No me interesa</button>
-          </div>
+        <section class="panel" aria-labelledby="h-rachas">
+          <div class="panel-head"><h2 id="h-rachas">Tus rachas</h2><span class="hint" id="logros-count"></span></div>
+          <div class="streaks" id="rachas"></div>
+          <div class="logros" id="logros" aria-label="Logros"></div>
         </section>
-        <section class="trabajo-card" id="trabajo-card" aria-labelledby="h-trabajo" hidden>
-          <div><h2 id="h-trabajo">Mi negocio</h2><p id="trabajo-txt"></p></div>
-          <button class="btn primary" type="button" id="trabajo-btn">Abrir</button>
-        </section>
-        <section class="panel" aria-labelledby="h-ia" id="sec-ia" hidden>
-          <div class="panel-head">
-            <h2 id="h-ia">Tu asesor</h2>
-            <span class="chip premium lock-tag" data-premium-chip>Premium</span>
-          </div>
-          <div id="ia-body"></div>
-        </section>
-        <section class="preg-card" id="preg-card" aria-labelledby="h-preg">
-          <div class="preg-head"><span class="preg-ic" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span><h2 id="h-preg">Pregúntale a Finti</h2></div>
-          <form class="preg-ini" id="preg-ini-form">
-            <label for="preg-ini" class="sr-only">Escribe tu pregunta</label>
-            <input id="preg-ini" class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="¿Cuánto gasté en comida este mes?">
-            <button class="btn primary" type="submit" aria-label="Preguntar"><svg class="ic"><use href="#i-right"/></svg></button>
-          </form>
-          <div class="preg-ej" id="preg-ej"><button type="button">¿Me alcanza para algo de $ 200.000?</button><button type="button">¿En qué gasto más?</button><button type="button">¿Qué tengo que pagar esta semana?</button></div>
+        <section class="tu-dia" id="tu-dia" aria-labelledby="tu-dia-t" hidden>
+          <div class="td-head"><h2 id="tu-dia-t">Tu día</h2><span class="td-total" id="td-total"></span></div>
+          <ol class="td-linea" id="td-linea"></ol>
         </section>
       </div>
-      <div class="cta-parte an-dos" id="an-graficas" role="tabpanel" aria-labelledby="an-tab-graficas" hidden>
-        <section class="panel pron" id="pron" aria-labelledby="pron-t" hidden>
-          <div class="panel-head"><h2 id="pron-t">Pronóstico del mes</h2><button class="link-btn" type="button" id="pron-ysi">¿Y si…?</button></div>
-          <p class="pron-frase" id="pron-frase"></p>
-          <div class="pron-graf">
-            <svg id="pron-svg" viewBox="0 0 320 150" role="img" aria-label=""></svg>
-            <div class="pron-tip" id="pron-tip" hidden></div>
+      <div class="cta-parte an-pag" id="an-notas" role="region" aria-labelledby="an-notas-tt" hidden>
+        <div class="vista-cab an-atras"><button class="btn sm" type="button" data-an-ir="analisis"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Análisis</button><h2 class="vista-titulo" id="an-notas-tt" tabindex="-1">Notas del mes</h2></div>
+        <section class="panel notas-panel" aria-labelledby="h-notas">
+          <div class="panel-head"><h2 id="h-notas">Notas del mes</h2><span class="hint" id="notas-hint"></span></div>
+          <div class="nota-tipos" id="nota-tipos" role="group" aria-label="Tipo de nota">
+            <button type="button" data-tipo-nota="logro" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> Logro</button>
+            <button type="button" data-tipo-nota="alerta" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Alerta</button>
+            <button type="button" data-tipo-nota="recordatorio" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> Recordatorio</button>
+            <button type="button" data-tipo-nota="idea" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Idea</button>
           </div>
-          <p class="pron-ley" aria-hidden="true"><span><i class="pl-real"></i>Lo gastado</span><span><i class="pl-proy"></i>Si sigues así</span><span><i class="pl-ing"></i>Lo que entra</span></p>
-        </section>
-        <section class="panel" aria-labelledby="h-donut">
-          <div class="panel-head"><h2 id="h-donut">¿En qué se va tu plata?</h2><span class="hint" id="donut-hint">Toca una categoría</span></div>
-          <div class="seg donut-modo" id="donut-modo" role="group" aria-label="Periodo"><button type="button" data-dm="semana" aria-pressed="true">Esta semana</button><button type="button" data-dm="mes" aria-pressed="false">Este mes</button></div>
-          <div class="donut-wrap">
-            <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Distribución del gasto real por categoría"></svg>
-            <div class="donut-center" aria-hidden="true"><span id="donut-k">Gastado</span><b id="donut-v">$ 0</b><span id="donut-p"></span></div>
+          <div class="nota-nueva">
+            <label for="f-nota-nueva" class="sr-only">Nueva nota</label>
+            <input id="f-nota-nueva" class="field" type="text" maxlength="300" autocomplete="off" placeholder="Ej.: Este mes no pedí domicilios entre semana.">
+            <button class="btn primary" type="button" id="btn-nota">Agregar</button>
           </div>
-          <div class="donut-legend" id="donut-legend"></div>
+          <div class="notas-lista" id="notas-lista"></div>
         </section>
-        <section class="panel" aria-labelledby="h-rule">
-          <div class="panel-head"><h2 id="h-rule">Regla 50/30/20</h2></div>
-          <p class="hint">Referencia sobre tus ingresos reales: 50 % necesidades, 30 % gustos, 20 % ahorro. La línea marca la meta.</p>
-          <div class="rule" id="rule"></div>
-          <p class="rule-legend" id="rule-legend"></p>
-        </section>
+      </div>
+      <div class="cta-parte an-pag" id="an-historial" role="region" aria-labelledby="an-historial-tt" hidden>
+        <div class="vista-cab an-atras"><button class="btn sm" type="button" data-an-ir="analisis"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Análisis</button><h2 class="vista-titulo" id="an-historial-tt" tabindex="-1">Historial</h2></div>
         <section class="panel" aria-labelledby="h-hist">
           <div class="panel-head">
             <h2 id="h-hist">Historial</h2>
@@ -665,49 +680,15 @@
           <div id="hist-body"></div>
         </section>
       </div>
-      <div class="cta-parte" id="an-habitos" role="tabpanel" aria-labelledby="an-tab-habitos" hidden>
-        <div class="home-grid">
-          <div class="col">
-            <section class="panel score-card" aria-labelledby="h-score">
-              <div class="panel-head"><h2 id="h-score">Salud financiera</h2><span class="chip" id="score-chip"></span></div>
-              <div class="score-row">
-                <svg class="ring" viewBox="0 0 120 120" role="img" id="score-svg" aria-label="">
-                  <circle cx="60" cy="60" r="50" class="ring-bg"/>
-                  <circle cx="60" cy="60" r="50" class="ring-fg" id="score-arc"/>
-                  <text x="60" y="58" text-anchor="middle" class="ring-num" id="score-num">0</text>
-                  <text x="60" y="78" text-anchor="middle" class="ring-of">de 100</text>
-                </svg>
-                <ul class="tips" id="score-tips"></ul>
-              </div>
-            </section>
-            <section class="tu-dia" id="tu-dia" aria-labelledby="tu-dia-t" hidden>
-              <div class="td-head"><h2 id="tu-dia-t">Tu día</h2><span class="td-total" id="td-total"></span></div>
-              <ol class="td-linea" id="td-linea"></ol>
-            </section>
-            <section class="panel" aria-labelledby="h-rachas">
-              <div class="panel-head"><h2 id="h-rachas">Tus rachas</h2><span class="hint" id="logros-count"></span></div>
-              <div class="streaks" id="rachas"></div>
-              <div class="logros" id="logros" aria-label="Logros"></div>
-            </section>
+      <div class="cta-parte an-pag" id="an-asesor" role="region" aria-labelledby="an-asesor-tt" hidden>
+        <div class="vista-cab an-atras"><button class="btn sm" type="button" data-an-ir="analisis"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Análisis</button><h2 class="vista-titulo" id="an-asesor-tt" tabindex="-1">Tu asesor</h2></div>
+        <section class="panel" aria-labelledby="h-ia" id="sec-ia" hidden>
+          <div class="panel-head">
+            <h2 id="h-ia">Tu asesor</h2>
+            <span class="chip premium lock-tag" data-premium-chip>Premium</span>
           </div>
-          <div class="col">
-            <section class="panel notas-panel" aria-labelledby="h-notas">
-              <div class="panel-head"><h2 id="h-notas">Notas del mes</h2><span class="hint" id="notas-hint"></span></div>
-              <div class="nota-tipos" id="nota-tipos" role="group" aria-label="Tipo de nota">
-                <button type="button" data-tipo-nota="logro" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> Logro</button>
-                <button type="button" data-tipo-nota="alerta" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Alerta</button>
-                <button type="button" data-tipo-nota="recordatorio" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> Recordatorio</button>
-                <button type="button" data-tipo-nota="idea" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Idea</button>
-              </div>
-              <div class="nota-nueva">
-                <label for="f-nota-nueva" class="sr-only">Nueva nota</label>
-                <input id="f-nota-nueva" class="field" type="text" maxlength="300" autocomplete="off" placeholder="Ej.: Este mes no pedí domicilios entre semana.">
-                <button class="btn primary" type="button" id="btn-nota">Agregar</button>
-              </div>
-              <div class="notas-lista" id="notas-lista"></div>
-            </section>
-          </div>
-        </div>
+          <div id="ia-body"></div>
+        </section>
       </div>
     </section>
 

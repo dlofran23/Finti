@@ -10,7 +10,7 @@
     var w = document.createTreeWalker($("app-raiz") || document.body, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
       var p = n.parentElement;
-      if (p && !p.classList.contains("cifra") && /\$\s?-?\d|\d\s?%|\d{1,3}(?:\.\d{3})+/.test(n.nodeValue) && !p.closest(".dlg-head, .pr-msg.yo, .bloqueo, .no-discreto, button.btn, label, .preg-ej, .pr-chips, .informe")) p.classList.add("cifra");
+      if (p && !p.classList.contains("cifra") && /\$\s?-?\d|\d\s?%|\d{1,3}(?:\.\d{3})+/.test(n.nodeValue) && !p.closest(".dlg-head, .pr-msg.yo, .bloqueo, .no-discreto, button.btn, label, .pr-chips, .informe")) p.classList.add("cifra");
     }
   }
   var marcarPend = false;

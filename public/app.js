@@ -1072,27 +1072,6 @@
     $("ft-gas-diff").innerHTML = diffHtml(t.gasPlan - t.gasReal);
     renderPpResumen(t);
 
-    var seen = {}, list = [];
-    cats().concat(state.categorias).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; list.push(c); } });
-    // 50/30/20
-    var base = t.ingReal || t.ingPlan;
-    $("rule").innerHTML = [
-      { name: "Necesidades", val: t.byGroup.nec, target: 0.5, over: true },
-      { name: "Gustos", val: t.byGroup.gus, target: 0.3, over: true },
-      { name: "Ahorro", val: t.ahorro, target: 0.2, over: false }
-    ].map(function (r) {
-      var share = base > 0 ? r.val / base : 0;
-      var ok = r.over ? share <= r.target : share >= r.target;
-      var chip = base > 0 ? '<span class="chip ' + (ok ? "ok" : "warn") + '">' + (ok ? "En meta" : (r.over ? "Por encima" : "Por debajo")) + "</span>" : "";
-      return '<div class="rule-row"><div class="rule-top"><b>' + r.name + " " + chip + "</b><span>" + pctf(share) + " · meta " + pctf(r.target) + "</span></div>" +
-        '<div class="rule-bar" role="img" aria-label="' + r.name + ": " + pctf(share) + " de los ingresos, meta " + pctf(r.target) + '">' +
-        '<div class="fill" style="width:' + Math.min(share * 100, 100).toFixed(1) + '%"></div><div class="target" style="left:calc(' + (r.target * 100) + '% - 1px)"></div></div>' +
-        '<div class="cat-nums">' + money(r.val) + "</div></div>";
-    }).join("");
-    var names = { nec: [], gus: [], aho: [] };
-    list.forEach(function (c) { names[c.group].push(c.name.toLowerCase()); });
-    $("rule-legend").textContent = "Necesidades: " + names.nec.join(", ") + ". Gustos: " + names.gus.join(", ") + ". Ahorro: " + names.aho.join(", ") + ", más el saldo que quede libre.";
-
     renderPagos();
     renderHist();
     renderInicio(t);
@@ -2810,7 +2789,7 @@
   function ingIcon() { return ficha("ingreso", "#1f9d6a"); }
 
   // --- Cifras que caben: con la letra ancha de títulos, una cifra larga se encoge un poco en vez de salirse de su tarjeta ---
-  var CIFRAS = ".hoy-v, .stk b, .acct .bal, .donut-legend .ct-v";
+  var CIFRAS = ".hoy-v, .stk b, .acct .bal";
   // Por velocidad, se ajustan en lote: primero se escribe, luego se mide todo de una vez (un solo cálculo de la página)
   // y al final se escriben los tamaños. Medir y escribir cifra por cifra obligaba a recalcular la página en cada una.
   function ajustarLote(l) {
@@ -3102,8 +3081,7 @@
     return { score: score, label: label, cls: cls, tips: tips.slice(0, 3) };
   }
 
-  // --- Inicio: tarjeta principal, puntaje, dona y alertas ---
-  var donutSel = null;
+  // --- Inicio: tarjeta principal, puntaje y alertas ---
   // --- Hoy puedes gastar: lo que queda del día a día (gastos sin día fijo, sin ahorro) repartido en los días que faltan ---
   function hoyPuedes(t) {
     var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2);
@@ -3184,114 +3162,17 @@
     renderRachas();
     renderNudge();
 
-    renderDonut(t);
-    renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnSimple(t);
+    renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnalisis(t);
     if (!$("carta").dataset.forzada) renderCarta(false);
   }
 
-  var donutYaPintado = false;
-  // "¿En qué se va tu plata?": esta semana o este mes. Desde el 28 de noviembre de 2026 se ve como barras horizontales
-  // (una por categoría, con monto y porcentaje); el anillo SVG se sigue armando pero queda oculto por estilo.
-  // Si la persona no ha elegido, se muestra la semana cuando ya tiene gastos esta semana; si no, el mes.
-  var donutModo = (function () { try { return localStorage.getItem("fintelligente-donut") || ""; } catch (e) { return ""; } })();
-  function byCatSemana() {
-    var ini = lunesDe(new Date()), r = {};
-    state.movs.forEach(function (x) { if (x.t !== "g") return; var f = parseD(x.f); if (!f || f < ini) return; (r[x.cat] = r[x.cat] || { real: 0, plan: 0 }).real += x.m; });
-    return r;
-  }
-  function renderDonut(t) {
-    var sem = byCatSemana(), modo = donutModo || (Object.keys(sem).length ? "semana" : "mes");
-    var semana = modo === "semana", fuente = semana ? sem : t.byCat;
-    Array.prototype.forEach.call($("donut-modo").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.dm === modo); });
-    var items = Object.keys(fuente).map(function (id) { return { id: id, v: fuente[id].real, plan: semana ? 0 : fuente[id].plan, c: catById(id) || { name: "Otros" } }; })
-      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var total = items.reduce(function (s, x) { return s + x.v; }, 0);
-    if (items.length > 7) {
-      var rest = items.slice(6).reduce(function (s, x) { return s + x.v; }, 0);
-      items = items.slice(0, 6).concat([{ id: "__otras", v: rest, plan: 0, c: { name: "Otras" } }]);
-    }
-    // Geometría: anillo con puntas redondeadas, aplastado en vertical (vista casi de frente) y con 7 capas de grosor
-    var R = 80, C = 2 * Math.PI * R, SW = 24, GAP = items.length > 1 ? 4 : 0, off = 0, SQ = 1, CAPAS = 0, PASO = 2;   // plana: el grosor en 3D no gustó (19 de noviembre de 2026)
-    var animar = !donutYaPintado && !reduceMotion && total > 0;
-    var trozos = items.map(function (x) {
-      var len = total ? x.v / total * C : 0, col = x.id === "__otras" ? "#8e8aa0" : catColor(x.id);
-      var redondo = items.length > 1 && len - GAP - SW > 1, dib = redondo ? len - GAP - SW : Math.max(len - GAP, 0.5), ini = redondo ? off + GAP / 2 + SW / 2 : off + GAP / 2;
-      if (items.length === 1) { dib = C; ini = 0; redondo = false; }
-      var mid = (off + len / 2) / R - Math.PI / 2, sel = donutSel === x.id;
-      off += len;
-      return { x: x, col: col, dib: dib, ini: ini, redondo: redondo, dx: sel ? Math.cos(mid) * 10 : 0, dy: sel ? Math.sin(mid) * 10 - 14 : 0 };
-    });
-    function capa(dy, lado) {
-      return '<g transform="translate(0 ' + dy + ') translate(100 100) scale(1 ' + SQ + ') translate(-100 -100)">' +
-        (!lado && !total ? '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="' + SW + '" opacity=".6"/>' : "") +
-        trozos.map(function (z) {
-          var cls = donutSel ? (donutSel === z.x.id ? " on" : " dim") : "";
-          if (!CAPAS) { z.dy = donutSel === z.x.id ? z.dy + 14 : 0; }   // plana: la porción elegida solo sale hacia afuera
-          return '<g class="trozo' + cls + '" style="transform:translate(' + z.dx.toFixed(1) + "px," + z.dy.toFixed(1) + 'px)"><circle class="' + (lado ? "lado" : "seg") + '" data-id="' + z.x.id + '" cx="100" cy="100" r="' + R +
-            '" stroke="' + z.col + '"' + (lado ? ' style="stroke:color-mix(in oklab,' + z.col + " " + (58 + dy * 1.5) + '%,#000)"' : "") + ' stroke-width="' + SW + '" stroke-linecap="' + (z.redondo ? "round" : "butt") +
-            '" stroke-dasharray="' + (animar ? "0 " + C.toFixed(2) : z.dib.toFixed(2) + " " + (C - z.dib).toFixed(2)) + '" data-dib="' + z.dib.toFixed(2) + '" stroke-dashoffset="' + (-z.ini).toFixed(2) +
-            '" transform="rotate(-90 100 100)">' + (lado ? "" : "<title>" + esc(z.x.c.name) + ": " + money(z.x.v) + "</title>") + "</circle></g>";
-        }).join("") + "</g>";
-    }
-    var svg = CAPAS ? '<defs><radialGradient id="donut-sombra"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="donut-brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-      '<ellipse cx="100" cy="' + (100 + CAPAS * PASO + 8) + '" rx="100" ry="60" fill="url(#donut-sombra)"/>' : "";
-    for (var k = CAPAS; k >= 1; k--) svg += capa(k * PASO, true);
-    svg += capa(0, false);
-    // Brillo de la cara de arriba: un aro de luz suave sobre la mitad de atrás
-    if (total && CAPAS) svg += '<g transform="translate(100 100) scale(1 ' + SQ + ') translate(-100 -100)" pointer-events="none"><circle cx="100" cy="100" r="' + (R + SW / 2 - 3) + '" fill="none" stroke="url(#donut-brillo)" stroke-width="3" opacity=".9"/></g>';
-    $("donut").innerHTML = svg;
-    $("donut").setAttribute("aria-label", (semana ? "Gasto de esta semana" : "Gasto del mes") + " por categoría");
-    if (total > 0) donutYaPintado = true;
-    if (animar) requestAnimationFrame(function () { requestAnimationFrame(function () {
-      Array.prototype.forEach.call($("donut").querySelectorAll("circle[data-dib]"), function (c) { var d = +c.dataset.dib; c.setAttribute("stroke-dasharray", d.toFixed(2) + " " + (C - d).toFixed(2)); });
-    }); });
-    var sel = items.find(function (x) { return x.id === donutSel; });
-    $("donut-k").textContent = sel ? sel.c.name : semana ? "Esta semana" : "Este mes";
-    $("donut-v").textContent = money(sel ? sel.v : total);
-    $("donut-p").textContent = sel && total ? pctf(sel.v / total) + " del total" : (items.length ? plural(items.length, "categoría") : semana ? "Sin gastos esta semana" : "Sin gastos aún");
-    $("donut-legend").classList.toggle("con-sel", !!sel);
-    // Barras horizontales (28 de noviembre de 2026): cada categoría en una fila con su monto y su porcentaje del total.
-    // La barra más larga es la categoría que más se lleva; las demás, en proporción a ella.
-    var mayor = items.length ? items[0].v : 0;
-    $("donut-legend").classList.add("barras");
-    $("donut-legend").innerHTML = items.map(function (x, i) {
-      var otras = x.id === "__otras", col = otras ? "#8e8aa0" : catColor(x.id);
-      var icon = otras ? '<span class="cat-ic"><svg class="ic"><use href="#c-otros"/></svg></span>' : catIcon(x.id);
-      var r = x.plan > 0 ? x.v / x.plan : 0, pc = pctf(total ? x.v / total : 0);
-      var pie = x.plan > 0 ? (r > 1 ? '<small class="neg">Te pasaste ' + money(x.v - x.plan) + "</small>" : "<small>de " + money(x.plan) + " planeados</small>") : "<small>" + (otras ? "Varias categorías" : semana ? "Esta semana" : "Sin plan") + "</small>";
-      return '<button type="button" data-id="' + x.id + '" class="' + (donutSel === x.id ? "on" : "") + (r > 1 ? " pasada" : "") + '" style="--c:' + col + ";--w:" + (mayor ? Math.max(3, x.v / mayor * 100) : 0).toFixed(1) + "%;--i:" + i + '" aria-pressed="' + (donutSel === x.id) + '"' +
-        ' aria-label="' + esc(x.c.name) + ": " + money(x.v) + ", " + pc + ' del total">' +
-        '<span class="br-cab">' + icon + '<span class="nm">' + esc(x.c.name) + '</span><b class="ct-v cifra">' + money(x.v) + "</b></span>" +
-        '<span class="br-fila"><span class="br-pista" aria-hidden="true"><i></i></span><span class="pc">' + pc + "</span></span>" + pie + "</button>";
-    }).join("");
-  }
-  function pickDonut(id) {
-    donutSel = donutSel === id ? null : id; renderDonut(totalsOf(cur()));
-    // Cada categoría tiene su nota (escala pentatónica, siempre suena bien junta)
-    if (donutSel) { var ids = Array.prototype.map.call($("donut-legend").querySelectorAll("button[data-id]"), function (x) { return x.dataset.id; }); sonar("nota", Math.max(0, ids.indexOf(id))); }
-  }
-  $("donut").addEventListener("click", function (e) { var s = e.target.closest(".seg"); if (s) pickDonut(s.dataset.id); });
-  $("donut-modo").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-dm]"); if (!b || b.getAttribute("aria-pressed") === "true") return;
-    donutModo = b.dataset.dm; donutSel = null; donutYaPintado = false;
-    try { localStorage.setItem("fintelligente-donut", donutModo); } catch (er) {}
-    renderDonut(totalsOf(cur()));
-  });
-  // Tocar una tarjeta: se resalta en el anillo y se abre su detalle, creciendo desde la tarjeta
-  $("donut-legend").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-id]"); if (!b) return;
-    var id = b.dataset.id;
-    if (donutSel !== id) pickDonut(id);
-    if (id !== "__otras") abrirCategoria(id, b);
-  });
   var cdCat = "";
   // Inicio: una tarjeta de color por categoría, como en el prototipo (las que tienen plan o gasto este mes)
   // Tinta con mejor contraste sobre el color de la categoría (oscura o blanca)
   function tintaPara(hex) { var L = luminance(hex), blanco = 1.05 / (L + 0.05), oscuro = (L + 0.05) / (luminance("#14121f") + 0.05); return oscuro >= blanco ? "#14121f" : "#ffffff"; }
   // "¿Cómo van tus gastos?" (24 de diciembre de 2026): una sola lista en Inicio. Primero las categorías que piden atención
   // (pasadas, casi al límite o sin plan) y, en una línea, cuántas van bien; "Ver todas" abre la lista completa. Cada barra
-  // mide lo gastado contra lo planeado. El reparto del gasto ("¿En qué se va tu plata?") está en Análisis.
+  // mide lo gastado contra lo planeado. El mapa del gasto ("¿En qué se va tu plata?") está en Análisis (logica/85).
   function renderTarjetasCat(t) {
     var sec = $("cat-tarjetas"); if (!sec) return;
     var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, cat: c.id, plan: x.plan, real: x.real }; })
@@ -3317,54 +3198,6 @@
       (ojo.length > max ? "Míralas en \"Ver las " + lista.length + "\"" : "Dentro de lo planeado") + "</small></span></div>" : "");
   }
   var mostrarTodasCat = false;
-  // Análisis en palabras sencillas: cómo va el mes, una frase y cada categoría con Bien, Ojo, Listo o Te pasaste (ícono y palabra, nunca solo color).
-  var anTodas = false;
-  function renderAnSimple(t) {
-    var sec = $("an-simple"); if (!sec) return;
-    var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2), actual = state.mes === k;
-    var dias = new Date(+state.mes.slice(0, 4), +state.mes.slice(5, 7), 0).getDate(), avance = actual ? hoy.getDate() / dias : 1;
-    var entra = t.ingReal > 0 ? Math.max(t.ingReal, t.ingPlan) : t.ingPlan, gasto = t.gasReal;
-    // Mismo pronóstico de la gráfica del detalle, para que las dos cifras coincidan.
-    var P = actual ? pronostico(t) : null;
-    var sobra = P && P.d >= 3 ? redondeoMil(P.cierre) : redondeoMil(entra - Math.max(gasto, actual ? t.gasPlan : gasto)), estado, frase;
-    if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
-    else if (sobra >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, al final del mes te sobran unos " + money(sobra) + "." : "Cerraste el mes con unos " + money(Math.max(0, entra - gasto)) + " de sobra."; }
-    else if (sobra >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen: Unos " + money(sobra) + "." : "Cerraste el mes justo."; }
-    else { estado = "Ojo"; frase = actual ? "A este ritmo te faltarían unos " + money(-sobra) + ". Te ayudo a ajustar lo que queda." : "Ese mes gastaste " + money(-sobra) + " más de lo que entró."; }
-    $("an-v").textContent = estado; $("an-frase").textContent = frase; $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : "bien";
-    // Las tres cifras del mes y el ritmo: cuánto del plan llevas frente a cuánto del mes ha pasado.
-    $("an-dia").textContent = actual ? "Día " + hoy.getDate() + " de " + dias : "";
-    $("an-entra").textContent = money(entra); $("an-gasto").textContent = money(gasto); $("an-plan").textContent = money(t.gasPlan);
-    $("an-queda-f").hidden = !(t.ingReal > 0); $("an-queda").textContent = money(t.saldo);
-    var usado = t.gasPlan > 0 ? gasto / t.gasPlan : 0;
-    $("an-ritmo").hidden = !(t.gasPlan > 0);
-    if (t.gasPlan > 0) {
-      $("an-ritmo-fill").style.width = Math.min(100, usado * 100).toFixed(1) + "%";
-      $("an-ritmo-fill").className = usado > 1 ? "pasado" : usado > avance + 0.1 && actual ? "rapido" : "";
-      $("an-ritmo-hoy").hidden = !actual; $("an-ritmo-hoy").style.left = (avance * 100).toFixed(1) + "%";
-      var rt = actual ? "Llevas el " + Math.round(usado * 100) + " % de lo planeado y va el " + Math.round(avance * 100) + " % del mes."
-        : "Gastaste el " + Math.round(usado * 100) + " % de lo planeado.";
-      $("an-ritmo-t").textContent = rt; $("an-ritmo-barra").setAttribute("aria-label", rt);
-    }
-    var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
-      .filter(function (x) { return x.plan > 0 || x.real > 0; })
-      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }), total = lista.length;
-    if (!anTodas) lista = lista.slice(0, 6);
-    $("an-todas").hidden = total <= 6; $("an-todas").textContent = anTodas ? "Ver menos" : "Ver las " + total; $("an-todas").setAttribute("aria-expanded", String(anTodas));
-    var OK = "M5 12.5l4.5 4.5L19 7.5", OJO = "M12 7v6M12 17h.01", MAS = "M12 5v14M5 12h14";
-    $("an-lista").innerHTML = lista.length ? lista.map(function (x) {
-      var r = x.plan > 0 ? x.real / x.plan : 0, q = x.plan - x.real, est, ic, tx, cls;
-      if (!(x.plan > 0)) { est = "Sin plan"; ic = MAS; cls = "nada"; tx = "Llevas " + money(x.real) + ". Ponle un plan y te aviso."; }
-      else if (r > 1.0005 && x.c.group !== "aho") { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
-      else if (r >= 0.999) { est = "Listo"; ic = OK; cls = "listo"; tx = x.c.group === "aho" ? "¡Ya guardaste lo de este mes!" : "Ya está completo este mes."; }
-      else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + ". Mejor con calma esta semana."; }
-      else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + "."; }
-      var barra = x.plan > 0 ? '<span class="an-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span>' : "";
-      return '<li><button type="button" class="an-fila" data-cat="' + esc(x.c.id) + '" data-est="' + cls + '"' + (r > 1 && x.c.group !== "aho" ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></button></li>";
-    }).join("") : '<li class="an-vacio">Cuando anotes tus gastos, aquí verás cómo va cada cosa.</li>';
-    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan && x.c.group !== "aho"; });
-  }
-  $("an-todas").addEventListener("click", function () { anTodas = !anTodas; vibrar(8); renderAnSimple(totalsOf(cur())); });
   $("ct-todas").addEventListener("click", function () { mostrarTodasCat = !mostrarTodasCat; recompute(); });
   $("ct-grid").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   function abrirCategoria(id, desde) {
@@ -3415,7 +3248,6 @@
   }
   $("cd-anotar").addEventListener("click", function () { var c = catById(cdCat); closeDlg("dlg-cat"); abrirCharla(); });
   // En Análisis, cada categoría también abre su detalle, con el foco y el teclado de un botón normal
-  $("an-lista").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) irAConTransicion(g.dataset.goto, e.clientX || null, e.clientY || null); });
 
   // --- Notas del mes: tarjetas por tipo ---
@@ -3480,7 +3312,7 @@
     }).join("");
   }
   function irANotas(enfocar) {
-    var p = document.querySelector(".notas-panel"); abrirPestana("an-habitos");   // la lista completa está en Hábitos (logica/84)
+    var p = document.querySelector(".notas-panel"); location.hash = "notas"; irA("notas", true);   // la lista completa tiene su página en Análisis (logica/84)
     p.scrollIntoView({ behavior: "smooth", block: "start" });
     p.classList.remove("resaltar"); void p.offsetWidth; p.classList.add("resaltar");
     if (enfocar) setTimeout(function () { $("f-nota-nueva").focus({ preventScroll: true }); }, 450);
@@ -3561,8 +3393,8 @@
   // El círculo nace en (x, y), donde tocó la persona. Los cambios desde el código siguen con irA(), al instante.
   var vtCorriendo = null;
   function irAConTransicion(v, x, y, desde) {
-    v = vistaDe(v);
-    if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(v);
+    var pide = v; v = vistaDe(v);   // "habitos" es una página de Análisis: se conserva el nombre pedido para abrirla
+    if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(pide);
     if (vtCorriendo) { try { vtCorriendo.skipTransition(); } catch (e) {} }
     var W = window.innerWidth, H = window.innerHeight;
     if (x == null) { x = W / 2; y = H - 40; }
@@ -3575,13 +3407,13 @@
     try {
       var t = vtCorriendo = document.startViewTransition(function () {
         if (lbl) lbl.classList.remove("vt-titulo");
-        irA(v, false, true);
+        irA(pide, false, true);
         if (lbl && tit) tit.classList.add("vt-titulo");
       });
       t.finished.then(fin, fin);
       // Si otra transición la reemplaza, el navegador rechaza estas promesas: no es un error
       if (t.ready) t.ready.catch(function () {}); if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
-    } catch (e) { fin(); irA(v); }
+    } catch (e) { fin(); irA(pide); }
     function fin() {
       if (lbl) lbl.classList.remove("vt-titulo"); if (tit) tit.classList.remove("vt-titulo");
       if (vtCorriendo === t) { vtCorriendo = null; root.classList.remove("con-vt"); vibrar(6); }
@@ -3593,7 +3425,7 @@
   // a medias y vuelve. En los bordes (Inicio a la izquierda, Movimientos a la derecha) frena como una goma.
   (function () {
     var ORDEN = ["inicio", "movimientos"], g = null;
-    var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .donut, .pr-pron";
+    var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .pr-pron";
     function hoja(v) { return document.querySelector('.view[data-view="' + v + '"]'); }
     function puede(e) {
       if (window.innerWidth > 760 || e.touches.length !== 1 || vtCorriendo) return false;
@@ -8614,8 +8446,6 @@
     prPreguntar(b.textContent);
   });
   $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; PR.ultima = null; prEntrar(); try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) {} });
-  $("preg-ini-form").addEventListener("submit", function (e) { e.preventDefault(); var v = $("preg-ini").value; $("preg-ini").value = ""; abrirPreguntas(v.trim()); });
-  $("preg-ej").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) abrirPreguntas(b.textContent); });
   $("btn-preguntas-menu").addEventListener("click", function () { abrirPreguntas(); });
   $("hoy-preguntar").addEventListener("click", function () { abrirPreguntas(); });
   // ===================== Cuéntame un gasto: registro conversado, escrito o dicho =====================
@@ -10283,45 +10113,59 @@
     state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === act) { var dd = +x.f.slice(8, 10); if (dd <= d) { porDia[dd] += x.m; conFecha += x.m; } } });
     porDia[1] += Math.max(0, t.gasReal - conFecha);
     var acum = [0], a = 0; for (var i = 1; i <= d; i++) { a += porDia[i]; acum.push(a); }
-    return { ing: ing, proy: proy, cierre: ing - proy, dias: dias, d: d, acum: acum, ritmo: ritmo, real: t.gasReal };
+    return { ing: ing, proy: proy, cierre: ing - proy, dias: dias, d: d, acum: acum, ritmo: ritmo, real: t.gasReal, flex: flexMas };
   }
+  // La curva de Análisis: lo gastado hasta hoy y, en línea punteada, hasta dónde llegaría contra lo que entra. En un mes que ya
+  // pasó, la curva completa. Se dibuja al ancho que tenga en pantalla para que las letras midan siempre lo mismo.
   var PRON = null;
+  function curvaCerrada(t) {
+    var p = parseKey(state.mes), n = dim(p.y, p.m), porDia = new Array(n + 1).fill(0), con = 0, a = 0, acum = [0];
+    if (!(t.gasReal > 0) || state.mes >= keyOf(new Date())) return null;
+    state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === state.mes) { porDia[+x.f.slice(8, 10)] += x.m; con += x.m; } });
+    if (!con) return null;   // sin fechas no hay curva que contar
+    porDia[1] += Math.max(0, t.gasReal - con);
+    for (var i = 1; i <= n; i++) { a += porDia[i]; acum.push(a); }
+    var ing = t.ingReal > 0 ? t.ingReal : t.ingPlan;
+    return { ing: ing, proy: t.gasReal, cierre: ing - t.gasReal, dias: n, d: n, acum: acum, real: t.gasReal, cerrado: true };
+  }
   function renderPron(t) {
-    var P = pronostico(t), box = $("pron"); PRON = P;
+    var P = pronostico(t) || curvaCerrada(t), box = $("pron"); PRON = P;
     box.hidden = !P || P.d < 3; if (box.hidden) return;
-    $("pron-frase").innerHTML = P.cierre >= 0 ? "Si sigues a este ritmo, cierras el mes con <b>" + money(redondeoMil(P.cierre)) + "</b> disponibles."
-      : "A este ritmo te faltarían <b>" + money(redondeoMil(-P.cierre)) + "</b> al cierre. Bajar un poco el día a día lo arregla.";
-    box.dataset.tono = P.cierre >= 0 ? "bien" : "ojo";
-    var W = 320, H = 150, L = 8, R2 = 10, T = 14, B = 22, max = Math.max(P.ing, P.proy) * 1.08;
-    var X = function (dd) { return L + (dd - 0) / P.dias * (W - L - R2); }, Y = function (v) { return T + (1 - v / max) * (H - T - B); };
-    var real = P.acum.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
-    var area = real + "L" + X(P.d).toFixed(1) + " " + Y(0).toFixed(1) + "L" + X(0) + " " + Y(0).toFixed(1) + "Z";
-    var svg = '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="pr-eje"/>' +
-      '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + Y(P.ing).toFixed(1) + '" y2="' + Y(P.ing).toFixed(1) + '" class="pr-ing"/>' +
-      '<path d="' + area + '" class="pr-area"/><path d="' + real + '" class="pr-real"/>' +
-      '<path d="M' + X(P.d).toFixed(1) + " " + Y(P.real).toFixed(1) + "L" + X(P.dias).toFixed(1) + " " + Y(P.proy).toFixed(1) + '" class="pr-proy' + (P.cierre < 0 ? " ojo" : "") + '"/>' +
-      '<circle cx="' + X(P.d).toFixed(1) + '" cy="' + Y(P.real).toFixed(1) + '" r="4.5" class="pr-hoy"/>' +
-      '<circle cx="' + X(P.dias).toFixed(1) + '" cy="' + Y(P.proy).toFixed(1) + '" r="4" class="pr-fin' + (P.cierre < 0 ? " ojo" : "") + '"/>' +
-      '<text x="' + X(P.d).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="pr-tx">Hoy</text>' +
-      '<text x="' + (W - R2) + '" y="' + (H - 6) + '" text-anchor="end" class="pr-tx">Día ' + P.dias + "</text>" +
-      '<line id="pr-guia" x1="0" x2="0" y1="' + T + '" y2="' + Y(0).toFixed(1) + '" class="pr-guia" visibility="hidden"/>';
-    $("pron-svg").innerHTML = svg;
-    $("pron-svg").setAttribute("aria-label", "Llevas " + money(P.real) + " gastado al día " + P.d + ". Si sigues así, al día " + P.dias + " serían " + money(redondeoMil(P.proy)) + " de " + money(P.ing) + " que entran.");
-    PRON.X = X; PRON.Y = Y; PRON.W = W;
+    var W = Math.max(280, Math.round($("pron-svg").parentNode.clientWidth || 340)), H = W > 520 ? 250 : 190, L = 2, D = 8, T = 30, B = 24, max = Math.max(P.ing, P.proy, P.real) * 1.02;
+    var X = function (dd) { return L + dd / P.dias * (W - L - D); }, Y = function (v) { return T + (1 - v / max) * (H - T - B); }, n = function (v) { return v.toFixed(1); };
+    var real = P.acum.map(function (v, i) { return (i ? "L" : "M") + n(X(i)) + " " + n(Y(v)); }).join(""), ojo = P.cierre < 0 ? " ojo" : "", mes = mesDeAnalisis(state.mes).slice(0, 3);
+    var tx = function (x, y, a, c, s) { return '<text x="' + n(x) + '" y="' + n(y) + '" text-anchor="' + a + '" class="pr-tx ' + c + '">' + s + "</text>"; };
+    // El valor final va encima de su punto; si ahí lo cruza la línea verde, sube a su mismo renglón
+    var yFin = Y(P.proy), yIng = Y(P.ing), xHoy = X(P.d);
+    var svg = '<defs><linearGradient id="pr-luz" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="pr-luz-a"/><stop offset="1" class="pr-luz-b"/></linearGradient></defs>' +
+      '<line x1="' + L + '" x2="' + (W - D) + '" y1="' + n(Y(0)) + '" y2="' + n(Y(0)) + '" class="pr-eje"/>' +
+      '<path d="' + real + "L" + n(xHoy) + " " + n(Y(0)) + "L" + n(X(0)) + " " + n(Y(0)) + 'Z" class="pr-area"/>' +
+      '<line x1="' + L + '" x2="' + (W - D) + '" y1="' + n(yIng) + '" y2="' + n(yIng) + '" class="pr-ing"/>' +
+      tx(L, yIng - 8, "start", "pr-ti cifra", "Entra " + money(P.ing)) + '<path d="' + real + '" class="pr-real"/>' +
+      (P.cerrado ? "" : '<path d="M' + n(xHoy) + " " + n(Y(P.real)) + "L" + n(X(P.dias)) + " " + n(yFin) + '" class="pr-proy' + ojo + '"/><circle cx="' + n(X(P.dias)) + '" cy="' + n(yFin) + '" r="4" class="pr-fin' + ojo + '"/>') +
+      '<circle cx="' + n(xHoy) + '" cy="' + n(Y(P.real)) + '" r="5" class="pr-hoy"/>' +
+      tx(W - D + 4, ojo || yFin - yIng > 28 ? yFin - 11 : yIng - 8, "end", "pr-tf cifra" + ojo, P.cerrado ? "Gastaste " + money(P.real) : "Gastas " + money(redondeoMil(P.proy))) +
+      tx(L, H - 6, "start", "", "1 " + mes) + (P.d > 4 && P.dias - P.d > 5 ? tx(xHoy, H - 6, "middle", "pr-th", "Hoy") : "") + tx(W - D + 4, H - 6, "end", "", P.dias + " " + mes) +
+      '<line id="pr-guia" x1="0" x2="0" y1="' + T + '" y2="' + n(Y(0)) + '" class="pr-guia" visibility="hidden"/>';
+    $("pron-svg").setAttribute("viewBox", "0 0 " + W + " " + H); $("pron-svg").innerHTML = svg;
+    $("pron-svg").setAttribute("aria-label", P.cerrado ? "Gastaste " + money(P.real) + " de " + money(P.ing) + " que entraron." : "Llevas " + money(P.real) + " gastado al día " + P.d + ". Si sigues así, al día " + P.dias + " serían " + money(redondeoMil(P.proy)) + " de " + money(P.ing) + " que entran.");
+    PRON.X = X; PRON.W = W; PRON.L = L; PRON.D = D;
   }
   (function () {
-    var svg = $("pron-svg"), tip = $("pron-tip");
+    var svg = $("pron-svg"), tip = $("pron-tip"), ancho = 0;
     function mover(e) {
       if (!PRON || !PRON.X) return;
       var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * PRON.W;
-      var dd = Math.max(1, Math.min(PRON.dias, Math.round((vx - 8) / (PRON.W - 18) * PRON.dias)));
+      var dd = Math.max(1, Math.min(PRON.dias, Math.round((vx - PRON.L) / (PRON.W - PRON.L - PRON.D) * PRON.dias)));
       var v = dd <= PRON.d ? PRON.acum[dd] : PRON.real + (PRON.proy - PRON.real) * (dd - PRON.d) / Math.max(1, PRON.dias - PRON.d);
       var g = $("pr-guia"); g.setAttribute("x1", PRON.X(dd)); g.setAttribute("x2", PRON.X(dd)); g.setAttribute("visibility", "visible");
-      tip.hidden = false; tip.innerHTML = "<b>Día " + dd + "</b>" + (dd <= PRON.d ? "Llevabas " : "Irías en ") + money(redondeoMil(v));
+      tip.hidden = false; tip.innerHTML = "<b>Día " + dd + '</b><span class="cifra">' + (dd <= PRON.d ? "Llevabas " : "Irías en ") + money(redondeoMil(v)) + "</span>";
       tip.style.left = Math.max(0, Math.min(r.width - 150, e.clientX - r.left - 75)) + "px";
     }
     svg.addEventListener("pointermove", mover); svg.addEventListener("pointerdown", mover);
     svg.addEventListener("pointerleave", function () { tip.hidden = true; var g = $("pr-guia"); if (g) g.setAttribute("visibility", "hidden"); });
+    // Al abrir Análisis o girar el celular cambia el ancho: se vuelve a dibujar
+    if (window.ResizeObserver) new ResizeObserver(function (l) { var w = Math.round(l[0].contentRect.width); if (w && w !== ancho && state) { ancho = w; renderPron(totalsOf(cur())); } }).observe(svg.parentNode);
   })();
 
   // --- ¿Y si…?: recortar un gasto o hacer una compra, sin tocar los datos ---
@@ -14427,16 +14271,16 @@
   $("pf-cel").addEventListener("click", function (e) { var b = e.target.closest("[data-pf]"); if (b) pfAbrir(b.dataset.lista, b.dataset.pf); });
   $("pf-add-gas").addEventListener("click", function () { pfAbrir("gastos", ""); });
   $("pf-add-ing").addEventListener("click", function () { pfAbrir("ingresos", ""); });
-  // ===================== Pantallas en tres pestañas (24 de diciembre de 2026) =====================
-  // Cuentas, Metas y Análisis mezclaban varios temas en páginas de hasta ocho pantallas. Ahora cada una tiene tres pestañas:
+  // ===================== Pantallas por partes (24 de diciembre de 2026) =====================
+  // Cuentas, Metas y Análisis mezclaban varios temas en páginas de hasta ocho pantallas. Ahora Cuentas y Metas tienen tres pestañas:
   //   Cuentas: "Mi plata" (cuánto hay y en qué cuentas), "Por pagar" (cuentas, calendario, suscripciones y lo de cada año) y "Te deben".
   //   Metas: "Mis metas" (con el ahorro por redondeo), "Retos" (52 semanas, retos de ahorro y con amigos) y "Deudas".
-  //   Análisis: "Resumen" (el mes en palabras, tus notas más importantes y el asesor), "Gráficas" y "Hábitos" (salud, rachas, tu día y todas las notas).
-  // El resto de la app llega a la pestaña que toca con su nombre: irA("por-pagar"), irA("retos"), irA("habitos")…
+  // Análisis no lleva pestañas (26 de diciembre de 2026): es una pantalla, y desde ella se abren cuatro páginas con su botón de volver (logica/85).
+  // El resto de la app llega a la parte que toca con su nombre: irA("por-pagar"), irA("retos"), irA("habitos")…
   var PESTANAS = {
     "mi-plata": ["cuentas", "cta-plata"], "por-pagar": ["cuentas", "cta-pagar"], "te-deben": ["cuentas", "cta-deben"],
     "mis-metas": ["metas", "mt-metas"], "retos": ["metas", "mt-retos"], "deudas": ["metas", "mt-deudas"],
-    "resumen": ["analisis", "an-resumen"], "graficas": ["analisis", "an-graficas"], "habitos": ["analisis", "an-habitos"]
+    "analisis": ["analisis", "an-resumen"], "habitos": ["analisis", "an-habitos"], "notas": ["analisis", "an-notas"], "historial": ["analisis", "an-historial"], "asesor": ["analisis", "an-asesor"]
   };
   function vistaDe(v) {
     var p = Object.prototype.hasOwnProperty.call(PESTANAS, v) && PESTANAS[v];
@@ -14444,14 +14288,13 @@
     return VIEWS.indexOf(v) < 0 ? "inicio" : v;
   }
   function pestanasDe(el) { return [].slice.call(el.closest(".cta-tabs").querySelectorAll('[role="tab"]')); }
-  // Muestra la parte con ese id y esconde las otras dos de su pantalla
+  // Muestra la parte con ese id y esconde las demás de su pantalla; si la pantalla tiene pestañas, marca la que toca
   function abrirPestana(parte, foco) {
-    pestanasDe(document.querySelector('.cta-tabs [aria-controls="' + parte + '"]')).forEach(function (b) {
-      var id = b.getAttribute("aria-controls"), si = id === parte;
-      b.setAttribute("aria-selected", String(si)); b.tabIndex = si ? 0 : -1;
-      $(id).hidden = !si;
-      if (si && foco) b.focus();
-    });
+    var vista = $(parte).closest(".view"), b = vista.querySelector('.cta-tabs [aria-controls="' + parte + '"]');
+    [].forEach.call(vista.querySelectorAll(".cta-parte"), function (x) { x.hidden = x.id !== parte; });
+    if (!b) return;
+    pestanasDe(b).forEach(function (o) { o.setAttribute("aria-selected", String(o === b)); o.tabIndex = o === b ? 0 : -1; });
+    if (foco) b.focus();
   }
   [].forEach.call(document.querySelectorAll(".cta-tabs"), function (tabs) {
     tabs.addEventListener("click", function (e) { var b = e.target.closest('[role="tab"]'); if (b) { vibrar(8); abrirPestana(b.getAttribute("aria-controls")); } });
@@ -14477,6 +14320,159 @@
       (subsDet.length ? (n ? ". " : "") + (subsDet.length === 1 ? "Encontré un pago que se repite" : "Encontré " + subsDet.length + " pagos que se repiten") : "");
     $("cadaano-res").textContent = $("cadaano-chip").hidden ? "SOAT, predial, matrícula" : "Aparta " + $("cadaano-chip").textContent;
   };
+  // ===================== Análisis en una sola pantalla (26 de diciembre de 2026) =====================
+  // Responde tres preguntas en orden: cómo cierra el mes (la cifra y su curva, que se dibuja en logica/50), en qué se va la
+  // plata (un mapa: el tamaño es cuánto, el color es si va dentro del plan) y cómo se reparte lo que entra. Salud y rachas,
+  // notas, historial y asesor tienen su propia página (PESTANAS, en logica/84) y se abren desde "Mira más a fondo".
+  function mesDeAnalisis(k) { return monthLabel(k).split(" ")[0].toLowerCase(); }
+  function renderAnalisis(t) {
+    var hoy = new Date(), actual = state.mes === keyOf(hoy), p = parseKey(state.mes), dias = dim(p.y, p.m), d = hoy.getDate();
+    // En el mes que corre cuenta también lo que falta por entrar; en uno que ya pasó, solo lo que entró
+    var entra = t.ingReal > 0 && !actual ? t.ingReal : Math.max(t.ingReal, t.ingPlan), gasto = t.gasReal, P = actual ? pronostico(t) : null;
+    // La misma cuenta de la curva, para que las dos digan lo mismo; en los primeros días manda el plan
+    var cierre = redondeoMil(P && P.d >= 3 ? P.cierre : entra - Math.max(gasto, actual ? t.gasPlan : gasto)), falta = -cierre, estado, frase;
+    if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
+    else if (cierre >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, esa plata te sobra el día " + dias + "." : "Esa plata te sobró."; }
+    else if (cierre >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen." : "Lo que entró alcanzó justo."; }
+    else {
+      estado = "Ojo";
+      // Solo propone un recorte diario si cabe en lo que falta del día a día
+      var porDia = d < dias ? Math.ceil(falta / (dias - d) / 1000) * 1000 : 0;
+      frase = !actual ? "Ese mes salió más de lo que entró." : "A este ritmo te faltaría esa plata el día " + dias + ". " +
+        (P && P.d >= 3 && porDia && P.flex >= falta ? "Con " + money(porDia) + " menos al día, llegas en cero." : "Miremos juntos qué se puede mover.");
+    }
+    var vacio = estado === "Empecemos";
+    $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : vacio ? "nada" : "bien";
+    $("an-k").textContent = vacio ? "Tu mes" : (actual ? "Así cerrarías " : "Así cerraste ") + mesDeAnalisis(state.mes);
+    $("an-cierre").textContent = vacio ? "Empecemos" : signed(cierre); $("an-cierre").classList.toggle("cifra", !vacio);
+    $("an-v").textContent = actual ? estado : estado === "Ojo" ? "Faltó" : estado === "Vas justo" ? "Justo" : "Bien"; $("an-v").hidden = vacio;
+    $("an-frase").textContent = frase;
+    $("an-dia").textContent = actual ? "Día " + d + " de " + dias : "";
+    var porEntrar = t.ingPlan - t.ingReal, quedan = dias - d + 1;
+    $("an-entra").textContent = money(t.ingReal); $("an-falta").textContent = !(entra > 0) ? "Sin ingresos" : porEntrar > 0 ? (actual ? "Faltan " : "Faltaron ") + money(porEntrar) : "Llegó todo";
+    $("an-gasto-k").textContent = actual ? "Has gastado" : "Gastaste"; $("an-gasto").textContent = money(gasto); $("an-plan").textContent = t.gasPlan > 0 ? "Plan: " + money(t.gasPlan) : "Sin plan";
+    $("an-queda-k").textContent = actual ? "Te queda" : "Quedó";
+    $("an-queda").textContent = money(t.saldo); $("an-dias").textContent = actual ? (quedan === 1 ? "Para hoy" : "Para " + plural(quedan, "día")) : "Al cierre";
+    $("an-cifras").hidden = vacio; $("pron-ysi").hidden = !actual || vacio;
+    renderMapa(t); renderReparto(t); renderMasAnalisis(t);
+  }
+
+  // --- El mapa de tu plata: cada cuadro es una categoría y su tamaño es lo que se lleva ---
+  var mapaModo = (function () { try { return localStorage.getItem("fintelligente-donut") === "semana" ? "semana" : "mes"; } catch (e) { return "mes"; } })();
+  var anListaAbierta = false;
+  function byCatSemana() {
+    var ini = lunesDe(new Date()), r = {};
+    state.movs.forEach(function (x) { if (x.t !== "g") return; var f = parseD(x.f); if (!f || f < ini) return; (r[x.cat] = r[x.cat] || { real: 0, plan: 0 }).real += x.m; });
+    return r;
+  }
+  // Reparte un rectángulo de ancho W y alto H en cuadros proporcionales a los valores (de mayor a menor), lo menos alargados posible
+  function cuadros(vals, W, H) {
+    var total = vals.reduce(function (s, v) { return s + v; }, 0), esc2 = W * H / total, a = vals.map(function (v) { return v * esc2; });
+    var res = [], x = 0, y = 0, w = W, h = H, i = 0;
+    var peor = function (fila, lado) { var s = fila.reduce(function (q, v) { return q + v; }, 0); return Math.max.apply(null, fila.map(function (v) { return Math.max(lado * lado * v / (s * s), s * s / (lado * lado * v)); })); };
+    while (i < a.length) {
+      var lado = Math.min(w, h), fila = [a[i++]];
+      while (i < a.length && peor(fila.concat(a[i]), lado) <= peor(fila, lado)) fila.push(a[i++]);
+      var grueso = fila.reduce(function (q, v) { return q + v; }, 0) / lado, pos = 0, alto = w >= h;
+      fila.forEach(function (v) { var l = v / grueso; res.push(alto ? { x: x, y: y + pos, w: grueso, h: l } : { x: x + pos, y: y, w: l, h: grueso }); pos += l; });
+      if (alto) { x += grueso; w -= grueso; } else { y += grueso; h -= grueso; }
+    }
+    return res;
+  }
+  // Cómo va una categoría frente a su plan: clase para el color y una frase corta
+  function vaCategoria(x) {
+    var r = x.plan > 0 ? x.real / x.plan : 0;
+    if (x.c.group === "aho") return { c: "aho", t: x.plan > x.real ? "Te faltan " + money(x.plan - x.real) : "¡Ya guardaste lo de este mes!" };
+    if (!(x.plan > 0)) return { c: "nada", t: "Sin plan" };
+    if (r > 1.0005) return { c: "mal", t: "Te pasaste " + money(x.real - x.plan), mas: x.real - x.plan };
+    return { c: "bien", t: r >= 0.999 ? "Completo" : "Te quedan " + money(x.plan - x.real) };
+  }
+  // En los cuadros angostos la cifra va corta: "$ 329 mil", "$ 1,2 M"
+  function corta(v) { return "$\u00a0" + (v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace(".", ",") + "\u00a0M" : Math.max(1, Math.round(v / 1000)) + "\u00a0mil"); }
+  function renderMapa(t) {
+    var actual = state.mes === keyOf(new Date()), semana = actual && mapaModo === "semana", fuente = semana ? byCatSemana() : t.byCat;
+    $("mapa-modo").hidden = !actual;
+    [].forEach.call($("mapa-modo").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.dm === (semana ? "semana" : "mes"))); });
+    var todas = Object.keys(fuente).map(function (id) { return { c: catById(id) || { id: id, name: "Otros", group: "gus" }, plan: fuente[id].plan, real: fuente[id].real }; })
+      .filter(function (x) { return x.real > 0 || x.plan > 0; }).sort(function (a, b) { return b.real - a.real || b.plan - a.plan; });
+    var con = todas.filter(function (x) { return x.real > 0; }), total = con.reduce(function (s, x) { return s + x.real; }, 0), ver = con;
+    // Un cuadro muy pequeño no se lee ni se toca bien: a partir del séptimo, o por debajo del 4 %, van juntos en "Otras"
+    var corte = Math.min(6, con.filter(function (x) { return x.real >= total * 0.04; }).length);
+    if (con.length > corte + 1) ver = con.slice(0, corte).concat([{ otras: con.length - corte, real: con.slice(corte).reduce(function (s, x) { return s + x.real; }, 0) }]);
+    ver = ver.slice().sort(function (a, b) { return b.real - a.real; });
+    $("mapa-v").textContent = money(total); $("mapa-k").textContent = semana ? "esta semana" : actual ? "este mes" : "en " + mesDeAnalisis(state.mes);
+    var W = 360, H = 300, q = total > 0 ? cuadros(ver.map(function (x) { return Math.max(x.real, total * 0.045); }), W, H) : [], hay = {};
+    $("mapa").classList.toggle("vacio", !ver.length);
+    $("mapa").innerHTML = ver.length ? ver.map(function (x, i) {
+      var r = q[i], v = x.otras ? { c: "nada", t: "" } : semana ? { c: x.c.group === "aho" ? "aho" : "bien", t: "" } : vaCategoria(x), pc = pctf(x.real / total), nom = x.otras ? "Otras " + x.otras : x.c.name;
+      hay[v.c] = 1;
+      return '<button type="button" class="mp ' + v.c + '" data-id="' + (x.otras ? "__otras" : esc(x.c.id)) + '" style="left:' + (r.x / W * 100).toFixed(2) + "%;top:" + (r.y / H * 100).toFixed(2) + "%;width:" + (r.w / W * 100).toFixed(2) + "%;height:" + (r.h / H * 100).toFixed(2) + '%;--i:' + i + '"' +
+        ' aria-label="' + esc(nom) + ": " + money(x.real) + ", " + pc + " del total." + (v.t ? " " + v.t + "." : "") + '"><span class="mp-in"><svg class="ic" aria-hidden="true"><use href="#c-' + (x.otras ? "otros" : iconoDeCat(x.c.id)) + '"/></svg>' +
+        '<span class="mp-n">' + esc(nom) + '</span><b class="cifra mp-v">' + money(x.real) + '</b><b class="cifra mp-corta">' + corta(x.real) + '</b><span class="mp-p">' + (v.mas ? '<i class="cifra">+' + money(v.mas) + "</i>" : pc) + "</span></span></button>";
+    }).join("") : "<p>" + (semana ? "Esta semana aún no anotas gastos." : "Cuando anotes tus gastos, aquí verás en qué se va tu plata.") + "</p>";
+    // Los colores hablan del plan del mes; en la semana no hay plan que comparar
+    $("mapa-ley").hidden = semana || !ver.length;
+    [].forEach.call($("mapa-ley").children, function (s) { s.hidden = !hay[s.className]; });
+    var lista = semana ? con : todas;
+    $("an-todas").hidden = !lista.length; $("an-todas").textContent = anListaAbierta ? "Ocultar la lista" : lista.length === 1 ? "Ver en lista" : "Ver las " + lista.length + " en lista"; $("an-todas").setAttribute("aria-expanded", String(anListaAbierta));
+    $("an-lista").hidden = !anListaAbierta || !lista.length;
+    $("an-lista").innerHTML = lista.map(function (x) {
+      var v = semana ? { c: "bien", t: pctf(x.real / total) + " de la semana" } : vaCategoria(x);
+      return '<li><button type="button" class="an-fila" data-cat="' + esc(x.c.id) + '" data-est="' + v.c + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + v.t + '</small></span><span class="an-m"><b class="cifra">' + money(x.real) + "</b><small>" +
+        (semana ? "" : x.plan > 0 ? "de " + money(x.plan) : pctf(total ? x.real / total : 0)) + "</small></span></button></li>";
+    }).join("");
+  }
+  function abrirListaAnalisis(si) { anListaAbierta = si; vibrar(8); renderMapa(totalsOf(cur())); }
+  $("mapa").addEventListener("click", function (e) {
+    var b = e.target.closest(".mp"); if (!b) return;
+    // Cada categoría tiene su nota (escala pentatónica, siempre suena bien junta)
+    sonar("nota", [].indexOf.call($("mapa").children, b));
+    if (b.dataset.id !== "__otras") { abrirCategoria(b.dataset.id, b); return; }
+    abrirListaAnalisis(true); $("an-todas").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); $("an-todas").focus({ preventScroll: true });
+  });
+  $("mapa-modo").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-dm]"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+    mapaModo = b.dataset.dm; vibrar(8);
+    try { localStorage.setItem("fintelligente-donut", mapaModo); } catch (er) {}
+    renderMapa(totalsOf(cur()));
+  });
+  $("an-todas").addEventListener("click", function () { abrirListaAnalisis(!anListaAbierta); });
+  $("an-lista").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
+
+  // --- Regla 50/30/20 en una sola barra, con la guía debajo de cada parte ---
+  function renderReparto(t) {
+    var base = t.ingReal || t.ingPlan, g = [["Necesidades", t.byGroup.nec, 0.5, "nec"], ["Gustos", t.byGroup.gus, 0.3, "gus"], ["Ahorro", Math.max(0, t.ahorro), 0.2, "aho"]]
+      .map(function (x) { var s = base > 0 ? x[1] / base : 0; return { n: x[0], v: x[1], g: x[2], c: x[3], s: s, ok: x[3] === "aho" ? s >= x[2] - 0.0005 : s <= x[2] + 0.0005 }; });
+    var suma = Math.max(1, g.reduce(function (q, x) { return q + x.s; }, 0));
+    $("rule").innerHTML = !(base > 0) ? '<p class="hint">Agrega lo que te entra y te digo cómo se reparte.</p>' :
+      '<div class="rep-barra" aria-hidden="true">' + g.map(function (x) { return x.s > 0 ? '<i class="' + x.c + '" style="width:' + (x.s / suma * 100).toFixed(1) + '%"></i>' : ""; }).join("") + "</div>" +
+      '<ul class="rep-ley">' + g.map(function (x) {
+        return '<li class="' + x.c + '"><span class="rep-n">' + x.n + "</span><b>" + pctf(x.s) + "</b><small>" + (x.c === "aho" ? "Guía: " : "Guía: Hasta ") + pctf(x.g) + (x.c === "aho" ? " o más" : "") + '</small><small class="rep-e' + (x.ok ? " ok" : "") + '">' +
+          (x.ok ? "Bien" : plural(Math.max(1, Math.round(Math.abs(x.s - x.g) * 100)), "punto") + (x.c === "aho" ? " de menos" : " de más")) + "</small></li>";
+      }).join("") + "</ul>";
+    var seen = {}, n = { nec: [], gus: [], aho: [] };
+    cats().concat(state.categorias).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; n[c.group].push(c.name.toLowerCase()); } });
+    $("rule-legend").textContent = "Necesidades: " + cap(n.nec.join(", ")) + ". Gustos: " + cap(n.gus.join(", ")) + ". Ahorro: " + cap(n.aho.join(", ")) + ", más el saldo que quede libre. Es una guía, no una obligación.";
+  }
+
+  // --- "Mira más a fondo": cada fila adelanta lo que hay adentro ---
+  function renderMasAnalisis(t) {
+    var s = puntaje(t), notas = leerNotas(cur().notas).length, meses = monthKeys().length;
+    $("an-mas-salud").textContent = "Puntaje: " + s.score + " de 100, " + s.label.toLowerCase();
+    $("an-mas-notas").textContent = notas ? plural(notas, "nota") + " este mes" : "Anota lo que quieras recordar";
+    $("an-mas-hist").textContent = meses > 1 ? "Compara tus " + meses + " meses" : "Compara un mes con otro";
+    $("an-mas-ase").textContent = "Cuánto puedes disfrutar y cómo cierras el mes";
+    $("an-ir-asesor").hidden = !IA_ON;
+  }
+  // Las páginas de Análisis entran en el historial del navegador, así "atrás" vuelve a la pantalla principal
+  var anVolverA = null;
+  document.querySelector('[data-view="analisis"]').addEventListener("click", function (e) {
+    var b = e.target.closest("[data-an-ir]"); if (!b) return;
+    var ir = b.dataset.anIr; vibrar(8);
+    if (ir !== "analisis") { anVolverA = b; location.hash = ir; setTimeout(function () { $(PESTANAS[ir][1] + "-tt").focus({ preventScroll: true }); }, 60); return; }
+    location.hash = "analisis"; var f = anVolverA; anVolverA = null;
+    if (f) setTimeout(function () { f.focus({ preventScroll: true }); f.scrollIntoView({ block: "center" }); }, 60);
+  });
   // ===================== Aprende a usar la app: mini guías =====================
   // Guías cortas por tema. Cada paso ilumina una parte de la pantalla y explica para qué sirve. Si un paso necesita
   // otra sección o una ventana abierta, la guía la abre y la cierra al terminar. Se marcan las guías vistas.
@@ -14504,7 +14500,7 @@
       { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: Se copia tu lista con lo planeado y lo real arranca en cero." }
     ] },
     { id: "notas", t: "Notas del mes", d: "Logros, alertas, recordatorios e ideas.", ic: "i-edit", pasos: [
-      { vista: "habitos", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
+      { vista: "notas", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
       { sel: "#nota-tipos", t: "El tipo", x: "Un logro para celebrar, una alerta, un recordatorio o una idea. Las alertas y los recordatorios salen primero." },
       { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". En Resumen verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
     ] },
@@ -14529,14 +14525,14 @@
       { vista: "deudas", sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "resumen", sel: "#an-estado", t: "Así va tu mes", x: "Lo que entra, lo que llevas gastado, lo que planeaste y con cuánto cerrarías el mes si sigues así." },
-      { sel: "#an-lista", t: "¿Cómo va cada cosa?", x: "Cada categoría frente a lo planeado: Bien, Ojo, Listo o Te pasaste. Toca una y te muestro sus gastos." },
-      { vista: "graficas", sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
-      { sel: "#h-hist", panel: true, t: "Historial", x: "Con Premium comparas tus meses anteriores. En Resumen, tu asesor simula tu futuro y te da ideas con tus números." }
+      { vista: "analisis", sel: "#an-estado", t: "¿Cómo cierras el mes?", x: "La cifra grande es lo que te sobraría o te faltaría si sigues así. La curva muestra lo que llevas y, en punteado, para dónde vas." },
+      { sel: "#mapa", t: "El mapa de tu plata", x: "Cada cuadro es una categoría: Entre más grande, más se lleva. Toca uno y te muestro sus gastos." },
+      { sel: "#rule", t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
+      { sel: ".an-mas", t: "Mira más a fondo", x: "Aquí están tu puntaje y tus rachas, tus notas, el historial de tus meses y tu asesor. Los dos últimos vienen con Premium." }
     ] },
     { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
-      { vista: "resumen", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
-      { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
+      { vista: "preguntale", sel: "#pr-form", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
+      { sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },
     { id: "excel", t: "Tu Excel y tu respaldo", d: "Lleva tus números a donde quieras.", ic: "i-down", pasos: [
@@ -14658,7 +14654,7 @@
     var w = document.createTreeWalker($("app-raiz") || document.body, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
       var p = n.parentElement;
-      if (p && !p.classList.contains("cifra") && /\$\s?-?\d|\d\s?%|\d{1,3}(?:\.\d{3})+/.test(n.nodeValue) && !p.closest(".dlg-head, .pr-msg.yo, .bloqueo, .no-discreto, button.btn, label, .preg-ej, .pr-chips, .informe")) p.classList.add("cifra");
+      if (p && !p.classList.contains("cifra") && /\$\s?-?\d|\d\s?%|\d{1,3}(?:\.\d{3})+/.test(n.nodeValue) && !p.closest(".dlg-head, .pr-msg.yo, .bloqueo, .no-discreto, button.btn, label, .pr-chips, .informe")) p.classList.add("cifra");
     }
   }
   var marcarPend = false;

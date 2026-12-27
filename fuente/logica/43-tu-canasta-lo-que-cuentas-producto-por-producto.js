@@ -853,7 +853,5 @@
     prPreguntar(b.textContent);
   });
   $("pr-limpiar").addEventListener("click", function () { $("pr-log").innerHTML = ""; PR.ctx = null; PR.espera = null; PR.ultima = null; prEntrar(); try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) {} });
-  $("preg-ini-form").addEventListener("submit", function (e) { e.preventDefault(); var v = $("preg-ini").value; $("preg-ini").value = ""; abrirPreguntas(v.trim()); });
-  $("preg-ej").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) abrirPreguntas(b.textContent); });
   $("btn-preguntas-menu").addEventListener("click", function () { abrirPreguntas(); });
   $("hoy-preguntar").addEventListener("click", function () { abrirPreguntas(); });

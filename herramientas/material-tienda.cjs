@@ -47,7 +47,8 @@ async function capturas(b) {
   await p.evaluate(() => document.getElementById('hoy-registrar').click()); await p.waitForTimeout(400);
   await p.fill('#ch-input', 'almuerzo con Juan 36 mil, pagamos a medias'); await p.press('#ch-input', 'Enter'); await p.waitForTimeout(500); await foto('2-charla');
   await p.evaluate(() => document.querySelector('#dlg-charla [data-close]').click()); await p.waitForTimeout(300);
-  await p.evaluate(() => { document.getElementById('h-donut').scrollIntoView({ block: 'start' }); scrollBy(0, -110); }); await p.waitForTimeout(500); await foto('3-anillo');
+  await p.evaluate(() => { location.hash = '#analisis'; }); await p.waitForTimeout(900);
+  await p.evaluate(() => { document.getElementById('h-mapa').scrollIntoView({ block: 'start' }); scrollBy(0, -110); }); await p.waitForTimeout(500); await foto('3-anillo');
   await p.evaluate(() => document.querySelector('[data-tab="cuentas"], [data-goto="cuentas"]').click()); await p.waitForTimeout(500);
   await p.evaluate(() => { document.getElementById('h-porpagar').scrollIntoView({ block: 'start' }); scrollBy(0, -110); }); await p.waitForTimeout(400); await foto('4-pagos');
   await p.evaluate(() => document.getElementById('btn-historia-menu').click()); await p.waitForTimeout(400);

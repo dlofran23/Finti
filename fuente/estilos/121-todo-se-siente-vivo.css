@@ -10,7 +10,7 @@
 }
 
 /* 1. Al tocar: lo que se toca se hunde un poco y vuelve con resorte */
-:is(.ini-pregunta, .icon-btn, .pr-chip, .pr-tarjeta, .chip-btn, .dc-prod, .hist-play, .donut-legend button, .goal-jar, .seg-full button) {
+:is(.ini-pregunta, .icon-btn, .pr-chip, .pr-tarjeta, .chip-btn, .dc-prod, .hist-play, .mp, .goal-jar, .seg-full button) {
   transition: transform var(--mov-medio) var(--curva-resorte), filter var(--mov-rapido) ease, box-shadow var(--mov-medio) var(--curva-suave);
   -webkit-tap-highlight-color: transparent;
 }

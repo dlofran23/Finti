@@ -37,14 +37,14 @@ async function abrir(b, fecha) {
   await p.click('#carta-ok'); await p.waitForTimeout(100);
   ok(!(await p.isVisible('#carta')), 'Gracias guarda la carta');
   // Como el prototipo, Tu día y el pronóstico están en Análisis
-  await p.evaluate(() => { document.querySelector('#tabs [data-tab="analisis"]').click(); document.getElementById('an-tab-habitos').click(); }); await p.waitForTimeout(300);
-  ok(await p.isVisible('#tu-dia'), 'Tu día está en Análisis, en Hábitos');
+  await p.evaluate(() => { location.hash = '#habitos'; }); await p.waitForTimeout(300);
+  ok(await p.isVisible('#tu-dia'), 'Tu día está en Análisis, en Salud y rachas');
   const linea = await p.textContent('#td-linea');
   ok(/8:00 a\. m\./.test(linea) && /Bus al trabajo/.test(linea) && /Venta de postres/.test(linea), 'Tu día muestra lo de hoy en orden, con la hora');
-  await p.click('#an-tab-graficas'); await p.waitForTimeout(200);
-  ok(await p.isVisible('#pron') && /(cierras el mes con|te faltarían)/.test(await p.textContent('#pron-frase')), 'el pronóstico dice cómo cierra el mes');
+  await p.click('#an-habitos [data-an-ir]'); await p.waitForTimeout(200);
+  ok(await p.isVisible('#pron') && /Si sigues así, al día \d+ serían/.test(await p.getAttribute('#pron-svg', 'aria-label')), 'la curva dice cómo cierra el mes');
   await p.click('#pron-ysi'); await p.waitForTimeout(200);
-  ok(await p.isVisible('#dlg-ysi'), '¿Y si…? se abre desde el pronóstico');
+  ok(await p.isVisible('#dlg-ysi'), '¿Y si…? se abre desde Análisis');
   ok(/En un año/.test(await p.textContent('#ysi-res-r')), 'muestra cuánto se ahorra en 3, 6 y 12 meses');
   await p.click('#ysi-tab-c'); await p.fill('#ysi-monto', '350 mil'); await p.waitForTimeout(100);
   ok(/(Te alcanza|no alcanza)/.test(await p.textContent('#ysi-res-c')), 'si compro algo, dice si alcanza');

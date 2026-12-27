@@ -1,11 +1,11 @@
 
-/* =================== Metas y Análisis en pestañas (24 de diciembre de 2026) =================== */
+/* =================== Metas en pestañas (24 de diciembre de 2026) =================== */
 :is([data-view="metas"], [data-view="analisis"]) .vista-cab { margin-bottom: 0; }
-/* Dos columnas en el computador: Gráficas y Retos */
+/* Dos columnas en el computador: Retos */
 @media (min-width: 1024px) {
   .an-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto) 1fr; align-items: start; }
   .an-dos > * { grid-column: 1; }
-  .an-dos > :is(#rm-panel, [aria-labelledby="h-donut"]) { grid-column: 2; grid-row: 1 / span 4; }
+  .an-dos > #rm-panel { grid-column: 2; grid-row: 1 / span 4; }
 }
 /* Una meta muestra lo que importa; sus campos se abren con "Editar" */
 .goal .goal-fields[hidden] { display: none; }
@@ -15,10 +15,9 @@
 /* Reto de las 52 semanas: aire entre la explicación, la base y el botón */
 #reto-body { display: grid; gap: 14px; } #reto-body > * { margin: 0; } #reto-go { justify-self: start; min-height: 44px; }
 
-/* En celulares angostos el estado va debajo del texto, para que las frases no se partan en cuatro líneas */
-@media (max-width: 360px) {
-  .an-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr); row-gap: 8px; } .an-est { grid-column: 2; justify-self: start; }
-}
+/* "Las metas son con Premium", cuando aplica */
+.metas-mas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-xl); border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); margin: 10px 0; }
+.metas-mas p { flex: 1 1 180px; margin: 0; font-size: var(--t-md); color: var(--muted); }
 
 /* La nota del pie y los enlaces legales salen en Inicio y en Ajustes; en las demás pantallas solo alargaban la página */
 body:not([data-vista="inicio"]):not([data-vista="ajustes"]) :is(#foot-note, #foot-legal) { display: none; }

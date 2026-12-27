@@ -56,45 +56,59 @@
     state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === act) { var dd = +x.f.slice(8, 10); if (dd <= d) { porDia[dd] += x.m; conFecha += x.m; } } });
     porDia[1] += Math.max(0, t.gasReal - conFecha);
     var acum = [0], a = 0; for (var i = 1; i <= d; i++) { a += porDia[i]; acum.push(a); }
-    return { ing: ing, proy: proy, cierre: ing - proy, dias: dias, d: d, acum: acum, ritmo: ritmo, real: t.gasReal };
+    return { ing: ing, proy: proy, cierre: ing - proy, dias: dias, d: d, acum: acum, ritmo: ritmo, real: t.gasReal, flex: flexMas };
   }
+  // La curva de Análisis: lo gastado hasta hoy y, en línea punteada, hasta dónde llegaría contra lo que entra. En un mes que ya
+  // pasó, la curva completa. Se dibuja al ancho que tenga en pantalla para que las letras midan siempre lo mismo.
   var PRON = null;
+  function curvaCerrada(t) {
+    var p = parseKey(state.mes), n = dim(p.y, p.m), porDia = new Array(n + 1).fill(0), con = 0, a = 0, acum = [0];
+    if (!(t.gasReal > 0) || state.mes >= keyOf(new Date())) return null;
+    state.movs.forEach(function (x) { if (x.t === "g" && (x.f || "").slice(0, 7) === state.mes) { porDia[+x.f.slice(8, 10)] += x.m; con += x.m; } });
+    if (!con) return null;   // sin fechas no hay curva que contar
+    porDia[1] += Math.max(0, t.gasReal - con);
+    for (var i = 1; i <= n; i++) { a += porDia[i]; acum.push(a); }
+    var ing = t.ingReal > 0 ? t.ingReal : t.ingPlan;
+    return { ing: ing, proy: t.gasReal, cierre: ing - t.gasReal, dias: n, d: n, acum: acum, real: t.gasReal, cerrado: true };
+  }
   function renderPron(t) {
-    var P = pronostico(t), box = $("pron"); PRON = P;
+    var P = pronostico(t) || curvaCerrada(t), box = $("pron"); PRON = P;
     box.hidden = !P || P.d < 3; if (box.hidden) return;
-    $("pron-frase").innerHTML = P.cierre >= 0 ? "Si sigues a este ritmo, cierras el mes con <b>" + money(redondeoMil(P.cierre)) + "</b> disponibles."
-      : "A este ritmo te faltarían <b>" + money(redondeoMil(-P.cierre)) + "</b> al cierre. Bajar un poco el día a día lo arregla.";
-    box.dataset.tono = P.cierre >= 0 ? "bien" : "ojo";
-    var W = 320, H = 150, L = 8, R2 = 10, T = 14, B = 22, max = Math.max(P.ing, P.proy) * 1.08;
-    var X = function (dd) { return L + (dd - 0) / P.dias * (W - L - R2); }, Y = function (v) { return T + (1 - v / max) * (H - T - B); };
-    var real = P.acum.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
-    var area = real + "L" + X(P.d).toFixed(1) + " " + Y(0).toFixed(1) + "L" + X(0) + " " + Y(0).toFixed(1) + "Z";
-    var svg = '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="pr-eje"/>' +
-      '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + Y(P.ing).toFixed(1) + '" y2="' + Y(P.ing).toFixed(1) + '" class="pr-ing"/>' +
-      '<path d="' + area + '" class="pr-area"/><path d="' + real + '" class="pr-real"/>' +
-      '<path d="M' + X(P.d).toFixed(1) + " " + Y(P.real).toFixed(1) + "L" + X(P.dias).toFixed(1) + " " + Y(P.proy).toFixed(1) + '" class="pr-proy' + (P.cierre < 0 ? " ojo" : "") + '"/>' +
-      '<circle cx="' + X(P.d).toFixed(1) + '" cy="' + Y(P.real).toFixed(1) + '" r="4.5" class="pr-hoy"/>' +
-      '<circle cx="' + X(P.dias).toFixed(1) + '" cy="' + Y(P.proy).toFixed(1) + '" r="4" class="pr-fin' + (P.cierre < 0 ? " ojo" : "") + '"/>' +
-      '<text x="' + X(P.d).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="pr-tx">Hoy</text>' +
-      '<text x="' + (W - R2) + '" y="' + (H - 6) + '" text-anchor="end" class="pr-tx">Día ' + P.dias + "</text>" +
-      '<line id="pr-guia" x1="0" x2="0" y1="' + T + '" y2="' + Y(0).toFixed(1) + '" class="pr-guia" visibility="hidden"/>';
-    $("pron-svg").innerHTML = svg;
-    $("pron-svg").setAttribute("aria-label", "Llevas " + money(P.real) + " gastado al día " + P.d + ". Si sigues así, al día " + P.dias + " serían " + money(redondeoMil(P.proy)) + " de " + money(P.ing) + " que entran.");
-    PRON.X = X; PRON.Y = Y; PRON.W = W;
+    var W = Math.max(280, Math.round($("pron-svg").parentNode.clientWidth || 340)), H = W > 520 ? 250 : 190, L = 2, D = 8, T = 30, B = 24, max = Math.max(P.ing, P.proy, P.real) * 1.02;
+    var X = function (dd) { return L + dd / P.dias * (W - L - D); }, Y = function (v) { return T + (1 - v / max) * (H - T - B); }, n = function (v) { return v.toFixed(1); };
+    var real = P.acum.map(function (v, i) { return (i ? "L" : "M") + n(X(i)) + " " + n(Y(v)); }).join(""), ojo = P.cierre < 0 ? " ojo" : "", mes = mesDeAnalisis(state.mes).slice(0, 3);
+    var tx = function (x, y, a, c, s) { return '<text x="' + n(x) + '" y="' + n(y) + '" text-anchor="' + a + '" class="pr-tx ' + c + '">' + s + "</text>"; };
+    // El valor final va encima de su punto; si ahí lo cruza la línea verde, sube a su mismo renglón
+    var yFin = Y(P.proy), yIng = Y(P.ing), xHoy = X(P.d);
+    var svg = '<defs><linearGradient id="pr-luz" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="pr-luz-a"/><stop offset="1" class="pr-luz-b"/></linearGradient></defs>' +
+      '<line x1="' + L + '" x2="' + (W - D) + '" y1="' + n(Y(0)) + '" y2="' + n(Y(0)) + '" class="pr-eje"/>' +
+      '<path d="' + real + "L" + n(xHoy) + " " + n(Y(0)) + "L" + n(X(0)) + " " + n(Y(0)) + 'Z" class="pr-area"/>' +
+      '<line x1="' + L + '" x2="' + (W - D) + '" y1="' + n(yIng) + '" y2="' + n(yIng) + '" class="pr-ing"/>' +
+      tx(L, yIng - 8, "start", "pr-ti cifra", "Entra " + money(P.ing)) + '<path d="' + real + '" class="pr-real"/>' +
+      (P.cerrado ? "" : '<path d="M' + n(xHoy) + " " + n(Y(P.real)) + "L" + n(X(P.dias)) + " " + n(yFin) + '" class="pr-proy' + ojo + '"/><circle cx="' + n(X(P.dias)) + '" cy="' + n(yFin) + '" r="4" class="pr-fin' + ojo + '"/>') +
+      '<circle cx="' + n(xHoy) + '" cy="' + n(Y(P.real)) + '" r="5" class="pr-hoy"/>' +
+      tx(W - D + 4, ojo || yFin - yIng > 28 ? yFin - 11 : yIng - 8, "end", "pr-tf cifra" + ojo, P.cerrado ? "Gastaste " + money(P.real) : "Gastas " + money(redondeoMil(P.proy))) +
+      tx(L, H - 6, "start", "", "1 " + mes) + (P.d > 4 && P.dias - P.d > 5 ? tx(xHoy, H - 6, "middle", "pr-th", "Hoy") : "") + tx(W - D + 4, H - 6, "end", "", P.dias + " " + mes) +
+      '<line id="pr-guia" x1="0" x2="0" y1="' + T + '" y2="' + n(Y(0)) + '" class="pr-guia" visibility="hidden"/>';
+    $("pron-svg").setAttribute("viewBox", "0 0 " + W + " " + H); $("pron-svg").innerHTML = svg;
+    $("pron-svg").setAttribute("aria-label", P.cerrado ? "Gastaste " + money(P.real) + " de " + money(P.ing) + " que entraron." : "Llevas " + money(P.real) + " gastado al día " + P.d + ". Si sigues así, al día " + P.dias + " serían " + money(redondeoMil(P.proy)) + " de " + money(P.ing) + " que entran.");
+    PRON.X = X; PRON.W = W; PRON.L = L; PRON.D = D;
   }
   (function () {
-    var svg = $("pron-svg"), tip = $("pron-tip");
+    var svg = $("pron-svg"), tip = $("pron-tip"), ancho = 0;
     function mover(e) {
       if (!PRON || !PRON.X) return;
       var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * PRON.W;
-      var dd = Math.max(1, Math.min(PRON.dias, Math.round((vx - 8) / (PRON.W - 18) * PRON.dias)));
+      var dd = Math.max(1, Math.min(PRON.dias, Math.round((vx - PRON.L) / (PRON.W - PRON.L - PRON.D) * PRON.dias)));
       var v = dd <= PRON.d ? PRON.acum[dd] : PRON.real + (PRON.proy - PRON.real) * (dd - PRON.d) / Math.max(1, PRON.dias - PRON.d);
       var g = $("pr-guia"); g.setAttribute("x1", PRON.X(dd)); g.setAttribute("x2", PRON.X(dd)); g.setAttribute("visibility", "visible");
-      tip.hidden = false; tip.innerHTML = "<b>Día " + dd + "</b>" + (dd <= PRON.d ? "Llevabas " : "Irías en ") + money(redondeoMil(v));
+      tip.hidden = false; tip.innerHTML = "<b>Día " + dd + '</b><span class="cifra">' + (dd <= PRON.d ? "Llevabas " : "Irías en ") + money(redondeoMil(v)) + "</span>";
       tip.style.left = Math.max(0, Math.min(r.width - 150, e.clientX - r.left - 75)) + "px";
     }
     svg.addEventListener("pointermove", mover); svg.addEventListener("pointerdown", mover);
     svg.addEventListener("pointerleave", function () { tip.hidden = true; var g = $("pr-guia"); if (g) g.setAttribute("visibility", "hidden"); });
+    // Al abrir Análisis o girar el celular cambia el ancho: se vuelve a dibujar
+    if (window.ResizeObserver) new ResizeObserver(function (l) { var w = Math.round(l[0].contentRect.width); if (w && w !== ancho && state) { ancho = w; renderPron(totalsOf(cur())); } }).observe(svg.parentNode);
   })();
 
   // --- ¿Y si…?: recortar un gasto o hacer una compra, sin tocar los datos ---

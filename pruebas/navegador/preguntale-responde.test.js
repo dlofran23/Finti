@@ -124,7 +124,7 @@ const cifra = (s) => { const m = /\$\s?([\d.]+)/.exec(s || ''); return m ? +m[1]
   const voy = cifra(await preg('¿Cómo voy?')), cierro = cifra(await preg('¿Cómo cierro el mes?'));
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
   await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
-  const an = cifra(await p.textContent('#an-frase'));
+  const an = cifra(await p.textContent('#an-cierre'));
   ok(voy > 0 && voy === cierro && cierro === an, 'el cierre es el mismo en ¿cómo voy?, ¿cómo cierro el mes? y Análisis (' + [voy, cierro, an].join(', ') + ')');
 
   // 10. De madrugada saluda distinto y va al grano

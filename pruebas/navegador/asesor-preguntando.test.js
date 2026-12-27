@@ -57,10 +57,10 @@ const cifra = (s) => { const m = /\$\s?([\d.]+)/.exec(s || ''); return m ? +m[1]
   t = await tocar(p, 'No tanto'); t = await tocar(p, 'Sí, muéstrame');
   ok(/Si recortas .* un 20 %/.test(t), 'y le muestra cuánto se ahorra recortando ahí: ' + t.slice(0, 90));
 
-  // 4. Si llega con una pregunta desde Inicio, la responde sin la charla de entrada
+  // 4. Si llega con una pregunta (el atajo del celular), la responde sin la charla de entrada
   const p2 = await abrir('2026-12-16T21:00:00');
-  await p2.evaluate(() => { document.getElementById('preg-ini').value = '¿En qué gasto más?'; document.getElementById('preg-ini-form').requestSubmit(); }); await p2.waitForTimeout(800);
-  ok(!(await p2.$('#pr-log .pr-charla-ini')) && /se va sobre todo en/.test(await ultimo(p2)), 'con una pregunta desde Inicio, va directo a la respuesta');
+  await p2.evaluate((d) => { location.hash = '#accion=charla&dicho=' + d; }, Buffer.from('¿En qué gasto más?').toString('base64url')); await p2.waitForTimeout(1400);
+  ok(!(await p2.$('#pr-log .pr-charla-ini')) && /se va sobre todo en/.test(await ultimo(p2)), 'si llega con una pregunta, va directo a la respuesta');
 
   // 5. Lo urgente va primero: Un pago que vence mañana
   const p3 = await abrir('2026-12-19T09:00:00');

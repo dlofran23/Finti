@@ -87,7 +87,7 @@ const pestana = (p) => p.evaluate(() => ({ vista: document.body.dataset.vista, s
 
   // --- Inicio y la barra de abajo ---
   await ir(p, 'inicio');
-  ok((await p.textContent('#ct-t')) === '¿Cómo van tus gastos?' && !(await p.$('[data-view="inicio"] #h-donut')) && !!(await p.$('[data-view="analisis"] #h-donut')), 'Inicio tiene una sola lista de gastos; la dona pasó a Análisis');
+  ok((await p.textContent('#ct-t')) === '¿Cómo van tus gastos?' && !(await p.$('[data-view="inicio"] #mapa')) && !!(await p.$('[data-view="analisis"] #mapa')), 'Inicio tiene una sola lista de gastos; el mapa está en Análisis');
   const lista = await p.$$eval('#ct-grid .pf-fila[data-cat]', (l) => l.map((x) => x.textContent));
   ok(lista.length >= 1 && lista.length <= 5 && !lista.some((x) => /^Ahorro.*Te pasaste/.test(x)), 'máximo cinco filas, y ahorrar nunca cuenta como pasarse: ' + lista.length);
   await foto(p, 'corta-inicio');

@@ -43,19 +43,6 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   await p.evaluate(() => document.getElementById('ct-todas').click()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !document.querySelector('img[src*="/3d/"]')), 'no quedan objetos 3D genéricos');
   ok(await p.$eval('#ct-grid .cat-ic.ficha', (x) => getComputedStyle(x).borderTopWidth === '1px' && !/gradient/.test(getComputedStyle(x).backgroundImage)), 'las fichas van sobrias, con borde fino y sin degradado (identidad del sello)');
-  // La dona vive en Análisis, en Gráficas: con grosor, esta semana o este mes
-  await p.evaluate(() => { location.hash = '#analisis'; }); await p.waitForTimeout(500);
-  await p.click('#an-tab-graficas'); await p.waitForTimeout(400);
-  ok(await p.isVisible('#donut-modo'), 'en la dona se elige semana o mes');
-  await p.evaluate(() => document.querySelector('#donut-modo [data-dm="mes"]').click()); await p.waitForTimeout(400);
-  ok(/Este mes|Vivienda|Alimentación/.test(await p.textContent('#donut-k')) && (await p.$$('#donut-legend.barras button[data-id]')).length >= 3, 'este mes muestra una barra por categoría');
-  ok(await p.$$eval('#donut-legend.barras button', (l) => l.every((b) => /\d+(,\d+)?\s%/.test(b.querySelector('.pc').textContent) && /\$/.test(b.querySelector('.ct-v').textContent))), 'cada barra dice su monto y su porcentaje');
-  const ws = await p.$$eval('#donut-legend.barras button', (l) => l.map((b) => parseFloat(b.style.getPropertyValue('--w'))));
-  ok(ws[0] === 100 && ws.every((w, i) => !i || w <= ws[i - 1]), 'la categoría que más se lleva tiene la barra más larga');
-  await p.evaluate(() => document.querySelector('#donut-modo [data-dm="semana"]').click()); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => localStorage.getItem('fintelligente-donut')) === 'semana', 'recuerda semana o mes');
-  await p.click('#an-tab-resumen'); await p.evaluate(() => { location.hash = '#inicio'; }); await p.waitForTimeout(500);
-
   // Cuéntame: pregunta con qué se pagó; la llave pregunta desde qué cuenta
   const ultimo = () => p.evaluate(() => { const m = document.querySelectorAll('#ch-log .pr-msg.app'); return m[m.length - 1].textContent; });
   const say = async (t) => { await p.fill('#ch-input', t); await p.press('#ch-input', 'Enter'); await p.waitForTimeout(350); };
@@ -91,23 +78,12 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   ok(await p.$eval('.billetera .bt-carta[aria-pressed="true"]', (x) => x.getAttribute('aria-label')) !== tarjetas[0].split('|')[0], 'tocar una tarjeta la pasa al frente');
   ok(await p.isVisible('.billetera .bt-chip') || await p.isVisible('.billetera .bt-ic'), 'tarjetas con chip o con su ícono (billetera o efectivo)');
 
-  // Análisis: sencillo primero
+  // Análisis: primero cómo cierra el mes, en una cifra y una frase
   await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(500);
-  ok(/Vas bien|Vas justo|Ojo|Empecemos/.test(await p.textContent('#an-v')) && (await p.textContent('#an-frase')).length > 20, 'Análisis empieza con cómo va el mes en una frase');
-  ok(await p.$$eval('#an-lista .an-fila .an-est', (l) => l.length > 0 && l.every((x) => x.querySelector('svg') && /Bien|Ojo|Listo|Te pasaste|Sin plan/.test(x.textContent))), 'cada categoría con ícono y palabra (no solo color)');
-  ok(!(await p.isVisible('#pron')) && !(await p.isVisible('.score-card')), 'las gráficas y los hábitos esperan en sus pestañas');
-  const anM = await p.evaluate(() => ({ cifras: ['an-entra', 'an-gasto', 'an-plan'].every((id) => /^\$\s\d/.test(document.getElementById(id).textContent.replace(/\u00a0/g, ' '))),
-    ritmo: !document.getElementById('an-ritmo').hidden && /% de lo planeado/.test(document.getElementById('an-ritmo-barra').getAttribute('aria-label')),
-    barras: [...document.querySelectorAll('#an-lista .an-fila:not([data-est="nada"])')].every((f) => f.querySelector('.an-barra i')),
-    nota: document.querySelectorAll('#an-lista .an-fila[data-pasada]').length > 0 === !document.getElementById('an-nota').hidden }));
-  ok(anM.cifras && anM.ritmo, 'Análisis muestra lo que entra, lo gastado, lo planeado y el ritmo del mes en Resumen');
-  ok(anM.barras && anM.nota, 'cada categoría con plan lleva su barra, y la nota de compensar sale solo si alguna se pasó');
-  await p.click('#an-tab-graficas'); await p.waitForTimeout(400);
-  ok(await p.isVisible('#h-donut') && await p.isVisible('#rule') && !(await p.isVisible('#an-estado')), 'la pestaña Gráficas las muestra');
-  await p.click('#an-tab-resumen'); await p.waitForTimeout(300);
+  ok(/Vas bien|Vas justo|Ojo/.test(await p.textContent('#an-v')) && /^[+−]?\$\s[\d.]+$/.test((await p.textContent('#an-cierre')).replace(/\u00a0/g, ' ')) && (await p.textContent('#an-frase')).length > 20, 'Análisis empieza con la cifra del cierre, una palabra y una frase');
 
   // Pregúntale
-  await p.evaluate(() => { const b = [...document.querySelectorAll('#preg-ej button')].find((x) => /alcanza/.test(x.textContent)); b.click(); }); await p.waitForTimeout(1200);
+  await p.evaluate((d) => { location.hash = '#accion=charla&dicho=' + d; }, Buffer.from('¿Me alcanza para algo de $ 200.000?').toString('base64url')); await p.waitForTimeout(1600);
   ok(await p.isVisible('#pr-log .pr-fila .pr-avatar') && /\$/.test(await p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-voz')].pop().textContent)), 'Pregúntale responde con la marca de Finti y la frase principal en grande');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 

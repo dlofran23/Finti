@@ -28,8 +28,8 @@
   // El círculo nace en (x, y), donde tocó la persona. Los cambios desde el código siguen con irA(), al instante.
   var vtCorriendo = null;
   function irAConTransicion(v, x, y, desde) {
-    v = vistaDe(v);
-    if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(v);
+    var pide = v; v = vistaDe(v);   // "habitos" es una página de Análisis: se conserva el nombre pedido para abrirla
+    if (v === vistaActual || !document.startViewTransition || reduceMotion || document.hidden) return irA(pide);
     if (vtCorriendo) { try { vtCorriendo.skipTransition(); } catch (e) {} }
     var W = window.innerWidth, H = window.innerHeight;
     if (x == null) { x = W / 2; y = H - 40; }
@@ -42,13 +42,13 @@
     try {
       var t = vtCorriendo = document.startViewTransition(function () {
         if (lbl) lbl.classList.remove("vt-titulo");
-        irA(v, false, true);
+        irA(pide, false, true);
         if (lbl && tit) tit.classList.add("vt-titulo");
       });
       t.finished.then(fin, fin);
       // Si otra transición la reemplaza, el navegador rechaza estas promesas: no es un error
       if (t.ready) t.ready.catch(function () {}); if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
-    } catch (e) { fin(); irA(v); }
+    } catch (e) { fin(); irA(pide); }
     function fin() {
       if (lbl) lbl.classList.remove("vt-titulo"); if (tit) tit.classList.remove("vt-titulo");
       if (vtCorriendo === t) { vtCorriendo = null; root.classList.remove("con-vt"); vibrar(6); }
@@ -60,7 +60,7 @@
   // a medias y vuelve. En los bordes (Inicio a la izquierda, Movimientos a la derecha) frena como una goma.
   (function () {
     var ORDEN = ["inicio", "movimientos"], g = null;
-    var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .donut, .pr-pron";
+    var NO = "input, textarea, select, .bills, .seg, .hist-play, .billetera, .bt-pila, [data-no-deslizar], .pr-pron";
     function hoja(v) { return document.querySelector('.view[data-view="' + v + '"]'); }
     function puede(e) {
       if (window.innerWidth > 760 || e.touches.length !== 1 || vtCorriendo) return false;

@@ -230,8 +230,7 @@
     return { score: score, label: label, cls: cls, tips: tips.slice(0, 3) };
   }
 
-  // --- Inicio: tarjeta principal, puntaje, dona y alertas ---
-  var donutSel = null;
+  // --- Inicio: tarjeta principal, puntaje y alertas ---
   // --- Hoy puedes gastar: lo que queda del día a día (gastos sin día fijo, sin ahorro) repartido en los días que faltan ---
   function hoyPuedes(t) {
     var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2);
@@ -312,114 +311,17 @@
     renderRachas();
     renderNudge();
 
-    renderDonut(t);
-    renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnSimple(t);
+    renderTuDia(); renderPron(t); renderQuincena(); renderAlcancia(); renderTarjetasCat(t); renderPorDia(); renderAnalisis(t);
     if (!$("carta").dataset.forzada) renderCarta(false);
   }
 
-  var donutYaPintado = false;
-  // "¿En qué se va tu plata?": esta semana o este mes. Desde el 28 de noviembre de 2026 se ve como barras horizontales
-  // (una por categoría, con monto y porcentaje); el anillo SVG se sigue armando pero queda oculto por estilo.
-  // Si la persona no ha elegido, se muestra la semana cuando ya tiene gastos esta semana; si no, el mes.
-  var donutModo = (function () { try { return localStorage.getItem("fintelligente-donut") || ""; } catch (e) { return ""; } })();
-  function byCatSemana() {
-    var ini = lunesDe(new Date()), r = {};
-    state.movs.forEach(function (x) { if (x.t !== "g") return; var f = parseD(x.f); if (!f || f < ini) return; (r[x.cat] = r[x.cat] || { real: 0, plan: 0 }).real += x.m; });
-    return r;
-  }
-  function renderDonut(t) {
-    var sem = byCatSemana(), modo = donutModo || (Object.keys(sem).length ? "semana" : "mes");
-    var semana = modo === "semana", fuente = semana ? sem : t.byCat;
-    Array.prototype.forEach.call($("donut-modo").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.dm === modo); });
-    var items = Object.keys(fuente).map(function (id) { return { id: id, v: fuente[id].real, plan: semana ? 0 : fuente[id].plan, c: catById(id) || { name: "Otros" } }; })
-      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var total = items.reduce(function (s, x) { return s + x.v; }, 0);
-    if (items.length > 7) {
-      var rest = items.slice(6).reduce(function (s, x) { return s + x.v; }, 0);
-      items = items.slice(0, 6).concat([{ id: "__otras", v: rest, plan: 0, c: { name: "Otras" } }]);
-    }
-    // Geometría: anillo con puntas redondeadas, aplastado en vertical (vista casi de frente) y con 7 capas de grosor
-    var R = 80, C = 2 * Math.PI * R, SW = 24, GAP = items.length > 1 ? 4 : 0, off = 0, SQ = 1, CAPAS = 0, PASO = 2;   // plana: el grosor en 3D no gustó (19 de noviembre de 2026)
-    var animar = !donutYaPintado && !reduceMotion && total > 0;
-    var trozos = items.map(function (x) {
-      var len = total ? x.v / total * C : 0, col = x.id === "__otras" ? "#8e8aa0" : catColor(x.id);
-      var redondo = items.length > 1 && len - GAP - SW > 1, dib = redondo ? len - GAP - SW : Math.max(len - GAP, 0.5), ini = redondo ? off + GAP / 2 + SW / 2 : off + GAP / 2;
-      if (items.length === 1) { dib = C; ini = 0; redondo = false; }
-      var mid = (off + len / 2) / R - Math.PI / 2, sel = donutSel === x.id;
-      off += len;
-      return { x: x, col: col, dib: dib, ini: ini, redondo: redondo, dx: sel ? Math.cos(mid) * 10 : 0, dy: sel ? Math.sin(mid) * 10 - 14 : 0 };
-    });
-    function capa(dy, lado) {
-      return '<g transform="translate(0 ' + dy + ') translate(100 100) scale(1 ' + SQ + ') translate(-100 -100)">' +
-        (!lado && !total ? '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="' + SW + '" opacity=".6"/>' : "") +
-        trozos.map(function (z) {
-          var cls = donutSel ? (donutSel === z.x.id ? " on" : " dim") : "";
-          if (!CAPAS) { z.dy = donutSel === z.x.id ? z.dy + 14 : 0; }   // plana: la porción elegida solo sale hacia afuera
-          return '<g class="trozo' + cls + '" style="transform:translate(' + z.dx.toFixed(1) + "px," + z.dy.toFixed(1) + 'px)"><circle class="' + (lado ? "lado" : "seg") + '" data-id="' + z.x.id + '" cx="100" cy="100" r="' + R +
-            '" stroke="' + z.col + '"' + (lado ? ' style="stroke:color-mix(in oklab,' + z.col + " " + (58 + dy * 1.5) + '%,#000)"' : "") + ' stroke-width="' + SW + '" stroke-linecap="' + (z.redondo ? "round" : "butt") +
-            '" stroke-dasharray="' + (animar ? "0 " + C.toFixed(2) : z.dib.toFixed(2) + " " + (C - z.dib).toFixed(2)) + '" data-dib="' + z.dib.toFixed(2) + '" stroke-dashoffset="' + (-z.ini).toFixed(2) +
-            '" transform="rotate(-90 100 100)">' + (lado ? "" : "<title>" + esc(z.x.c.name) + ": " + money(z.x.v) + "</title>") + "</circle></g>";
-        }).join("") + "</g>";
-    }
-    var svg = CAPAS ? '<defs><radialGradient id="donut-sombra"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="donut-brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-      '<ellipse cx="100" cy="' + (100 + CAPAS * PASO + 8) + '" rx="100" ry="60" fill="url(#donut-sombra)"/>' : "";
-    for (var k = CAPAS; k >= 1; k--) svg += capa(k * PASO, true);
-    svg += capa(0, false);
-    // Brillo de la cara de arriba: un aro de luz suave sobre la mitad de atrás
-    if (total && CAPAS) svg += '<g transform="translate(100 100) scale(1 ' + SQ + ') translate(-100 -100)" pointer-events="none"><circle cx="100" cy="100" r="' + (R + SW / 2 - 3) + '" fill="none" stroke="url(#donut-brillo)" stroke-width="3" opacity=".9"/></g>';
-    $("donut").innerHTML = svg;
-    $("donut").setAttribute("aria-label", (semana ? "Gasto de esta semana" : "Gasto del mes") + " por categoría");
-    if (total > 0) donutYaPintado = true;
-    if (animar) requestAnimationFrame(function () { requestAnimationFrame(function () {
-      Array.prototype.forEach.call($("donut").querySelectorAll("circle[data-dib]"), function (c) { var d = +c.dataset.dib; c.setAttribute("stroke-dasharray", d.toFixed(2) + " " + (C - d).toFixed(2)); });
-    }); });
-    var sel = items.find(function (x) { return x.id === donutSel; });
-    $("donut-k").textContent = sel ? sel.c.name : semana ? "Esta semana" : "Este mes";
-    $("donut-v").textContent = money(sel ? sel.v : total);
-    $("donut-p").textContent = sel && total ? pctf(sel.v / total) + " del total" : (items.length ? plural(items.length, "categoría") : semana ? "Sin gastos esta semana" : "Sin gastos aún");
-    $("donut-legend").classList.toggle("con-sel", !!sel);
-    // Barras horizontales (28 de noviembre de 2026): cada categoría en una fila con su monto y su porcentaje del total.
-    // La barra más larga es la categoría que más se lleva; las demás, en proporción a ella.
-    var mayor = items.length ? items[0].v : 0;
-    $("donut-legend").classList.add("barras");
-    $("donut-legend").innerHTML = items.map(function (x, i) {
-      var otras = x.id === "__otras", col = otras ? "#8e8aa0" : catColor(x.id);
-      var icon = otras ? '<span class="cat-ic"><svg class="ic"><use href="#c-otros"/></svg></span>' : catIcon(x.id);
-      var r = x.plan > 0 ? x.v / x.plan : 0, pc = pctf(total ? x.v / total : 0);
-      var pie = x.plan > 0 ? (r > 1 ? '<small class="neg">Te pasaste ' + money(x.v - x.plan) + "</small>" : "<small>de " + money(x.plan) + " planeados</small>") : "<small>" + (otras ? "Varias categorías" : semana ? "Esta semana" : "Sin plan") + "</small>";
-      return '<button type="button" data-id="' + x.id + '" class="' + (donutSel === x.id ? "on" : "") + (r > 1 ? " pasada" : "") + '" style="--c:' + col + ";--w:" + (mayor ? Math.max(3, x.v / mayor * 100) : 0).toFixed(1) + "%;--i:" + i + '" aria-pressed="' + (donutSel === x.id) + '"' +
-        ' aria-label="' + esc(x.c.name) + ": " + money(x.v) + ", " + pc + ' del total">' +
-        '<span class="br-cab">' + icon + '<span class="nm">' + esc(x.c.name) + '</span><b class="ct-v cifra">' + money(x.v) + "</b></span>" +
-        '<span class="br-fila"><span class="br-pista" aria-hidden="true"><i></i></span><span class="pc">' + pc + "</span></span>" + pie + "</button>";
-    }).join("");
-  }
-  function pickDonut(id) {
-    donutSel = donutSel === id ? null : id; renderDonut(totalsOf(cur()));
-    // Cada categoría tiene su nota (escala pentatónica, siempre suena bien junta)
-    if (donutSel) { var ids = Array.prototype.map.call($("donut-legend").querySelectorAll("button[data-id]"), function (x) { return x.dataset.id; }); sonar("nota", Math.max(0, ids.indexOf(id))); }
-  }
-  $("donut").addEventListener("click", function (e) { var s = e.target.closest(".seg"); if (s) pickDonut(s.dataset.id); });
-  $("donut-modo").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-dm]"); if (!b || b.getAttribute("aria-pressed") === "true") return;
-    donutModo = b.dataset.dm; donutSel = null; donutYaPintado = false;
-    try { localStorage.setItem("fintelligente-donut", donutModo); } catch (er) {}
-    renderDonut(totalsOf(cur()));
-  });
-  // Tocar una tarjeta: se resalta en el anillo y se abre su detalle, creciendo desde la tarjeta
-  $("donut-legend").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-id]"); if (!b) return;
-    var id = b.dataset.id;
-    if (donutSel !== id) pickDonut(id);
-    if (id !== "__otras") abrirCategoria(id, b);
-  });
   var cdCat = "";
   // Inicio: una tarjeta de color por categoría, como en el prototipo (las que tienen plan o gasto este mes)
   // Tinta con mejor contraste sobre el color de la categoría (oscura o blanca)
   function tintaPara(hex) { var L = luminance(hex), blanco = 1.05 / (L + 0.05), oscuro = (L + 0.05) / (luminance("#14121f") + 0.05); return oscuro >= blanco ? "#14121f" : "#ffffff"; }
   // "¿Cómo van tus gastos?" (24 de diciembre de 2026): una sola lista en Inicio. Primero las categorías que piden atención
   // (pasadas, casi al límite o sin plan) y, en una línea, cuántas van bien; "Ver todas" abre la lista completa. Cada barra
-  // mide lo gastado contra lo planeado. El reparto del gasto ("¿En qué se va tu plata?") está en Análisis.
+  // mide lo gastado contra lo planeado. El mapa del gasto ("¿En qué se va tu plata?") está en Análisis (logica/85).
   function renderTarjetasCat(t) {
     var sec = $("cat-tarjetas"); if (!sec) return;
     var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, cat: c.id, plan: x.plan, real: x.real }; })
@@ -445,54 +347,6 @@
       (ojo.length > max ? "Míralas en \"Ver las " + lista.length + "\"" : "Dentro de lo planeado") + "</small></span></div>" : "");
   }
   var mostrarTodasCat = false;
-  // Análisis en palabras sencillas: cómo va el mes, una frase y cada categoría con Bien, Ojo, Listo o Te pasaste (ícono y palabra, nunca solo color).
-  var anTodas = false;
-  function renderAnSimple(t) {
-    var sec = $("an-simple"); if (!sec) return;
-    var hoy = new Date(), k = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2), actual = state.mes === k;
-    var dias = new Date(+state.mes.slice(0, 4), +state.mes.slice(5, 7), 0).getDate(), avance = actual ? hoy.getDate() / dias : 1;
-    var entra = t.ingReal > 0 ? Math.max(t.ingReal, t.ingPlan) : t.ingPlan, gasto = t.gasReal;
-    // Mismo pronóstico de la gráfica del detalle, para que las dos cifras coincidan.
-    var P = actual ? pronostico(t) : null;
-    var sobra = P && P.d >= 3 ? redondeoMil(P.cierre) : redondeoMil(entra - Math.max(gasto, actual ? t.gasPlan : gasto)), estado, frase;
-    if (!(entra > 0) && !(gasto > 0)) { estado = "Empecemos"; frase = "Cuéntame cuánto te entra y en qué gastas, y aquí te digo cómo vas."; }
-    else if (sobra >= Math.max(1000, entra * 0.05)) { estado = "Vas bien"; frase = actual ? "Si sigues así, al final del mes te sobran unos " + money(sobra) + "." : "Cerraste el mes con unos " + money(Math.max(0, entra - gasto)) + " de sobra."; }
-    else if (sobra >= 0) { estado = "Vas justo"; frase = actual ? "Llegas al final del mes, pero con poco margen: Unos " + money(sobra) + "." : "Cerraste el mes justo."; }
-    else { estado = "Ojo"; frase = actual ? "A este ritmo te faltarían unos " + money(-sobra) + ". Te ayudo a ajustar lo que queda." : "Ese mes gastaste " + money(-sobra) + " más de lo que entró."; }
-    $("an-v").textContent = estado; $("an-frase").textContent = frase; $("an-estado").dataset.estado = estado === "Ojo" ? "ojo" : estado === "Vas justo" ? "justo" : "bien";
-    // Las tres cifras del mes y el ritmo: cuánto del plan llevas frente a cuánto del mes ha pasado.
-    $("an-dia").textContent = actual ? "Día " + hoy.getDate() + " de " + dias : "";
-    $("an-entra").textContent = money(entra); $("an-gasto").textContent = money(gasto); $("an-plan").textContent = money(t.gasPlan);
-    $("an-queda-f").hidden = !(t.ingReal > 0); $("an-queda").textContent = money(t.saldo);
-    var usado = t.gasPlan > 0 ? gasto / t.gasPlan : 0;
-    $("an-ritmo").hidden = !(t.gasPlan > 0);
-    if (t.gasPlan > 0) {
-      $("an-ritmo-fill").style.width = Math.min(100, usado * 100).toFixed(1) + "%";
-      $("an-ritmo-fill").className = usado > 1 ? "pasado" : usado > avance + 0.1 && actual ? "rapido" : "";
-      $("an-ritmo-hoy").hidden = !actual; $("an-ritmo-hoy").style.left = (avance * 100).toFixed(1) + "%";
-      var rt = actual ? "Llevas el " + Math.round(usado * 100) + " % de lo planeado y va el " + Math.round(avance * 100) + " % del mes."
-        : "Gastaste el " + Math.round(usado * 100) + " % de lo planeado.";
-      $("an-ritmo-t").textContent = rt; $("an-ritmo-barra").setAttribute("aria-label", rt);
-    }
-    var lista = cats().map(function (c) { var x = t.byCat[c.id] || { plan: 0, real: 0 }; return { c: c, plan: x.plan, real: x.real }; })
-      .filter(function (x) { return x.plan > 0 || x.real > 0; })
-      .sort(function (a, b) { return (b.plan > 0 ? b.real / b.plan : 2) - (a.plan > 0 ? a.real / a.plan : 2) || b.real - a.real; }), total = lista.length;
-    if (!anTodas) lista = lista.slice(0, 6);
-    $("an-todas").hidden = total <= 6; $("an-todas").textContent = anTodas ? "Ver menos" : "Ver las " + total; $("an-todas").setAttribute("aria-expanded", String(anTodas));
-    var OK = "M5 12.5l4.5 4.5L19 7.5", OJO = "M12 7v6M12 17h.01", MAS = "M12 5v14M5 12h14";
-    $("an-lista").innerHTML = lista.length ? lista.map(function (x) {
-      var r = x.plan > 0 ? x.real / x.plan : 0, q = x.plan - x.real, est, ic, tx, cls;
-      if (!(x.plan > 0)) { est = "Sin plan"; ic = MAS; cls = "nada"; tx = "Llevas " + money(x.real) + ". Ponle un plan y te aviso."; }
-      else if (r > 1.0005 && x.c.group !== "aho") { est = "Te pasaste"; ic = OJO; cls = "ojo"; tx = "Vas " + money(-q) + " arriba de " + money(x.plan) + "."; }
-      else if (r >= 0.999) { est = "Listo"; ic = OK; cls = "listo"; tx = x.c.group === "aho" ? "¡Ya guardaste lo de este mes!" : "Ya está completo este mes."; }
-      else if (r >= 0.85) { est = "Ojo"; ic = OJO; cls = "ojo"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + ". Mejor con calma esta semana."; }
-      else { est = "Bien"; ic = OK; cls = "bien"; tx = "Te quedan " + money(q) + " de " + money(x.plan) + "."; }
-      var barra = x.plan > 0 ? '<span class="an-barra" aria-hidden="true"><i style="width:' + Math.min(100, r * 100).toFixed(1) + '%"></i></span>' : "";
-      return '<li><button type="button" class="an-fila" data-cat="' + esc(x.c.id) + '" data-est="' + cls + '"' + (r > 1 && x.c.group !== "aho" ? ' data-pasada=""' : "") + ' style="--c:' + catColor(x.c.id) + '">' + catIcon(x.c.id) + '<span class="an-txt"><b>' + esc(x.c.name) + "</b><small>" + tx + "</small>" + barra + '</span><span class="an-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ic + '"/></svg>' + est + "</span></button></li>";
-    }).join("") : '<li class="an-vacio">Cuando anotes tus gastos, aquí verás cómo va cada cosa.</li>';
-    $("an-nota").hidden = !lista.some(function (x) { return x.plan > 0 && x.real > x.plan && x.c.group !== "aho"; });
-  }
-  $("an-todas").addEventListener("click", function () { anTodas = !anTodas; vibrar(8); renderAnSimple(totalsOf(cur())); });
   $("ct-todas").addEventListener("click", function () { mostrarTodasCat = !mostrarTodasCat; recompute(); });
   $("ct-grid").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   function abrirCategoria(id, desde) {
@@ -543,7 +397,6 @@
   }
   $("cd-anotar").addEventListener("click", function () { var c = catById(cdCat); closeDlg("dlg-cat"); abrirCharla(); });
   // En Análisis, cada categoría también abre su detalle, con el foco y el teclado de un botón normal
-  $("an-lista").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (b) { vibrar(8); abrirCategoria(b.dataset.cat, b); } });
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) irAConTransicion(g.dataset.goto, e.clientX || null, e.clientY || null); });
 
   // --- Notas del mes: tarjetas por tipo ---
@@ -608,7 +461,7 @@
     }).join("");
   }
   function irANotas(enfocar) {
-    var p = document.querySelector(".notas-panel"); abrirPestana("an-habitos");   // la lista completa está en Hábitos (logica/84)
+    var p = document.querySelector(".notas-panel"); location.hash = "notas"; irA("notas", true);   // la lista completa tiene su página en Análisis (logica/84)
     p.scrollIntoView({ behavior: "smooth", block: "start" });
     p.classList.remove("resaltar"); void p.offsetWidth; p.classList.add("resaltar");
     if (enfocar) setTimeout(function () { $("f-nota-nueva").focus({ preventScroll: true }); }, 450);

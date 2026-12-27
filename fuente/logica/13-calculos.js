@@ -51,27 +51,6 @@
     $("ft-gas-diff").innerHTML = diffHtml(t.gasPlan - t.gasReal);
     renderPpResumen(t);
 
-    var seen = {}, list = [];
-    cats().concat(state.categorias).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; list.push(c); } });
-    // 50/30/20
-    var base = t.ingReal || t.ingPlan;
-    $("rule").innerHTML = [
-      { name: "Necesidades", val: t.byGroup.nec, target: 0.5, over: true },
-      { name: "Gustos", val: t.byGroup.gus, target: 0.3, over: true },
-      { name: "Ahorro", val: t.ahorro, target: 0.2, over: false }
-    ].map(function (r) {
-      var share = base > 0 ? r.val / base : 0;
-      var ok = r.over ? share <= r.target : share >= r.target;
-      var chip = base > 0 ? '<span class="chip ' + (ok ? "ok" : "warn") + '">' + (ok ? "En meta" : (r.over ? "Por encima" : "Por debajo")) + "</span>" : "";
-      return '<div class="rule-row"><div class="rule-top"><b>' + r.name + " " + chip + "</b><span>" + pctf(share) + " · meta " + pctf(r.target) + "</span></div>" +
-        '<div class="rule-bar" role="img" aria-label="' + r.name + ": " + pctf(share) + " de los ingresos, meta " + pctf(r.target) + '">' +
-        '<div class="fill" style="width:' + Math.min(share * 100, 100).toFixed(1) + '%"></div><div class="target" style="left:calc(' + (r.target * 100) + '% - 1px)"></div></div>' +
-        '<div class="cat-nums">' + money(r.val) + "</div></div>";
-    }).join("");
-    var names = { nec: [], gus: [], aho: [] };
-    list.forEach(function (c) { names[c.group].push(c.name.toLowerCase()); });
-    $("rule-legend").textContent = "Necesidades: " + names.nec.join(", ") + ". Gustos: " + names.gus.join(", ") + ". Ahorro: " + names.aho.join(", ") + ", más el saldo que quede libre.";
-
     renderPagos();
     renderHist();
     renderInicio(t);

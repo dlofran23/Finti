@@ -348,8 +348,8 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 ## Pregúntale a Finti
 
 - Conversación local, sin IA externa ni red. Desde el 12 de diciembre de 2026 es una pantalla propia
-  (`data-view="preguntale"`, `#vista-preguntale`), justo debajo de Análisis en el menú; la tarjeta `#preg-card` de
-  Análisis y el botón de Inicio la abren con `abrirPreguntas`. Gratis.
+  (`data-view="preguntale"`, `#vista-preguntale`), justo debajo de Análisis en el menú y en la barra de abajo;
+  el botón de Inicio y los atajos con una pregunta la abren con `abrirPreguntas`. Gratis.
 - `prEntender`: normaliza la frase y saca intención (lista `PR_INT`: gasto, top, disponible, alcanza, cierre, comparar,
   ahorro, metas, deudas, pagos, hormiga, hábitos, salud, ingresos, ayuda, saludo), categoría (`PR_SIN`: sinónimos como
   comida, uber, luz, rappi…; nombres de categorías y conceptos del mes), comercio (de `movs`), periodo (`prPeriodo`: hoy,
@@ -493,7 +493,7 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
 ## Detalle de categoría, pestañas y gestos (tanda 1)
 
 - `#dlg-cat` (`abrirCategoria(id, desde)`): crece desde lo que se tocó (WAAPI), historial de 6 meses en SVG, filas y
-  movimientos del mes. Se abre desde la lista de Inicio y, en Análisis, desde `#an-lista` (Resumen) y las barras (Gráficas).
+  movimientos del mes. Se abre desde la lista de Inicio y, en Análisis, desde los cuadros del mapa (`#mapa`) y su lista (`#an-lista`).
 - Pestañas: `irA` guarda `vistaActual` y `body[data-vista]`; la vista entra por la derecha o por la izquierda (`entra-der`,
   `entra-izq`). En el Inicio se oculta el título del presupuesto.
 - Por confirmar: deslizar a la derecha (más de un tercio del ancho) confirma, a la izquierda descarta (pointer events sobre
@@ -725,13 +725,13 @@ El prototipo interactivo aprobado ("Prototipo de la nueva identidad", lienzo de 
   Tus categorías y Tu mes contado (`#hist-play`), que en el celular flota sobre la barra de abajo como un reproductor y muestra el
   avance del mes; antes del día 20 avisa cuándo estará listo. El orden de hoy está en "Una interfaz más corta". Los avisos condicionales (carta, recordatorios, alertas) siguen ahí.
 - **Análisis** recibe lo que salió de Inicio: pronóstico, Tu día, quincena, notas, salud financiera, rachas y logros,
-  Pregúntale y Mi negocio. Cómo se reparte hoy está en "Metas y Análisis en pestañas".
+  Pregúntale y Mi negocio. Cómo se reparte hoy está en "Análisis en una sola pantalla".
 - **Movimientos**: título, resumen (`#mv-resumen`) y filtros por categoría (`#mv-filtros`, `pdFiltro` en `renderPorDia()`); la
   tabla del presupuesto ya no está aquí.
 - **Tu presupuesto** (vista nueva `presupuesto`, en `VIEWS`, en el menú y con "Tu presupuesto" en Movimientos): ingresos y gastos
   planeados (`#tb-ing`, `#tb-gas`). El título "Presupuesto de" solo se ve aquí; el aviso del ejemplo, aquí y en Inicio.
 - **Metas**: título y resumen (`#mt-resumen`: cuánto falta entre todas); desde el 24 de diciembre de 2026, en tres
-  pestañas ("Metas y Análisis en pestañas").
+  pestañas ("Metas en pestañas").
 - Las vistas animan con `backwards` (no dejan un `transform` puesto, que rompía lo fijo dentro de ellas).
 - Pruebas: `finti-diseno.test.js` revisa el orden y las secciones; `titulo.js` y `almacenamiento` escriben el título en Tu presupuesto;
   `ancho-celular` ignora lo que va dentro de un carrusel que cabe; accesibilidad y ancho revisan también Tu presupuesto.
@@ -839,9 +839,6 @@ Lo que se pasó a la app desde el lienzo "Finti: el amigo financiero" (Claude De
   tipo. Son aproximados, solo color y nombre, sin logos; los términos lo aclaran (sección 10) y debe revisarlo el abogado.
   Se usan en la billetera de Cuentas (tarjetas apiladas con chip, pago sin contacto, cupo de la de crédito; tocar una la
   pasa al frente), en el punto de color de cada movimiento y en los botones de la charla.
-- **Análisis sencillo primero** (`renderAnSimple`): "Así va tu mes" (Vas bien, Vas justo u Ojo) con el mismo
-  `pronostico()` de la gráfica, y "¿Cómo va cada cosa?" con objeto, frase y estado con ícono y palabra. Las gráficas
-  y los hábitos van en sus pestañas desde el 24 de diciembre de 2026 (antes, detrás de "Ver el detalle con gráficas").
 - **Pregúntale:** `prConCifra` pone el objeto del tema de la pregunta junto a la primera frase, más grande, con las
   cifras resaltadas.
 - **Metas gratis con 1 meta:** antes eran solo Premium. Quien no tiene Premium ve y usa su primera meta; agregar otra
@@ -880,11 +877,7 @@ Lo que se pasó a la app desde el lienzo "Finti: el amigo financiero" (Claude De
   - `CRECE` (ahorro, ingreso, meta) le pone el punto dorado del logo.
   - `catIcon()` e `ingIcon()` la usan en toda la app.
   - Se quitaron los Fluent Emoji, la carpeta `/3d/`, su caché en `sw.js`, su encabezado en `netlify.toml` y su crédito en los términos.
-- **La F como marca de agua:** `.marca-agua` (el mismo trazo del logo, con el punto que respira) en "Hoy puedes gastar" y en "Así va tu mes" de Análisis, en lugar de la moneda y la gráfica.
-- **Dona con grosor:** `renderDonut(t)` dibuja el anillo aplastado (`scale(1 .62)`, vista casi de frente para no deformar las porciones) con 7 capas de costado (`.lado`, más oscuras con `color-mix`) y un brillo arriba.
-  - La porción elegida se levanta y sale hacia afuera (`.trozo.on`).
-  - `#donut-modo` cambia entre "Esta semana" (`byCatSemana()`, desde el lunes) y "Este mes", y la elección queda en `localStorage["fintelligente-donut"]`.
-  - Sin elección guardada, muestra la semana si ya hay gastos de esta semana; si no, el mes.
+- **La F como marca de agua:** `.marca-agua` (el mismo trazo del logo, con el punto que respira) en "Hoy puedes gastar", en lugar de la moneda.
 - **Pregúntale a Finti:**
   - **Diseño:**
     - La cabecera lleva la F de Finti (`.pr-avatar`) y la promesa de privacidad. Reiniciar y Cerrar son botones redondos.
@@ -1246,17 +1239,6 @@ panel). `legal/datos.json` tiene `"trasladoTerminado": true`: la política ya no
 - Solo color y nombre, sin logos (marcas de terceros). Los colores son aproximados.
 - Prueba: `pruebas/navegador/bancos.test.js`.
 
-## ¿En qué se va tu plata? con barras horizontales (28 de noviembre de 2026)
-
-_Desde el 24 de diciembre de 2026 este panel vive en Análisis, en la pestaña Gráficas, sin tarjeta por fila._
-
-- La dona se cambió por barras: `renderDonut` (archivo 29) pinta en `#donut-legend.barras` una fila por categoría con
-  ícono, nombre, monto, una barra de su color y el porcentaje del total. La más grande ocupa todo el ancho (`--w`) y las
-  demás van en proporción. Si la categoría tiene plan, dice "de $ … planeados" o "Te pasaste $ …" (barra con rayas).
-- Las barras se llenan en cascada y un brillo pasa una vez por cada una (`fuente/estilos/123-…`); con "reducir
-  movimiento" quedan quietas. El SVG de la dona queda oculto; los ids (`#donut-k`, `#donut-v`, `#donut-legend`) siguen
-  iguales, y tocar una barra abre el detalle de la categoría como antes.
-
 ## Leer ofertas con foto (28 de noviembre de 2026)
 
 - Pregúntale (`#pr-cam`, al lado del micrófono) y ¿Y si…? (`#ysi-cam`, pestaña "Si compro algo") leen la foto de una
@@ -1444,7 +1426,7 @@ brillos de la Noche (126) en modo oscuro, que es el modo por defecto:
   va bien, coral `#ff7a6e` para lo que se pasó.
 - Sin aurora ni estrellas (queda un halo azul arriba); tarjetas con borde fino y filo de luz; cifras blancas con números
   parejos; botones planos; íconos de categoría en un cuadro teñido de su color; ventanas sobrias.
-- "Hoy puedes gastar", "Así va tu mes" (Análisis) y la Lista de mercado en el mismo panel azul profundo. En modo oscuro no
+- "Hoy puedes gastar" y la Lista de mercado en el mismo panel azul profundo. En modo oscuro no
   se dibuja la banda azul ni el sol en 3D (siguen en modo claro; `pruebas/navegador/sol3d.test.js` los prueba ahí).
 - "Tu mes contado" va en su lugar, ya no flota encima de "Hoy puedes gastar".
 - Barra de abajo: `#barra-luz` es ahora una burbuja azul de 50 px que se desliza a la pestaña activa y se estira al viajar;
@@ -1535,11 +1517,6 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
 - **"Ojo con estas" en Inicio** (la reemplazó "¿Cómo van tus gastos?" el 24 de diciembre de 2026; `renderTarjetasCat`, en `29-sonidos-y-vibracion-por-momento.js`): Muestra solo las
   categorías con presupuesto que se pasaron o van del 85 % al 99 %, más el gasto sin presupuesto. "Ver todas" abre la
   lista completa con el título "Tus categorías"; si ninguna pide atención, sale "Todas van bien".
-- **Análisis (11 de diciembre de 2026):** La tarjeta "Así va tu mes" (`renderAnSimple`) muestra el día del mes, lo
-  que entra, lo gastado y lo planeado, y una barra de ritmo (porcentaje del plan gastado, con una marca en el día de
-  hoy; amarilla si va más de 10 puntos adelante del mes, con rayas si se pasó). Cada categoría lleva su barra y dice
-  "de $ X" planeados; la nota de compensar sale una sola vez, debajo, si alguna se pasó. Desde 1024 px, la tarjeta va
-  a la izquierda y la lista de categorías a la derecha.
 - **Tu presupuesto (11 de diciembre de 2026):** Arriba va `#pp-resumen` (`renderPpResumen`, en `13-calculos.js`,
   llamado desde `recompute`): Lo sin asignar (ingresos planeados menos gastos planeados), o lo que falta por cubrir;
   una barra con el reparto de lo planeado en necesidades, gustos y ahorro (los colores del inicio guiado) y lo sin
@@ -1804,24 +1781,43 @@ Tu presupuesto pasó de 4.936 a 2.623 px de alto, Cuentas de 4.901 a 1.244 por p
   escribir un saldo negativo; se lee con `montoSigno()`.
 - Prueba: `pruebas/navegador/interfaz-corta.test.js`.
 
-## Metas y Análisis en pestañas, Herramientas y Ajustes en listas (24 de diciembre de 2026)
+## Metas en pestañas, Herramientas y Ajustes en listas (24 de diciembre de 2026)
 
-Segunda ronda de la interfaz corta. En 390 px y con los datos de ejemplo, Análisis pasó de 6.917 px (con el detalle
-abierto) a 2.300 por pestaña como máximo, y Metas de 2.536 a 1.373.
+Segunda ronda de la interfaz corta. En 390 px y con los datos de ejemplo, Metas pasó de 2.536 px a 1.373.
 
 - **Pestañas compartidas** (`84-cuentas-en-pestanas.js`): `PESTANAS` traduce cada nombre a su pantalla y su parte:
-  `mi-plata`, `por-pagar`, `te-deben`; `mis-metas`, `retos`, `deudas`; `resumen`, `graficas`, `habitos`. Sirven en
-  `irA("retos")`, en `data-goto`, en las guías y en la dirección (`/#retos`). `abrirPestana(idDeLaParte, foco)` marca la
-  pestaña por su `aria-controls` y muestra solo su `.cta-parte`. Clic, flechas, Inicio y Fin funcionan en toda `.cta-tabs`.
-- **Análisis**: *Resumen* (`#an-estado`, que ahora dice también cuánto queda de lo que ya entró; `#an-lista`, donde cada
-  categoría abre `#dlg-cat` y "Ver las N" muestra todas; las notas más importantes, quincena, Mi negocio, Tu asesor y la
-  tarjeta de Pregúntale), *Gráficas* (pronóstico, ¿En qué se va tu plata?, 50/30/20 e historial) y *Hábitos* (salud
-  financiera, Tu día, rachas y logros, y todas las notas). Las mismas categorías salían cuatro veces: se quitaron
-  "Te queda disponible" (`#t-hero`), las tres tarjetas de cifras (`.summary`), "Ojo con estas" y "Ejecución por
-  categoría", con su código y sus estilos. Ahorrar más de lo planeado dice "Listo", no "Te pasaste".
+  `mi-plata`, `por-pagar`, `te-deben`; `mis-metas`, `retos`, `deudas`; y las páginas de Análisis. Sirven en
+  `irA("retos")`, en `data-goto`, en las guías y en la dirección (`/#retos`). `abrirPestana(idDeLaParte, foco)` muestra
+  solo esa `.cta-parte` de su pantalla y, si hay pestañas, marca la suya por `aria-controls`. Clic, flechas, Inicio y Fin funcionan en toda `.cta-tabs`.
 - **Metas**: *Mis metas* (con el ahorro por redondeo), *Retos* (52 semanas, retos de ahorro y con amigos) y *Deudas*.
   Una meta muestra lo que importa; "Editar" (`metaEdita`, una a la vez) abre sus campos y "Borrar meta". Una meta sin
   valor los trae abiertos.
 - **Herramientas y Ajustes** (`141-…css`): una lista por tema en vez de tarjetas sueltas; desde 900 px, en dos columnas.
 - **Pie**: la nota (`#foot-note`) y los enlaces legales (`#foot-legal`) salen solo en Inicio y en Ajustes.
+- Prueba: `pruebas/navegador/metas-y-analisis.test.js`.
+
+## Análisis en una sola pantalla (26 de diciembre de 2026)
+
+Al dueño no le gustaba Análisis. Decía lo mismo en tres partes (el cierre en Resumen y en Gráficas; las categorías en una
+lista, en barras y en la regla 50/30/20), la cifra que importa iba dentro de una frase y había tarjetas y colores de más.
+Ahora es una pantalla sin pestañas (`85-analisis-en-una-pantalla.js`, estilos `150-…css`) que responde tres preguntas:
+
+- **¿Cómo cierro el mes?** (`#an-estado`, `renderAnalisis`): la cifra grande `#an-cierre` es la de `pronostico()`; en los tres
+  primeros días manda el plan, y en un mes que ya pasó es lo que entró menos lo gastado. `#an-v` dice Vas bien, Vas justo u
+  Ojo. Si falta plata, la frase propone cuánto bajar al día, solo cuando ese recorte cabe en lo que queda del día a día
+  (`flex`). "Ya entró", "Has gastado" y "Te queda" siempre cuadran entre sí.
+- **La curva** (`renderPron`, archivo 50) se dibuja al ancho real (`ResizeObserver`), así las letras no cambian de tamaño.
+  Lleva escritos lo que entra y hasta dónde llega el gasto, sin leyenda aparte. Un mes que ya pasó muestra su curva completa
+  (`curvaCerrada`) si tiene movimientos con fecha. "Prueba un cambio" (`#pron-ysi`) abre ¿Y si…?
+- **¿En qué se va tu plata?** (`renderMapa`): un mapa de cuadros. `cuadros(valores, ancho, alto)` los acomoda lo menos
+  alargados posible; el tamaño es lo gastado y el color dice si va dentro del plan (azul), si se pasó (coral, y también con
+  "+$ …" y en su `aria-label`) o si es ahorro (verde). Desde la séptima categoría, o por debajo del 4 %, van juntas en
+  "Otras", que abre la lista (`#an-lista`) con lo planeado. Los textos de cada cuadro se acomodan con `@container`; en los
+  angostos la cifra va corta ("$ 329 mil"). Semana o Mes se recuerda en `fintelligente-donut` (sin elección, Mes).
+- **¿Cómo repartes lo que entra?** (`renderReparto`): la regla 50/30/20 en una barra, con la guía debajo de cada parte.
+- **Mira más a fondo**: cuatro páginas con su botón de volver, que entran en el historial del navegador: `#habitos` (salud
+  financiera, rachas y Tu día), `#notas`, `#historial` y `#asesor`. Las notas del mes, la quincena y Mi negocio siguen en la
+  pantalla principal cuando hay algo que mostrar.
+- Se quitaron la dona y sus barras (`renderDonut`), la tarjeta de Pregúntale (ya está en la barra de abajo y en el menú) y
+  las hojas de estilo 29, 30, 31, 33, 115 y 118.
 - Prueba: `pruebas/navegador/metas-y-analisis.test.js`.

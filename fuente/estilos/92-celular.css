@@ -24,7 +24,6 @@
   .toasts { bottom: calc(150px + env(safe-area-inset-bottom)); }
   .score-row { gap: 12px; }
   .ring { width: 104px; height: 104px; }
-  .donut-legend { gap: 8px; }
   .dlg-backdrop.sheet { place-items: end center; padding: 0; }
   .sheet-panel { border-radius: 26px 26px 0 0; max-height: 92%; padding-bottom: calc(20px + env(safe-area-inset-bottom)); animation: subeHoja .55s cubic-bezier(.32,1.22,.5,1) both; }
   .sheet-grip { display: block; }

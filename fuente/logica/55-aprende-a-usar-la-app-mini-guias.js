@@ -25,7 +25,7 @@
       { sel: "#btn-nuevo-mes", t: "Mes nuevo", x: "Al empezar el mes, crea el siguiente: Se copia tu lista con lo planeado y lo real arranca en cero." }
     ] },
     { id: "notas", t: "Notas del mes", d: "Logros, alertas, recordatorios e ideas.", ic: "i-edit", pasos: [
-      { vista: "habitos", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
+      { vista: "notas", sel: ".notas-panel", t: "Tus notas", x: "Anota lo que no quieres olvidar del mes. Salen también en tu Excel." },
       { sel: "#nota-tipos", t: "El tipo", x: "Un logro para celebrar, una alerta, un recordatorio o una idea. Las alertas y los recordatorios salen primero." },
       { sel: "#f-nota-nueva", t: "Escríbela", x: "Escribe y toca \"Agregar\". En Resumen verás tus notas más importantes, y al cambiar de mes te ofrezco traer los recordatorios pendientes." }
     ] },
@@ -50,14 +50,14 @@
       { vista: "deudas", sel: "#h-deudas", panel: true, t: "Plan para salir de deudas", x: "Agrega cada deuda con su saldo, tasa y cuota. Te digo cuál pagar primero y cuándo terminas." }
     ] },
     { id: "analisis", t: "Análisis y asesor", d: "Entiende tus números.", ic: "i-chart", pasos: [
-      { vista: "resumen", sel: "#an-estado", t: "Así va tu mes", x: "Lo que entra, lo que llevas gastado, lo que planeaste y con cuánto cerrarías el mes si sigues así." },
-      { sel: "#an-lista", t: "¿Cómo va cada cosa?", x: "Cada categoría frente a lo planeado: Bien, Ojo, Listo o Te pasaste. Toca una y te muestro sus gastos." },
-      { vista: "graficas", sel: "#h-rule", panel: true, t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
-      { sel: "#h-hist", panel: true, t: "Historial", x: "Con Premium comparas tus meses anteriores. En Resumen, tu asesor simula tu futuro y te da ideas con tus números." }
+      { vista: "analisis", sel: "#an-estado", t: "¿Cómo cierras el mes?", x: "La cifra grande es lo que te sobraría o te faltaría si sigues así. La curva muestra lo que llevas y, en punteado, para dónde vas." },
+      { sel: "#mapa", t: "El mapa de tu plata", x: "Cada cuadro es una categoría: Entre más grande, más se lleva. Toca uno y te muestro sus gastos." },
+      { sel: "#rule", t: "Regla 50/30/20", x: "Una referencia sencilla: 50 % necesidades, 30 % gustos y 20 % ahorro." },
+      { sel: ".an-mas", t: "Mira más a fondo", x: "Aquí están tu puntaje y tus rachas, tus notas, el historial de tus meses y tu asesor. Los dos últimos vienen con Premium." }
     ] },
     { id: "preguntas", t: "Pregúntale a la app", d: "Haz preguntas sobre tu plata.", ic: "i-chat", pasos: [
-      { vista: "resumen", sel: "#preg-card", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
-      { vista: "preguntale", sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
+      { vista: "preguntale", sel: "#pr-form", t: "Pregúntale", x: "Escribe tu pregunta como se la harías a una persona: \"¿cuánto gasté en comida?\" o \"¿me alcanza para unos tenis de $ 300.000?\"." },
+      { sel: "#pr-chips", t: "Sugerencias", x: "Si no sabes qué preguntar, toca una de estas. Después de cada respuesta te propongo otras." },
       { sel: "#pr-form", t: "Escribe", x: "También entiendo seguimientos como \"¿y en transporte?\" o \"¿y el mes pasado?\". Todo se calcula en tu dispositivo." }
     ] },
     { id: "excel", t: "Tu Excel y tu respaldo", d: "Lleva tus números a donde quieras.", ic: "i-down", pasos: [
