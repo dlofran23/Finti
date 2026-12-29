@@ -37,11 +37,10 @@ const acento = (p) => p.evaluate(() => getComputedStyle(document.documentElement
   ok(!icono || icono !== 'rgb(255, 197, 61)', 'en modo claro el amarillo del ícono se oscurece para que se vea: ' + icono);
 
   // ---------- Cifras largas caben en su tarjeta ----------
-  await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
-  await p.evaluate(() => { const b = document.getElementById('an-detalle'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.waitForTimeout(300);
-  await p.evaluate(() => { document.getElementById('s-ing').textContent = '$ 123.450.000'; });
+  await p.evaluate(() => document.querySelector('#tabs [data-tab="inicio"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { document.getElementById('hoy-v').textContent = '$ 123.450.000.000.000.000.000'; });
   await p.waitForTimeout(300);   // el ajuste espera a que la cifra se quede quieta (140 ms)
-  const cabe = await p.evaluate(() => { const e = document.getElementById('s-ing'); return [e.scrollWidth <= e.clientWidth + 1, e.style.fontSize]; });
+  const cabe = await p.evaluate(() => { const e = document.getElementById('hoy-v'); return [e.scrollWidth <= e.clientWidth + 1, e.style.fontSize]; });
   ok(cabe[0] && cabe[1], 'una cifra larga se encoge y no se sale de la tarjeta (' + cabe[1] + ')');
 
   // ---------- Resorte al tocar ----------

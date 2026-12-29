@@ -1,0 +1,23 @@
+
+/* =================== Arreglos de la interfaz (24 de diciembre de 2026) =================== */
+/* Las sugerencias ("+ Netflix", "SOAT", "6 meses") son píldoras en toda la app: antes salían con el estilo del navegador. */
+.chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-md); font-weight: 600; cursor: pointer; }
+.chip-btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.sub-agregar { gap: 8px; }
+
+/* Premium en la barra lateral, de noche: dorado sobre oscuro. El beige apagado parecía un botón desactivado. */
+:root[data-modo-oscuro] .lat-premium { background: linear-gradient(180deg, #ffd873, #f2b632); border-color: transparent; color: #2b1d00; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+html:not(#_) .lat-premium .star { color: inherit; }
+
+@media (max-width: 760px) {
+  /* "Hoy puedes gastar" volvió a tener fondo en la noche, así que necesita aire por dentro */
+  :root[data-modo-oscuro] [data-view="inicio"] .hoy-card { padding: 20px 20px 18px; border-radius: var(--r-xl); }
+  :root[data-modo-oscuro] [data-view="inicio"] .hoy-top { padding-right: 58px; }
+  :root[data-modo-oscuro] .hoy-card canvas.sello3d { right: 12px; top: 10px; }
+  /* De día: el sol ya ocupa esa esquina, y "Tu mes contado" va en su lugar, sin tapar los botones */
+  :root:not([data-modo-oscuro]) .hoy-card canvas.sello3d { display: none; }
+  body[data-vista="inicio"] .hist-play:not([hidden]) { position: relative; left: auto; right: auto; bottom: auto; width: 100%; margin-top: 4px; }
+  body[data-vista="inicio"] .wrap { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+}
+/* "Tu mes contado" ya no flota: al bajar no se esconde */
+body.va-bajando .hist-play:not([hidden]) { transform: none; opacity: 1; pointer-events: auto; }

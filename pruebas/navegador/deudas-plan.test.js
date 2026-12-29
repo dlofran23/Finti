@@ -17,8 +17,8 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   await c.route('https://accounts.google.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(1000);
-  await p.evaluate(() => { location.hash = '#metas'; }); await p.waitForTimeout(500);
-  ok(await p.isVisible('#add-deuda'), 'con Premium se ve el plan de deudas');
+  await p.evaluate(() => { location.hash = '#deudas'; }); await p.waitForTimeout(500);
+  ok(await p.isVisible('#add-deuda'), 'con Premium se ve el plan de deudas, en su pestaña de Metas');
 
   // Se parte de cero: el presupuesto de ejemplo puede traer deudas
   while (await p.$('#tb-deu tr[data-id] [data-del]')) { await p.click('#tb-deu tr[data-id] [data-del]'); await p.waitForTimeout(80); }

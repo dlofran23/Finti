@@ -39,7 +39,8 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   ok(/\$ 32\.000/.test(await T(p, '#hoy-v')), 'Hoy puedes gastar ya descuenta lo de cada año: ' + await T(p, '#hoy-v'));
   ok(/Ya aparté \$ 258\.000 para lo de cada año\./.test(await T(p, '#hoy-s')), 'y lo dice: ' + await T(p, '#hoy-s'));
 
-  await pestana(p, 'cuentas'); await esp(400);
+  await p.evaluate(() => { location.hash = '#por-pagar'; }); await esp(400);
+  ok(!(await p.isVisible('#cadaano-body')) && /1\.000\.000/.test(await T(p, '#cadaano-res')), 'plegada, ya dice el total: ' + await T(p, '#cadaano-res')); await p.click('#cadaano-ver'); await esp(200);
   ok(await p.isVisible('#cadaano-panel'), 'Cuentas tiene la sección Lo de cada año');
   ok(/\$ 1\.000\.000 este mes/.test(await T(p, '#cadaano-chip')), 'con el total del mes');
   const cuerpo = await T(p, '#cadaano-body');
@@ -67,7 +68,7 @@ async function sinGuiado(p) { if (await p.isVisible('#dlg-inicio')) { await p.ke
   await p.reload({ waitUntil: 'networkidle' }); await esp(1000); await sinGuiado(p);
   st = await estado(p);
   ok(st.cadaAno.p2 && st.cadaAno.p2.a === 600000, 'lo apartado se conserva al recargar');
-  await pestana(p, 'cuentas'); await esp(500);
+  await p.evaluate(() => { location.hash = '#por-pagar'; }); await esp(500); await p.click('#cadaano-ver'); await esp(200);
   await p.evaluate(() => document.querySelector('#cadaano-panel').scrollIntoView());
   await esp(300); await p.screenshot({ path: __dirname + '/capturas/cada-ano.png' });
 

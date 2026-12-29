@@ -1,0 +1,41 @@
+
+/* =================== Inicio con una sola lista y la barra de arriba en una fila (24 de diciembre de 2026) =================== */
+.cat-tarjetas .pf-lista { border: 0; border-radius: 0; background: none; margin: 0 -4px -6px; }
+.cat-tarjetas .pf-fila { padding: 11px 4px; } .cat-tarjetas .pf-fila:active { background: none; }
+.pf-bien { cursor: default; } .pf-bien .cat-ic { display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, var(--surface)); color: var(--good); }
+.pf-bien .pf-txt { grid-column: 2 / -1; }
+
+/* Próximos pagos: una fila por pago; toda la fila abre "Pagar" */
+[data-view="inicio"] #pagos-body { display: grid; gap: 4px; }
+[data-view="inicio"] .bills { display: grid; gap: 0; border: 0; border-radius: 0; background: none; }
+.pago-fila, :root[data-modo-oscuro] .pago-fila { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pago-fila + .pago-fila, :root[data-modo-oscuro] .pago-fila + .pago-fila { border-top: 1px solid var(--line); }
+.pago-fila:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pago-fila .nm { justify-items: start; gap: 2px; } .pago-fila .nm b { font-size: var(--t-base); max-width: 100%; }
+.pago-fila .nm .chip { white-space: nowrap; font-size: var(--t-sm); }
+.pago-m { display: grid; gap: 2px; text-align: right; } .pago-m b { font-size: var(--t-base); font-variant-numeric: tabular-nums; } .pago-m small { font-size: var(--t-sm); font-weight: 600; color: var(--accent); }
+
+.aviso-corto { display: none; }
+@media (max-width: 760px) {
+  /* Marca, mes y botones en una sola fila; las flechas y la estrella sobran: el mes se elige en la lista y Premium está en Más */
+  .topbar { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand month actions"; column-gap: 10px; row-gap: 0; padding: 8px 14px; }
+  .topbar .brand-name, #mes-prev, #mes-next, #btn-premium { display: none; }
+  .month-nav { justify-self: start; justify-content: flex-start; }
+  .month-select { flex: 0 1 auto; min-height: 40px; text-align: left; text-overflow: ellipsis; }
+  /* Donde el mes no cambia nada, no se muestra (salvo que estés mirando otro mes) */
+  body.mes-de-hoy:is([data-vista="preguntale"], [data-vista="metas"], [data-vista="cuentas"], [data-vista="herramientas"], [data-vista="ajustes"]) .month-nav { display: none; }
+
+  /* Aviso del ejemplo: el texto con "Poner montos en cero" como enlace debajo, y a la derecha el botón principal */
+  body[data-vista="inicio"] #example-notice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 0; padding-block: 8px 2px; }
+  body[data-vista="inicio"] #example-notice[hidden] { display: none; }
+  body[data-vista="inicio"] #example-notice .notice-acc { display: contents; }
+  body[data-vista="inicio"] #example-notice .aviso-mas { display: none; }
+  body[data-vista="inicio"] #nudge-inicio-si { grid-column: 2; grid-row: 1 / span 2; }
+  body[data-vista="inicio"] #example-notice #btn-zero { grid-column: 1; justify-self: start; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: var(--t-md); }
+  body[data-vista="inicio"] #example-notice .aviso-corto { display: inline; }
+  body[data-vista="inicio"] #example-notice .btn { min-height: 40px; white-space: nowrap; }
+  [data-view="inicio"] .saludo-s { display: none; }
+}
+@media (max-width: 360px) {
+  .topbar { column-gap: 6px; padding: 8px 10px; } .month-select { padding: 7px 8px; font-size: var(--t-md); }
+}

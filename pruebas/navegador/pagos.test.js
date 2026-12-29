@@ -31,7 +31,7 @@ const ok2 = (c, m) => console.log((c ? 'ok - ' : 'FALLA - ') + m);
   await p.click('#dlg-premium [data-close]');
   console.log('bloqueados ahora:', await p.$$eval('.locked', l => l.length));
   // El asesor (Premium) predice con las cifras de la persona, sin Claude
-  await p.evaluate(() => { const s = document.getElementById('sec-ia'); let t = s; while (t && t !== document.body) { if (t.hidden) t.hidden = false; t = t.parentElement; } const d = document.getElementById('an-detalle'); if (d && d.getAttribute('aria-expanded') !== 'true') d.click(); });
+  await p.evaluate(() => { const s = document.getElementById('sec-ia'); let t = s; while (t && t !== document.body) { if (t.hidden) t.hidden = false; t = t.parentElement; } });
   // Tu asesor empieza preguntando: Una pregunta con respuestas para tocar, sin el informe. "Ver todo" lo muestra completo.
   await p.waitForSelector('#ase-res [data-ase-ver]', { timeout: 5000 }).catch(() => {});
   ok2(/¿Qué quieres que miremos hoy\?/.test(await p.textContent('#ase-res .ase-charla').catch(() => '')) && !(await p.$('#ase-res .ase-cierre')) && (await p.$$('#ase-res [data-ase-ver]')).length >= 4, 'Tu asesor abre con una pregunta y respuestas para tocar, sin informe');
@@ -70,7 +70,7 @@ const ok2 = (c, m) => console.log((c ? 'ok - ' : 'FALLA - ') + m);
   await p.click('#ase-res .ase-lista li[data-clave="' + otra + '"] [data-fb="si"]'); await p.waitForTimeout(200);
   ok2((await p.textContent('#ase-res .ase-lista li[data-clave="' + otra + '"] [data-fb="si"]')) === 'Te sirvió', '"Me sirve" queda marcado');
   await p.reload(); await p.waitForTimeout(800);
-  await p.evaluate(() => { const s = document.getElementById('sec-ia'); let t = s; while (t && t !== document.body) { if (t.hidden) t.hidden = false; t = t.parentElement; } const d = document.getElementById('an-detalle'); if (d && d.getAttribute('aria-expanded') !== 'true') d.click(); });
+  await p.evaluate(() => { const s = document.getElementById('sec-ia'); let t = s; while (t && t !== document.body) { if (t.hidden) t.hidden = false; t = t.parentElement; } });
   await p.waitForSelector('#ase-res [data-ase-ver]', { timeout: 5000 }).catch(() => {}); await p.evaluate(() => { const t = document.querySelector('#ase-res [data-ase-ver="todo"]'); if (t) t.click(); }); 
   await p.waitForSelector('#ase-res .ase-h', { timeout: 5000 }).catch(() => {});
   ok2(!(await p.$('#ase-res .ase-lista li[data-clave="' + clave + '"]')) && (await p.textContent('#ase-res .ase-lista li[data-clave="' + otra + '"] [data-fb="si"]').catch(() => '')) === 'Te sirvió', 'lo que aprendió se guarda al recargar');
@@ -110,7 +110,7 @@ const ok2 = (c, m) => console.log((c ? 'ok - ' : 'FALLA - ') + m);
     st.movs = movs; fs.writeFileSync(require('path').join(CAPTURAS, 'respaldo-patrones.json'), JSON.stringify(r0));
     await q.click('#dlg-premium [data-close]').catch(() => {});
     await q.setInputFiles('#f-import', require('path').join(CAPTURAS, 'respaldo-patrones.json')); await q.waitForTimeout(500);
-    await q.evaluate(() => { const s = document.getElementById('sec-ia'); let t = s; while (t && t !== document.body) { if (t.hidden) t.hidden = false; t = t.parentElement; } const d = document.getElementById('an-detalle'); if (d && d.getAttribute('aria-expanded') !== 'true') d.click(); });
+    await q.evaluate(() => { const s = document.getElementById('sec-ia'); let t = s; while (t && t !== document.body) { if (t.hidden) t.hidden = false; t = t.parentElement; } });
     await q.waitForSelector('#ase-res [data-ase-ver]', { timeout: 5000 }).catch(() => {}); await q.evaluate(() => { const t = document.querySelector('#ase-res [data-ase-ver="todo"]'); if (t) t.click(); }); 
     await q.waitForSelector('#ase-res .ase-pat', { timeout: 5000 }).catch(() => {});
     const pats = await q.$$eval('#ase-res .ase-pat li b', l => l.map(x => x.textContent));

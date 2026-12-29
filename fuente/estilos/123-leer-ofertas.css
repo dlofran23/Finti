@@ -1,0 +1,5 @@
+/* Leer ofertas con foto: la cámara al lado del micrófono en Pregúntale y el botón en ¿Y si…? */
+.pr-form .pr-cam { flex: none; align-self: center; }
+.ysi-cam { width: 100%; justify-content: center; margin: 10px 0 4px; }
+.ysi-oferta { margin: 8px 0; padding: 12px 14px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); animation: vivoSube .38s var(--curva-salida) both; }
+.ysi-oferta p { margin: 0 0 6px; } .ysi-oferta p:last-child { margin-bottom: 0; }

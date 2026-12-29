@@ -18,16 +18,20 @@
   }
   function miles(v) { v = Math.max(0, Math.round(+v || 0)); return v ? new Intl.NumberFormat("es-CO").format(v) : "0";
   }
+  // El saldo de una cuenta puede estar en rojo: con data-signo el campo acepta y conserva el menos (-500.000).
+  function milesSigno(v) { return (Math.round(+v || 0) < 0 ? "-" : "") + miles(Math.abs(+v || 0)); }
+  function montoSigno(v) { return (/^\s*-/.test(v) ? -1 : 1) * parseMonto(String(v).replace(/-/g, "")); }
   // Mientras se escribe un monto, los puntos de miles aparecen solos (1.000.000) y el cursor se queda después del mismo
   // dígito, así se puede corregir en la mitad. Vale para todo input.money (ingresos, gastos, deudas, pagos, cuentas).
   function montoEnVivo(t) {
     var v = t.value, pos = t.selectionStart == null ? v.length : t.selectionStart;
     var antes = v.slice(0, pos).replace(/\D/g, "").replace(/^0+(?=\d)/, "").length;
     var dig = v.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 13);
-    var nuevo = dig ? new Intl.NumberFormat("es-CO").format(+dig) : "";
+    var menos = t.dataset.signo && /^\s*-/.test(v) ? "-" : "";
+    var nuevo = menos + (dig ? new Intl.NumberFormat("es-CO").format(+dig) : "");
     if (nuevo === v) return;
     t.value = nuevo;
-    var i = 0, vistos = 0;
+    var i = menos && pos > 0 ? 1 : 0, vistos = 0;
     while (i < nuevo.length && vistos < antes) { if (/\d/.test(nuevo[i])) vistos++; i++; }
     try { if (document.activeElement === t) t.setSelectionRange(i, i); } catch (e) {}
   }

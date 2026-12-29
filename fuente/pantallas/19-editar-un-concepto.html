@@ -1,0 +1,34 @@
+<!-- Editar o agregar un ingreso o un gasto del presupuesto (celular). Nada se guarda hasta tocar "Guardar". -->
+<div id="dlg-fila" class="dlg-backdrop sheet" hidden>
+  <div class="dlg sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pf-t">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="dlg-head">
+      <h2 id="pf-t" tabindex="-1">Editar gasto</h2>
+      <button class="btn" type="button" data-close>Cancelar</button>
+    </div>
+    <form id="pf-form" class="pf-form" novalidate>
+      <label for="pf-nombre">Nombre
+        <input id="pf-nombre" class="field" type="text" maxlength="80" autocomplete="off"></label>
+      <div class="pf-dos">
+        <label for="pf-plan">Planeado
+          <input id="pf-plan" class="field money" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label for="pf-real">Real
+          <input id="pf-real" class="field money" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+      </div>
+      <div class="pf-gasto" id="pf-solo-gasto">
+        <div class="pf-dos pf-cat-dia">
+          <label for="pf-cat">Categoría
+            <select id="pf-cat" class="field"></select></label>
+          <label for="pf-dia">Día de pago
+            <input id="pf-dia" class="field" type="number" inputmode="numeric" min="1" max="31" placeholder="Opcional"></label>
+        </div>
+        <label class="switch-row" for="pf-auto"><span><b>Anotarlo solo</b><span>El día de pago, lo planeado pasa a Real.</span></span><span class="switch"><input type="checkbox" id="pf-auto"><i></i></span></label>
+      </div>
+      <p class="msg err" id="pf-err" role="alert"></p>
+      <div class="pf-acc">
+        <button class="btn" type="button" id="pf-borrar">Eliminar</button>
+        <button class="btn primary" type="submit">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -67,7 +67,7 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
 
   // Con historial: comercio, seguimiento con comercio, gastos hormiga y hoy
   await p.click('#pr-limpiar'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  await p.evaluate(() => document.querySelector('#tabs [data-tab="analisis"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { location.hash = '#notas'; }); await p.waitForTimeout(300);
   await p.fill('#f-nota-nueva', 'Probar las preguntas'); await p.click('#btn-nota'); await p.waitForTimeout(700);
   const hoy = new Date(), f = (d) => { const x = new Date(hoy); x.setDate(x.getDate() - d); return x.toLocaleDateString("sv-SE"); };
   await p.evaluate((movs) => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.meses) { v.movs = movs; v.ejemplo = false; localStorage.setItem(k, JSON.stringify(v)); return; } } catch (e) {} } }, [
@@ -84,11 +84,11 @@ const contar = (s, e) => Object.keys(s).filter((k) => k.startsWith('metricas/'))
     a = await preguntar('¿cuánto gasté hoy?'); ok(/Hoy llevas \$ 36\.000/.test(a), 'gasto de hoy desde el historial: ' + a.slice(0, 60));
   } else console.log('(sin estado guardado: se omiten las pruebas con historial)');
   await p.click('#tabs [data-tab="analisis"]'); await p.waitForTimeout(600);
-  ok(!(await p.isVisible('#vista-preguntale')) && await p.isVisible('#preg-card'), 'al tocar Análisis se sale de Pregúntale');
+  ok(!(await p.isVisible('#vista-preguntale')) && await p.isVisible('#an-estado'), 'al tocar Análisis se sale de Pregúntale');
 
-  // Desde la tarjeta de Inicio
-  await p.fill('#preg-ini', '¿Cuánto me queda este mes?'); await p.press('#preg-ini', 'Enter'); await p.waitForTimeout(800);
-  ok(await p.isVisible('#vista-preguntale') && /Te quedan \$/.test(await p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-msg.app')].pop().textContent)), 'la tarjeta de Inicio abre la conversación con la pregunta');
+  // Desde el atajo del celular, con la pregunta ya dicha
+  await p.evaluate((d) => { location.hash = '#accion=charla&dicho=' + d; }, Buffer.from('¿Cuánto me queda este mes?').toString('base64url')); await p.waitForTimeout(1400);
+  ok(await p.isVisible('#vista-preguntale') && /Te quedan \$/.test(await p.evaluate(() => [...document.querySelectorAll('#pr-log .pr-msg.app')].pop().textContent)), 'el atajo abre la conversación con la pregunta');
   await p.click('#tabs [data-tab="analisis"]'); await p.waitForTimeout(600);
 
   // ---------- Mini guías ----------
