@@ -55,6 +55,18 @@ let fallas = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALLA ') + m);
   t = await escribir('olvídalo');
   ok(/lo dejamos ahí/.test(t), 'olvídalo: ' + t);
 
+  // 6. Tercera ronda: El resumen del año abre "Tu año contado" y crear una meta trae la guía paso a paso
+  t = await escribir('cómo me fue en 2026');
+  ok(/Así va tu 2026/.test(t), 'resume el año: ' + t.slice(0, 80));
+  await p.locator('#pr-log [data-p3-historia]').last().click(); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => !document.getElementById('dlg-historia').hidden), 'el botón abre Tu año contado');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  await p.evaluate(() => { const d = document.getElementById('dlg-historia'); if (!d.hidden) { const c = d.querySelector('[data-cerrar], .hi-cerrar, #hi-cerrar'); if (c) c.click(); } });
+  await p.waitForTimeout(400);
+  t = await escribir('crea una meta para un viaje de 3 millones');
+  op = await opciones();
+  ok(/\$ 250\.000 al mes/.test(t) && op.includes('Ver la guía paso a paso'), 'crear una meta: El plan y la guía (' + op.join(' | ') + ')');
+
   ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   if (fallas) { console.log(fallas + ' fallas'); process.exit(1); }

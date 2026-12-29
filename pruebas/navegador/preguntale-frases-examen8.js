@@ -1,0 +1,103 @@
+// Octavo examen de Pregúntale (29 de diciembre de 2026): Seguir el hilo, el año y lo que pasa en la vida. El dueño pidió
+// otra ronda de mejoras; con 70 frases nuevas salieron mal unas 40: Seguimientos ("compáralo con noviembre", "¿cuál es el
+// más urgente?", "eso está mal"), el año y la temporada, el ritmo de la plata, cuentas rápidas, situaciones de la vida y
+// frases que piden ir a otra pantalla. La segunda frase de cada par está dicha con otras palabras.
+// Cada caso: [conversación, { si: [lo que la última respuesta debe decir], no: [lo que nunca debe decir] }].
+const { NO_ENTENDI } = require('./preguntale-frases-nuevas.js');
+const FUERA = /Crea tu cuenta|Puedes preguntarme cosas como estas/i;
+const NO = [NO_ENTENDI, FUERA];
+const EXAMEN8 = [
+  // 1. Seguir el hilo
+  [['¿Cuánto gasto en comida?', 'compáralo con noviembre'], { si: [/Alimentación: Este mes llevas \$ 612\.000 y el mes pasado fueron \$ 612\.000/, /prácticamente igual/], no: NO }],
+  [['¿Cuánto gasto en salidas?', 'compáralo con el mes pasado'], { si: [/Salidas y ocio: Este mes llevas \$ 329\.000/], no: NO }],
+  [['¿Cuánto gasto en comida?', '¿y el año pasado?'], { si: [/en 2025/], no: [/2026/, ...NO] }],
+  [['cuánto gasté en diciembre del año pasado'], { si: [/No tengo datos de diciembre de 2025/], no: NO }],
+  [['¿Cuánto gasté hoy?', 'y ayer?'], { si: [/ayer/], no: NO }],
+  [['¿Cuánto puedo gastar hoy?', '¿y el fin de semana?'], { si: [/Para hoy domingo tienes unos \$ 6\.000/], no: NO }],
+  [['¿Cuánto puedo gastar hoy?', '¿y el finde?'], { si: [/domingo/], no: NO }],
+  [['¿Qué tengo que pagar?', '¿cuál es el más urgente?'], { si: [/El más urgente es Internet \(\$ 95\.000\): Venció hace 8 días/], no: NO }],
+  [['¿Qué tengo que pagar?', '¿qué pago primero?'], { si: [/El más urgente es Internet/], no: [/Debes \$ 11\.500\.000/, ...NO] }],
+  [['¿Cómo voy con mis metas?', '¿cuál priorizo?'], { si: [/Primero, la deuda cara/, /Fondo de emergencia/], no: NO }],
+  [['¿Cómo voy con mis metas?', '¿cuál meta priorizo?'], { si: [/Te sugiero este orden/], no: NO }],
+  [['ok y ahora qué'], { si: [/Pagar Internet, que está vencido/], no: [/Con gusto/, ...NO] }],
+  [['¿Cuánto puedo gastar hoy?', 'listo y ahora qué hago'], { si: [/Lo primero/], no: NO }],
+  [['no entendí'], { si: [/paso a paso/], no: NO }],
+  [['¿Cómo cierro el mes?', 'no entendí'], { si: [/Te explico cómo llegué a esa cifra/], no: NO }],
+  [['eso está mal'], { si: [/Gracias por decírmelo/, /Si una cifra no cuadra/], no: NO }],
+  [['¿En qué gasto más?', 'te equivocaste'], { si: [/¿Qué está mal\?/], no: NO }],
+  [['cuanto me quda'], { si: [/Te quedan \$ 313\.000/], no: NO }],
+  [['cuanto me qeda para gastar'], { si: [/Te quedan/], no: NO }],
+  // 2. El año y la temporada
+  [['cómo me fue en 2026'], { si: [/Así va tu 2026 \(2 meses anotados\)/, /Ahorraste: \$ 1\.426\.000 \(21 %\)/, /Vivienda, con \$ 2\.200\.000/, /Ver mi año contado/], no: [/Este mes en pocas palabras/, ...NO] }],
+  [['como me fue este año'], { si: [/Así va tu 2026/], no: NO }],
+  [['cuál fue mi mejor mes del año'], { si: [/fueron parecidos/], no: [/Arriendo/, ...NO] }],
+  [['cuál fue el mes más duro'], { si: [/fueron parecidos/], no: NO }],
+  [['propósitos para 2027'], { si: [/Un plan sencillo para 2027/, /\$ 345\.000 al mes/, /Te faltan \$ 4\.800\.000/], no: NO }],
+  [['metas para el 2027'], { si: [/plan sencillo para 2027/], no: NO }],
+  [['cuánto gasté en navidad'], { si: [/No tengo gastos anotados como regalos o Navidad/, /compras personales llevas \$ 40\.000/], no: [/\$ 3\.137\.000/, ...NO] }],
+  [['cuánto debería gastar en año nuevo'], { si: [/salidas de este mes ya se usó/, /separa lo de enero/], no: NO }],
+  [['cuánto puedo gastar en la fiesta de fin de año'], { si: [/celebrar/], no: NO }],
+  // 3. El ritmo de tu plata
+  [['cuál fue mi última compra'], { si: [/Tu última compra anotada fue \$ 27\.000 en Domicilio Rappi, el 10 de diciembre/], no: NO }],
+  [['que fue lo ultimo que compre'], { si: [/Domicilio Rappi/], no: [/Arriendo/, ...NO] }],
+  [['qué día de la semana gasto más'], { si: [/pocas compras anotadas una por una \(3\)/], no: NO }],
+  [['qué día me pagan'], { si: [/¿Cuándo te pagan\?/], no: [/te han entrado/, ...NO] }],
+  [['cuánto me falta para fin de mes'], { si: [/Faltan 18 días para fin de mes/, /\$ 114\.000 para el día a día/], no: [/Fondo de emergencia/, ...NO] }],
+  [['cuantos días faltan para fin de mes'], { si: [/Faltan 18 días/], no: NO }],
+  [['cuánto me dura la plata'], { si: [/te quedan \$ 114\.000/, /te alcanza para un día, y faltan 19/], no: [/Entre tus cuentas/, ...NO] }],
+  [['hasta cuando me alcanza el sueldo'], { si: [/A tu ritmo/], no: NO }],
+  [['estoy en rojo?'], { si: [/No, no estás en rojo/, /cerrarías el mes con unos \$ 437\.000 de menos/], no: NO }],
+  [['ando en rojo'], { si: [/no estás en rojo/], no: NO }],
+  [['cómo subo mi puntaje'], { si: [/Tu puntaje es 92 de 100/, /servicios y conectividad, transporte y salidas y ocio/], no: NO }],
+  [['como mejoro mi salud financiera'], { si: [/Sale de cuatro cosas/], no: NO }],
+  // 4. Cuentas rápidas y datos
+  [['cuánto es el 4 % de 3 millones'], { si: [/El 4 % de \$ 3\.000\.000 es \$ 120\.000/], no: NO }],
+  [['cuánto es el 10 % de 850 mil'], { si: [/\$ 85\.000/], no: NO }],
+  [['divide 120 mil entre 3'], { si: [/\$ 120\.000 entre 3 son \$ 40\.000 cada parte/], no: NO }],
+  [['cuanto es 350 mil entre 4 personas'], { si: [/\$ 87\.500 por persona/], no: NO }],
+  [['cuánto me da un cdt de 1 millón'], { si: [/¿Qué tasa te ofrecen/], no: NO }],
+  [['cuánto me da un cdt de 1 millón', 'al 10 %'], { si: [/Un CDT de \$ 1\.000\.000 al 10 % E\. A\. por 360 días/], no: NO }],
+  [['cuanto rinde un cdt de 5 millones al 9 %'], { si: [/\$ 443\.570 de rendimientos/], no: NO }],
+  [['cuánto es el auxilio de transporte'], { si: [/\$ 249\.095 al mes/], no: [/transporte de \$ 180\.000/, ...NO] }],
+  [['de cuánto es el subsidio de transporte'], { si: [/auxilio de transporte/], no: NO }],
+  [['cuál es el salario mínimo de 2027'], { si: [/Todavía no tengo cargado el salario mínimo de 2027/], no: NO }],
+  [['cómo salgo de datacrédito'], { si: [/centrales de riesgo/], no: [/Debes \$ 11\.500\.000/, ...NO] }],
+  [['me cobraron doble en la tarjeta'], { si: [/pide la reversión/], no: NO }],
+  [['me descontaron dos veces una compra'], { si: [/reversión/], no: NO }],
+  // 5. Situaciones de la vida
+  [['mi esposa gasta mucho'], { si: [/Es normal que pase/, /Lo que mejor funciona en pareja/], no: [/\$ 3\.137\.000/, ...NO] }],
+  [['mi novio se gasta todo'], { si: [/en pareja/], no: NO }],
+  [['gastamos mucho en mercado, cómo bajamos eso'], { si: [/Ideas para que el mercado rinda más/], no: NO }],
+  [['mis papás me piden plata cada mes'], { si: [/Ayudar a tus papás/, /\$ 172\.000/], no: NO }],
+  [['mi mamá me pide plata cada mes'], { si: [/Ayudar a tu mamá/], no: NO }],
+  [['cómo ahorro si gano el mínimo'], { si: [/Con el mínimo se puede ahorrar/, /\$ 100\.000 al mes/], no: [/vas ahorrando \$ 713\.000/, ...NO] }],
+  [['con el salario mínimo cómo ahorro'], { si: [/Con el mínimo/], no: NO }],
+  [['vale la pena comprar casa o seguir arrendando'], { si: [/La cuota inicial/, /Hoy pagas \$ 1\.100\.000 de arriendo/], no: NO }],
+  [['conviene comprar apartamento o arrendar'], { si: [/cuota inicial/], no: NO }],
+  [['cuánto debo tener a los 30 años'], { si: [/buena guía para tus 30/], no: [/Debes \$ 11\.500\.000/, ...NO] }],
+  [['cancelo netflix?'], { si: [/¿La usaste en las últimas dos semanas\?/, /\$ 720\.000 al año/], no: NO }],
+  [['vale la pena spotify'], { si: [/últimas dos semanas/], no: NO }],
+  [['quiero hablar con una persona'], { si: [/PQR/], no: NO }],
+  [['necesito hablar con un asesor de verdad'], { si: [/PQR/], no: NO }],
+  // 6. Frases que piden ir a otra pantalla
+  [['le presté 100 mil a mi hermano'], { si: [/Queda en Te deben/], no: [/Cuéntame un gasto/, ...NO] }],
+  [['anota que me pagaron el sueldo'], { si: [/Lo anoto: me pagaron el sueldo/, /Queda como ingreso/], no: [/te han entrado/, ...NO] }],
+  [['anota que recibí 200 mil de un trabajo'], { si: [/Queda como ingreso/], no: NO }],
+  [['pásame 100 mil de ahorros a nequi'], { si: [/No muevo plata en tu banco/, /traslado entre tus cuentas/], no: [/vas ahorrando/, ...NO] }],
+  [['mueve 50 mil de nequi a ahorros'], { si: [/No muevo plata/], no: NO }],
+  [['recuérdame pagar el arriendo'], { si: [/Ya lo tengo: Arriendo, \$ 1\.100\.000, el 5 de cada mes/], no: [/en vivienda/, ...NO] }],
+  [['avísame cuando vence el internet'], { si: [/Ya lo tengo: Internet/, /ya está vencido/], no: NO }],
+  [['crea una meta para un viaje de 3 millones'], { si: [/aparta \$ 250\.000 al mes durante 12 meses/, /Nueva meta/], no: NO }],
+  [['créame una meta de 5 millones para un carro en diciembre'], { si: [/para el carro en diciembre/], no: NO }],
+  [['sube el plan de comida a 700 mil'], { si: [/Pasar alimentación de \$ 650\.000 a \$ 700\.000 son \$ 50\.000 más al mes/, /Todavía no cambio tu presupuesto/], no: [/Te subieron/, ...NO] }],
+  [['cámbiale el presupuesto de transporte a 250 mil'], { si: [/\$ 70\.000 más al mes/], no: NO }],
+  // Lo que ya funcionaba sigue igual
+  [['cuánto gasté la semana pasada'], { si: [/La semana pasada gastaste \$ 38\.000/], no: NO }],
+  [['cuántas veces pedí rappi este mes'], { si: [/2 veces/], no: NO }],
+  [['me robaron el celular que hago'], { si: [/Bloquea tus tarjetas/], no: NO }],
+  [['cuánto me sale una compra de 1 millón a 12 cuotas'], { si: [/12 cuotas: \$ 95\.000 al mes/], no: NO }],
+  [['¿Cuánto gasto en comida?', '¿cómo lo bajo?'], { si: [/el mercado rinda más/], no: NO }],
+  [['dónde invierto 1 millón'], { si: [/la deuda cara/], no: NO }],
+];
+function casosExamen8() { return EXAMEN8.map(([d, e]) => ({ g: 'examen8', d, e })); }
+module.exports = { casosExamen8 };

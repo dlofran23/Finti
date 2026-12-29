@@ -1818,6 +1818,33 @@ El dueño pidió seguir puliendo Pregúntale. Con 65 frases nuevas salieron mal 
 - Pruebas: Sexto examen `pruebas/navegador/preguntale-frases-examen6.js` (52 casos), en `preguntale-frases.test.js`, y
   `pruebas/navegador/preguntale-pulido.test.js` en la pantalla de verdad.
 
+## Pregúntale sigue el hilo (29 de diciembre de 2026)
+
+Tercera ronda: Con 70 frases nuevas salieron mal unas 40. Los arreglos van en `fuente/logica/86-preguntale-sigue-el-hilo.js`,
+que en `plantilla.html` va justo después de 82 (antes de 83, 84 y 85, que son de la interfaz). Sus casos (`PU_CASOS3`) se
+ponen al principio de `PU_CASOS`, solo miran frases de hasta 13 palabras y usan los ayudantes de 81 y 82.
+
+- Seguimientos: "compáralo con noviembre" (`p3ComparaMes`), "¿y el fin de semana?" (con `hoyPuedes`), "¿cuál es el más
+  urgente?" (`prPagosPendientes`), "¿cuál priorizo?" (deuda cara, fondo de emergencia y luego por fecha), "ok, ¿y ahora
+  qué?", "no entendí" (explica el cálculo si la respuesta lo tenía, si no la resume), "eso está mal" y errores como "cuanto
+  me quda". `prPeriodo` (40) entiende "el año pasado", "en 2025" y "diciembre del año pasado".
+- El año y la temporada: Resumen de un año con un botón que abre Tu año contado (`data-p3-historia` → `abrirHistoria(true)`),
+  mejor y peor mes (por ahorro), Navidad (movimientos y filas con regalo, novena, aguinaldo…), Año Nuevo y un plan para
+  el año que viene.
+- El ritmo: Última compra, día de la semana que más se gasta (desde 8 movimientos), próximo pago (`proxPago`), días para fin
+  de mes, cuánto dura lo del día a día al ritmo de `pronostico`, si está en rojo y cómo subir el puntaje (las cuatro partes
+  de `puntaje`).
+- Cuentas rápidas: Porcentajes, dividir entre personas, sumas y restas; un CDT (pide la tasa si no la dice, en `PR.pulido`,
+  porque las tasas cambian cada semana); auxilio de transporte (`AUX_TRANSPORTE`); Datacrédito; cobro doble. Si preguntan
+  por el salario mínimo de un año que no está en `SMMLV_ANO`, lo dice.
+- Situaciones de la vida: La pareja que gasta mucho, "cómo bajamos", ayudar a los papás, ahorrar con el mínimo, comprar casa
+  o arrendar, qué tener a los 30, cancelar una suscripción, hablar con una persona (PQR).
+- Frases que piden ir a otra pantalla: "le presté…" y "anota que me pagaron…" abren Cuéntame (que ya los guarda en Te deben
+  o como ingreso); un traslado entre cuentas, un recordatorio de pago, crear una meta o cambiar el plan de una categoría se
+  explican con la guía paso a paso (`guia` en la respuesta). Pregúntale no cambia datos por su cuenta.
+- Pruebas: Octavo examen `pruebas/navegador/preguntale-frases-examen8.js` (84 casos) en `preguntale-frases.test.js`, y dos
+  pasos nuevos en `preguntale-pulido.test.js` (el botón de Tu año contado y la guía al crear una meta).
+
 ## Pregúntale entiende más cosas (24 de diciembre de 2026)
 
 Segunda ronda: Con otras 65 frases salieron mal unas 30. Los arreglos van en
