@@ -87,9 +87,9 @@ const EXAMEN8 = [
   [['mueve 50 mil de nequi a ahorros'], { si: [/No muevo plata/], no: NO }],
   [['recuérdame pagar el arriendo'], { si: [/Ya lo tengo: Arriendo, \$ 1\.100\.000, el 5 de cada mes/], no: [/en vivienda/, ...NO] }],
   [['avísame cuando vence el internet'], { si: [/Ya lo tengo: Internet/, /ya está vencido/], no: NO }],
-  [['crea una meta para un viaje de 3 millones'], { si: [/aparta \$ 250\.000 al mes durante 12 meses/, /Nueva meta/], no: NO }],
+  [['crea una meta para un viaje de 3 millones'], { si: [/aparta \$ 250\.000 al mes durante 12 meses/, /Con Finti gratis tienes 1 meta/], no: NO }],
   [['créame una meta de 5 millones para un carro en diciembre'], { si: [/para el carro en diciembre/], no: NO }],
-  [['sube el plan de comida a 700 mil'], { si: [/Pasar alimentación de \$ 650\.000 a \$ 700\.000 son \$ 50\.000 más al mes/, /Todavía no cambio tu presupuesto/], no: [/Te subieron/, ...NO] }],
+  [['sube el plan de comida a 700 mil'], { si: [/¿Paso alimentación de \$ 650\.000 a \$ 700\.000 en diciembre\? Son \$ 50\.000 más al mes/, /Sí, hazlo/], no: [/Te subieron/, ...NO] }],
   [['cámbiale el presupuesto de transporte a 250 mil'], { si: [/\$ 70\.000 más al mes/], no: NO }],
   // Lo que ya funcionaba sigue igual
   [['cuánto gasté la semana pasada'], { si: [/La semana pasada gastaste \$ 38\.000/], no: NO }],

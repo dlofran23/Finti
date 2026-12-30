@@ -1,0 +1,3 @@
+/* Pregúntale propone un cambio y la persona decide: "Sí, hazlo" o "No, déjalo así" (30 de diciembre de 2026) */
+.pr-msg .pr-hazlo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pr-msg .pr-hazlo .btn { min-height: 44px; padding: 8px 18px; }

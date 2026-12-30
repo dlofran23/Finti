@@ -1818,6 +1818,27 @@ El dueño pidió seguir puliendo Pregúntale. Con 65 frases nuevas salieron mal 
 - Pruebas: Sexto examen `pruebas/navegador/preguntale-frases-examen6.js` (52 casos), en `preguntale-frases.test.js`, y
   `pruebas/navegador/preguntale-pulido.test.js` en la pantalla de verdad.
 
+## Pregúntale propone y tú decides: "Sí, hazlo" (30 de diciembre de 2026)
+
+- `fuente/logica/87-preguntale-hazlo.js` (va después de 86) y `fuente/estilos/151-preguntale-hazlo.css`. Pregúntale arma
+  un cambio, lo muestra con "Sí, hazlo" y "No, déjalo así", y solo lo aplica cuando la persona toca el botón o escribe
+  "sí", "dale", "hazlo"… (`HZ_SI`). "No", "mejor no"… lo descartan (`HZ_NO`). Hecho el cambio, "Deshacer" (o escribir
+  "deshazlo") lo devuelve. Todo pasa en el dispositivo, como un cambio a mano: No guarda ni envía datos nuevos.
+- Cuatro cambios (`HZ_TIPOS`, cada uno con `aplicar`, que devuelve la función para deshacer, y `hecho`):
+  - `plan`: El plan de una categoría en el mes que se ve ("súbele 50 mil a transporte" suma; "pon el presupuesto de
+    mercado en 600 mil" o "… a 700 mil" fija). Si la categoría tiene varias filas, la diferencia va a la de más plan (al
+    bajar, de la más grande hacia abajo); si no tiene ninguna, se crea. Avisa si el plan pasa de lo que entra. Sin monto
+    ("súbele a comida") pregunta cuánto y sigue con `PR.pulido = { tipo: "hazloPlan" }`.
+  - `meta`: "crea una meta para un viaje de 3 millones" (nombre por `HZ_METAS`, fecha con `prLMes` o en un año). Con Finti
+    gratis y ya una meta, explica el tope en vez de proponer.
+  - `pago` y `pagoCambia`: "recuérdame pagar el gimnasio de 90 mil el 10 de cada mes" o "agrega … a por pagar cada 15"
+    (necesita monto y día). Si ya hay una cuenta con ese nombre, propone cambiarle el valor o el día.
+  - `abono`: "abona 100 mil a la meta del viaje". Si el nombre coincide con varias metas, gana la que tiene todas sus
+    palabras; si no se sabe cuál, pregunta con una opción por meta. Solo anota cuánto lleva la meta.
+- `PU_CASOS4` se pone delante de los demás casos de 81 (hasta 16 palabras). La propuesta vive en `HZ.props` y
+  `PR.hazlo`; el "sí" escrito solo cuenta en el mensaje siguiente. Un "sí" suelto sin nada pendiente sigue su camino.
+- Prueba: `pruebas/navegador/preguntale-hazlo.test.js` (los cuatro cambios, botones, escribir "sí", "no" y "deshazlo").
+
 ## Pregúntale sigue el hilo (29 de diciembre de 2026)
 
 Tercera ronda: Con 70 frases nuevas salieron mal unas 40. Los arreglos van en `fuente/logica/86-preguntale-sigue-el-hilo.js`,
