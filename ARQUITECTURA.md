@@ -1981,5 +1981,9 @@ Ahora es una pantalla sin pestañas (`85-analisis-en-una-pantalla.js`, estilos `
   ($ 55.673); se agrega con la resolución definitiva.
 - Pregúntale responde el del año que le pregunten si ya está en la tabla ("¿de cuánto es el salario mínimo 2027?"), aun en
   diciembre; de un año que no está, dice que todavía no lo tiene.
+- Anuncio en Inicio (`fuente/logica/88-aviso-del-salario-minimo.js`, `#nudge-minimo` en 01-principal.html, va después de
+  `nudge-prima` en `AVISOS_ORDEN`): Del 1 al 31 de enero, si la tabla trae el año en curso y el anterior, dice el salario
+  nuevo, cuánto subió y el auxilio. "Saber más" abre Pregúntale; la × lo cierra para ese año (`finti-aviso-minimo`, solo
+  en el dispositivo). Como depende de la fecha del teléfono, se publica en diciembre y aparece solo el 1 de enero.
 - `pruebas/vigencia.test.mjs` avisa desde febrero si a `SMMLV_TABLA` le falta el año en curso. Prueba del cambio de año:
   `pruebas/navegador/salario-minimo.test.js` (30 de diciembre sigue 2026; 1 de enero, 2027).
