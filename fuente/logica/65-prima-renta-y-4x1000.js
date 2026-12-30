@@ -4,8 +4,8 @@
   // 2. ¿Declaro renta?: los topes en UVT del año gravable, con lo que tienes anotado.
   // 3. 4x1000: cuánto te cuesta al mes y cuánto ahorras con una cuenta exenta.
   // Todo se calcula en el teléfono; lo que escribes aquí no se guarda. Cada año: UVT (resolución de la DIAN, en
-  // noviembre o diciembre) y auxilio de transporte (decreto de enero), junto con SMMLV de fuente/logica/54-….
-  var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = 249095;
+  // noviembre o diciembre) y, en SMMLV_TABLA de fuente/logica/54-…, salario mínimo y auxilio de transporte (decretos de diciembre).
+  var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = SMMLV_TABLA[SMMLV_ANO].aux;
   function colUvt(ano) { var a = Object.keys(COL_UVT).map(Number).sort(); return COL_UVT[ano] || COL_UVT[a[a.length - 1]]; }
   // Las fórmulas viven en 00-calculos-financieros.js (FinCalc), probadas en pruebas/calculos.test.mjs.
   function colSemestre(hoy) { return FinCalc.semestre(hoy); }

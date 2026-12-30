@@ -310,8 +310,8 @@ Actualizar `SUPUESTOS` (inflación y usura) cada pocos meses con los datos del D
   "Rehacer mi presupuesto" (menú) vuelve a abrir el inicio sin perder lo gastado: lo real se conserva por categoría.
 - Para independientes (`dlg-indep`): sueldo fijo (promedio de la mitad más floja de hasta 12 meses anteriores; colchón
   de 3 meses de necesidades), seguridad social (`calcSeguridad`: IBC 40 %, mínimo 1 y máximo 25 salarios mínimos; salud
-  12,5 %, pensión 16 %, solidaridad 1 % desde 4 salarios, ARL riesgo I 0,522 %; constantes `SMMLV` y `SMMLV_ANO`, que hay
-  que **actualizar cada enero**) y cuenta de cobro (se arma en `#informe` y se imprime o guarda en PDF; datos en
+  12,5 %, pensión 16 %, solidaridad 1 % desde 4 salarios, ARL riesgo I 0,522 %; `SMMLV` y `SMMLV_ANO` salen de `SMMLV_TABLA`,
+  la del año en curso; **cada diciembre** se agrega el año que viene) y cuenta de cobro (se arma en `#informe` y se imprime o guarda en PDF; datos en
   `fintelligente-cobro`, solo en el dispositivo; cifra en letras con `enLetras`). Métrica `cobro`.
 - Mi negocio (`dlg-negocio`): `state.negocio = { sueldo, movs: [{ id, f, t: v | g, cat, c, m }] }`, aparte de los
   movimientos personales. Ventas, gastos por categoría del negocio, ganancia, comparación con el mes anterior y sueldo
@@ -1339,7 +1339,8 @@ Inicio. Nada de lo que se escribe ahí se guarda; los campos se llenan con lo qu
   equis lo cierra para esa temporada (`localStorage` `finti-aviso-prima`, solo el semestre, sin datos personales).
 - **Pregúntale**: intenciones `prima` (también cesantías; "mi prima" sola no cuenta), `renta` y `gmf`, con un botón
   `[data-pr-col]` que abre la pestaña.
-- Cada año: `AUX_TRANSPORTE` y `COL_UVT` (además de `SMMLV`). Prueba: `pruebas/navegador/prima-renta.test.js`.
+- Cada año: el año que viene en `SMMLV_TABLA` (salario mínimo y auxilio de transporte) y `COL_UVT`. Prueba:
+  `pruebas/navegador/prima-renta.test.js`.
 
 
 ## Pantalla de entrada con el diseño Noche (29 de noviembre de 2026)
@@ -1481,7 +1482,7 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   fija y tabla de amortización, plan de deudas, prima y cesantías, seguridad social de independientes, topes de renta,
   4x1000, dividir una cuenta, variación y cifras en letras. No leen pantalla ni estado; los módulos de la app los llaman
   (`simulate`, `calcPrima`, `calcSeguridad`, `calcGmf`, `calcRenta`, `enLetras`, Dividir). Va primero en el script
-  principal. Los valores legales siguen donde estaban (`SMMLV` en 54, `COL_UVT` y `AUX_TRANSPORTE` en 65) y se pasan
+  principal. Los valores legales siguen donde estaban (`SMMLV_TABLA` en 54, `COL_UVT` en 65) y se pasan
   como parámetro.
 - **Convenciones:** pesos sin centavos, se redondea solo el resultado final; tasas en porcentaje, las deudas en E. A.
   con mensual (1 + EA)^(1/12) - 1; meses de 30 días para prestaciones.
@@ -1497,7 +1498,7 @@ Plus Jakarta Sans 800. Reemplaza la F azul con el punto dorado en todas partes:
   abiertos siguen abiertos al recalcular. No incluye la tasa de usura: cambia cada mes y habría que actualizarla a mano.
 - Auditoría completa y plan por fases: `docs/auditoria/2026-12-10-diagnostico-y-plan.md`.
 - **Cifras que envejecen:** `pruebas/vigencia.test.mjs` avisa (sin fallar, por decisión del dueño; en GitHub sale como
-  advertencia) si desde el 1 de febrero `SMMLV_ANO` no es el año en curso
+  advertencia) si desde el 1 de febrero `SMMLV_TABLA` no tiene el año en curso
   o falta la UVT del año en `COL_UVT`, o si la inflación o la usura del asesor predictivo (`SUPUESTOS`, con su mes en
   `inflacionFuente` y `usuraFuente`) tienen más de 120 días. Al 10 de diciembre de 2026: IPC 6,62 % a noviembre y usura
   de consumo 29,27 % para diciembre.
@@ -1969,3 +1970,20 @@ Ahora es una pantalla sin pestañas (`85-analisis-en-una-pantalla.js`, estilos `
 - Se quitaron la dona y sus barras (`renderDonut`), la tarjeta de Pregúntale (ya está en la barra de abajo y en el menú) y
   las hojas de estilo 29, 30, 31, 33, 115 y 118.
 - Prueba: `pruebas/navegador/metas-y-analisis.test.js`.
+
+## Salario mínimo por año (30 de diciembre de 2026)
+
+- `SMMLV_TABLA` (`fuente/logica/54-para-independientes.js`) guarda por año el salario mínimo y el auxilio de transporte:
+  2026 ($ 1.750.905 y $ 249.095) y 2027 ($ 1.927.746 y $ 294.254, decretos de diciembre de 2026). `smmlvAno()`
+  toma el último año de la tabla que no pase del año en curso, y de ahí salen `SMMLV_ANO`, `SMMLV` y `AUX_TRANSPORTE`
+  (65). Así un año nuevo se publica en diciembre y la app lo usa solo desde el 1 de enero, sin otro despliegue.
+- `COL_UVT` sigue en 65 y `colUvt()` ya elegía por año. La UVT de 2027 no está: La DIAN solo publicó un proyecto
+  ($ 55.673); se agrega con la resolución definitiva.
+- Pregúntale responde el del año que le pregunten si ya está en la tabla ("¿de cuánto es el salario mínimo 2027?"), aun en
+  diciembre; de un año que no está, dice que todavía no lo tiene.
+- Anuncio en Inicio (`fuente/logica/88-aviso-del-salario-minimo.js`, `#nudge-minimo` en 01-principal.html, va después de
+  `nudge-prima` en `AVISOS_ORDEN`): Del 1 al 31 de enero, si la tabla trae el año en curso y el anterior, dice el salario
+  nuevo, cuánto subió y el auxilio. "Saber más" abre Pregúntale; la × lo cierra para ese año (`finti-aviso-minimo`, solo
+  en el dispositivo). Como depende de la fecha del teléfono, se publica en diciembre y aparece solo el 1 de enero.
+- `pruebas/vigencia.test.mjs` avisa desde febrero si a `SMMLV_TABLA` le falta el año en curso. Prueba del cambio de año:
+  `pruebas/navegador/salario-minimo.test.js` (30 de diciembre sigue 2026; 1 de enero, 2027).

@@ -11162,9 +11162,16 @@
   PR_EJ.push("¿Qué es Premium?", "Quiero ahorrar $ 500.000 para diciembre");
   // ===================== Para independientes =====================
   // 1. Tu sueldo fijo: con ingresos que cambian, te pagas lo mismo cada mes y el resto va a un colchón.
-  // 2. Seguridad social: cuánto apartar para salud, pensión y ARL (IBC del 40 %; valores de 2026).
+  // 2. Seguridad social: cuánto apartar para salud, pensión y ARL (IBC del 40 %; salario mínimo del año en curso).
   // 3. Cuenta de cobro: documento listo para imprimir o guardar en PDF. Los datos quedan solo en este dispositivo.
-  var SMMLV = 1750905, SMMLV_ANO = 2026, COBRO_KEY = "fintelligente-cobro";
+  // Salario mínimo y auxilio de transporte por año (decretos de diciembre). Se usa el del año en curso: El de 2027 entra
+  // solo el 1 de enero, aunque se publique antes. Cada diciembre, agrega el año que viene con su decreto.
+  var SMMLV_TABLA = {
+    2026: { smmlv: 1750905, aux: 249095 },   // Decretos de diciembre de 2025
+    2027: { smmlv: 1927746, aux: 294254 }    // Decretos de diciembre de 2026
+  };
+  function smmlvAno(ano) { var a = Object.keys(SMMLV_TABLA).map(Number).sort(), y = a[0]; a.forEach(function (x) { if (x <= ano) y = x; }); return y; }
+  var SMMLV_ANO = smmlvAno(new Date().getFullYear()), SMMLV = SMMLV_TABLA[SMMLV_ANO].smmlv, COBRO_KEY = "fintelligente-cobro";
   function ingresosMensuales() {
     return monthKeys().filter(function (k) { return k < keyOf(d0()); }).slice(-12).map(function (k) { return { k: k, v: totalsOf(state.meses[k]).ingReal }; }).filter(function (x) { return x.v > 0; });
   }
@@ -11258,8 +11265,8 @@
   // 2. ¿Declaro renta?: los topes en UVT del año gravable, con lo que tienes anotado.
   // 3. 4x1000: cuánto te cuesta al mes y cuánto ahorras con una cuenta exenta.
   // Todo se calcula en el teléfono; lo que escribes aquí no se guarda. Cada año: UVT (resolución de la DIAN, en
-  // noviembre o diciembre) y auxilio de transporte (decreto de enero), junto con SMMLV de fuente/logica/54-….
-  var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = 249095;
+  // noviembre o diciembre) y, en SMMLV_TABLA de fuente/logica/54-…, salario mínimo y auxilio de transporte (decretos de diciembre).
+  var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = SMMLV_TABLA[SMMLV_ANO].aux;
   function colUvt(ano) { var a = Object.keys(COL_UVT).map(Number).sort(); return COL_UVT[ano] || COL_UVT[a[a.length - 1]]; }
   // Las fórmulas viven en 00-calculos-financieros.js (FinCalc), probadas en pruebas/calculos.test.mjs.
   function colSemestre(hoy) { return FinCalc.semestre(hoy); }
@@ -15710,7 +15717,9 @@
       return p3Cdt(s.montos[0], tasa ? p3Num(tasa[1]) : 0, d ? +d[1] : mm ? +mm[1] * 30 : 360);
     }],
     ["minimoAno", function (s) { var m = /\b(salario minimo|el minimo)\b.*\b(20\d\d)\b/.exec(s.r); return !!m && +m[2] > SMMLV_ANO && /\b(cuanto|cual|de cuanto|que)\b/.test(s.r); }, function (s) {
-      var y = /\b(20\d\d)\b/.exec(s.r)[1], r = puSeguir("¿Cuál es el salario mínimo?"); return { html: "<p>Todavía no tengo cargado el salario mínimo de " + y + " en Finti.</p>" + r.html, chips: r.chips };
+      var y = /\b(20\d\d)\b/.exec(s.r)[1], v = typeof SMMLV_TABLA === "object" && SMMLV_TABLA[y];
+      if (v) return { html: "<p>Para " + y + " el salario mínimo es de <b>" + money(v.smmlv) + "</b> al mes, más el auxilio de transporte (" + money(v.aux) + ") si ganas hasta dos salarios mínimos. Rige desde el 1 de enero de " + y + ".</p>", chips: ["¿Cuánto me dan de prima?"] };
+      var r = puSeguir("¿Cuál es el salario mínimo?"); return { html: "<p>Todavía no tengo cargado el salario mínimo de " + y + " en Finti.</p>" + r.html, chips: r.chips };
     }],
     ["auxilio", function (s) { return /\b(auxilio|subsidio) de transporte\b/.test(s.r); }, p3Aux],
     ["datacredito", function (s) { return /\b(datacredito|transunion|cifin|centrales de riesgo|reportado|reporte negativo)\b/.test(s.r); }, function () { return puSeguir("¿Qué es Datacrédito?"); }],
@@ -15754,6 +15763,29 @@
     var b = e.target.closest("[data-p3-historia]"); if (!b) return;
     try { abrirHistoria(true); } catch (er) { reportarError("historia desde preguntale: " + (er && er.message), er && er.stack, "preguntas"); }
   });
+  // ===================== Aviso del salario mínimo nuevo (30 de diciembre de 2026) =====================
+  // Del 1 al 31 de enero, Inicio anuncia el salario mínimo y el auxilio de transporte del año, si SMMLV_TABLA ya los trae
+  // (y trae también los del año anterior, para decir cuánto subió). Se cierra con la × y no vuelve ese año. Como la tabla
+  // se elige por la fecha del teléfono, el aviso de 2027 se puede publicar en diciembre y sale solo el 1 de enero.
+  var MINIMO_AVISO_KEY = "finti-aviso-minimo";
+  function pintarAvisoMinimo() {
+    var el = $("nudge-minimo"); if (!el) return;
+    var hoy = new Date(), y = hoy.getFullYear(), v = SMMLV_TABLA[y], a = SMMLV_TABLA[y - 1], visto = "";
+    try { visto = localStorage.getItem(MINIMO_AVISO_KEY) || ""; } catch (e) {}
+    el.hidden = !(v && a && hoy.getMonth() === 0 && visto !== String(y));
+    if (el.hidden) return;
+    var sube = (v.smmlv / a.smmlv - 1) * 100;
+    $("nudge-minimo-t").textContent = "Nuevo salario mínimo " + y + ": " + money(v.smmlv);
+    $("nudge-minimo-s").textContent = "Sube " + String(Math.round(sube * 10) / 10).replace(".", ",") + " %, y el auxilio de transporte queda en " + money(v.aux)
+      + ": " + money(v.smmlv + v.aux) + " en total. Finti ya hace tus cuentas con las cifras nuevas.";
+  }
+  $("nudge-minimo-si").addEventListener("click", function () { abrirPreguntas("¿Qué es el salario mínimo?"); });
+  $("nudge-minimo-x").addEventListener("click", function () { try { localStorage.setItem(MINIMO_AVISO_KEY, String(new Date().getFullYear())); } catch (e) {} $("nudge-minimo").hidden = true; });
+  AVISOS_ORDEN.splice(AVISOS_ORDEN.indexOf("nudge-prima") + 1, 0, "nudge-minimo");
+  try { obsAvisos.observe($("nudge-minimo"), { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+  var _renderAllMinimo = renderAll;
+  renderAll = function () { _renderAllMinimo.apply(this, arguments); pintarAvisoMinimo(); };
+  pintarAvisoMinimo();
   // ===================== Tu presupuesto en el celular: una fila por concepto (24 de diciembre de 2026) =====================
   // En el computador siguen las tablas. En el celular esas tablas eran 5,7 pantallas de formularios abiertos: ahora cada
   // concepto es una fila (ícono, nombre, cuánto queda, real y planeado) agrupada en Necesidades, Gustos y Ahorro, y al
