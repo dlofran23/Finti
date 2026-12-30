@@ -11153,9 +11153,16 @@
   PR_EJ.push("¿Qué es Premium?", "Quiero ahorrar $ 500.000 para diciembre");
   // ===================== Para independientes =====================
   // 1. Tu sueldo fijo: con ingresos que cambian, te pagas lo mismo cada mes y el resto va a un colchón.
-  // 2. Seguridad social: cuánto apartar para salud, pensión y ARL (IBC del 40 %; valores de 2026).
+  // 2. Seguridad social: cuánto apartar para salud, pensión y ARL (IBC del 40 %; salario mínimo del año en curso).
   // 3. Cuenta de cobro: documento listo para imprimir o guardar en PDF. Los datos quedan solo en este dispositivo.
-  var SMMLV = 1750905, SMMLV_ANO = 2026, COBRO_KEY = "fintelligente-cobro";
+  // Salario mínimo y auxilio de transporte por año (decretos de diciembre). Se usa el del año en curso: El de 2027 entra
+  // solo el 1 de enero, aunque se publique antes. Cada diciembre, agrega el año que viene con su decreto.
+  var SMMLV_TABLA = {
+    2026: { smmlv: 1750905, aux: 249095 },   // Decretos de diciembre de 2025
+    2027: { smmlv: 1927746, aux: 294254 }    // Decretos del 24 de diciembre de 2026
+  };
+  function smmlvAno(ano) { var a = Object.keys(SMMLV_TABLA).map(Number).sort(), y = a[0]; a.forEach(function (x) { if (x <= ano) y = x; }); return y; }
+  var SMMLV_ANO = smmlvAno(new Date().getFullYear()), SMMLV = SMMLV_TABLA[SMMLV_ANO].smmlv, COBRO_KEY = "fintelligente-cobro";
   function ingresosMensuales() {
     return monthKeys().filter(function (k) { return k < keyOf(d0()); }).slice(-12).map(function (k) { return { k: k, v: totalsOf(state.meses[k]).ingReal }; }).filter(function (x) { return x.v > 0; });
   }
@@ -11249,8 +11256,8 @@
   // 2. ¿Declaro renta?: los topes en UVT del año gravable, con lo que tienes anotado.
   // 3. 4x1000: cuánto te cuesta al mes y cuánto ahorras con una cuenta exenta.
   // Todo se calcula en el teléfono; lo que escribes aquí no se guarda. Cada año: UVT (resolución de la DIAN, en
-  // noviembre o diciembre) y auxilio de transporte (decreto de enero), junto con SMMLV de fuente/logica/54-….
-  var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = 249095;
+  // noviembre o diciembre) y, en SMMLV_TABLA de fuente/logica/54-…, salario mínimo y auxilio de transporte (decretos de diciembre).
+  var COL_UVT = { 2025: 49799, 2026: 52374 }, AUX_TRANSPORTE = SMMLV_TABLA[SMMLV_ANO].aux;
   function colUvt(ano) { var a = Object.keys(COL_UVT).map(Number).sort(); return COL_UVT[ano] || COL_UVT[a[a.length - 1]]; }
   // Las fórmulas viven en 00-calculos-financieros.js (FinCalc), probadas en pruebas/calculos.test.mjs.
   function colSemestre(hoy) { return FinCalc.semestre(hoy); }

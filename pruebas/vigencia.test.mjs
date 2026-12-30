@@ -1,7 +1,8 @@
 // Cifras que envejecen: salario mínimo, auxilio de transporte, UVT, inflación y tasa de usura.
 // CLAUDE.md pide actualizarlas cada año (o cada mes, las del asesor). Esta prueba avisa (sin fallar, por decisión del
 // dueño) cuando se pasaron; en GitHub el aviso sale también como advertencia en la revisión:
-// - SMMLV_ANO, AUX_TRANSPORTE y la UVT del año en curso: desde el 1 de febrero (el decreto y la resolución salen en diciembre).
+// - SMMLV_TABLA (salario mínimo y auxilio de transporte) y la UVT del año en curso: desde el 1 de febrero (el decreto y la
+//   resolución salen en diciembre).
 // - Inflación y usura del asesor predictivo: con más de 120 días.
 import fs from "node:fs";
 const leer = (f) => fs.readFileSync(new URL("../fuente/logica/" + f, import.meta.url), "utf8");
@@ -13,9 +14,9 @@ const avisos = []; const avisa = (m) => { avisos.push(m); console.log("AVISO:", 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 const indep = leer("54-para-independientes.js"), prima = leer("65-prima-renta-y-4x1000.js"), asesor = leer("18-asesor-predictivo.js");
-const smmlvAno = +(/SMMLV_ANO = (\d{4})/.exec(indep) || [])[1];
-if (!smmlvAno) falla("no encontré SMMLV_ANO en 54-para-independientes.js");
-else if (febrero && smmlvAno < ano) avisa(`SMMLV_ANO es ${smmlvAno}: actualiza SMMLV, SMMLV_ANO y AUX_TRANSPORTE con el decreto de ${ano}`);
+const tabla = /SMMLV_TABLA = \{([\s\S]*?)\};/.exec(indep);
+if (!tabla) falla("no encontré SMMLV_TABLA en 54-para-independientes.js");
+else if (febrero && !new RegExp("\\b" + ano + ":\\s*\\{\\s*smmlv:").test(tabla[1])) avisa(`SMMLV_TABLA no tiene ${ano}: agrega el salario mínimo y el auxilio de transporte del decreto de ${ano}`);
 const uvt = /COL_UVT = \{([^}]*)\}/.exec(prima);
 if (!uvt) falla("no encontré COL_UVT en 65-prima-renta-y-4x1000.js");
 else if (febrero && !new RegExp("\\b" + ano + "\\s*:").test(uvt[1])) avisa(`COL_UVT no tiene la UVT de ${ano}: agrégala con la resolución de la DIAN`);
