@@ -56,7 +56,12 @@
     for (var i = state.movs.length - 1; i >= 0; i--) {
       var nom = state.movs[i].c || ""; if (!nom || vistos[nom]) continue; vistos[nom] = 1;
       var w = nrm(nom).split(" ").filter(function (x) { return x.length > 3 && PR_PARE.indexOf(" " + x + " ") < 0; })[0];
-      if (w && !PR_SIN.alimentacion.split("|").concat(PR_SIN.transporte.split("|")).some(function (s) { return s === w; }) && new RegExp("\\b" + w + "\\b").test(t)) return { nombre: nom, clave: w };
+      if (w && !PR_SIN.alimentacion.split("|").concat(PR_SIN.transporte.split("|")).some(function (s) { return s === w; }) && new RegExp("\\b" + w + "\\b").test(t)) {
+        // Si la palabra sale en movimientos con nombres distintos ("Rappi hamburguesa", "Domicilio Rappi"), el nombre es la palabra sola
+        var otros = state.movs.some(function (x) { return x.c && x.c !== nom && new RegExp("\\b" + w + "\\b").test(nrm(x.c)); });
+        var sola = nom.split(/\s+/).filter(function (x) { return nrm(x) === w; })[0];
+        return { nombre: otros && sola ? cap(sola) : nom, clave: w };
+      }
     }
     return null;
   }
@@ -78,9 +83,11 @@
     if ((m = /ultimos? (\d{1,3}) dias/.exec(t))) { var a = new Date(hoy); a.setDate(a.getDate() - (+m[1] - 1)); return r(a, hoy, "en los últimos " + m[1] + " días"); }
     if (/mes pasado|mes anterior|el otro mes/.test(t)) { var kp = addMonths(nowKey(), -1); return { tipo: "mes", k: kp, nombre: "el mes pasado" }; }
     for (var nom in PR_MES) if (new RegExp("\\b" + nom + "\\b").test(t)) {
-      var y = (m = /\b(20\d\d)\b/.exec(t)) ? +m[1] : (PR_MES[nom] > hoy.getMonth() + 1 ? hoy.getFullYear() - 1 : hoy.getFullYear());
+      var y = (m = /\b(20\d\d)\b/.exec(t)) ? +m[1] : (PR_MES[nom] > hoy.getMonth() + 1 || /\b(ano pasado|ano anterior)\b/.test(t) ? hoy.getFullYear() - 1 : hoy.getFullYear());
       var k = prMesK(y, PR_MES[nom]); return { tipo: "mes", k: k, nombre: prNombreMes(k) };
     }
+    if (/\b(ano pasado|ano anterior)\b/.test(t)) return { tipo: "ano", y: hoy.getFullYear() - 1, nombre: "en " + (hoy.getFullYear() - 1) };
+    if ((m = /\b(?:en|el|del|de) (20\d\d)\b/.exec(t))) return { tipo: "ano", y: +m[1], nombre: +m[1] === hoy.getFullYear() ? "en lo que va de " + m[1] : "en " + m[1] };
     if (/este ano|lo que va del ano|en el ano|\bano\b/.test(t)) return { tipo: "ano", y: hoy.getFullYear(), nombre: "en lo que va de " + hoy.getFullYear() };
     if (/este mes|el mes\b|en el mes/.test(t)) { var kh = state.meses[nowKey()] ? nowKey() : state.mes; return { tipo: "mes", k: kh, nombre: prNombreMes(kh) }; }
     return null;

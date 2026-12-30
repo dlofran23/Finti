@@ -6,6 +6,8 @@
 #pr-chips.respuestas .pr-chip.secundaria { background: transparent; box-shadow: none; color: var(--muted); border-style: dashed; font-weight: 500; }
 #pr-log .pr-msg .pr-pregunta { color: var(--ink); font-weight: 700; margin-top: 8px; }
 #pr-log .pr-msg .pr-voz.pr-pregunta { margin-top: 0; }
+/* Frases largas: Antes de responder, Finti dice en una línea lo que entendió */
+#pr-log .pr-msg .pr-entendi { color: var(--muted); font-size: var(--t-sm); margin: 0 0 6px; }
 
 /* Tu asesor (Análisis) también empieza preguntando: Una burbuja de Finti, respuestas para tocar y cada parte del análisis
    aparece debajo de la pregunta que la pidió, como en una conversación. */

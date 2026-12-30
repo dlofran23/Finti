@@ -134,7 +134,7 @@
     var fila = function (id) { var c = t.byCat[id] || { plan: 0, real: 0 }, p = tp ? (tp.byCat[id] || { real: 0 }).real : null; return { id: id, real: c.real, plan: c.plan, antes: p }; };
     var a = fila(l[0]), b = fila(l[1]), mayor = a.real >= b.real ? a : b, menor = mayor === a ? b : a;
     var h = "<p>Este mes llevas <b>" + money(mayor.real) + "</b> en " + esc(prCatNombre(mayor.id)) + " y " + money(menor.real) + " en " + esc(prCatNombre(menor.id)) + ".</p>";
-    if (menor.real > 0 && mayor.real > menor.real) h += "<p>" + cap(esc(prCatNombre(mayor.id))) + " se lleva " + (mayor.real / menor.real >= 1.95 ? Math.round(mayor.real / menor.real * 10) / 10 + " veces más" : money(mayor.real - menor.real) + " más") + ".</p>";
+    if (menor.real > 0 && mayor.real > menor.real) h += "<p>" + cap(esc(prCatNombre(mayor.id))) + " se lleva " + (mayor.real / menor.real >= 1.95 ? String(Math.round(mayor.real / menor.real * 10) / 10).replace(".", ",") + " veces más" : money(mayor.real - menor.real) + " más") + ".</p>";
     h += "<ul class=\"pr-lista\">" + [a, b].map(function (x) {
       return "<li><b>" + esc(cap(prCatNombre(x.id))) + ":</b> " + money(x.real) + (x.plan ? " de " + money(x.plan) + " planeados" + (x.real > x.plan ? " (te pasaste " + money(x.real - x.plan) + ")" : "") : "") + (x.antes != null ? ". El mes pasado, " + money(x.antes) : "") + ".</li>";
     }).join("") + "</ul>";
@@ -666,5 +666,5 @@
 
   // Para medir la batería de frases (pruebas/navegador/preguntale-frases.js): La respuesta completa, sin pasar por la
   // pantalla, y una conversación nueva. No envía nada.
-  window.FinPreguntas.responder = function (t) { var r = prResponder(String(t || "").slice(0, 200)); return { html: r.html || "", chips: r.chips || [], intent: PR.ultIntent || "", noEntendi: !!r.noEntendi }; };
+  window.FinPreguntas.responder = function (t) { var r = prResponder(String(t || "").slice(0, 400)); return { html: r.html || "", chips: r.chips || [], intent: PR.ultIntent || "", noEntendi: !!r.noEntendi }; };
   window.FinPreguntas.reiniciar = function () { PR.ctx = null; PR.espera = null; PR.ultima = null; PR.compra = null; PR.pagosVistos = null; };
