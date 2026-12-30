@@ -106,8 +106,9 @@ GitHub Actions (`.github/workflows/pruebas.yml`) corre en cada push: `construir.
   línea con su huella. Los estilos en línea siguen permitidos.
 - Nada de "Pregúntale" o del asesor sale del dispositivo: no hay IA externa. La única excepción es una frase que Finti no
   entendió y que la persona decide enviar con "Sí, enviarla" (sin cifras, correos ni nombres; `/api/frase`).
-- Cada enero, actualiza `SMMLV` y `SMMLV_ANO` (Para independientes, seguridad social) con el decreto del salario mínimo, y en
-  `fuente/logica/65-prima-renta-y-4x1000.js` `AUX_TRANSPORTE` (decreto de enero) y `COL_UVT` (resolución de la DIAN de fin de año).
+- Cada diciembre, cuando salgan los decretos, agrega el año que viene a `SMMLV_TABLA` (`fuente/logica/54-para-independientes.js`:
+  salario mínimo y auxilio de transporte; la app usa solo el del año en curso, así que se puede publicar antes del 1 de enero),
+  y en `fuente/logica/65-prima-renta-y-4x1000.js` `COL_UVT` con la resolución de la DIAN de fin de año.
 - Los premios de "Invita y gana" se entregan en `trasAprobar` (`netlify/lib/referidos.mjs`); nunca pueden hacer fallar un pago.
 
 ## Publicar
