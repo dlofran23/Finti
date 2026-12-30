@@ -236,7 +236,7 @@
       var quien = per.tipo === "mes" && pasado ? "En " + esc(monthLabel(per.k).toLowerCase()) : cap(esc(per.nombre)), verbo = pasado ? " gastaste " : " llevas ";
       if (com || !tot.tabla) {
         if (!tot.n) {
-          h = "<p>No encontré gastos " + que + " " + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: Se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
+          h = "<p>" + (que === "en total" ? "No tengo gastos anotados " : "No encontré gastos " + que + " ") + esc(per.nombre) + "." + (!state.movs.length ? " Todavía no tengo tu historial de movimientos: Se arma cuando registras gastos, conectas tu banco o importas el extracto." : "") + "</p>";
           return { html: h, chips: com ? ["¿Cuánto gasté este mes?"] : ["¿Cuánto gasté este mes?", "¿En qué gasto más?"] };
         }
         var prom = tot.real / tot.n;
@@ -276,8 +276,10 @@
     ingresos: function (q) {
       var per = q.per || prPeriodoBase(), tot = prTotal(per, "i"); PR.ctx = { intent: "ingresos", per: per };
       if (!tot) return { html: "<p>No tengo datos de ese periodo.</p>", chips: [] };
-      var h = "<p>" + cap(esc(per.nombre)) + " te han entrado <b>" + money(tot.real) + "</b>" + (tot.plan ? " de " + money(tot.plan) + " que esperabas." : ".") + "</p>";
-      if (tot.plan > tot.real && tot.tabla) h += "<p>Te faltan " + money(tot.plan - tot.real) + " por recibir.</p>";
+      // Un mes que ya terminó se cuenta en pasado: "El mes pasado te entraron", sin "te faltan por recibir"
+      var yaPaso = per.tipo === "mes" ? per.k < nowKey() : per.tipo === "rango" ? per.hasta < hoyStr() : false;
+      var h = "<p>" + cap(esc(per.nombre)) + (yaPaso ? " te entraron <b>" : " te han entrado <b>") + money(tot.real) + "</b>" + (tot.plan ? " de " + money(tot.plan) + " que esperabas." : ".") + "</p>";
+      if (tot.plan > tot.real && tot.tabla) h += yaPaso ? "<p>Fueron " + money(tot.plan - tot.real) + " menos de lo que esperabas.</p>" : "<p>Te faltan " + money(tot.plan - tot.real) + " por recibir.</p>";
       return { html: h + prAviso(), chips: ["¿Cuánto gasté este mes?", "¿Cuánto estoy ahorrando?"] };
     },
     disponible: function (q) {
@@ -344,7 +346,7 @@
         var dd = ("0" + ci.dia).slice(-2), mA = state.movs.filter(function (x) { return x.t === "g" && x.f >= k + "-01" && x.f <= k + "-" + dd && (!q.cat || x.cat === q.cat); }),
           mB = state.movs.filter(function (x) { return x.t === "g" && x.f >= kp + "-01" && x.f <= kp + "-" + dd && (!q.cat || x.cat === q.cat); });
         if (mA.length >= 3 && mB.length >= 3) { ra = prSuma(mA); rb = prSuma(mB); h = "<p>A esta altura del mes (día " + ci.dia + ") llevas <b>" + money(ra) + "</b>" + que + "; el mes pasado, al mismo día, llevabas " + money(rb) + ".</p>"; }
-        else h = "<p>Este mes llevas <b>" + money(ra) + "</b>" + que + " y el mes pasado gastaste " + money(rb) + " en total. Como el mes no ha terminado, compáralo con calma.</p>";
+        else h = "<p>Este mes llevas <b>" + money(ra) + "</b>" + que + " y el mes pasado gastaste " + money(rb) + (q.cat ? "" : " en total") + ". Como el mes no ha terminado, compáralo con calma.</p>";
       } else h = "<p>" + esc(monthLabel(k)) + ": <b>" + money(ra) + "</b>" + que + ". " + esc(monthLabel(kp)) + ": " + money(rb) + ".</p>";
       if (rb > 0) { var dif = ra / rb - 1; h += Math.abs(dif) < 0.05 ? "<p>Vas prácticamente igual.</p>" : dif < 0 ? "<p>¡Vas un " + prPct(-dif) + " por debajo! Bien hecho.</p>" : "<p>Vas un " + prPct(dif) + " por encima. Mira en qué se fue la diferencia y decide si vale la pena.</p>"; }
       return { html: h + prAviso(), chips: q.cat ? ["¿En qué gasto más?"] : ["¿En qué gasto más?", "¿Cómo cierro el mes?"] };
@@ -803,7 +805,7 @@
     if (Math.abs(dy) > 2) { try { window.scrollBy({ top: dy, behavior: reduceMotion ? "instant" : "smooth" }); } catch (e) { window.scrollBy(0, dy); } }
   }
   function prPreguntar(texto) {
-    texto = String(texto || "").trim().slice(0, 200);
+    texto = String(texto || "").trim().slice(0, 400);
     if (!texto || PR.ocupado) return;
     prBurbuja(esc(texto), "yo");
     $("pr-input").value = ""; prChips([]);

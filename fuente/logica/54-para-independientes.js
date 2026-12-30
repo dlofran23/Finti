@@ -6,7 +6,7 @@
   // solo el 1 de enero, aunque se publique antes. Cada diciembre, agrega el año que viene con su decreto.
   var SMMLV_TABLA = {
     2026: { smmlv: 1750905, aux: 249095 },   // Decretos de diciembre de 2025
-    2027: { smmlv: 1927746, aux: 294254 }    // Decretos del 24 de diciembre de 2026
+    2027: { smmlv: 1927746, aux: 294254 }    // Decretos de diciembre de 2026
   };
   function smmlvAno(ano) { var a = Object.keys(SMMLV_TABLA).map(Number).sort(), y = a[0]; a.forEach(function (x) { if (x <= ano) y = x; }); return y; }
   var SMMLV_ANO = smmlvAno(new Date().getFullYear()), SMMLV = SMMLV_TABLA[SMMLV_ANO].smmlv, COBRO_KEY = "fintelligente-cobro";
