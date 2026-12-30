@@ -1979,5 +1979,7 @@ Ahora es una pantalla sin pestañas (`85-analisis-en-una-pantalla.js`, estilos `
   (65). Así un año nuevo se publica en diciembre y la app lo usa solo desde el 1 de enero, sin otro despliegue.
 - `COL_UVT` sigue en 65 y `colUvt()` ya elegía por año. La UVT de 2027 no está: La DIAN solo publicó un proyecto
   ($ 55.673); se agrega con la resolución definitiva.
+- Pregúntale responde el del año que le pregunten si ya está en la tabla ("¿de cuánto es el salario mínimo 2027?"), aun en
+  diciembre; de un año que no está, dice que todavía no lo tiene.
 - `pruebas/vigencia.test.mjs` avisa desde febrero si a `SMMLV_TABLA` le falta el año en curso. Prueba del cambio de año:
   `pruebas/navegador/salario-minimo.test.js` (30 de diciembre sigue 2026; 1 de enero, 2027).

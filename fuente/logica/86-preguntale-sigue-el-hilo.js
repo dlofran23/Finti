@@ -314,7 +314,9 @@
       return p3Cdt(s.montos[0], tasa ? p3Num(tasa[1]) : 0, d ? +d[1] : mm ? +mm[1] * 30 : 360);
     }],
     ["minimoAno", function (s) { var m = /\b(salario minimo|el minimo)\b.*\b(20\d\d)\b/.exec(s.r); return !!m && +m[2] > SMMLV_ANO && /\b(cuanto|cual|de cuanto|que)\b/.test(s.r); }, function (s) {
-      var y = /\b(20\d\d)\b/.exec(s.r)[1], r = puSeguir("¿Cuál es el salario mínimo?"); return { html: "<p>Todavía no tengo cargado el salario mínimo de " + y + " en Finti.</p>" + r.html, chips: r.chips };
+      var y = /\b(20\d\d)\b/.exec(s.r)[1], v = typeof SMMLV_TABLA === "object" && SMMLV_TABLA[y];
+      if (v) return { html: "<p>Para " + y + " el salario mínimo es de <b>" + money(v.smmlv) + "</b> al mes, más el auxilio de transporte (" + money(v.aux) + ") si ganas hasta dos salarios mínimos. Rige desde el 1 de enero de " + y + ".</p>", chips: ["¿Cuánto me dan de prima?"] };
+      var r = puSeguir("¿Cuál es el salario mínimo?"); return { html: "<p>Todavía no tengo cargado el salario mínimo de " + y + " en Finti.</p>" + r.html, chips: r.chips };
     }],
     ["auxilio", function (s) { return /\b(auxilio|subsidio) de transporte\b/.test(s.r); }, p3Aux],
     ["datacredito", function (s) { return /\b(datacredito|transunion|cifin|centrales de riesgo|reportado|reporte negativo)\b/.test(s.r); }, function () { return puSeguir("¿Qué es Datacrédito?"); }],
